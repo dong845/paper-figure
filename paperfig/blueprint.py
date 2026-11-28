@@ -478,9 +478,13 @@ def _semantic_checks(bp: Blueprint, probs: list[str]):
                 shown = el.title if el.is_group else el.label
                 named = lambda t: name_shown(t or "", el.full_name) or name_shown(t or "", el.abbrev)  # noqa: E731
                 by_bracket = el.is_group and any(el.id in a.covers and named(a.label) for a in bp.annotations)
-                if not (named(shown) or by_bracket):
+                # or a text element inside the region: the name beside the module's parts leaves the frame's top and
+                # bottom free for the vertical lines of an exchange between lanes (I-FP-INR redraw)
+                by_text = el.is_group and any(not k.is_group and k.visual == "text" and named(k.label) for k in el.children)
+                if not (named(shown) or by_bracket or by_text):
                     want = " / ".join(x for x in (el.full_name, el.abbrev) if x)
-                    where = (" — in its title, or in the label of a bracket that covers it" if el.is_group else "")
+                    where = (" — in its title, a text element inside it, or the label of a bracket that covers it"
+                             if el.is_group else "")
                     probs.append(f"'{el.id}': proposed element's visible text {shown!r} must contain its name ({want}){where}")
         if not el.is_group:
             if el.visual == "image":

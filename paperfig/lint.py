@@ -862,6 +862,9 @@ def check(drawio_path, bp: Blueprint, recipe: Recipe, png_path, print_width_in: 
         if c is None:
             continue
         shown = [c.value] + [a.label for a in bp.annotations if el.is_group and el.id in a.covers]  # or its bracket
+        if el.is_group:  # or a text element inside the region
+            shown += [cells[f"pf-{k.id}"].value for k in el.children
+                      if not k.is_group and k.visual == "text" and f"pf-{k.id}" in cells]
         if not any(name_shown(v, el.full_name) or name_shown(v, el.abbrev) for v in shown):
             rep.add("proposed-name-missing", "error", [el.id],
                     f"proposed element shows {plain_text(c.value)!r}, must contain {el.full_name or ''} {('/ ' + el.abbrev) if el.abbrev else ''}".strip())

@@ -253,3 +253,30 @@ def test_dash_dot_key_sample_is_long_enough_to_show_its_dot(mini_bp):
     leg = build(load(d), compose("soft-pastel"), Box(0, 0, 900, 300))
     w = {it.key: it.sample.w for it in leg.items if it.kind == "edge"}
     assert w["infer_only"] > 1.4 * w.get("skip", w["infer_only"] / 1.6)
+
+
+def test_a_proposed_region_may_be_named_by_a_text_inside_it(tmp_path):
+    """The name beside a module's parts leaves the frame's top and bottom free for the vertical lines of an exchange
+    between lanes (I-FP-INR redraw); a region with no name anywhere still fails."""
+    from paperfig.blueprint import BlueprintError, load
+
+    def problems(d):
+        try:
+            load(d)
+            return []
+        except BlueprintError as e:
+            return e.problems
+    pv = [{"source": "draft", "ref": "x"}]
+    def bp(name_text):
+        kids = [{"id": "l1", "label": "linear", "provenance": pv}]
+        if name_text:
+            kids.append({"id": "nm", "label": f"<b>{name_text}</b>", "visual": "text", "provenance": pv})
+        return {"schema_version": 1, "figure": {"type": "overview", "venue": "ieee-journal", "width": "single"},
+                "root": {"id": "root", "layout": {"type": "row"}, "children": [
+                    {"id": "g", "frame": "dashed", "role": "proposed", "full_name": "first interaction module",
+                     "provenance": pv, "layout": {"type": "row"}, "children": kids}]}, "edges": []}
+    assert not problems(bp("first interaction<br>module"))
+    assert [p for p in problems(bp(None)) if "'g'" in p and "must contain its name" in p]
+    r = P.build(write(tmp_path, "bp.json", bp("first interaction<br>module")), "soft-pastel", out_dir=tmp_path / "o",
+                formats=())
+    assert not [f for f in r.report.findings if f.code == "proposed-name-missing"]
