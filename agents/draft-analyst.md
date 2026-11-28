@@ -120,7 +120,10 @@ follows that edge kind (the validator flags a missing one). Schema: `schemas/fac
 not by copying your `data_flow` — the two must agree (the checker requires a `data_flow` path for every fact), and
 re-reading is how missing flows get caught. Use the same ids as the analysis.
 Before you finish, walk every stage and every proposed module and ask: *what does the text say goes in, what
-comes out?* Each answer is a fact. (A real past failure: a figure omitted that the Q-Former also receives the
+comes out?* Each answer is a fact. Ask it **across branches** too: a dependency between two streams stated in
+passing ("no downsampling … to enable direct coordinate-based feature sampling" = the feature branch reads the
+U-Net at the coordinates P) is a flow and a fact like any other, and a reused part the text changes so that the
+method works gets that change in its `details`. (A run missed exactly this one; neither review caught it.) (A real past failure: a figure omitted that the Q-Former also receives the
 text, and that stage 2 receives the image — both were stated in the text and missing from the facts.)
 
 ## Quotes — the checker verifies every one

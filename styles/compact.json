@@ -7,7 +7,8 @@
     "size": 12,
     "title_size": 12.5,
     "small_size": 12,
-    "color": "#1f2937"
+    "color": "#1f2937",
+    "sizes_only": true
   },
   "spacing": {
     "gap": {

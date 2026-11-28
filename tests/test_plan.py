@@ -170,7 +170,8 @@ def brief_v2(**kw):
                                  "encoder and decoder"},
                         "relations": [{"type": "sequence", "ids": ["inp", "enc", "csfm", "dec", "out"],
                                        "form": "left to right"}],
-                        "channels": {"colour": "role: proposed vs reused"}, "budget": "the fusion module is expanded"})
+                        "channels": {"colour": "role: proposed vs reused"}, "budget": "the fusion module is expanded",
+                        "calibration": {"query": "kb forms --relation sequence", "taken": [{"card": "uformer-2022-fig2", "takes": "the U laid out left to right"}]}})
     b.update(kw)
     return b
 

@@ -393,7 +393,7 @@ class _Writer:
                                                    grid=getattr(n, "grid", None), seed=n.id,
                                                    col=_col_tone(self.r, getattr(n, "col_tone", None)),
                                                    axes=getattr(n, "axes", None), font_px=self.r["typography"]["small_size"],
-                                                   family=self.r["typography"]["family"],
+                                                   family=self.r["typography"]["family"], deck=getattr(n, "deck", 1),
                                                    positives=getattr(n, "positives", None)))
             if n.glyph == "pair-matrix" and getattr(n, "axes", None):  # text inside the image: lint holds it to the floor
                 st["pfglyphfont"] = f'{self.r["typography"]["small_size"]:.2f}'

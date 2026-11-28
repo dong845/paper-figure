@@ -70,6 +70,7 @@ class Node:
     span: tuple[int, int] = (1, 1)
     taper: str = "in"
     sheets: int = 3
+    deck: int = 1  # glyph mr-image / kspace / natural-image: a deck of offset copies (cine frames over t, coils)
     op: str | None = None
     place: str = "grid"
     glyph: str | None = None  # visual "glyph": graph, database, prototype, heatmap, mask, kspace, documents
@@ -357,6 +358,7 @@ def load(src: str | Path | dict, base_dir: str | Path | None = None) -> Blueprin
             tokens=d.get("tokens"),
             taper=d.get("taper", "in"),
             sheets=d.get("sheets", 3),
+            deck=d.get("deck", 1),
             op=d.get("op"),
             place=d.get("place", "grid"),
             glyph=d.get("glyph"),

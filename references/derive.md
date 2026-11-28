@@ -45,6 +45,8 @@ CLIP-like neighbours and lost to the author's own draft each time; the author's 
 | stages in time / a cascade | panels left → right, a reused module the same shape and fill in each | framed `row` |
 | iteration / recurrence | 2–3 unrolled steps (columns of the same unit); a cycle only when the loop is the method | `row`; `cycle` |
 | fusion / conditioning | lines converging on one node; an added signal on its own bus from the side | `bundle` |
+| two streams exchanging information along the way | two parallel lanes; each exchange an element in the gap between them, short vertical arrows from each lane into it and back into that lane's ⊕ / concat; every line coloured by the stream it comes from (transfuser-2022-fig2, plug-and-play-2022-fig2) | `grid` lanes, edge `tone` |
+| alternating stages (optimise ↔ refine, E ↔ M, train ↔ distil) | a thin overview strip of the alternation (stage A → stage B → … → output) above, then one instance of each stage in detail | strip `row` + panels |
 | retrieval / memory | the store beside the main flow, the retrieved items drawn as data in their own colour | `glyph` database / documents |
 | the method acts on a structure (graph, points, patches, k-space) | draw the operation on a small instance of the structure | glyphs, toy graph |
 | hierarchy / zoom | the overview, plus a detail panel tied by matching tint | `detail_of` |
@@ -81,6 +83,9 @@ run: the training loss's inputs came from two rows).
    the form each gave it; then the scout's references. Does a published figure draw the same core relation? Take
    its craft (glyphs, density, the field's reading conventions — CLIP's matrix is how readers expect pairing to
    look). Where a reference disagrees with the derivation on structure, the derivation wins and the plan says why.
+   Record what you took in the plan's `structure.calibration` (validator). The table above is indexed by
+   *structure*, not by kind of method: an optimisation / inference alternation is the same "alternating stages" as
+   an E / M step; read a method's relations for their shape, then look the shape up.
 
 ## Check without a reference (you and the critic)
 - Cover the labels: does position alone show the order, what meets what, and what is new?

@@ -177,3 +177,79 @@ def test_split_without_own_figure_depth_still_splits_every_panel(tmp_path):
         {"id": "mdta", "as": "inset", "why": "the 2-minute mechanism", "panel": "mp"}]}))
     from paperfig.split import split
     assert len(split(tmp_path / "blueprint.json", tmp_path / "parts")["modules"]) == 2
+
+
+def test_the_mechanism_is_drawn_not_boxed(tmp_path, mini_bp):
+    """I-FP-INR run: the plan named the interaction modules as the 2-minute mechanism and then drew them as boxes."""
+    boxed = brief_v2(depth=[{"id": "csfm", "as": "box", "why": "named only"}],
+                     mechanism=[{"explains": "how attention mixes scales", "ids": ["csfm"]}])
+    probs = artifacts.validate("figure-plan", write(tmp_path, "p.json", boxed), analysis=_analysis(tmp_path, 4),
+                               facts=write(tmp_path, "f.json", {"facts": FACTS}))
+    assert any("2-minute mechanism" in p and "csfm" in p for p in probs), probs
+
+
+def test_the_plan_records_what_kb_forms_returned(tmp_path):
+    p = brief_v2()
+    p["structure"].pop("calibration")
+    probs = artifacts.validate("figure-plan", write(tmp_path, "p.json", p))
+    assert any("structure.calibration" in x and "kb forms" in x for x in probs), probs
+
+
+def test_deck_and_mlp_glyphs():
+    """Cine series and multi-coil data as decks; a network drawn as a network (I-FP-INR run). A deck of 1 is the
+    single glyph exactly, so figures that never ask for a deck are unchanged."""
+    from paperfig.glyphs import glyph_svg
+    one = glyph_svg("mr-image", 60, 60, "#fff", "#333", "#f60")
+    assert glyph_svg("mr-image", 60, 60, "#fff", "#333", "#f60", deck=1) == one
+    deck = glyph_svg("kspace", 60, 60, "#fff", "#333", "#f60", deck=3)
+    assert deck.count("<g transform=") == 3 and deck.count("#1a1d22") == 2  # front card + two backs
+    net = glyph_svg("mlp", 64, 48, "#fde", "#c60", "#f60", grid=(4, 5))
+    assert net.count("<circle") == 4 + 5 + 5 + 4 and net.count("<line") == 4 * 5 + 5 * 5 + 5 * 4
+
+
+def test_bracket_labels_over_each_other_are_an_overlap(tmp_path, mini_bp):
+    """I-FP-INR run: 'first interaction module' and 'second interaction module' brackets over two narrow neighbours
+    printed into each other and no check said so."""
+    d = copy.deepcopy(mini_bp)
+    d["annotations"] = [{"id": "b1", "kind": "bracket", "covers": ["inp"], "label": "a rather long first bracket label", "side": "top", "placement": "inner"},
+                        {"id": "b2", "kind": "bracket", "covers": ["enc"], "label": "another long second bracket label", "side": "top", "placement": "inner"}]
+    r = P.build(write(tmp_path, "bp.json", d), "soft-pastel", out_dir=tmp_path / "o", formats=())
+    assert any(f.code == "overlap" and {"b1", "b2"} <= set(f.ids) for f in r.report.findings), \
+        [(f.code, f.ids) for f in r.report.findings if f.severity == "error"]
+
+
+def test_an_element_on_a_container_title_is_an_overlap(tmp_path):
+    """I-FP-INR run: ⊕ ops aligned to their lanes slid onto a band's three-line title; nothing reported it."""
+    pv = [{"source": "draft", "ref": "x"}]
+    d = {"schema_version": 1, "figure": {"type": "overview", "venue": "ieee-journal", "width": "double"},
+         "root": {"id": "root", "layout": {"type": "grid", "gap": "normal"}, "children": [
+             {"id": "a", "label": "A", "cell": [0, 0], "provenance": pv},
+             {"id": "b", "label": "B", "cell": [2, 0], "provenance": pv},
+             {"id": "band", "title": "first<br>interaction<br>module", "frame": "dashed", "cell": [0, 1], "span": [3, 1],
+              "provenance": pv, "layout": {"type": "column", "gap": "loose"},
+              "children": [{"id": "o1", "label": "", "visual": "op", "op": "add", "align_y": "a", "provenance": pv},
+                           {"id": "o2", "label": "", "visual": "op", "op": "add", "align_y": "b", "provenance": pv}]}]},
+         "edges": [{"src": "a", "dst": "o1", "provenance": pv}, {"src": "b", "dst": "o2", "provenance": pv}]}
+    r = P.build(write(tmp_path, "bp.json", d), "soft-pastel", out_dir=tmp_path / "o", formats=())
+    assert any(f.code == "overlap" and set(f.ids) == {"o1", "band"} for f in r.report.findings), \
+        [(f.code, f.ids) for f in r.report.findings if f.severity == "error"]
+
+
+def test_a_size_mix_keeps_the_styles_own_faces():
+    """typography=compact changes sizes only: friendly keeps Comic Sans (it came out Helvetica in the samples)."""
+    from paperfig.styles import compose
+    ty = compose("friendly", {"typography": "compact"})["typography"]
+    assert ty["family"] == "Comic Sans MS" and ty["size"] == compose("compact")["typography"]["size"]
+    assert "sizes_only" not in ty
+
+
+def test_dash_dot_key_sample_is_long_enough_to_show_its_dot(mini_bp):
+    from paperfig.blueprint import load
+    from paperfig.geometry import Box
+    from paperfig.legend import build
+    from paperfig.styles import compose
+    d = copy.deepcopy(mini_bp)
+    d["edges"][-1]["kind"] = "infer_only"
+    leg = build(load(d), compose("soft-pastel"), Box(0, 0, 900, 300))
+    w = {it.key: it.sample.w for it in leg.items if it.kind == "edge"}
+    assert w["infer_only"] > 1.4 * w.get("skip", w["infer_only"] / 1.6)

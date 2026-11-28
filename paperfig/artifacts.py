@@ -339,6 +339,15 @@ def _brief_v2(data, bp, probs):
         probs.append("structure: derive the figure from the method before looking at references — the core relation "
                      "the reader must see, every relation and its spatial form, what each channel (colour, shape, line, "
                      "frame) means, where the space goes (references/derive.md); references calibrate it afterwards")
+    st = data.get("structure")
+    if isinstance(st, dict) and not st.get("calibration"):
+        probs.append("structure.calibration: run `$PAPERFIG kb forms --relation <core relation> --min-quality 4 "
+                     "--analysis …` and record what the published figures that drew this relation give this one "
+                     "(card + takes), or none_fit with why (references/derive.md step 7)")
+    elif isinstance(st, dict):
+        cal = st["calibration"]
+        if not cal.get("taken") and len(str(cal.get("none_fit") or "").split()) < 4:
+            probs.append("structure.calibration: name the cards taken from, or say in none_fit why none fits")
     if "color_by" not in data:
         probs.append("color_by: say what the fill colour encodes — modality (a multi-modal / two-tower model: image "
                      "side, text side …; the contribution gets figure.highlight \"ring\"), role, stage or type")
@@ -748,6 +757,12 @@ def _depth(data, an, bp, probs, figure_type):
                     and c["id"] not in depth and shown(c)):
                 probs.append(f"depth: proposed module '{c['id']}' ({c['name']}) has no depth — decide how far the overview "
                              "opens it: inline / box / inset / own-figure (design.md § How deep the overview goes)")
+    mech_ids = {i for m in data.get("mechanism", []) or [] for i in m.get("ids", [])}
+    for d in depth.values():  # a module with parts that is the 2-minute mechanism is drawn, not boxed (I-FP-INR run)
+        c = comp.get(d["id"]) or {}
+        if d["as"] == "box" and d["id"] in mech_ids and (kids.get(d["id"]) or (c.get("inner_parts") or 0) > 0):
+            probs.append(f"depth: '{d['id']}' is the 2-minute mechanism (mechanism lists it) but is drawn as a box — "
+                         "the mechanism is drawn: inline, an inset or a figure of its own (design.md § How deep)")
     by_parent: dict = {}
     for d in depth.values():
         c = comp.get(d["id"])

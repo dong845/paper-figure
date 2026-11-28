@@ -146,7 +146,8 @@ derive one from the principles when none fits — these are patterns that work, 
 | a design choice among variants | the chosen variant in full colour, the rejected ones at the same size faded | dit-2022-fig3 |
 
 ## Edge economy (every arrow must earn its place)
-Messy figures are mostly too many arrows. Before adding one, ask what the reader learns from it.
+Messy figures are mostly too many arrows that teach nothing. Before adding one, ask what the reader learns from it —
+and keep the ones that are the mechanism, made readable (§ When the lines are the mechanism).
 - An overview shows the data path and its representations; the objective is said once. Draw the prediction
   outputs (x̂, r̂, ĉ …) where they leave the model and let them stand for their losses; keep a loss box only for a
   loss that is a contribution (in the plan's `contributions`), and put training details (free bits, return
@@ -169,6 +170,22 @@ Messy figures are mostly too many arrows. Before adding one, ask what the reader
   line leaves the frame. Arrows are thin, neutral and few; colour on a line means something (Nature Methods,
   Points of View "Arrows", 2011: arrowheads for direction or sequence only). VERA (arXiv 2611.22815, Fig. 2) draws
   five panels with almost no line between them.
+
+## When the lines are the mechanism
+Edge economy removes lines that teach nothing. Lines that *are* the mechanism — how two streams exchange
+information, where a side signal enters, which coordinates a feature is sampled at — stay, and are made readable:
+- **Colour each line by the stream it comes from** (edge `tone`, declared in `color_semantics`): two lanes trading
+  features through cross arrows read at once when the arrows leaving the orange lane are orange and those leaving
+  the blue lane are blue; the same wiring in one grey is a tangle.
+- **Put each exchange in the gap between the lanes** — a small element (a concat, a linear, an MLP) with short
+  vertical arrows from each lane into it and back into that lane's ⊕ (card transfuser-2022-fig2); each lane's own
+  line stays straight.
+- **Abstracting such a mechanism into a named box is the last resort, not the first move** (validator: a module
+  with parts that the plan calls the 2-minute mechanism is never `box`). The first move against a tangle is the
+  two techniques above.
+- **A reused part the method changes in a way it depends on** (a U-Net without downsampling so its features can be
+  sampled at the coordinates) earns an inset even though it is not proposed — the reader needs the change to follow
+  the mechanism.
 
 ## Panel figures (the VERA look; style `friendly`)
 - The panel carries the hue (pale fill, thin stroke, a large title in its colour, a letter disc); the boxes inside

@@ -186,3 +186,18 @@ def test_headings_in_separate_blocks_and_affiliations_ignored(tmp_path):
 def test_small_caps_headings(tmp_path):
     m = _txt(tmp_path, "1\n\nI NTRODUCTION\n\nIntro.\n\n2\n\nGAT A RCHITECTURE\n\nLayer.\n\n3\n\nE VALUATION\n\nScores.\n")
     assert "Layer." in m and "Scores." not in m and "Intro." not in m
+
+
+def test_ieee_roman_small_caps_headings(tmp_path):
+    """IEEE papers number sections in Roman numerals and the PDF splits small caps ("III. M ETHOD"); the method was
+    missed and --method-only started at a results table whose column was called "Methods" (I-FP-INR run)."""
+    text = ("I. I NTRODUCTION\n\nCine MRI needs fast acquisition and good priors for reconstruction.\n\n"
+            "II. P ROBLEM F ORMULATION\n\nWe learn an implicit representation of the image series from k-space.\n\n"
+            "III. M ETHOD\n\nA. Overview\n\nTwo branches map coordinates and image features to intensities.\n\n"
+            "IV. E XPERIMENTAL S ETUP\n\nMethods\n\nPSNR 40.5 41.0\n\nV. R ESULTS\n\nBetter.\n\n"
+            "R EFERENCES\n\nA. Smith, B. Jones, Some paper, 2020.\n")
+    p = tmp_path / "paper.txt"
+    p.write_text(text)
+    m = method_section(extract_draft(p))
+    assert "implicit representation" in m and "Two branches" in m
+    assert "PSNR" not in m and "Smith" not in m

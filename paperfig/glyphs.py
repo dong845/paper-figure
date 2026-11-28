@@ -9,9 +9,10 @@ import math
 
 from . import color
 
+DECKABLE = ("mr-image", "kspace", "natural-image")
 GLYPHS = ("graph", "database", "prototype", "heatmap", "mask", "kspace", "documents", "pointcloud", "waveform",
           "spectrogram", "trajectory", "molecule", "plot", "onehot", "vector", "patches", "mr-image", "sampling-mask",
-          "coil-maps", "natural-image", "ellipsis", "pair-matrix")
+          "coil-maps", "natural-image", "ellipsis", "pair-matrix", "mlp")
 SCHEMATIC = ("heatmap", "mask", "kspace", "pointcloud", "waveform", "spectrogram", "trajectory", "molecule", "plot",
              "mr-image", "sampling-mask", "coil-maps", "natural-image")
 # ^ look like data: always marked illustrative (lint schematic-unmarked); a real sample goes in an image node
@@ -19,13 +20,13 @@ VARIANTS = {"pointcloud": ("chair", "airplane", "blob", "scene"), "plot": ("deca
             "patches": ("regular", "shifted"), "mr-image": ("clean", "aliased"),
             "graph": ("star", "neighbourhood", "khop", "aggregate", "subgraph", "layers"),
             "natural-image": ("clean", "degraded"), "pair-matrix": ("one-to-one", "many-to-one", "many-to-many")}
-GRIDDED = {"onehot": (4, 5), "patches": (8, 8), "pair-matrix": (5, 5)}  # glyphs whose `grid` [rows, cols] means something (defaults)
+GRIDDED = {"onehot": (4, 5), "patches": (8, 8), "pair-matrix": (5, 5), "mlp": (4, 5)}  # glyphs whose `grid` [rows, cols] means something (defaults)
 DEFAULT_SIZE = {"graph": (60, 52), "database": (40, 50), "prototype": (34, 34), "heatmap": (56, 56), "mask": (56, 56),
                 "kspace": (56, 56), "documents": (44, 52), "pointcloud": (64, 56), "waveform": (84, 32),
                 "spectrogram": (76, 44), "trajectory": (64, 52), "molecule": (64, 52), "plot": (64, 46),
                 "onehot": (50, 40), "vector": (16, 50), "patches": (56, 56), "mr-image": (56, 56),
                 "sampling-mask": (56, 56), "coil-maps": (64, 60), "natural-image": (64, 48), "ellipsis": (26, 10),
-                "pair-matrix": (60, 60)}
+                "pair-matrix": (60, 60), "mlp": (64, 48)}
 
 
 def _mix(a: str, b: str, t: float) -> str:
@@ -530,6 +531,23 @@ def _vector(w, h, fill, stroke, sw, n):
     return "".join(out)
 
 
+def _mlp(w, h, fill, stroke, sw, grid):
+    """A network drawn as a network (user, 2026-11-28, after the I-FP-INR authors' figure): `grid` [layers, nodes] —
+    columns of neurons, every neuron joined to the next column; the outer columns a little shorter, as in a sketch of
+    an MLP. Reads as 'a learned network' where a rounded box reads as 'some module'."""
+    layers, n = max(2, int(grid[0])), max(2, int(grid[1]))
+    sizes = [max(2, n - 1) if k in (0, layers - 1) else n for k in range(layers)]
+    r = min(w / (layers * 3.2), h / (n * 2.6))
+    xs = [r + sw + k * (w - 2 * (r + sw)) / (layers - 1) for k in range(layers)]
+    cols = [[h / 2 + (i - (m - 1) / 2) * (h - 2 * (r + sw)) / max(1, n - 1) for i in range(m)] for m in sizes]
+    lines = "".join(f'<line x1="{xs[k]:.1f}" y1="{a:.1f}" x2="{xs[k + 1]:.1f}" y2="{b:.1f}" stroke="{stroke}" '
+                    f'stroke-width="{sw * 0.35:.2f}" stroke-opacity="0.45"/>'
+                    for k in range(layers - 1) for a in cols[k] for b in cols[k + 1])
+    dots = "".join(f'<circle cx="{xs[k]:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{fill}" stroke="{stroke}" '
+                   f'stroke-width="{sw * 0.7:.2f}"/>' for k in range(layers) for y in cols[k])
+    return lines + dots
+
+
 def _patches(w, h, fill, stroke, sw, grid, shifted: bool):
     """An image cut into patches (thin lines) and attention windows (heavy lines); `shifted` moves the window
     partition by half a window, so windows straddle the regular ones."""
@@ -643,8 +661,20 @@ def glyph_svg(name: str, w: float, h: float, fill: str, stroke: str, accent: str
               pattern: str = "cartesian", tones: list[str] | None = None, ink: float = 1.0,
               variant: str | None = None, grid: tuple | None = None, seed: str = "",
               col: tuple[str, str] | None = None, axes=None, font_px: float | None = None,
-              family: str = "Helvetica", positives=None) -> str:
+              family: str = "Helvetica", positives=None, deck: int = 1) -> str:
     sw = 1.2 * ink
+    if deck > 1 and name in DECKABLE:  # a time series / multi-coil data: offset copies behind, front one bottom-left
+        off = min(w, h) * 0.09
+        fw, fh = w - off * (deck - 1), h - off * (deck - 1)
+        front = glyph_svg(name, fw, fh, fill, stroke, accent, pattern=pattern, ink=ink, variant=variant)
+        inner = front[front.index(">") + 1:front.rindex("</svg>")]
+        cards = []
+        for k in reversed(range(deck)):
+            x, y = off * k, off * (deck - 1 - k)
+            body = inner if k == 0 else f'<rect width="{fw:.1f}" height="{fh:.1f}" fill="#1a1d22"/>'
+            cards.append(f'<g transform="translate({x:.1f} {y:.1f})"><svg width="{fw:.1f}" height="{fh:.1f}">{body}</svg>'
+                         f'<rect width="{fw:.1f}" height="{fh:.1f}" fill="none" stroke="#ffffff" stroke-width="0.6"/></g>')
+        return _svg(w, h, "".join(cards))
     if name == "pair-matrix":  # col = the column side's (fill, stroke); positives in the accent
         cf, cs = col or (_mix(fill, "#ffffff", 0.3), stroke)
         return _svg(w, h, _pair_matrix(w, h, fill, stroke, cf, cs, accent, sw, tuple(grid or GRIDDED["pair-matrix"]),
@@ -684,6 +714,8 @@ def glyph_svg(name: str, w: float, h: float, fill: str, stroke: str, accent: str
         body = _onehot(w, h, fill, stroke, sw, tuple(grid or GRIDDED["onehot"]), seed)
     elif name == "vector":
         body = _vector(w, h, fill, stroke, sw, max(3, min(8, nodes)))
+    elif name == "mlp":
+        body = _mlp(w, h, fill, stroke, sw, tuple(grid or GRIDDED["mlp"]))
     elif name == "patches":
         body = _patches(w, h, fill, stroke, sw, tuple(grid or GRIDDED["patches"]), variant == "shifted")
     elif name == "kspace":

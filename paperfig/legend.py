@@ -20,6 +20,7 @@ EDGE_LABELS = {
 BADGE_LABELS = {"frozen": "frozen", "trainable": "trainable"}
 SAMPLE_W, BADGE_W, SWATCH_W, SWATCH_H = 30.0, 14.0, 28.0, 13.0  # swatch reads as a module box, not a token
 INNER_GAP, ITEM_GAP = 6.0, 20.0
+DASH_DOT = ("infer_only", "grad")  # edge kinds whose pattern is a dash-dot in the shipped styles
 
 
 @dataclass
@@ -131,6 +132,8 @@ def build(bp: Blueprint, recipe: Recipe, figure_box: Box, obstacles: list | None
     sizes = []
     for kind, key, label in wanted:
         sw = {"edge": SAMPLE_W, "badge": BADGE_W, "tone": SWATCH_W, "op": BADGE_W, "note": 0.0, "cell": SWATCH_H}[kind] * ink
+        if kind == "edge" and key.split(":")[0] in DASH_DOT:  # a dash-dot shows its dot only over a longer run (the
+            sw *= 1.6  # short sample read as the skip dash, I-FP-INR figure review)
         tw, th = measure(label, ty["small_size"], False, ty["family"])
         sizes.append((sw, tw, th))
     h = max(max(th for _, _, th in sizes), BADGE_W * ink)

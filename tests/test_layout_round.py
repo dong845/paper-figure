@@ -609,7 +609,8 @@ STRUCT = {"core": {"relation": "pairing", "ids": ["l_aux", "img_b", "agg"], "why
           "relations": [{"type": "pairing", "ids": ["l_aux", "img_b", "agg"], "form": "the two sides face each other"},
                         {"type": "streams", "ids": ["fdn", "ref"], "form": "two stacked lanes"}],
           "channels": {"colour": "kind of embedding", "line": "data vs training only", "frame": "one stream"},
-          "budget": "(b) gets the space: its aggregator is new"}
+          "budget": "(b) gets the space: its aggregator is new",
+          "calibration": {"query": "kb forms --relation pairing", "taken": [{"card": "clip-2021-fig1", "takes": "the two sides face each other"}]}}
 
 
 def test_the_plan_states_the_structure_it_derived(tmp_path):

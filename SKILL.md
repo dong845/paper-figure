@@ -176,7 +176,11 @@ composition (read them now, at the step that uses them: whatever a run reads ear
   shape, line, frame — one meaning each), and the `budget` (where the space goes). The five principles there are
   what every user correction reduced to; a figure derived from them holds for a paper no reference draws.
   Validator: required; its ids are drawn; a pairing names its objective and both sides. Lint `form-pairing` /
-  `form-sequence` check the claimed geometry on the figure.
+  `form-sequence` check the claimed geometry on the figure. Then **calibrate**: `$PAPERFIG kb forms --relation
+  <core relation> --min-quality 4 --analysis RUN/analysis.draft.json --domain DOMAIN --exclude-paper <this paper>`
+  lists how published figures drew the same relation — record what you take from them in `structure.calibration`
+  (validator: required). *Why:* a run that skipped it boxed two exchanging branches while the knowledge base held
+  TransFuser's form for exactly that (exchange boxes in the gap between lanes).
 - **Composition:** `concepts` — 2–3 genuinely different candidates (one adapts the paradigm figure when the scout
   selected one — validator); each `adapts` a selected reference (arXiv id),
   a card id (knowledge base or this run) or `"none"`, and says what it `takes` (composition, data depiction,
@@ -239,14 +243,6 @@ a skeleton (`RUN/concepts/<id>.json`: top-level units and main edges only, with 
 `figure.width` so it is judged at the size it will print — the default is CVPR double) and
 `$PAPERFIG sketch RUN/concepts/*.json --out RUN/concepts`; open `sketches.png` and confirm or change `chosen`
 (`references/design.md` § Choosing the composition by looking).
-**Design review (once, before the blueprint).** Dispatch **reviewer** (`agents/reviewer.md`) with `STAGE=design`,
-`RUN`, `METHOD_TEXT=RUN/inputs/method.txt` and `PAPERFIG`. It works in a fresh context with the same materials,
-knowledge base and rules you have — pass paths, never your reasoning — reads its own way into the method first, and
-scores the plan on the four criteria (`references/design.md` § The four criteria: design quality and originality
-weigh most). It writes `RUN/critic/design.json`. For every `high` / `medium` issue, change the plan (and re-run
-`validate figure-plan` and the sketch) or decline it, and write the outcome into that issue's `resolution`
-("applied: …" / "declined: why") — `run check` refuses an empty one. `low` issues go into the report. No second
-design review.
 
 ## ④ Blueprint → **confirmation point `blueprint`**
 1. Read `references/blueprint.md` (fields, worked examples) before writing.
@@ -274,6 +270,19 @@ design review.
    (the plan next to the blueprint is applied). A fact in `omitted` is reported as `fact-omitted` (info); every
    other `fact-*` error means the figure misstates the paper or leaves out something the plan did not decide to
    leave out: fix the blueprint, or add the fact to `omitted` with its reason. Never waive a fact silently.
+   **Then judge r0 yourself before anyone else sees it** — the four criteria (`references/design.md` § The four
+   criteria) and the four designer questions: is the contribution the biggest, most saturated thing; is the
+   mechanism the 2-minute reader needs actually drawn (not a box with words); is data drawn as data; are peers
+   alike; would a published figure do this? Show only an r0 you would put in a submission yourself; when the
+   structure is wrong, redesign from the concept — do not patch a wiring diagram into a figure (a run showed the user
+   an r0 whose largest element was the forward operator and whose contribution was a tangle of op wiring).
+   **Design review (once, on the plan and r0).** Dispatch **reviewer** (`agents/reviewer.md`) with `STAGE=design`,
+   `RUN`, `METHOD_TEXT=RUN/inputs/method.txt` and `PAPERFIG`. It works in a fresh context with the same materials,
+   knowledge base and rules you have — pass paths, never your reasoning — reads its own way into the method first,
+   and scores the plan and r0 on the four criteria (design quality and originality weigh most). It writes
+   `RUN/critic/design.json`. For every `high` / `medium` issue, change the plan or blueprint (re-validate, rebuild
+   r0) or decline it, and write the outcome into that issue's `resolution` ("applied: …" / "declined: why") —
+   `run check` refuses an empty one. `low` issues go into the report. No second design review.
 4. Show the user: the r0 PNG; the selected reference crops and the concepts (which one was chosen and why); the
    Brief (problem, I/O, contributions → what each solves, mechanism and its zoom-in, training-only parts, colour
    semantics); **the omitted list — each fact's quote, reason and where the reader finds it**; the proposed modules

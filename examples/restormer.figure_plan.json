@@ -178,7 +178,20 @@
    "shape": "feature maps as stacks sized by resolution",
    "line": "solid data; skips across levels"
   },
-  "budget": "the U is compact (one stack per level); half the height goes to the two detail panels, because the contribution lives there"
+  "budget": "the U is compact (one stack per level); half the height goes to the two detail panels, because the contribution lives there",
+  "calibration": {
+   "query": "kb forms --relation zoom --min-quality 4 --domain image-restoration --exclude-paper 2111.09881",
+   "taken": [
+    {
+     "card": "n-beats-2020-fig1",
+     "takes": "each detail panel tinted like the box it expands, a dashed cone from the box to the panel"
+    },
+    {
+     "card": "promptir-2023-fig3",
+     "takes": "two module panels below the network, each projected from its own box"
+    }
+   ]
+  }
  },
  "layout": {
   "skeleton_from": "uformer-2022-fig2",

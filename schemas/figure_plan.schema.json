@@ -594,7 +594,17 @@
             "frame": {"type": "string"}
           }
         },
-        "budget": {"type": "string", "minLength": 3}
+        "budget": {"type": "string", "minLength": 3},
+        "calibration": {
+          "type": "object", "additionalProperties": false, "required": ["query", "taken"],
+          "description": "derive.md step 7: what `kb forms --relation <core relation>` returned and what this figure takes from it (the step a run skipped silently, I-FP-INR 2026-11-28)",
+          "properties": {
+            "query": {"type": "string", "minLength": 3, "description": "the kb forms command as run"},
+            "taken": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["card", "takes"],
+              "properties": {"card": {"type": "string", "minLength": 2}, "takes": {"type": "string", "minLength": 5}}}},
+            "none_fit": {"type": "string", "minLength": 5, "description": "when no returned figure fits: why (taken may then be empty)"}
+          }
+        }
       }
     },
     "layout": {

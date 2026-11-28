@@ -774,6 +774,7 @@ def sparse_panels(g, cells) -> list:
 
 HOLE_GRID = 96  # raster cells along the figure's longer side
 HOLE_SHARE = 0.10  # corpus: visible blank regions measure 0.11-0.21, balanced figures 0.05-0.10
+HOLE_MIN_UNITS = 40.0  # ...and at least a box tall: a 14-unit strip under a one-row figure is margin, not a hole
 HOLE_SIDE = 0.15  # ...and are not a thin band along an edge (short side vs the figure's short side)
 
 
@@ -1001,6 +1002,13 @@ def check(drawio_path, bp: Blueprint, recipe: Recipe, png_path, print_width_in: 
                     break
 
     # ---------------- annotations (brackets)
+    labs = [(a, cells.get(f"pfdeco-ann-{a.id}-label")) for a in bp.annotations]
+    labs = [(a, c) for a, c in labs if c is not None and c.box is not None]
+    for i, (a, ca) in enumerate(labs):  # two bracket labels printed over each other (I-FP-INR run: unreported)
+        for b, cb in labs[i + 1:]:
+            if ca.box.intersects(cb.box, eps=0.5):
+                rep.add("overlap", "error", [a.id, b.id], f"bracket labels '{plain_text(a.label)}' and "
+                        f"'{plain_text(b.label)}' print over each other — break them over two lines or move one")
     for a in bp.annotations:
         line = cells.get(f"pfdeco-ann-{a.id}-line")
         lab = cells.get(f"pfdeco-ann-{a.id}-label")
@@ -1049,6 +1057,12 @@ def check(drawio_path, bp: Blueprint, recipe: Recipe, png_path, print_width_in: 
             align_left = getattr(g, "title_align", "center") == "left"
             tx = c.box.x + recipe["spacing"]["group_pad"] if align_left else c.box.cx - tw / 2
             title_band[g.id] = Box(tx - 3, c.box.y + 1, tw + 6, th + 6)
+    for gid, tb in title_band.items():  # an element moved onto a container's title (an align pulled an op into a
+        tight = Box(tb.x + 3, tb.y + 1, tb.w - 6, tb.h - 6)  # band's three-line title, I-FP-INR run: unreported)
+        for n in bp.leaves():
+            if gid in bp.ancestors(n.id) and n.id in foot and foot[n.id].intersects(tight, eps=1.0):
+                rep.add("overlap", "error", [n.id, gid], f"'{n.id}' sits on the title of '{gid}' — give the title "
+                        "room (a row above, a shorter title) or move the element")
     polys = {}
     for cid, e in want_edges.items():
         c = cells.get(cid)
@@ -1253,7 +1267,7 @@ def check(drawio_path, bp: Blueprint, recipe: Recipe, png_path, print_width_in: 
         share = hole.area / bbox.area
         rep.stats["hole"] = round(share, 3)
         rep.stats["hole_box"] = [round(hole.x), round(hole.y), round(hole.w), round(hole.h)]
-        if share > HOLE_SHARE and min(hole.w, hole.h) > HOLE_SIDE * min(bbox.w, bbox.h):
+        if share > HOLE_SHARE and min(hole.w, hole.h) > max(HOLE_SIDE * min(bbox.w, bbox.h), HOLE_MIN_UNITS):
             col = "left" if hole.cx < bbox.x + bbox.w / 3 else "right" if hole.cx > bbox.x + 2 * bbox.w / 3 else "centre"
             row = "top" if hole.cy < bbox.y + bbox.h / 3 else "bottom" if hole.cy > bbox.y + 2 * bbox.h / 3 else "middle"
             near = sorted((n for n in bp.leaves() if n.id in foot),

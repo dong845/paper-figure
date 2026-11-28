@@ -61,8 +61,9 @@ Before raising anything, ask the four designer questions — they are where most
 reader?). **Do not ask for change for its own sake:** a part that already reads well (a module drawn in one colour
 because its parts are of equal rank, an original layout that works) is a strength, not an issue.
 
-## STAGE = design (cheap: no rendered figure)
-Read: `RUN/figure_plan.json`, `RUN/concepts/sketches.png` (open it), `RUN/analysis.draft.json` (components, their
+## STAGE = design (the plan and its first render)
+Read: `RUN/figure_plan.json`, `RUN/build/r0/fig.png` (the first render of the blueprint — open it; the concept
+sketches `RUN/concepts/sketches.png` only when r0 is missing), `RUN/analysis.draft.json` (components, their
 `parent` / `role` / `inner_parts`, `contributions`, `existing_figures`, `losses`), `METHOD_TEXT`, and the cards of
 the picked references (`RUN/refs/refs.json` `picked`, cards in `RUN/refs/cards/`). Open a picked figure's crop only
 when you compare a layout with it.
@@ -73,12 +74,16 @@ when you compare a layout with it.
 2. Then read the plan's `structure`, `concepts`, `chosen`, `depth`, `layout`, `data_visuals`, `omitted`, and the
    sketch. Where they differ from your reading, decide who is right from the method text and the criteria — the
    plan is not right because it exists, and you are not right because you are the reviewer.
-3. Raise issues on what is still cheap to change: the chosen form, the partition, a sibling split, depth, what is
-   left out (backed by a quote) or drawn needlessly, a concept that is the default pipeline when the method has a
-   structure of its own, a key that names boxes. Craft is not judged here.
+3. Raise issues on what is still cheap to change: the chosen form, the partition, a sibling split, depth (a module
+   the plan calls the 2-minute mechanism must be drawn, not boxed), what is left out (backed by a quote) or drawn
+   needlessly — including a data dependency between branches the text states (features sampled at the coordinates,
+   a mask fed across) —, a concept that is the default pipeline when the method has a structure of its own, the
+   salience (is the contribution the biggest or most saturated thing in r0?), lines that are the mechanism but are
+   unreadable or abstracted away (`references/design.md` § When the lines are the mechanism), a key that names
+   boxes. Fine craft is not judged here.
 Output `RUN/critic/design.json`:
 ```json
-{"stage": "design", "viewed": ["RUN/concepts/sketches.png"],
+{"stage": "design", "viewed": ["RUN/build/r0/fig.png"],
  "own_reading": {"core": "...", "modules": [{"id": "...", "siblings": ["..."], "depth": "inset", "why": "..."}],
                  "form": "..."},
  "scores": {"design_quality": 0, "originality": 0, "function": 0, "faithfulness": 0},
@@ -119,7 +124,8 @@ input. With `MODEL`: what the figure took from it, and where it departs for the 
 
 **1. io_audit (faithfulness gate), before any score.** For every stage and module the text describes, list its
 inputs and outputs and check each is visible (a module that takes both learned queries *and* text shows both
-arrows; a stage that consumes an image shows where the image comes from). An omission is a `high` issue quoting the sentence it comes from — **except** what the plan's
+arrows; a stage that consumes an image shows where the image comes from; a dependency between branches the text
+states — features sampled at the other branch's coordinates — is an input like any other). An omission is a `high` issue quoting the sentence it comes from — **except** what the plan's
 `omitted` / `omitted_details` list and what `drawn_as` shows as an edge label or inside another box: those are
 deliberate; raise one only when leaving it out makes what is drawn wrong (an arrow that now skips a step the text
 requires), and say why. An empty `missing_in_figure` everywhere is a claim you must be able to defend line by line.

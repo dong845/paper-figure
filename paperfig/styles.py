@@ -61,7 +61,14 @@ def compose(base_id: str, mix: dict[str, str] | None = None) -> Recipe:
     for section, other in (mix or {}).items():
         if section not in SECTIONS:
             raise StyleError(f"unknown style section '{section}' (sections: {', '.join(SECTIONS)})")
-        data[section] = copy.deepcopy(load_recipe(other).data[section])
+        mixed = copy.deepcopy(load_recipe(other).data[section])
+        if section == "typography" and mixed.pop("sizes_only", False):
+            # a size recipe (compact) changes the sizes only: the base keeps its faces and colour (friendly's Comic
+            # Sans came out as Helvetica under typography=compact, I-FP-INR style samples)
+            data[section] = dict(data[section], **{k: v for k, v in mixed.items() if k.endswith("size")})
+            names.append(f"{section}={other}")
+            continue
+        data[section] = mixed
         base_ty = r.data["typography"]
         if (section == "typography" and "title_family" in base_ty  # a size-only mix keeps the base's title face;
                 and data[section].get("family") == base_ty.get("family")):  # a new body face sets the titles too

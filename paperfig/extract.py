@@ -199,7 +199,15 @@ def _numbered_sections(text: str) -> list[Section]:
         if len(m.group(2).split()) > 8:
             continue  # a sentence after a footnote number ("2 While there are efficient methods to …"), not a title
         sections.append(Section(f"{m.group(1)} {m.group(2).strip()}", m.start(), len(parts)))
-    return sections
+    # IEEE style: Roman top-level numbers, the title in small caps that the PDF splits ("III. M ETHOD",
+    # "II. P ROBLEM F ORMULATION"); without this the method of every IEEE paper fell back to unnumbered names and
+    # could start at a results-table column called "Methods" (I-FP-INR run, 2026-11-28)
+    for m in re.finditer(r"(?m)^[ \t]*(X{0,1}(?:IX|IV|V?I{1,3}|V|X))\.[ \t]+([A-Z][A-Za-z\-,: ]{2,70})$", text):
+        title = re.sub(r"\b([A-Z]) (?=[A-Z]{2,}\b)", r"\1", m.group(2).strip())
+        if title.upper() != title or len(title.split()) > 8:
+            continue  # small-caps headings print in capitals; a line like "I. Smith" is a reference, not a section
+        sections.append(Section(f"{m.group(1)} {title.title()}", m.start(), 1))
+    return sorted(sections, key=lambda x: x.start)
 
 
 NAMED_HEADING = re.compile(r"^(introduction|background|related\s+work|preliminaries|results|experiments|discussion|"
