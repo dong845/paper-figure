@@ -440,6 +440,8 @@ def main(argv=None) -> int:
     rdl = rsb.add_parser("deliver", help="copy the last round's files + report to OUT and record their hashes")
     rdl.add_argument("dir")
     rdl.add_argument("--out", required=True)
+    rcd = rsb.add_parser("concept", help="print the plan's concept digest (the design review records the one it judged)")
+    rcd.add_argument("dir")
     rc2 = rsb.add_parser("check")
     rc2.add_argument("dir")
     rc2.add_argument("--final", action="store_true", help="also require the delivery decision and verified delivered files")
@@ -561,6 +563,9 @@ def main(argv=None) -> int:
             elif a.run_cmd == "deliver":
                 for f in R.deliver(a.dir, a.out):
                     print(f"delivered {f}")
+            elif a.run_cmd == "concept":
+                import json as _json
+                print(R.concept_digest(_json.loads((Path(a.dir) / "figure_plan.json").read_text(encoding="utf-8"))))
             else:
                 probs = R.check(a.dir, final=a.final)
                 for p in probs:

@@ -116,6 +116,21 @@ def record_round(run_dir, n: int, lint_json, critic_json, note: str = "", critic
             raise PaperFigError(f"critic report {critic_json} lacks the three reading levels (reader.levels.glance / "
                                 ".contribution / .mechanism) or reader.caption_free — a v2 brief is judged at 5 s, "
                                 "30 s and 2 min")
+        if v2:
+            stale = _design_review_problems(Path(run_dir))
+            if stale:
+                raise PaperFigError("the design review does not cover this concept: " + "; ".join(stale))
+            arch = crit.get("architecture")
+            if not isinstance(arch, dict) or len(str(arch.get("own_design", "")).split()) < 12 \
+                    or arch.get("verdict") not in ("keep", "rethink") or not str(arch.get("why", "")).strip():
+                raise PaperFigError(f"critic report {critic_json} has no architecture verdict (architecture.own_design: "
+                                    "how the reviewer would compose this figure, architecture.verdict keep|rethink, "
+                                    "architecture.why) — the final review judges the design, not only its details")
+            if arch["verdict"] == "rethink" and not any(
+                    i.get("severity") == "high" and i.get("criterion") == "design_quality"
+                    for i in crit.get("issues", []) if isinstance(i, dict)):
+                raise PaperFigError(f"critic report {critic_json}: architecture verdict 'rethink' needs a high "
+                                    "design_quality issue whose concrete_fix describes the alternative")
     ids = [str(i.get("id") or "").strip() for i in crit.get("issues", []) if isinstance(i, dict)]
     if any(not x for x in ids) or len(set(ids)) != len(ids):
         raise PaperFigError(f"critic report {critic_json}: every issue needs a unique `id` (i1, i2, …) — the fix "
@@ -244,14 +259,26 @@ def deliver(run_dir, out) -> list[Path]:
 REVIEW_SCORES = ("design_quality", "originality", "function", "faithfulness")
 
 
+def concept_digest(plan: dict) -> str:
+    """What the design review judged: the chosen form, every module's depth and the structure's forms. A redraw that
+    changes any of them is a new concept and needs its own review (user, 2026-11-29: two I-FP-INR redraws were
+    built on v1's design review, and the architecture problem of the first went unnamed)."""
+    import hashlib
+    key = {"chosen": plan.get("chosen"),
+           "depth": sorted([str(x.get("id")), str(x.get("as"))] for x in plan.get("depth") or []),
+           "forms": sorted([str(r.get("type")), str(r.get("form", ""))]
+                           for r in (plan.get("structure") or {}).get("relations") or [])}
+    return hashlib.sha1(json.dumps(key, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+
+
 def _design_review_problems(d: Path) -> list[str]:
     """A v2 run is reviewed once at the design stage (agents/reviewer.md, STAGE=design) and answers every high /
     medium issue in it (user, 2026-11-28: an independent reviewer that shares everything and gives feedback)."""
     try:
-        v2 = json.loads((d / "figure_plan.json").read_text(encoding="utf-8")).get("brief_version") == 2
+        plan = json.loads((d / "figure_plan.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return []
-    if not v2:
+    if plan.get("brief_version") != 2:
         return []
     f = d / "critic" / "design.json"
     if not f.is_file():
@@ -263,6 +290,11 @@ def _design_review_problems(d: Path) -> list[str]:
     out = []
     if r.get("stage") != "design":
         out.append("critic/design.json: stage is not 'design'")
+    now = concept_digest(plan)
+    if r.get("concept") != now and now not in (r.get("acked") or []):
+        out.append(f"critic/design.json reviewed concept {r.get('concept') or '(none recorded)'}, the plan is now "
+                   f"{now}: dispatch the reviewer with STAGE=design on this concept (CONCEPT={now}); if the change only "
+                   "applies that review's resolutions, add the digest to its `acked` list")
     miss = [k for k in REVIEW_SCORES if not isinstance((r.get("scores") or {}).get(k), (int, float))]
     if miss:
         out.append(f"critic/design.json: scores lack {', '.join(miss)}")

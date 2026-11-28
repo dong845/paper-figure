@@ -280,3 +280,32 @@ def test_a_proposed_region_may_be_named_by_a_text_inside_it(tmp_path):
     r = P.build(write(tmp_path, "bp.json", bp("first interaction<br>module")), "soft-pastel", out_dir=tmp_path / "o",
                 formats=())
     assert not [f for f in r.report.findings if f.code == "proposed-name-missing"]
+
+
+def _inset_bp(callout=None):
+    pv = [{"source": "draft", "ref": "x"}]
+    n = lambda i, c: {"id": i, "label": i.upper(), "cell": c, "provenance": pv}  # noqa: E731
+    panel = {"id": "det", "title": "A in detail", "detail_of": "a", "cell": [1, 3], "provenance": pv,
+             "layout": {"type": "row"}, "children": [{"id": "a1", "label": "inner", "provenance": pv}]}
+    if callout:
+        panel["callout"] = callout
+    return {"schema_version": 1, "figure": {"type": "overview", "venue": "ieee-journal", "width": "double"},
+            "root": {"id": "root", "layout": {"type": "grid", "gap": "normal"},
+                     "children": [n("a", [0, 0]), n("b", [0, 1]), n("c", [0, 2]), n("d", [0, 3]), panel]},
+            "edges": [{"src": "a", "dst": "b", "provenance": pv}, {"src": "b", "dst": "c", "provenance": pv},
+                      {"src": "c", "dst": "d", "provenance": pv}]}
+
+
+def test_an_inset_below_and_beside_its_node_zooms_without_crossing_the_row(tmp_path):
+    """The panel sits a row below and three columns right of its node: the centres alone chose a horizontal cone
+    whose legs ran through b, c, d (I-FP-INR insets); both orientations now compete on crossings."""
+    r = P.build(write(tmp_path, "bp.json", _inset_bp()), "soft-pastel", out_dir=tmp_path / "o", formats=())
+    assert not [f for f in r.report.findings if f.code == "callout-crosses-node"]
+
+
+def test_callout_none_draws_no_halo_or_legs(tmp_path):
+    r = P.build(write(tmp_path, "bp.json", _inset_bp("none")), "soft-pastel", out_dir=tmp_path / "o", formats=())
+    xml = (tmp_path / "o" / "fig.drawio").read_text() if (tmp_path / "o" / "fig.drawio").exists() else \
+        next((tmp_path / "o").glob("*.drawio")).read_text()
+    assert "pfdeco-callout" not in xml
+    assert not [f for f in r.report.findings if f.code.startswith("callout-")]

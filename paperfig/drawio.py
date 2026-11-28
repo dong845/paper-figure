@@ -282,7 +282,7 @@ class _Writer:
         self.leaf(el, parent_el, parent_id, origin)
 
     def _details(self):
-        return {g.detail_of: g for g in self.bp.groups() if g.detail_of}
+        return {g.detail_of: g for g in self.bp.groups() if g.detail_of and g.callout != "none"}
 
     def _halo_box(self, nid):
         """The dashed ring round a zoom-in's source; it stops short of the title of the group the source sits in
@@ -329,25 +329,30 @@ class _Writer:
             h, pb = self._halo_box(src), self.p[g.id].box
             fill, stroke, _ = colors_for(self.r, g)
             dx, dy = pb.cx - h.cx, pb.cy - h.cy
-            vertical = abs(dy) >= abs(dx)
-            if vertical:
-                (ya, yb) = (h.bottom, pb.y) if dy > 0 else (h.y, pb.bottom)
-                wide = [((h.x, ya), (pb.x, yb)), ((h.right, ya), (pb.right, yb))]
-                d = abs(yb - ya)
-                steep = [((h.x, ya), (max(pb.x, h.x - d), yb)), ((h.right, ya), (min(pb.right, h.right + d), yb))]
-                straight = [((h.x, ya), (max(pb.x, min(pb.right, h.x)), yb)), ((h.right, ya), (min(pb.right, max(pb.x, h.right)), yb))]
-            else:
+            def cones(vertical):
+                if vertical:
+                    (ya, yb) = (h.bottom, pb.y) if dy > 0 else (h.y, pb.bottom)
+                    d = abs(yb - ya)
+                    return [[((h.x, ya), (pb.x, yb)), ((h.right, ya), (pb.right, yb))],
+                            [((h.x, ya), (max(pb.x, h.x - d), yb)), ((h.right, ya), (min(pb.right, h.right + d), yb))],
+                            [((h.x, ya), (max(pb.x, min(pb.right, h.x)), yb)),
+                             ((h.right, ya), (min(pb.right, max(pb.x, h.right)), yb))]]
                 (xa, xb) = (h.right, pb.x) if dx > 0 else (h.x, pb.right)
-                wide = [((xa, h.y), (xb, pb.y)), ((xa, h.bottom), (xb, pb.bottom))]
                 d = abs(xb - xa)
-                steep = [((xa, h.y), (xb, max(pb.y, h.y - d))), ((xa, h.bottom), (xb, min(pb.bottom, h.bottom + d)))]
-                straight = [((xa, h.y), (xb, max(pb.y, min(pb.bottom, h.y)))), ((xa, h.bottom), (xb, min(pb.bottom, max(pb.y, h.bottom))))]
+                return [[((xa, h.y), (xb, pb.y)), ((xa, h.bottom), (xb, pb.bottom))],
+                        [((xa, h.y), (xb, max(pb.y, h.y - d))), ((xa, h.bottom), (xb, min(pb.bottom, h.bottom + d)))],
+                        [((xa, h.y), (xb, max(pb.y, min(pb.bottom, h.y)))),
+                         ((xa, h.bottom), (xb, min(pb.bottom, max(pb.y, h.bottom))))]]
             obs = self._callout_obstacles(g)
 
             def hits(pairs):  # with a margin: a leg grazing a title's last letter reads as touching it
                 return sum(1 for a, b in pairs for o in obs if segment_crosses_interior(a, b, o.inflate(4), eps=0.5))
 
-            pairs = min((wide, steep, straight), key=hits)  # first (widest) cone among the least-crossing ones
+            # both orientations compete: an inset below and beside its source got the centres' horizontal cone, whose
+            # legs crossed the whole overview row (I-FP-INR insets); the centres' orientation wins ties
+            first = abs(dy) >= abs(dx)
+            cands = cones(first) + cones(not first)
+            pairs = min(cands, key=hits)  # first (widest, centres' orientation) cone among the least-crossing ones
             st = {"html": "1", "edgeStyle": "none", "endArrow": "none", "startArrow": "none", "dashed": "1", "dashPattern": "3 3",
                   "strokeColor": stroke, "strokeWidth": _n(1.0 * self.r.data.get("ink_scale", 1.0)), "opacity": "70"}
             for k, (a, b) in enumerate(pairs):

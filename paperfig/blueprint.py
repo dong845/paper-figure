@@ -105,6 +105,7 @@ class Group:
     frame: str = "box"
     axis_of: str | None = None  # descendant whose centre line is this group's alignment axis
     detail_of: str | None = None  # node this panel zooms into (callout)
+    callout: str = "zoom"  # "none": no halo or zoom legs; the shared name and colour tie panel and node
     align_x: str | None = None  # line up (horizontally) with this node after layout
     pin: tuple | None = None  # (dx, dy): a hand move absorbed from draw.io, applied after layout
     align_y: str | None = None
@@ -315,6 +316,7 @@ def load(src: str | Path | dict, base_dir: str | Path | None = None) -> Blueprin
                 frame=d.get("frame", "none" if par is None else "box"),
                 axis_of=d.get("axis_of"),
                 detail_of=d.get("detail_of"),
+                callout=d.get("callout", "zoom"),
                 align_x=d.get("align_x"),
                 pin=tuple(d["pin"]) if d.get("pin") else None,
                 align_y=d.get("align_y"),

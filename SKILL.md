@@ -276,13 +276,17 @@ a skeleton (`RUN/concepts/<id>.json`: top-level units and main edges only, with 
    alike; would a published figure do this? Show only an r0 you would put in a submission yourself; when the
    structure is wrong, redesign from the concept — do not patch a wiring diagram into a figure (a run showed the user
    an r0 whose largest element was the forward operator and whose contribution was a tangle of op wiring).
-   **Design review (once, on the plan and r0).** Dispatch **reviewer** (`agents/reviewer.md`) with `STAGE=design`,
-   `RUN`, `METHOD_TEXT=RUN/inputs/method.txt` and `PAPERFIG`. It works in a fresh context with the same materials,
+   **Design review (once per concept, on the plan and r0).** Dispatch **reviewer** (`agents/reviewer.md`) with
+   `STAGE=design`, `RUN`, `METHOD_TEXT=RUN/inputs/method.txt`, `PAPERFIG` and `CONCEPT` = the output of
+   `$PAPERFIG run concept RUN`. It works in a fresh context with the same materials,
    knowledge base and rules you have — pass paths, never your reasoning — reads its own way into the method first,
    and scores the plan and r0 on the four criteria (design quality and originality weigh most). It writes
    `RUN/critic/design.json`. For every `high` / `medium` issue, change the plan or blueprint (re-validate, rebuild
    r0) or decline it, and write the outcome into that issue's `resolution` ("applied: …" / "declined: why") —
-   `run check` refuses an empty one. `low` issues go into the report. No second design review.
+   `run check` refuses an empty one. `low` issues go into the report. No second design review for the same concept —
+   but a redraw that changes the chosen form, a module's depth or a structure form is a new concept and gets its own
+   (`run round` and `run check` refuse a review of another concept; when the change only applies that review's
+   resolutions, add the new digest to its `acked` list).
 4. Show the user: the r0 PNG; the selected reference crops and the concepts (which one was chosen and why); the
    Brief (problem, I/O, contributions → what each solves, mechanism and its zoom-in, training-only parts, colour
    semantics); **the omitted list — each fact's quote, reason and where the reader finds it**; the proposed modules
@@ -389,7 +393,8 @@ For round 1 (and the fix build, round 2):
    the author's own figure),
    `LINT=RUN/build/rN/fig.lint.md` and `PRINT_WIDTH_IN` = `print_width_in` from that lint report (no other crops —
    its criteria do not use them). It works in a fresh context: pass paths, never your reasoning. Its JSON must carry the reader test (`reader`, with the three
-   `levels` and `caption_free` for a v2 Brief), or `run round` refuses it. Save its JSON to `RUN/critic/rN.json`, then
+   `levels` and `caption_free` for a v2 Brief) and, for a v2 Brief, its own `architecture` verdict (how it would
+   compose the figure; `keep` / `rethink`, a rethink backed by a `high` issue) — `run round` refuses it otherwise. Save its JSON to `RUN/critic/rN.json`, then
    `$PAPERFIG run round RUN --n N --lint RUN/build/rN/fig.lint.json --critic RUN/critic/rN.json --note "what changed"`.
 4. Stop when lint is clean and the reviewer reports no `high`/`medium` issue. Otherwise apply every `high` and
    `medium` issue as a blueprint or style change, build `RUN/build/r2`, fix its lint (rebuilding r2 is part of

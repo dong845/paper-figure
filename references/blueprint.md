@@ -84,7 +84,9 @@ of the U in place and zoom its parts from there (lint `zoom-nested`).
   default axis is the middle of its content *including labels hanging below*, so a row of images with captions sits
   a few px off a sibling box: set `axis_of` to one of its members.
 - Detail panel: a group with `"detail_of": "<node id>"` draws a callout from that node to the panel; put the
-  panel in a grid cell with `"place": "free"` to use empty space without resizing the grid.
+  panel in a grid cell with `"place": "free"` to use empty space without resizing the grid. When the panel cannot
+  sit next to its node (another panel holds that place) the legs run across the figure: set `"callout": "none"` and
+  let the panel carry the node's exact name and colour instead (I-FP-INR: insets beside the inference stage).
 - `title_align`: `center` (default) or `left`.
 
 ## Nodes

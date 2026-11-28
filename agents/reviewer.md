@@ -83,7 +83,7 @@ when you compare a layout with it.
    boxes. Fine craft is not judged here.
 Output `RUN/critic/design.json`:
 ```json
-{"stage": "design", "viewed": ["RUN/build/r0/fig.png"],
+{"stage": "design", "concept": "CONCEPT from the task message", "viewed": ["RUN/build/r0/fig.png"],
  "own_reading": {"core": "...", "modules": [{"id": "...", "siblings": ["..."], "depth": "inset", "why": "..."}],
                  "form": "..."},
  "scores": {"design_quality": 0, "originality": 0, "function": 0, "faithfulness": 0},
@@ -121,6 +121,16 @@ Then read `RUN/figure_plan.json` (takeaway, contributions, mechanism, depth, tra
 deviations): each mismatch between your levels and the plan is a `high` issue saying what the picture made you
 think instead. Anything in `train_only` must read as training-only; nothing training-only may look like an inference
 input. With `MODEL`: what the figure took from it, and where it departs for the worse (`vs_model`).
+
+**0b. Architecture — your own design before the details** (`architecture`). You are the independent expert the
+user relies on before delivery: judge the composition, not only its execution. From the method text and your own
+knowledge of published figures (check a claim about them in the knowledge base), write in a few lines how *you*
+would compose this figure from scratch: what the overview carries and what goes to insets or a module figure, the
+reading order, where the contribution sits and how big, how the panels are arranged (`own_design`). Then compare
+with the PNG against the four criteria: `keep` when the figure's architecture is as good as yours or a different
+good answer (say what makes it work); `rethink` when yours would serve the reader clearly better — then raise a
+`high` design_quality issue whose `concrete_fix` describes your alternative concretely enough to build (which units
+move where, what is boxed, what is opened). Do not rethink for taste alone: name what the reader gains.
 
 **1. io_audit (faithfulness gate), before any score.** For every stage and module the text describes, list its
 inputs and outputs and check each is visible (a module that takes both learned queries *and* text shows both
@@ -173,6 +183,7 @@ requires), and say why. An empty `missing_in_figure` everywhere is a claim you m
   "reader": {"takeaway_from_png": "...", "levels": {"glance": "...", "contribution": "...", "mechanism": "..."},
              "caption_free": true, "matches_plan": true, "top_level_units": 0, "crossings": 0, "bends": 0,
              "clutter": ["..."], "vs_model": "..."},
+  "architecture": {"own_design": "how you would compose it, 3–6 lines", "verdict": "keep|rethink", "why": "..."},
   "io_audit": [{"module": "name", "inputs_in_text": ["..."], "outputs_in_text": ["..."], "missing_in_figure": ["..."], "quote": "..."}],
   "scores": {"design_quality": 0, "originality": 0, "craft": 0, "function": 0, "faithfulness": 0},
   "issues": [{"id": "i1", "severity": "high|medium|low", "criterion": "design_quality|originality|craft|function|faithfulness",

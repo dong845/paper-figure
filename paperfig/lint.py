@@ -975,7 +975,7 @@ def check(drawio_path, bp: Blueprint, recipe: Recipe, png_path, print_width_in: 
 
     # ---------------- detail callouts
     for g in bp.groups():
-        if not g.detail_of:
+        if not g.detail_of or g.callout == "none":
             continue
         inside = {g.id} | {x for x in bp.index if g.id in bp.ancestors(x)}
         for k in (0, 1):

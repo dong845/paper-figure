@@ -167,8 +167,13 @@ def test_caption_free_is_read_where_the_critic_puts_it(tmp_path):
     (d / "build" / "r1" / "fig.lint.json").write_text(json.dumps(lint))
     reader = {"takeaway_from_png": "t", "top_level_units": 3, "levels": {"glance": "g", "contribution": "c", "mechanism": "m",
                                                    "caption_free": True}}
+    (d / "critic" / "design.json").write_text(json.dumps({  # a v2 round needs a design review of its concept
+        "stage": "design", "concept": run.concept_digest({"brief_version": 2}),
+        "scores": {"design_quality": 4, "originality": 4, "function": 4, "faithfulness": 4}, "issues": []}))
+    arch = {"own_design": "the same two-stage layout with the world model as the largest block and the actor critic "
+                          "beside it", "verdict": "keep", "why": "w"}
     (d / "critic" / "r1.json").write_text(json.dumps({"viewed_png": True, "scores": {}, "issues": [], "io_audit": [],
-                                                      "reader": reader}))
+                                                      "reader": reader, "architecture": arch}))
     run.record_round(d, 1, d / "build/r1/fig.lint.json", d / "critic" / "r1.json", "first")
 
 

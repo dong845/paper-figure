@@ -179,6 +179,20 @@ def test_round_needs_three_levels_for_a_v2_brief(tmp_path):
                         "mechanism": "attention across scales in panel (b)"}
     reader["caption_free"] = True
     (d / "critic" / "r1.json").write_text(json.dumps(crit))
+    with pytest.raises(PaperFigError, match="design review"):  # a v2 round is recorded over a current design review
+        run.record_round(d, 1, b / "fig.lint.json", d / "critic" / "r1.json", "")
+    (d / "critic" / "design.json").write_text(json.dumps({
+        "stage": "design", "concept": run.concept_digest({"takeaway": "x" * 12, "brief_version": 2}),
+        "scores": {"design_quality": 4, "originality": 4, "function": 4, "faithfulness": 4}, "issues": []}))
+    with pytest.raises(PaperFigError, match="architecture"):  # and the final review states its own architecture
+        run.record_round(d, 1, b / "fig.lint.json", d / "critic" / "r1.json", "")
+    crit["architecture"] = {"own_design": "encoder left, fusion module centre as the largest block, decoder right, the "
+                                          "fusion internals in an inset below", "verdict": "rethink", "why": "x"}
+    (d / "critic" / "r1.json").write_text(json.dumps(crit))
+    with pytest.raises(PaperFigError, match="rethink"):  # a rethink names the alternative as a high issue
+        run.record_round(d, 1, b / "fig.lint.json", d / "critic" / "r1.json", "")
+    crit["architecture"]["verdict"] = "keep"
+    (d / "critic" / "r1.json").write_text(json.dumps(crit))
     run.record_round(d, 1, b / "fig.lint.json", d / "critic" / "r1.json", "")
 
 
@@ -239,14 +253,34 @@ def test_a_v2_run_needs_its_design_review_answered(tmp_path):
     d = _complete_run(tmp_path)
     (d / "figure_plan.json").write_text(json.dumps({"brief_version": 2, "takeaway": "x" * 12}))
     assert any("critic/design.json" in p and "STAGE=design" in p for p in run.check(d))
-    rev = {"stage": "design", "scores": {"design_quality": 3, "originality": 2, "function": 4, "faithfulness": 5},
+    rev = {"stage": "design", "concept": run.concept_digest({"brief_version": 2, "takeaway": "x" * 12}),
+           "scores": {"design_quality": 3, "originality": 2, "function": 4, "faithfulness": 5},
            "issues": [{"id": "d1", "severity": "high", "criterion": "design_quality", "where": "depth",
                        "problem": "MDTA inset, GDFN own figure", "concrete_fix": "both inset", "resolution": ""},
                       {"id": "d2", "severity": "low", "criterion": "craft", "where": "x", "problem": "y",
                        "concrete_fix": "z", "resolution": ""}]}
     (d / "critic" / "design.json").write_text(json.dumps(rev))
     probs = [p for p in run.check(d) if "design.json" in p]
-    assert probs and "d1" in probs[0] and not any("d2" in p for p in probs)
+    assert len(probs) == 1 and "d1" in probs[0] and not any("d2" in p for p in probs)
     rev["issues"][0]["resolution"] = "applied: both siblings inset"
+    (d / "critic" / "design.json").write_text(json.dumps(rev))
+    assert not [p for p in run.check(d) if "design.json" in p]
+
+
+def test_a_new_concept_needs_its_own_design_review(tmp_path):
+    """user, 2026-11-29: two I-FP-INR redraws were built on v1's design review. The review names the concept it
+    judged; a plan whose form or depths changed is a new concept — reviewed again, or acked when the change only
+    applies that review's resolutions."""
+    d = _complete_run(tmp_path)
+    plan = {"brief_version": 2, "takeaway": "x" * 12, "chosen": "c1", "depth": [{"id": "m", "as": "box", "why": "small"}]}
+    (d / "figure_plan.json").write_text(json.dumps(plan))
+    rev = {"stage": "design", "concept": run.concept_digest(plan),
+           "scores": {"design_quality": 4, "originality": 4, "function": 4, "faithfulness": 4}, "issues": []}
+    (d / "critic" / "design.json").write_text(json.dumps(rev))
+    assert not [p for p in run.check(d) if "design.json" in p]
+    plan["depth"][0]["as"] = "inset"
+    (d / "figure_plan.json").write_text(json.dumps(plan))
+    assert any("STAGE=design" in p and run.concept_digest(plan) in p for p in run.check(d))
+    rev["acked"] = [run.concept_digest(plan)]
     (d / "critic" / "design.json").write_text(json.dumps(rev))
     assert not [p for p in run.check(d) if "design.json" in p]

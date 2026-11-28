@@ -74,6 +74,7 @@
         "align_y": {"type": "string", "description": "the same, vertically"},
         "pin": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "[dx, dy] in drawing units: a hand move absorbed from draw.io (paperfig absorb), applied after layout"},
         "detail_of": {"type": "string"},
+        "callout": {"enum": ["zoom", "none"], "description": "detail panel: zoom = halo on the node and zoom legs to the panel (default); none = neither, when the legs would cross the overview (the panel then carries the node's name and colour)"},
         "title_align": {"enum": ["left", "center"]},
         "marker": {"type": "string", "maxLength": 2, "description": "a letter disc before the title (module letters A, B, ...); the title is left-aligned"},
         "place": {"enum": ["grid", "free"]},
