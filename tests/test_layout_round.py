@@ -80,6 +80,11 @@ def test_legend_at_is_honoured(tmp_path):
 
 
 # ---- the figure's top level mirrors the method's streams; each stream draws its own losses
+VOCAB = {"domain": "vision-language", "priors": "vision-language (58 cards): icons 48% …",
+         "choices": [{"ids": ["agg"], "as": "box", "why": "the proposed aggregator is one named block"}],
+         "plain_because": "every part is a learned network block; the paper names no actor, tool or environment"}
+
+
 def _two_streams(frame="box"):
     def unit(uid, title, kids):
         return {"id": uid, "title": title, "frame": frame, "layout": {"type": "row", "gap": "normal"},
@@ -129,7 +134,7 @@ def _layout(**kw):
 def _check(tmp_path, name, layout, bp=None, drawn=DRAWN, conventional=False):
     bpp = write(tmp_path, f"bp-{name}.json", bp or _two_streams())
     an = _streams_analysis(tmp_path, conventional)
-    p = brief_v2(layout=layout, drawn_as=drawn, structure=STRUCT,
+    p = brief_v2(layout=layout, drawn_as=drawn, structure=STRUCT, vocabulary=VOCAB,
                  contributions=[{"name": "Aggregator", "solves": "x y", "shown_by": "a b",
                                                                "ids": ["agg"]}],
                  mechanism=[{"explains": "how it aggregates", "ids": ["agg"]}], infer_kept=["img_a"],

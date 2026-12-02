@@ -37,8 +37,9 @@ Faithfulness is not traded against them — it is a gate (below).
 2. **Originality — drawn for this paper.** The form follows this method's structure (an operation on the data
    itself, a before/after, facing towers, a cascade …) rather than a default pipeline of boxes; data is drawn as
    data (real samples, quoted sentences, feature maps, token rows); the contribution is shown in its own way.
-   Penalise the template look: every node the same pastel rounded box, a frame round every group, a legend
-   explaining every code, generic icons, decoration — a figure that looks like a generic template rather than
+   Penalise the template look: every node the same pastel rounded box (check the plan's `vocabulary` against the
+   field's priors: actors, tools and roles a reader would recognise as pictures left as boxes), a frame round every
+   group, a legend explaining every code, generic icons, decoration — a figure that looks like a generic template rather than
    hand-designed like `MODEL` scores at most 3 here. In a research figure, borrowing the field's vocabulary is not a
    failure of originality — CLIP's matrix, U-Net's U and a Transformer's stacked blocks are decoded instantly; the
    originality is in fitting them to this method.

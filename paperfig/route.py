@@ -32,6 +32,7 @@ _NEAR: dict = {}  # edge id -> boxes it does not connect (route_all sets it per 
 _HEADS: dict = {}  # edge id -> (arrowhead at the source, arrowhead at the target)
 _LABELS: dict = {}  # edge id -> box of its label as placed so far (other lines keep out of it)
 _LABEL_SIZE: dict = {}  # edge id -> measured label (w, h)
+_STEP_D: tuple = (0.0, 0.0)  # a step disc's (diameter, gap to its text) for this recipe
 # HEAD_DRAWN, END_RUN and PARALLEL (lines closer than this many arrowheads read as one) live in geometry
 
 
@@ -874,6 +875,25 @@ def _wide_route(bp: Blueprint, placed: dict[str, Placed], e, recipe: Recipe) -> 
     return r, band
 
 
+def step_disc(recipe: Recipe) -> tuple[float, float]:
+    """(diameter, gap to the label text) of an arrow's step disc: a lead mark at the label's small size."""
+    from .styles import lead_size
+    d, w = lead_size(recipe, recipe["typography"]["small_size"])
+    return d, w - d
+
+
+def label_extent(e, recipe: Recipe, kn: float) -> tuple[float, float]:
+    """What an edge's label occupies: its text (plus the knock-out) and, for a step, the disc before it — placed as
+    one so the label placer keeps both clear of lines, borders and other labels."""
+    w, h = (measure(e.label, recipe["typography"]["small_size"], False, recipe["typography"]["family"])
+            if e.label else (0.0, 0.0))
+    w = w + 2 * kn if e.label else 0.0
+    if getattr(e, "step", None):
+        d, gap = step_disc(recipe)
+        w, h = w + d + (gap if e.label else 0.0), max(h, d)  # on the line: disc + text share the knock-out
+    return w, h
+
+
 def route_all(bp: Blueprint, placed: dict[str, Placed], recipe: Recipe, full: bool = True) -> dict[str, Route]:
     """Route every edge. full=False skips the repair, untangle and straighten passes (85% of a build's time, STORM):
     the fit and the layout feedback only need where lines go and which sides they use; the drawn figure is routed
@@ -911,9 +931,9 @@ def _route_all(bp: Blueprint, placed: dict[str, Placed], recipe: Recipe, full: b
     _LABELS = {}
     from .styles import label_knock
     kn = label_knock(recipe)  # the knock-out is wider than the text by this on each side
-    _LABEL_SIZE = {e.id: (lambda w, h: (w + 2 * kn, h))(*measure(e.label, recipe["typography"]["small_size"], False,
-                                                                    recipe["typography"]["family"]))
-                   for e in bp.edges if e.label}
+    _LABEL_SIZE = {e.id: label_extent(e, recipe, kn) for e in bp.edges if e.label or getattr(e, "step", None)}
+    global _STEP_D
+    _STEP_D = step_disc(recipe)
     sides = _all_sides(bp, placed)
     ports = _assign_ports(bp, placed, sides, recipe)
 
@@ -972,7 +992,7 @@ def _place_labels(bp, placed, out: dict) -> None:
     eby = {e.id: e for e in bp.edges}
     for k in sorted(out, key=lambda k: k):
         e = eby.get(k)
-        if e is None or not e.label or k not in _LABEL_SIZE:
+        if e is None or not (e.label or getattr(e, "step", None)) or k not in _LABEL_SIZE:
             continue
         pts = out[k].points
         w, h = _LABEL_SIZE[k]
@@ -1000,11 +1020,22 @@ def _place_labels(bp, placed, out: dict) -> None:
                 for dx, dy in offsets:
                     cx, cy = x1 + (x2 - x1) * f + dx, y1 + (y2 - y1) * f + dy
                     box = Box(cx - w / 2 - 2, cy - h / 2 - 2, w + 4, h + 4)
+                    if getattr(e, "step", None) and e.label and (dx or dy):  # beside the line the text stands alone
+                        sw = _STEP_D[0] + _STEP_D[1]  # and its disc sits on the line at the anchor (drawio _step_disc)
+                        box = Box(cx - (w - sw) / 2 - 2, cy - h / 2 - 2, w - sw + 4, h + 4)
+                        disc = Box(cx - dx - _STEP_D[0] / 2 - 2, cy - dy - _STEP_D[0] / 2 - 2, _STEP_D[0] + 4, _STEP_D[0] + 4)
+                    else:
+                        disc = None
                     bad = 0.0
                     bad += 1000.0 * sum(1 for a, b in borders if segment_crosses_interior(a, b, box, eps=0.5))
                     bad += 1000.0 * sum(1 for k2, r in out.items() if (k2 != k or dx or dy)
                                         and any(segment_crosses_interior(a, b, box, eps=0.5) for a, b in zip(r.points, r.points[1:])))
                     bad += 500.0 * sum(1 for fb in others_boxes + titles + taken if box.intersects(fb, eps=0.5))
+                    if disc is not None:
+                        bad += 500.0 * sum(1 for fb in others_boxes + titles + taken if disc.intersects(fb, eps=0.5))
+                        at = sum(lens[:i]) + L * f  # a bead keeps a shaft before each head (drawio _step_disc)
+                        if min(at, total - at) < _STEP_D[0] / 2 + 2.5 * _TIP:
+                            bad += 300.0
                     if dx or dy:  # beside the line: the whole line shows, heads and shafts; on it is the default
                         bad += 60.0 + 4 * max(0.0, along - L)
                     else:  # on the line (it knocks the line out): each end keeps its line, a head its shaft
@@ -1014,11 +1045,13 @@ def _place_labels(bp, placed, out: dict) -> None:
                         bad += 0 if short <= 0 else 200.0 + 4 * short
                     bad += abs(f - 0.5) * 20 + (max(lens) - L) * 0.05  # middle of the longest run, all else equal
                     if best is None or bad < best[0]:
-                        best = (bad, (sum(lens[:i]) + L * f) / total, box, (dx, dy))
+                        best = (bad, (sum(lens[:i]) + L * f) / total, box, (dx, dy), disc)
         if best is not None:
             out[k].label_t = best[1]
             out[k].label_off = best[3]
             taken.append(best[2])
+            if best[4] is not None:
+                taken.append(best[4])
 
 
 def port_room(bp: Blueprint, placed: dict[str, Placed], routes: dict, recipe: Recipe) -> dict:

@@ -145,6 +145,31 @@ derive one from the principles when none fits — these are patterns that work, 
 | promptable / open-vocabulary perception | the prompt written out at the input (words, points, boxes drawn literally); text×region score grid | sam-2023-fig1, owl-vit-2022-fig1, glip-2021-fig2 |
 | a design choice among variants | the chosen variant in full colour, the rejected ones at the same size faded | dit-2022-fig3 |
 
+## Drawing vocabulary (how each part is drawn — the plan's `vocabulary`)
+A box says "a step happens here" and nothing else. Published figures draw a part as what it *is* when the reader
+recognises that faster than a word — and fields differ a lot (`kb priors --domain D`, measured on the cards: LLM
+agents 71 % icons / 38 % role characters; robotics 63 % / 74 %; MRI reconstruction 6 % / 0 % but 76 % data pictures).
+- **Icon** — a concrete thing the method uses or talks to: a tool, a database, a document store, a camera, a user, a
+  web page, a code file, a sensor. One per thing, in the part's tone, the same Lucide family throughout
+  (`"icon"` on a box, or `visual: "icon"` for the thing on its own). Never for an abstract operation (attention,
+  fusion, a loss): an icon there is decoration the reader must decode.
+- **Role** — the paper names actors with jobs (a product manager, an architect, an engineer; a planner, a critic; a
+  human annotator; a robot): draw them as one **cast** — every member in one generated picture, so they share one
+  style (`asset.cast`, `asset.role`, the grounds quote names the role; `$PAPERFIG illustrate` makes the sheet and
+  cuts it apart). A cast is the actors, never a scene the paper does not describe, and never an LLM drawn as a robot
+  unless the paper does. Two or three roles that only differ by name read better as labelled icons.
+- **Scene** — an actor or environment the paper describes as visual (a robot arm, a road scene), as one generated
+  illustration (`asset.status: "generated"`, grounded in a quote) — never data, never a result.
+- **Data** — inputs, outputs and intermediate representations as pictures of themselves (images, k-space, tokens,
+  quoted text, plots): already the strongest habit of every field.
+- **Bubble** — what an agent or a user says, when the words matter (`textcard`, `card_style: "bubble"`).
+- **Steps** — numbers only when the order is not already the reading order: a loop, a procedure that crosses the
+  figure, a protocol between actors. A digit `marker` on the part (a disc before a box's name, on the corner of an
+  icon or a role) or `step` on the arrow (a numbered bead on the line, its label beside it); one sequence 1…n
+  (lint `step-sequence`). A straight left-to-right pipeline needs no numbers.
+- **Box** — everything else; most networks and operators stay boxes.
+Do not decorate a low-icon field to match a high-icon one: the priors calibrate, the reader decides.
+
 ## Edge economy (every arrow must earn its place)
 Messy figures are mostly too many arrows that teach nothing. Before adding one, ask what the reader learns from it —
 and keep the ones that are the mechanism, made readable (§ When the lines are the mechanism).

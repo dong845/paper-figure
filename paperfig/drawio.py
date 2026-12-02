@@ -373,6 +373,7 @@ class _Writer:
                 tst = {"html": "1", "whiteSpace": "nowrap", "strokeColor": "none", "fillColor": "none", "fontFamily": ty["family"],
                        "fontSize": _n(ty["small_size"]), "fontColor": ty["color"], "align": "center", "verticalAlign": "middle"}
                 self.vertex(f"pfdeco-{n.id}-label", to_html(n.label), to_style_string(tst), pl.label_box, parent_id, origin)
+            self._corner_marker(n, cid, pl, parent_el)
             self.badges(n, cid, pl)
             return
         st = node_style(self.r, n, parent_el)
@@ -450,7 +451,18 @@ class _Writer:
             from .styles import box_lead
             if box_lead(n):
                 self._box_lead(n, cid, pl, parent_el)
+        self._corner_marker(n, cid, pl, parent_el)
         self.badges(n, cid, pl)
+
+    def _corner_marker(self, n, cid, pl, parent_el):
+        """A marker on anything but a box's name line (an icon, an image, a role, a glyph, a tile with its icon on
+        top): a disc on the shape's top-left corner — it was silently dropped there before."""
+        from .styles import box_lead, lead_size, tile
+        if not getattr(n, "marker", None) or (box_lead(n) and not tile(n)):
+            return
+        d, _ = lead_size(self.r, self.r["typography"]["small_size"])
+        b = Box(pl.box.x - d / 3, pl.box.y - d / 3, d, d)
+        self.lead_mark(n, n.marker, None, b, cid, (pl.box.x, pl.box.y), parent_el)
 
     def _standin(self, n, st, cid, pl, parent_id, origin):
         """A pending data image: a stand-in picture of its kind (paperfig/standin.py) under the placeholder's dashed
@@ -572,6 +584,10 @@ class _Writer:
                 ink = self.r.data.get("ink_scale", 1.0)
                 st.update({"spacingTop": _n(2 * ink), "spacingBottom": _n(3 * ink)})
             value = to_html(e.label or "")
+            text_off = getattr(rt, "label_off", None)
+            disc = self._step_disc(e, rt, st) if getattr(e, "step", None) else None
+            if disc is not None:
+                text_off = disc[0]
             if value and not any(abs(t) > 1e-6 for t in (getattr(rt, "label_off", None) or (0.0, 0.0))):
                 # on the line: a no-break space each side widens the knock-out, so the line stops short of the first
                 # and last glyph (blind runs: 'k < K', '{x_i}' touched their line; draw.io's spacing*/labelPadding do
@@ -581,7 +597,36 @@ class _Writer:
                            rt.points[1:-1], label_x=(None if not e.label else
                                                      2 * rt.label_t - 1 if getattr(rt, "label_t", None) is not None
                                                      else label_position(rt.points)),
-                           label_off=getattr(rt, "label_off", None))
+                           label_off=text_off)
+            if disc is not None:  # after its line, so the line does not strike through the number
+                self.vertex(*disc[1])
+
+    def _step_disc(self, e, rt, st):
+        """An arrow's step number: a disc in the line's colour. A label beside the line keeps its place and the disc
+        sits on the line at the label's anchor (a numbered bead under its caption); a label on the line shares its
+        placed box with the disc (route sized it for both), the disc at its left. Returns the text's offset."""
+        from .route import label_extent, step_disc
+        from .styles import label_knock
+        t = rt.label_t if rt.label_t is not None else (label_position(rt.points) + 1) / 2
+        ox, oy = getattr(rt, "label_off", None) or (0.0, 0.0)
+        d, _gap = step_disc(self.r)
+        beside = abs(ox) > 1e-6 or abs(oy) > 1e-6
+        if beside or not e.label:  # a bead on the line keeps a shaft before each head (or the line's middle)
+            from .styles import arrow_size
+            total = sum(abs(b[0] - a[0]) + abs(b[1] - a[1]) for a, b in zip(rt.points, rt.points[1:])) or 1.0
+            keep = (d / 2 + 2.5 * arrow_size(self.r)) / total
+            t = 0.5 if keep >= 0.5 else min(max(t, keep), 1 - keep)
+        x, y = _point_at(rt.points, t)
+        w, _ = label_extent(e, self.r, label_knock(self.r))
+        cx = x if (beside or not e.label) else x - w / 2 + d / 2
+        ds = {"shape": "ellipse", "perimeter": "ellipsePerimeter", "html": "1", "fillColor": st.get("strokeColor", "#374151"),
+              "strokeColor": "#ffffff", "strokeWidth": "1", "fontColor": "#ffffff", "fontStyle": "1", "fontFamily": "Helvetica",
+              "fontSize": _n(self.r["typography"]["small_size"]), "align": "center", "verticalAlign": "middle",
+              "spacing": "0", "editable": "1"}
+        cell = (f"pfdeco-{e.id}-step", to_html(e.step), to_style_string(ds), Box(cx - d / 2, y - d / 2, d, d), "1", (0.0, 0.0))
+        if beside or not e.label:
+            return getattr(rt, "label_off", None), cell
+        return (ox + (d + _gap) / 2, oy), cell
 
     def _legend_obstacles(self) -> list:
         """Everything a legend placed inside the figure must keep clear of."""

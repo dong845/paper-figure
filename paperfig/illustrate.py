@@ -24,7 +24,13 @@ RENDER_MODE = (" RENDER MODE — this must NOT look photographic: draw it as a c
                "is an illustration.")
 LAYOUT = (" One subject, centred, with a generous empty margin, isolated on a plain pure white background (no floor "
           "shadow, no frame, no border). No text, no letters, no numbers, no labels, no logos, no watermarks anywhere.")
+CAST_LAYOUT = (" One row of separate characters, left to right in the order listed, all in ONE consistent art style: the "
+               "same proportions, line weight, head size and colouring; each a friendly head-and-shoulders bust "
+               "facing the viewer, told apart by one attribute of its role (an object it holds or wears), never by "
+               "text. A wide empty white gap between neighbours — no character touches or overlaps another. Plain "
+               "pure white background, no floor, no frame. No text, no letters, no numbers, no labels, no logos.")
 MIN_PX = 384  # sanity floor after trimming; whether it prints sharply is lint asset-resolution's call
+CAST_MIN_PX = 160  # a cast member is a crop of one sheet: smaller than a scene, still well above its print size
 
 
 def _palette(style: str | None) -> str:
@@ -38,18 +44,57 @@ def _palette(style: str | None) -> str:
 
 
 def manifest(blueprint_path, style: str | None, out_dir) -> list[dict]:
-    """One generator item per generated-image node that has no file yet."""
+    """One generator item per generated-image node that has no file yet — and one per role cast: every member of a
+    cast is drawn in the same picture (one style, one hand), then cut apart (`split_cast`)."""
     from .blueprint import load
     bp = load(blueprint_path)
-    items = []
+    items, casts = [], {}
+    pal = _palette(style or bp.figure.style)
     for n in bp.leaves():
         a = getattr(n, "asset", None)
         if a is None or a.status != "generated" or (a.path and Path(a.path).is_file()):
             continue
-        prompt = f"{a.spec.strip().rstrip('.')}." + RENDER_MODE + _palette(style or bp.figure.style) + LAYOUT
+        if a.cast:
+            casts.setdefault(a.cast, []).append(n)
+            continue
+        prompt = f"{a.spec.strip().rstrip('.')}." + RENDER_MODE + pal + LAYOUT
         items.append({"id": n.id, "filename": f"{n.id}.png", "prompt": prompt, "orientation": "auto",
                       "path": str(Path(out_dir) / f"{n.id}.png")})
+    for cid, members in casts.items():
+        roles = " ".join(f"({k + 1}) {m.asset.role}: {m.asset.spec.strip().rstrip('.')}." for k, m in enumerate(members))
+        prompt = (f"A cast of {len(members)} characters for a research figure, one per role: {roles}"
+                  + RENDER_MODE + pal + CAST_LAYOUT)
+        items.append({"id": f"cast-{cid}", "filename": f"cast-{cid}.png", "prompt": prompt, "orientation": "landscape",
+                      "path": str(Path(out_dir) / f"cast-{cid}.png"), "members": [m.id for m in members]})
     return items
+
+
+def split_cast(sheet, n: int, out_paths) -> None:
+    """Cut a cast sheet into its n characters at the white columns between them (the prompt asks for wide gaps).
+    Exactly n figures or an error — a merged pair or a stray mark must not become a wrong role."""
+    from PIL import Image, ImageChops
+    with Image.open(sheet) as im:
+        rgb = im.convert("RGB")
+        ink = ImageChops.difference(rgb, Image.new("RGB", rgb.size, "white")).convert("L").point(lambda v: 255 if v > 24 else 0)
+        w, h = ink.size
+        cols = [any(ink.getpixel((x, y)) for y in range(0, h, 2)) for x in range(w)]
+        runs, start = [], None
+        for x, on in enumerate(cols + [False]):
+            if on and start is None:
+                start = x
+            elif not on and start is not None:
+                runs.append([start, x])
+                start = None
+        runs = [r for r in runs if r[1] - r[0] >= 0.02 * w]  # specks are not characters
+        while len(runs) > n:  # a character drawn with a gap inside it (an arm, a held object): close the narrowest gap
+            k = min(range(len(runs) - 1), key=lambda i: runs[i + 1][0] - runs[i][1])
+            runs[k:k + 2] = [[runs[k][0], runs[k + 1][1]]]
+        if len(runs) != n:
+            raise PaperFigError(f"cast sheet {Path(sheet).name}: found {len(runs)} separate figures, the cast has {n} — "
+                                "characters touch or one is missing; regenerate it")
+        for (x0, x1), p in zip(runs, out_paths):
+            rgb.crop((x0, 0, x1, h)).save(p)
+            trim(p)
 
 
 def trim(path, pad: float = 0.03) -> None:
@@ -114,7 +159,8 @@ def run(blueprint_path, style: str | None, out_dir, dry_run: bool = False, text=
     if not items:
         return {"generated": [], "failed": [], "note": "no generated-image node without a file"}
     man = out / "illustrations.manifest.json"
-    man.write_text(json.dumps([{k: v for k, v in i.items() if k != "id"} for i in items], indent=1), encoding="utf-8")
+    man.write_text(json.dumps([{k: v for k, v in i.items() if k not in ("id", "members")} for i in items], indent=1),
+                   encoding="utf-8")
     if dry_run:
         return {"generated": [], "failed": [], "manifest": str(man), "items": items}
     proc = subprocess.run([sys.executable, str(GENERATOR), str(man), "--out-dir", str(out), "--orientation", "auto",
@@ -123,6 +169,21 @@ def run(blueprint_path, style: str | None, out_dir, dry_run: bool = False, text=
     done, failed = [], []
     for i in items:
         p = Path(i["path"])
+        if i.get("members"):  # a cast sheet: one picture per member, cut at the gaps
+            outs = [out / f"{m}.png" for m in i["members"]]
+            try:
+                split_cast(p, len(outs), outs)
+            except (OSError, ValueError) as ex:
+                failed += [(m, f"cast sheet: {ex}") for m in i["members"]]
+                continue
+            except PaperFigError as ex:
+                failed += [(m, str(ex)) for m in i["members"]]
+                continue
+            for m, op in zip(i["members"], outs):
+                with Image.open(op) as im:
+                    w, h = im.size
+                (done.append(m) if min(w, h) >= CAST_MIN_PX else failed.append((m, f"only {w}x{h} px")))
+            continue
         try:
             trim(p)
             with Image.open(p) as im:

@@ -452,6 +452,40 @@ def _load_cards(d: Path, layer: str, k: KB, pack: Path | None = None) -> None:
         k.cards[cid if isinstance(cid, str) else f.stem] = c
 
 
+PRIOR_FORMS = {  # how published figures draw their components, measured on the cards (user, 2026-12-02: icons,
+    # roles and steps were almost never chosen — 2 icons in 11 corpus figures against 50–70 % in agent/robotics fields)
+    "icons": lambda c, t: "icon" in (c.get("elements") or []),
+    "roles": lambda c, t: bool(re.search(r"\b(person|human|user|people|annotator|doctor|radiologist|patient|robot|"
+                                         r"cartoon|avatar|character|persona)s?\b", t)),
+    "steps": lambda c, t: bool(re.search(r"numbered|circled (number|digit)|step [0-9]|①", t)),
+    "bubbles": lambda c, t: bool(re.search(r"speech bubble|chat bubble|dialog", t)),
+    "data": lambda c, t: bool({"thumbnail", "image-grid"} & set(c.get("elements") or [])),
+    "plots": lambda c, t: "plot" in (c.get("elements") or []),
+}
+PRIOR_MIN_CARDS = 8  # fewer cards in a field: its shares say little, the whole knowledge base speaks instead
+
+
+def priors(domain: str | None, kb_dir=None, data=None, cards: dict | None = None) -> dict:
+    """{"domain", "n", "fallback", form: share} — the share of the field's published figures that draw something as
+    an icon, a role character, numbered steps, speech bubbles, data pictures, plots."""
+    allc = list((cards if cards is not None else load_kb(kb_dir, data).cards).values())
+    mine = [c for c in allc if domain and domain in (c.get("domains") or [])]
+    fallback = len(mine) < PRIOR_MIN_CARDS
+    use = allc if fallback else mine
+    text = lambda c: " ".join(str(c.get(k, "")) for k in ("shapes_depth", "grouping", "layout_note",  # noqa: E731
+                                                          "proposed_highlight", "lesson")).lower()
+    out = {"domain": domain, "n": len(use), "fallback": fallback}
+    for k, f in PRIOR_FORMS.items():
+        out[k] = round(sum(1 for c in use if f(c, text(c))) / max(1, len(use)), 2)
+    return out
+
+
+def priors_line(p: dict) -> str:
+    where = f"all {p['n']} cards ({p['domain']} has too few)" if p["fallback"] else f"{p['domain']} ({p['n']} cards)"
+    return (f"{where}: icons {p['icons']:.0%} · roles as characters {p['roles']:.0%} · numbered steps "
+            f"{p['steps']:.0%} · speech bubbles {p['bubbles']:.0%} · data pictures {p['data']:.0%} · plots {p['plots']:.0%}")
+
+
 def load_kb(kb_dir=None, data=None) -> KB:
     root = Path(kb_dir) if kb_dir else REPO_KB
     k = KB(root, Path(data) if data else data_dir())

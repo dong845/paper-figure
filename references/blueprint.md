@@ -88,6 +88,13 @@ of the U in place and zoom its parts from there (lint `zoom-nested`).
   sit next to its node (another panel holds that place) the legs run across the figure: set `"callout": "none"` and
   let the panel carry the node's exact name and colour instead (I-FP-INR: insets beside the inference stage).
 - `title_align`: `center` (default) or `left`.
+- Steps: a digit `marker` on any node (a disc before a box's name; on the top-left corner of an icon, image, role or
+  glyph) and `"step": "1"` on an edge (a numbered bead on the line in the line's colour, its label beside it; not on
+  a wide arrow). Lint `step-sequence`: digits read 1…n across nodes and edges.
+- Role cast: `visual: "image"`, `illustrative: true`, `asset: {"status": "generated", "cast": "c1", "role": "<name
+  as the paper gives it>", "spec": "<what tells this role apart: an object it holds or wears>", "grounds": {"ref",
+  "quote" naming the role}}`. `$PAPERFIG illustrate` draws every member of a cast in one picture (one style) and cuts
+  it at the white gaps — exactly one figure per member, or it fails loudly.
 
 ## Nodes
 ```json

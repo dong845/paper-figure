@@ -181,6 +181,14 @@ composition (read them now, at the step that uses them: whatever a run reads ear
   lists how published figures drew the same relation — record what you take from them in `structure.calibration`
   (validator: required). *Why:* a run that skipped it boxed two exchanging branches while the knowledge base held
   TransFuser's form for exactly that (exchange boxes in the gap between lanes).
+- **Vocabulary:** `$PAPERFIG kb priors --domain DOMAIN` prints how this field's published figures draw their parts
+  (icons, role characters, numbered steps, speech bubbles, data pictures, plots). Decide per kind of component how
+  it is drawn and record it in `vocabulary` (domain, the priors line, `choices`: ids → `icon` / `role` / `scene` /
+  `data` / `bubble` / `steps` / `box`, each with why) — `references/design.md` § Drawing vocabulary says when each serves the
+  reader. Validator: required; the blueprint draws each choice as it says; a field that mostly pictures its actors and
+  tools (icons ≥ 40 % or roles ≥ 30 %) drawn with neither needs `plain_because`. *Why:* nothing asked before, so
+  every part became a box — 2 icons in 11 corpus figures where those fields use them in 45–70 %, and the reviewer
+  capped originality at 3 for "the template look".
 - **Composition:** `concepts` — 2–3 genuinely different candidates (one adapts the paradigm figure when the scout
   selected one — validator); each `adapts` a selected reference (arXiv id),
   a card id (knowledge base or this run) or `"none"`, and says what it `takes` (composition, data depiction,
@@ -319,7 +327,10 @@ a skeleton (`RUN/concepts/<id>.json`: top-level units and main edges only, with 
    `"illustrative": true`, then `$PAPERFIG illustrate RUN/blueprint.json --style S --out RUN/assets --text
    RUN/inputs/method.txt [--repo CODE]` — it refuses a quote the source does not contain, and `run check` repeats
    that. A text, API, unit-test or database environment (a text game, Wikipedia search, a code executor) is never
-   illustrated: name it on an icon or a text card (a kitchen drawn for a text-game agent is invented). `--dry-run` shows the prompts first. The render mode, the figure's palette, a white background and "no text" travel inside the
+   illustrated: name it on an icon or a text card (a kitchen drawn for a text-game agent is invented) — but the
+   **roles** the paper names (a product manager, a planner, a human annotator) may be drawn as a **cast**: one
+   picture for all of them, one style (`asset.cast` / `asset.role`; references/blueprint.md, design.md § Drawing
+   vocabulary). `--dry-run` shows the prompts first. The render mode, the figure's palette, a white background and "no text" travel inside the
    prompt; look at every picture before using it, give it room (a scene the size of an icon adds nothing), and say
    in the caption that it is an illustration. Record each in the plan's `annotate` list. **auto:** allowed for
    scene/actor elements only, never in a benchmark run.

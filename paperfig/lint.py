@@ -53,6 +53,7 @@ CHECKS = frozenset({
     "bracket-spans-uncovered",
     "callout-crosses-node",
     "callout-crosses-title",
+    "step-sequence",
     "callout-missing",
     "child-outside-parent",
     "coverage-extra",
@@ -1003,6 +1004,16 @@ def check(drawio_path, bp: Blueprint, recipe: Recipe, png_path, print_width_in: 
                 if segment_crosses_interior(z.sp, z.tp, tbox, eps=0.5):
                     rep.add("callout-crosses-title", "warn", [g.id, og.id], f"zoom line of '{g.id}' crosses the title of '{og.id}'")
                     break
+
+    # ---------------- numbered steps (node markers and arrow steps read as one sequence)
+    nums = [(str(el.marker), el.id) for el in bp.index.values() if str(getattr(el, "marker", "") or "").isdigit()]
+    nums += [(str(e.step), e.id) for e in bp.edges if str(getattr(e, "step", "") or "").isdigit()]
+    if nums:
+        got = sorted(int(v) for v, _ in nums)
+        if got != list(range(1, len(got) + 1)):
+            rep.add("step-sequence", "warn", [i for _, i in nums],
+                    f"numbered steps read {', '.join(map(str, got))} — a reader follows 1, 2, 3 …: number every step "
+                    "once, without gaps (letters mark modules, digits mark order)")
 
     # ---------------- annotations (brackets)
     labs = [(a, cells.get(f"pfdeco-ann-{a.id}-label")) for a in bp.annotations]

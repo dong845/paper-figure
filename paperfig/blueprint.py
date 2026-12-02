@@ -37,6 +37,8 @@ class Asset:
     status: str
     spec: str = ""
     grounds: dict | None = None  # generated: {"ref", "quote"} — where the source describes this visual scene
+    cast: str | None = None  # generated: the role cast it belongs to (one consistent set of characters, one picture)
+    role: str | None = None  # generated, cast: the role's name as the paper gives it
 
 
 @dataclass
@@ -143,6 +145,7 @@ class Edge:
     bundle: str | None = None  # edges from one source with the same bundle name share one trunk, then branch
     heads: str = "auto"  # "end": only the target's head (a one-sided loss/penalty; TWM run: entropy hinge on the policy)
     wide: bool = False  # a stage hand-over drawn as draw.io's wide arrow, straight across the gap between two neighbours
+    step: str | None = None  # a numbered disc on the arrow (an ordered procedure across the figure), before its label
 
 
 @dataclass
@@ -342,7 +345,7 @@ def load(src: str | Path | dict, base_dir: str | Path | None = None) -> Blueprin
             if path:
                 path = str(Path(path).expanduser())
                 path = str((base / path).resolve()) if not Path(path).is_absolute() else path
-            asset = Asset(path, a["status"], a.get("spec", ""), a.get("grounds"))
+            asset = Asset(path, a["status"], a.get("spec", ""), a.get("grounds"), a.get("cast"), a.get("role"))
         n = Node(
             id=eid,
             label=d["label"],
@@ -415,6 +418,7 @@ def load(src: str | Path | dict, base_dir: str | Path | None = None) -> Blueprin
                 bundle=e.get("bundle"),
                 heads=e.get("heads", "auto"),
                 wide=bool(e.get("wide", False)),
+                step=e.get("step"),
             )
         )
     f = data["figure"]
@@ -502,6 +506,15 @@ def _semantic_checks(bp: Blueprint, probs: list[str]):
                     probs.append(f"'{el.id}': a generated image needs asset.grounds {{ref, quote}} — where the paper or "
                                  "code describes this visual scene; a scene the source does not describe is invented "
                                  "(a text, API or unit-test environment stays an icon or a text card)")
+                if el.asset.cast is not None:  # a role the paper names, drawn as one of a consistent cast
+                    role = (el.asset.role or "").strip()
+                    if not role:
+                        probs.append(f"'{el.id}': a cast member needs asset.role — the role's name as the paper gives it")
+                    elif role.lower() not in str((el.asset.grounds or {}).get("quote", "")).lower():
+                        probs.append(f"'{el.id}': the grounds quote must name the role '{role}' — a cast draws the "
+                                     "roles the paper names, never ones it does not")
+            elif el.asset and (el.asset.cast or el.asset.role):
+                probs.append(f"'{el.id}': asset.cast / asset.role belong to a generated image (a role cast)")
             if el.asset and has_file(el.asset):
                 if not el.asset.path:
                     probs.append(f"'{el.id}': asset with status {el.asset.status} needs a path")
@@ -570,6 +583,8 @@ def _semantic_checks(bp: Blueprint, probs: list[str]):
                 probs.append(f"annotation '{a.id}': covers unknown id '{c}'")
     for e in bp.edges:
         _check_markup(e.id, e.label, probs)
+        if getattr(e, "step", None) and e.wide:
+            probs.append(f"edge '{e.id}': a step number goes on a thin arrow — a wide arrow carries its label beside it")
         if not e.provenance:
             probs.append(f"edge '{e.id}' ({e.src}->{e.dst}): missing provenance")
         for end, name in (("src", e.src), ("dst", e.dst)):

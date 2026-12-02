@@ -200,5 +200,31 @@
   "why": "one network trained end to end: no streams or stages to separate",
   "inputs_at": "left",
   "legend_at": "auto"
+ },
+ "vocabulary": {
+  "domain": "image-restoration",
+  "priors": "image-restoration (17 cards): icons 12% · roles as characters 0% · numbered steps 0% · data pictures 76%",
+  "choices": [
+   {
+    "ids": [
+     "inp"
+    ],
+    "as": "data",
+    "why": "the degraded input as an image"
+   },
+   {
+    "ids": [
+     "enc1",
+     "enc2",
+     "enc3",
+     "latent",
+     "dec3",
+     "dec2",
+     "dec1"
+    ],
+    "as": "box",
+    "why": "network stages read as blocks in this field"
+   }
+  ]
  }
 }

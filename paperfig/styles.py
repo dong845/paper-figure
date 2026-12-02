@@ -307,7 +307,8 @@ def node_style(recipe: Recipe, node, parent=None) -> dict:
     elif v in ("image", "icon", "glyph"):
         st.update({"shape": "image", "verticalLabelPosition": "bottom", "verticalAlign": "top", "imageAspect": "0", "whiteSpace": "nowrap",
                    "fontSize": _num(ty["small_size"]), "fontColor": ty["color"], "fontStyle": "0"})
-        if v == "image":
+        if v == "image" and not getattr(getattr(node, "asset", None), "cast", None):  # a cast member stands unframed:
+            # a frame round a character reads as a cropped photo, not one of the figure's own drawings
             st.update({"imageBorder": recipe["palette"]["image_border"], "strokeWidth": _num(sh["stroke_width"])})
         if v == "glyph" and node.glyph in ("heatmap", "mask", "kspace"):  # schematic data: a dashed frame says "not a result"
             st.update({"imageBorder": recipe["palette"]["image_border"], "strokeWidth": _num(sh["stroke_width"]),

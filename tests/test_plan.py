@@ -171,7 +171,9 @@ def brief_v2(**kw):
                         "relations": [{"type": "sequence", "ids": ["inp", "enc", "csfm", "dec", "out"],
                                        "form": "left to right"}],
                         "channels": {"colour": "role: proposed vs reused"}, "budget": "the fusion module is expanded",
-                        "calibration": {"query": "kb forms --relation sequence", "taken": [{"card": "uformer-2022-fig2", "takes": "the U laid out left to right"}]}})
+                        "calibration": {"query": "kb forms --relation sequence", "taken": [{"card": "uformer-2022-fig2", "takes": "the U laid out left to right"}]}},
+             vocabulary={"domain": "image-restoration", "priors": "image-restoration (17 cards): icons 12% …",
+                         "choices": [{"ids": ["enc"], "as": "box", "why": "a reused encoder reads as a block"}]})
     b.update(kw)
     return b
 

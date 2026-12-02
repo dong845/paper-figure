@@ -182,6 +182,9 @@ def _kb(a) -> int:
         out = kb.write_index()
         print(f"{out} ({kb.build_index()['count']} figures)")
         return 0
+    if a.kb_cmd == "priors":
+        print(kb.priors_line(kb.priors(a.domain)))
+        return 0
     if a.kb_cmd == "forms":
         hits = kb.forms(a.relation, n=a.n, min_quality=a.min_quality, exclude_paper=a.exclude_paper,
                         facets=kb.facets_of(a.analysis) if a.analysis else None, domain=a.domain)
@@ -346,6 +349,9 @@ def main(argv=None) -> int:
     kfo.add_argument("--exclude-paper", action="append", help="arXiv id / title of the paper being drawn")
     kfo.add_argument("--n", type=int, default=8)
     kfo.add_argument("--out", help="write the hits as JSON")
+    kpr = ksub.add_parser("priors", help="how this field's published figures draw their parts: icons, role "
+                          "characters, numbered steps, bubbles, data pictures, plots (the plan's vocabulary)")
+    kpr.add_argument("--domain", required=True)
     ksub.add_parser("gaps", help="what to add next: untagged cards, cards without a structure, recurring 'other' "
                     "notes, thin families")
     kfc = ksub.add_parser("fetch-crop", help="download a card's paper and crop its figure again (no local image cache)")

@@ -348,6 +348,7 @@ def _brief_v2(data, bp, probs):
         cal = st["calibration"]
         if not cal.get("taken") and len(str(cal.get("none_fit") or "").split()) < 4:
             probs.append("structure.calibration: name the cards taken from, or say in none_fit why none fits")
+    _vocabulary(data, bp, probs)
     if "color_by" not in data:
         probs.append("color_by: say what the fill colour encodes — modality (a multi-modal / two-tower model: image "
                      "side, text side …; the contribution gets figure.highlight \"ring\"), role, stage or type")
@@ -395,6 +396,66 @@ def _design(probs, devs, rule, msg):
 
 
 USER_DRAFT = "user-draft"  # adapts / skeleton_from value for RUN/inputs/user-draft.<ext>
+
+
+VOCAB_ICON_PRIOR, VOCAB_ROLE_PRIOR = 0.40, 0.30  # a field above these mostly pictures its actors and tools
+
+
+def _vocab_draws(bp, x, kind) -> bool:
+    """Does the blueprint draw component / edge `x` the way the plan's vocabulary says?"""
+    e = next((e for e in bp.edges if e.id == x), None)
+    if e is not None:
+        return kind == "steps" and bool(getattr(e, "step", None))
+    el = bp.index.get(x)
+    if el is None:
+        return False
+    if el.is_group:  # a group: what its members draw
+        return any(_vocab_draws(bp, k.id, kind) for k in el.children)
+    a = getattr(el, "asset", None)
+    return {"icon": el.visual == "icon" or bool(getattr(el, "icon", None)),
+            "role": bool(a is not None and a.cast),
+            "scene": bool(a is not None and a.status == "generated" and not a.cast),
+            "data": (el.visual in ("image", "glyph", "tokens", "tensor", "slab", "stack")
+                     and not (a is not None and a.status == "generated")) or
+                    (el.visual == "textcard" and getattr(el, "card_style", "plain") in ("quote", "code")),
+            "bubble": el.visual == "textcard" and getattr(el, "card_style", None) == "bubble",
+            "steps": str(getattr(el, "marker", "") or "").isdigit(),
+            "box": el.visual in ("box", "trapezoid", "chip")}[kind]
+
+
+def _vocabulary(data, bp, probs):
+    """references/design.md § Drawing vocabulary: the plan says how each kind of part is drawn, against the field's
+    published figures; the blueprint draws what it says (user, 2026-12-02: icons, roles and steps were never chosen
+    because no step asked — 2 icons in 11 corpus figures where the fields use them in 45–70 %)."""
+    v = data.get("vocabulary")
+    if not isinstance(v, dict):
+        probs.append("vocabulary: run `$PAPERFIG kb priors --domain D` and decide how each kind of component is drawn "
+                     "— icon, role character (a cast), data picture, speech bubble, numbered steps, box — and why "
+                     "(references/design.md § Drawing vocabulary)")
+        return
+    from . import kb
+    try:
+        pr = kb.priors(v.get("domain"))
+    except Exception:  # noqa: BLE001 — no knowledge base here: the choices are still checked against the blueprint
+        pr = None
+    kinds = {c.get("as") for c in v.get("choices") or [] if isinstance(c, dict)}
+    if pr is not None and not ({"icon", "role", "scene"} & kinds) and (pr["icons"] >= VOCAB_ICON_PRIOR or pr["roles"] >= VOCAB_ROLE_PRIOR) \
+            and len(str(v.get("plain_because") or "").split()) < 8:
+        probs.append(f"vocabulary: {kb.priors_line(pr)} — this field mostly pictures its actors and tools, and the plan "
+                     "draws none: choose icons or a role cast for them, or say in plain_because why boxes serve this "
+                     "reader better")
+    if bp is None:
+        return
+    for i, c in enumerate(v.get("choices") or []):
+        if not isinstance(c, dict):
+            continue
+        absent = [x for x in c.get("ids") or [] if x not in bp.index and not any(e.id == x for e in bp.edges)]
+        if absent:
+            probs.append(f"vocabulary.choices[{i}]: {', '.join(absent)} not in the blueprint")
+        miss = [x for x in c.get("ids") or [] if x not in absent and not _vocab_draws(bp, x, c.get("as"))]
+        if miss:
+            probs.append(f"vocabulary.choices[{i}]: the blueprint does not draw {', '.join(miss)} as {c.get('as')} — "
+                         "draw it so or change the plan")
 
 
 def _figure_plan(data, facts, refs, blueprint, probs, analysis=None, figure_type=None):
