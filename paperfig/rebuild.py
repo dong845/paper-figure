@@ -239,6 +239,7 @@ class El:
     stroke: str = "none"
     parent: str | None = None
     children: list = field(default_factory=list)
+    src: list | None = None  # where it sits in the render (colours sampled there) — `fit` moves `box`, not this
 
 
 def _style(d: dict) -> str:
@@ -306,7 +307,7 @@ class Rebuild:
                 nx = box[0] if al == "left" else (box[0] + box[2] - tw if al == "right" else box[0] + (box[2] - tw) / 2)
                 box = [nx, box[1] + (box[3] - th) / 2, tw, th]
             el = El(e["id"], e.get("kind", "box"), box, e, parent=e.get("in"))
-            if el.kind in ("panel", "lane", "box", "chip", "op"):
+            if el.kind in ("panel", "lane", "box", "chip", "op", "port"):
                 f, s = _colors(self.a, box)
                 if el.kind == "lane":  # content covers a lane's middle: its tint is in the margin
                     f = self._margin_color(box, 0)
@@ -317,9 +318,12 @@ class Rebuild:
                 if el.parent not in self.els:
                     raise PaperFigError(f"'{el.id}' is in unknown '{el.parent}'")
                 self.els[el.parent].children.append(el.id)
+        for el in self.els.values():
+            el.src = list(el.box)
         for el in self.els.values():  # a container's middle is its content: its tint is in the margin
             if el.children and el.kind in ("box", "chip") and "fill" not in el.spec:
                 el.fill = self._margin_color(el.box, 0)
+        self._fit_containers()
         self.pw = self.s.get("print_width_in")
         if self.pw is None:  # the venue's text or column width (kb/formats.json), like a blueprint's
             if not self.s.get("venue"):
@@ -380,6 +384,24 @@ class Rebuild:
         self.min_pt.append((s * self.k, el.id))
         return s
 
+    def _fit_containers(self):
+        """`"fit": true` on a panel, lane or container: its box becomes its children's extent plus `pad` (and the
+        header band) — the render's panel size was set before the level dropped details, so it holds empty space."""
+        def depth(eid):
+            d, x = 0, self.els[eid].parent
+            while x:
+                d, x = d + 1, self.els[x].parent
+            return d
+        for el in sorted(self.els.values(), key=lambda e: -depth(e.id)):  # inner containers first
+            if not (el.spec.get("fit") and el.children):
+                continue
+            boxes = [self.els[c].box for c in el.children]
+            x0 = min(b[0] for b in boxes); y0 = min(b[1] for b in boxes)
+            x1 = max(b[0] + b[2] for b in boxes); y1 = max(b[1] + b[3] for b in boxes)
+            pad = float(el.spec.get("pad", 16))
+            top = float(el.spec.get("band", 0)) + pad
+            el.box = [x0 - pad, y0 - top, x1 - x0 + 2 * pad, y1 - y0 + top + pad]
+
     def _margin_color(self, box, band) -> str:
         """A panel's body tint: the pixels 5-9 px inside its left, right and bottom borders (its content covers
         the middle)."""
@@ -398,9 +420,9 @@ class Rebuild:
         size = self._size("title", sp)
         r = sp.get("radius", 14)
         if band:
-            bx = [el.box[0], el.box[1], el.box[2], band]
+            bx = [el.src[0], el.src[1], el.src[2], band]
             bf, _ = _colors(self.a, [bx[0] + 4, bx[1] + 3, bx[2] - 8, max(6, band - 6)])
-            of = self._margin_color(el.box, band)
+            of = self._margin_color(el.src, band)
             st = {"swimlane": None, "rounded": 1, "arcSize": r, "absoluteArcSize": 1, "startSize": f"{band:.1f}",
                   "fillColor": sp.get("band_fill", bf), "swimlaneFillColor": sp.get("fill", of),
                   "strokeColor": el.stroke, "strokeWidth": sp.get("stroke_width", 1.6), "horizontal": 1,
@@ -444,6 +466,16 @@ class Rebuild:
             st["container"] = 1
         st.update(_font_keys(fam, size, bold, sp.get("color", TEXT_COLOR)))
         self._cell(el.id, self._text_html(sp.get("text", ""), sp.get("color")), _style(st), el)
+
+    def _port(self, el: El):
+        """One end of a connection drawn as a pair of matching tags (`joins`: the other end) instead of a line across
+        the figure — a loop back to the start, a hand-over to a distant panel."""
+        sp = el.spec
+        size = self._fit(el, sp.get("text", ""), self._size("small", sp), False, self.t["family"], 6, 2)
+        st = {"rounded": 1, "arcSize": 50, "whiteSpace": "wrap", "html": 1, "fillColor": sp.get("fill", "#ffffff"),
+              "strokeColor": sp.get("stroke", LINE_COLOR), "strokeWidth": 1.2, "dashed": 1, "dashPattern": "4 3"}
+        st.update(_font_keys(self.t["family"], size, False, sp.get("color", TEXT_COLOR)))
+        self._cell(el.id, self._text_html(sp.get("text", "")), _style(st), el)
 
     def _op(self, el: El):
         sp = el.spec
@@ -611,6 +643,80 @@ class Rebuild:
             x = self.els[x].parent if x in self.els else None
         return False
 
+    @staticmethod
+    def _largest_empty(region, boxes, cell=6.0):
+        """The largest axis-aligned rectangle inside `region` that touches none of `boxes` — (w, h, x, y) in px."""
+        rx, ry, rw, rh = region
+        nx, ny = max(1, int(rw // cell)), max(1, int(rh // cell))
+        occ = np.zeros((ny, nx), bool)
+        for bx, by, bw, bh in boxes:
+            i0, i1 = int(max(0, (by - ry) // cell)), int(min(ny, -(-(by + bh - ry) // cell)))
+            j0, j1 = int(max(0, (bx - rx) // cell)), int(min(nx, -(-(bx + bw - rx) // cell)))
+            if i1 > i0 and j1 > j0:
+                occ[i0:i1, j0:j1] = True
+        best, hist = (0, 0, 0, 0), np.zeros(nx, int)
+        for i in range(ny):  # maximal rectangle in a binary matrix, row by row (histogram + stack)
+            hist = np.where(occ[i], 0, hist + 1)
+            stack = []
+            for j in range(nx + 1):
+                h = hist[j] if j < nx else 0
+                start = j
+                while stack and stack[-1][1] >= h:
+                    s0, sh = stack.pop()
+                    if sh * (j - s0) > best[0] * best[1] / (cell * cell):
+                        best = ((j - s0) * cell, sh * cell, rx + s0 * cell, ry + (i - sh + 1) * cell)
+                    start = s0
+                stack.append((start, h))
+        return best
+
+    def _own_text_box(self, el: El, band: float):
+        """Where a container's own label sits (its name at the top of a block that holds parts) — space in use."""
+        sp = el.spec
+        if el.kind == "panel" or not sp.get("text"):
+            return None
+        role = sp.get("role", "label")
+        fam = self.t["title_family"] if role == "title" else self.t["family"]
+        tw, th = measure(sp["text"], self._size(role, sp), sp.get("bold", role == "title"), fam)
+        x, y, w, h = el.box
+        tw, th = min(tw + 8, w), min(th + 6, h)
+        al, va = sp.get("align", "center"), sp.get("valign", "middle")
+        tx = x + sp.get("indent", 0) if al == "left" else (x + w - tw if al == "right" else x + (w - tw) / 2)
+        ty = y if va == "top" else (y + h - th if va == "bottom" else y + (h - th) / 2)
+        return [tx, ty, tw, th]
+
+    def _space(self) -> list[tuple[str, str, str]]:
+        """Empty space the reader sees as a hole: inside a panel (its content does not fill it) and between the
+        figure's top-level parts. A render lays panels out before the level drops details, so they keep its size."""
+        out = []
+        m = 6.0
+        for el in self.els.values():
+            if not el.children or el.kind == "op":
+                continue
+            band = float(el.spec.get("band", 0)) if el.kind == "panel" else 0.0
+            x, y, w, h = el.box
+            body = [x + m, y + band + m, w - 2 * m, h - band - 2 * m]
+            if body[2] < 60 or body[3] < 60:
+                continue
+            kids = [self.els[c].box for c in el.children]
+            own = self._own_text_box(el, band)
+            if own:
+                kids.append(own)
+            ew, eh, ex, ey = self._largest_empty(body, [[b[0] - m, b[1] - m, b[2] + 2 * m, b[3] + 2 * m] for b in kids])
+            if ew * eh > 0.25 * body[2] * body[3] and min(ew, eh) > 60:
+                out.append(("warn", "panel-empty", f"'{el.id}': an empty {ew:.0f}×{eh:.0f} px area at ({ex:.0f},"
+                            f"{ey:.0f}) — {ew * eh / (body[2] * body[3]):.0%} of the panel; set \"fit\": true (or move its "
+                            "parts) and close the gap"))
+        tops = [e.box for e in self.els.values() if not e.parent]
+        if len(tops) >= 2:
+            x0 = min(b[0] for b in tops); y0 = min(b[1] for b in tops)
+            x1 = max(b[0] + b[2] for b in tops); y1 = max(b[1] + b[3] for b in tops)
+            ew, eh, ex, ey = self._largest_empty([x0, y0, x1 - x0, y1 - y0],
+                                                 [[b[0] - m, b[1] - m, b[2] + 2 * m, b[3] + 2 * m] for b in tops])
+            if ew * eh > 0.12 * (x1 - x0) * (y1 - y0) and min(ew, eh) > 80:
+                out.append(("warn", "figure-empty", f"an empty {ew:.0f}×{eh:.0f} px area between the figure's parts at "
+                            f"({ex:.0f},{ey:.0f}) — move the parts together"))
+        return out
+
     def _density(self) -> list[tuple[str, str, str]]:
         """Text lines on the figure against what published figures of this kind carry (kb/density.json) — counted
         the way the budget was measured: one per line of text."""
@@ -655,6 +761,16 @@ class Rebuild:
                         return True
             return False
 
+        titles = []
+        for el in self.els.values():
+            if el.kind == "panel" and el.spec.get("text"):
+                band = float(el.spec.get("band", 0)) or 40.0
+                tw, th = measure(el.spec["text"], self._size("title", el.spec), el.spec.get("bold", True),
+                                 self.t["title_family"])
+                x, y, w, _ = el.box
+                ind = float(el.spec.get("indent", 18))
+                tx = x + ind if el.spec.get("align", "left") == "left" else x + (w - tw) / 2
+                titles.append((el, [tx, y + (band - th) / 2, min(tw, w), th]))
         for eid, pts, ends in self.lines:  # a line that starts at a bare point must branch off a drawn line or its source
             src = ends[0]
             if src is not None and src not in [x for x in (self._edge_from(eid),) if x]:
@@ -665,7 +781,30 @@ class Rebuild:
                 if not at_src and not on_line(pts[0], eid):
                     out.append(("error", "line-stub", f"line {eid} starts at a bare point and stands for '{src}' → … — "
                                 "draw it from its source (or branch it off a drawn line); a stub is not a drawn fact"))
+        for eid, pts, ends in self.lines:  # a line that travels far around for a short distance (a loop across the figure)
+            run = sum(abs(b[0] - a[0]) + abs(b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+            span = abs(pts[-1][0] - pts[0][0]) + abs(pts[-1][1] - pts[0][1])
+            back = pts[0][0] - pts[-1][0]  # against the reading direction (left to right)
+            if run > 0.55 * self.W and (run > 1.8 * max(span, 1) or back > 0.4 * self.W):
+                out.append(("warn", "line-detour", f"line {eid} runs {run:.0f} px around for {span:.0f} px of distance — "
+                            "a loop: a short return arrow beside the row, or a pair of matching `port` tags"))
         segs = [(eid, a, b) for eid, pts, _ in self.lines for a, b in zip(pts, pts[1:])]
+        ends_of = {eid: ends for eid, _, ends in self.lines}
+        par = {(x, y) for x in ends_of for y in ends_of if x != y and  # a fork (one source) or a join (one target)
+               ((ends_of[x][0] and ends_of[x][0] == ends_of[y][0]) or (ends_of[x][1] and ends_of[x][1] == ends_of[y][1]))}
+        for i, (e1, a1, b1) in enumerate(segs):  # two lines running side by side, close, for a long way
+            for e2, a2, b2 in segs[i + 1:]:
+                if e1 == e2 or (e1, e2) in par:
+                    continue
+                for ax in (0, 1):
+                    o = 1 - ax
+                    if abs(a1[o] - b1[o]) < 1.5 and abs(a2[o] - b2[o]) < 1.5 and abs(a1[o] - a2[o]) < 30:
+                        lo = max(min(a1[ax], b1[ax]), min(a2[ax], b2[ax]))
+                        hi = min(max(a1[ax], b1[ax]), max(a2[ax], b2[ax]))
+                        if hi - lo > 150:
+                            par.add((e1, e2))
+                            out.append(("warn", "line-parallel", f"lines {e1} and {e2} run side by side for {hi - lo:.0f} px "
+                                        f"{abs(a1[o] - a2[o]):.0f} px apart — merge them into one, or route one elsewhere"))
         crossings = 0
         for i, (e1, (ax1, ay1), (ax2, ay2)) in enumerate(segs):
             for e2, (bx1, by1), (bx2, by2) in segs[i + 1:]:
@@ -687,6 +826,15 @@ class Rebuild:
                                 f"{y2:.0f}) — run lines horizontally and vertically (add a `via` elbow)"))
                     break
             hit = set()
+            for (x1, y1), (x2, y2) in zip(pts, pts[1:]):  # a panel's title is text too
+                for el, tb in titles:
+                    if el.id in hit:
+                        continue
+                    lo_x, hi_x, lo_y, hi_y = min(x1, x2), max(x1, x2), min(y1, y2), max(y1, y2)
+                    if hi_x > tb[0] and lo_x < tb[0] + tb[2] and hi_y > tb[1] and lo_y < tb[1] + tb[3]:
+                        hit.add(el.id)
+                        out.append(("warn", "line-through", f"line {eid} runs through the title of '{el.id}' — route "
+                                    "it around the header"))
             for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
                 lo_x, hi_x, lo_y, hi_y = min(x1, x2), max(x1, x2), min(y1, y2), max(y1, y2)
                 for el in leaves:
@@ -719,8 +867,8 @@ class Rebuild:
                           f'height="{self.H}" as="geometry"/></mxCell>')
         for eid in order:
             el = self.els[eid]
-            {"panel": self._panel, "lane": self._box, "box": self._box, "chip": self._box, "op": self._op,
-             "text": self._text}.get(el.kind, lambda x: self._picture(x, assets))(el)
+            {"panel": self._panel, "lane": self._box, "box": self._box, "chip": self._box, "port": self._port,
+             "op": self._op, "text": self._text}.get(el.kind, lambda x: self._picture(x, assets))(el)
         for i, e in enumerate(self.s.get("edges", [])):
             self._edge(i, e)
         def doc(cells):
@@ -765,6 +913,7 @@ class Rebuild:
                     found.append(("warn", "outside-parent", f"'{el.id}' sticks out of its container '{el.parent}'"))
         found.extend(self._line_problems())
         found.extend(self._density())
+        found.extend(self._space())
         leaves = [el for el in self.els.values() if not el.children and el.kind != "lane"]
         for i, a in enumerate(leaves):  # two drawn things on top of each other (TeX measured short, a label on a box)
             for b in leaves[i + 1:]:
@@ -829,6 +978,9 @@ def as_blueprint(scene: dict):
         b = e["to"] if isinstance(e["to"], str) else of[1]
         if a in els and b in els and a != b:
             edges.append({"id": e.get("id", f"e{i}"), "src": a, "dst": b, "provenance": PV})
+    for e in scene.get("elements", []):  # a port pair is one connection: the tag a line enters → its twin
+        if e.get("kind") == "port" and e.get("joins") in els:
+            edges.append({"id": f"port.{e['id']}", "src": e["id"], "dst": e["joins"], "provenance": PV})
     root = {"id": "_root", "provenance": PV, "layout": {"type": "column"}, "children": [node(c) for c in kids.get(None, [])]}
     return load({"schema_version": 1, "figure": {"type": "overview", "venue": "cvpr", "width": "double"},
                  "root": root, "edges": edges})
@@ -839,6 +991,11 @@ def check_scene(scene: dict, facts_path=None, text_path=None) -> list[tuple[str,
     real file nor marked schematic, an illustration without a quote the paper contains."""
     out = []
     text = _norm(Path(text_path).read_text(encoding="utf-8", errors="replace")) if text_path else None
+    ports = {e["id"]: e for e in scene.get("elements", []) if e.get("kind") == "port"}
+    for pid, e in ports.items():
+        if e.get("joins") not in ports or e["joins"] == pid:
+            out.append(("error", "port-unpaired", f"port '{pid}': `joins` must name its twin port (a matching tag) — "
+                        "a lone port is a stub"))
     for e in scene.get("elements", []):
         if e.get("kind") != "picture":
             continue

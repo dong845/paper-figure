@@ -310,3 +310,53 @@ def test_the_leak_check_finds_a_paper_by_its_name(tmp_path):
     (tmp_path / "SKILL.md").write_text("one token shape, coloured by source (ToyNet's authors: grey, blue)\n")
     assert guidance_citing("2699.00001", root=tmp_path, name="toynet")
     assert not guidance_citing("2699.00001", root=tmp_path, name="othernet")
+
+
+# ---- space and loops (user, 2026-12-12: "处理空间分配，消除面板空白、缩短回环长线") ----
+
+def _codes(tmp_path, s):
+    p = tmp_path / "scene.json"
+    p.write_text(json.dumps(s))
+    RB.Rebuild(p).build(tmp_path / "out", formats=())
+    return [f["code"] for f in json.loads((tmp_path / "out" / "fig.lint.json").read_text())["findings"]]
+
+
+def test_an_empty_panel_is_flagged_and_fit_closes_it(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"] = [e for e in s["elements"] if e["id"] not in ("b", "pic")]  # the panel keeps one box of three
+    s["edges"] = []
+    assert "panel-empty" in _codes(tmp_path, s)
+    s["elements"][0]["fit"] = True
+    assert "panel-empty" not in _codes(tmp_path, s)
+    rb = RB.Rebuild(tmp_path / "scene.json")
+    panel, a = rb.els["panel"], rb.els["a"]
+    assert panel.box[2] < 300 and panel.box[0] < a.box[0] and panel.src[2] > 700  # fitted, colours from the render box
+
+
+def test_a_loop_around_the_figure_is_flagged_and_a_port_pair_is_a_connection(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "glyph"
+    s["edges"].append({"id": "loop", "from": "b", "to": "a", "via": [[570, 370], [170, 370]]})
+    s["edges"].append({"id": "loop2", "from": "b", "to": "a", "via": [[570, 140], [170, 140]], "line": "dash"})
+    codes = _codes(tmp_path, s)
+    assert "line-detour" in codes or "line-parallel" in codes
+    s["edges"] = s["edges"][:2]
+    s["elements"] += [{"id": "p_out", "kind": "port", "box": [600, 260, 120, 30], "in": "panel", "text": "→ next",
+                       "joins": "p_in", "snap": False},
+                      {"id": "p_in", "kind": "port", "box": [40, 100, 120, 30], "in": "panel", "text": "next →",
+                       "joins": "p_out", "snap": False}]
+    s["edges"] += [{"from": "b", "to": "p_out"}, {"from": "p_in", "to": "a"}]
+    (tmp_path / "f.json").write_text(json.dumps({"facts": [{"id": "f", "from": "b", "to": "a", "quote": "q", "ref": "r"}]}))
+    found = RB.check_scene(s, tmp_path / "f.json")
+    assert not any(sev == "error" for sev, _, _ in found), found  # b reaches a through the port pair
+    s["elements"][-1]["joins"] = "nowhere"
+    assert any(c == "port-unpaired" for _, c, _ in RB.check_scene(s, None))
+
+
+def test_a_line_through_a_panel_title_is_flagged(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][0]["text"] = "Stage one title"
+    s["edges"].append({"id": "x", "from": [40, 10], "to": "a", "via": [[40, 50], [60, 50], [60, 200]]})
+    s["edges"][-1]["of"] = ["a", "a"]
+    s["elements"][0]["indent"] = 20
+    assert "line-through" in _codes(tmp_path, s)

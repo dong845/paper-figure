@@ -160,7 +160,11 @@ mechanism · Against the "AI look" now, then:
      the reader follows provenance without a single extra line);
    - one glyph per kind of representation, repeated (a token column, a feature stack): rhythm instead of labels;
    - a module as a strip of small steps under one title; a repeated or iterated block drawn once with ×N;
-   - a variable only where the text uses it; a loss only when it is new; inputs and outputs as one picture each.
+   - a variable only where the text uses it; a loss only when it is new; inputs and outputs as one picture each;
+   - **space follows content**: each panel just big enough for the parts it keeps, the main line the most room, no
+     panel or gap left empty once details are gone — a figure laid out for more than it holds reads as unfinished;
+   - **loops and far hand-overs stay short**: a return arrow right beside the row, or a pair of matching tags
+     (*→ next chunk* … *next chunk →*), never a line around the figure.
 4. **Write the spec** — only what is drawn:
    - **Takeaway** (one sentence, ~5 s), **contribution** (the paper's names, what it solves, ~30 s), **mechanism**
      (what the 2-minute reader needs, if anything beyond the contribution steps).
@@ -197,7 +201,8 @@ parts") — every label in quotes exactly as
    networks, data and tokens are drawn, the typeface (serif or sans, weight), line and arrow style, density — and
    then the limits: *"A method figure for <venue>, white background, wide (aspect about <w:h>). Spell every label
    exactly as given; no equations inside blocks; every connector is straight — horizontal and vertical runs with
-   right-angle elbows, no diagonal lines, no line crossing a block or a label; an opened block is matched to its
+   right-angle elbows, no diagonal lines, no line crossing a block or a label; each panel just large enough for its parts and no empty
+   areas; a loop is a short return arrow beside its row or a pair of matching small tags, never a line around the figure; an opened block is matched to its
    detail panel by the same tint and title, never by slanted zoom lines; add no other text, no numbers, no charts,
    no results, no title above the figure, no logos."* Each render takes a different picked reference (fewer picks than renders: reuse one with a
    different composition); record it as the item's `"style_ref": <number>`. *Why concrete words:* tested on one content
@@ -229,7 +234,8 @@ level was decided at ③. Look hardest at the mechanism: image models draw the f
 render wired each branch's linear layer into its own sum where the paper crosses them, and merged the two branches'
 losses the paper scores separately). Also list every data picture: the render's are generated (⑥), and every
 line that is slanted or runs through a block or label — the rebuild draws it straight and around (the user reads
-a slanted zoom line across the figure as a defect).
+a slanted zoom line across the figure as a defect) — and every empty area and every line around the figure: the
+rebuild closes the space (`fit`) and shortens the loop (a short return or a `port` pair).
 
 ## ⑥ Rebuild → editable draw.io
 Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts) before writing the scene.
@@ -248,8 +254,8 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
 4. `$PAPERFIG rebuild build RUN/scene.json --facts RUN/facts.json --text RUN/inputs/method.txt --out RUN/build/r1`
    → `fig.drawio`, `fig.png` (300 dpi at the print width), `fig.pdf` (vector, print width), `fig.lint.md`,
    `fig.compare.png`. Errors (a fact not drawn, a picture without provenance, text below 5.5 pt) block delivery.
-5. Open `fig.png` and `fig.compare.png` and look as a designer (`line-slanted` and `line-through` warnings are
-   fixed, never kept): is anything worse than the render (hierarchy, type,
+5. Open `fig.png` and `fig.compare.png` and look as a designer (`line-slanted`, `line-through`, `line-detour`,
+   `line-parallel`, `panel-empty` and `figure-empty` warnings are fixed, never kept): is anything worse than the render (hierarchy, type,
    fills, spacing)? *peers* — everything at one level drawn alike? *redundancy* — does an element repeat what another
    says? *precedent* — would a published figure do this? *necessity* — does each element help the reader? Edit the
    scene (targeted edits) and build again into the same folder until it is as good as the render and the lint is

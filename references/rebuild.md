@@ -32,7 +32,13 @@ overrides them.
   horizontal label would print below the floor). A box with children is a container (its tint from its margin).
   `shape: "trapezoid"` with `taper` (`in` narrows along a left-to-right flow — an encoder; `out` widens — a decoder;
   `down` / `up` for vertical flows) keeps the render's encoder and decoder shapes; lines attach on the facing side.
-  A panel's header colour is sampled from its band; `band_fill` sets it.
+  A panel's header colour is sampled from its band; `band_fill` sets it. **`"fit": true`** on a panel, lane or
+  container makes its box its parts' extent plus `pad` (default 16 px) and the header band — the render sized its
+  panels before the level dropped details, so they hold empty space; colours are still sampled where the panel sits
+  in the render. After fitting, move neighbours to close the gap the panel leaves (`figure-empty` names it).
+  **`port`**: one end of a connection drawn as a small dashed tag instead of a line across the figure; `joins` names
+  its twin (*→ next chunk* on the output, *next chunk →* at the start). The facts gate follows the pair as one
+  connection; a port without its twin fails (`port-unpaired`).
   **`op`**: a circle with `symbol` (`+`, `C`, `×`). **`text`**: free text; its box shrinks to the measured text, so
   lines attach at the words; `vertical: true` for a label in a narrow gap.
 - **Colours** come from the render. Override `fill` / `stroke` only when the paper needs a different meaning than
@@ -70,7 +76,13 @@ overrides them.
 - `via`: the elbow points, in order; each segment within 10 px of an axis is made axis-aligned. A segment that
   stays slanted warns `line-slanted`, a line through any element other than its two ends (and their containers)
   warns `line-through` — add an elbow or move it; do not keep either. More than three crossings between lines warn
-  `line-crossings`: move blocks so lines run side by side. No slanted zoom guides: an opened block is
+  `line-crossings`: move blocks so lines run side by side. A line that travels more than half the figure's width
+  around, or back against the reading direction across 40 % of it, warns `line-detour` (a loop: a short return
+  arrow or a `port` pair); two lines side by side within 30 px for more than 150 px warn `line-parallel` (merge
+  them or route one elsewhere — a fork from one source or a join into one target is fine). A line across a panel's
+  title counts as `line-through`.
+- Space: `panel-empty` — the largest empty rectangle inside a panel is more than a quarter of it; `figure-empty` —
+  one between the figure's parts is more than an eighth of the figure. `fit` and moving parts together fix both. No slanted zoom guides: an opened block is
   tied to its panel by the same tint and title (as the I-FP-INR insets are). A line that starts at a junction on another
   line: `from: [x, y]` plus `of: [logical from id, to id]` so the facts gate knows where it comes from. A line that
   starts at a bare point on no drawn line and away from its `of` source is a stub and fails (`line-stub`): an input

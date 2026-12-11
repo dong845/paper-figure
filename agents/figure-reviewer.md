@@ -25,7 +25,9 @@ then judge and write the JSON in one call.
    A schematic data picture is fine when the lint lists it as schematic (the caption says so).
 3. **Look** against `RENDER`: name each place the rebuild is visibly worse (weaker hierarchy, paler or muddier fills,
    smaller or lighter type, cramped or empty areas, lines through text, misalignment). Each is an issue with the
-   concrete change.
+   concrete change. Space: a panel with an empty half, a gap between parts, a loop drawn around the whole figure or
+   two long lines running side by side are issues (fix: fit the panel, move parts together, a short return arrow or
+   a pair of matching tags).
 4. **Design**: is the contribution the most salient thing; is the mechanism drawn as its lines, not a box with words;
    is data drawn as data; are peers alike; would a published figure at this venue do this?
 5. **Density — what would you take out?** Name first what the figure could lose without the reader losing the
