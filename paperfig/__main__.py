@@ -1,4 +1,4 @@
-"""CLI: python -m paperfig build|lint|extract|codemap|refs|kb|samples|validate|run|bench|doctor|contact ..."""
+"""CLI: python -m paperfig build|rebuild|lint|extract|codemap|refs|kb|samples|validate|run|bench|doctor|contact ..."""
 from __future__ import annotations
 
 import argparse
@@ -241,6 +241,11 @@ def _kb(a) -> int:
 
 
 def main(argv=None) -> int:
+    args = sys.argv[1:] if argv is None else list(argv)
+    if args[:1] == ["rebuild"]:  # render-led rebuild: detect / build (paperfig/rebuild.py)
+        from .rebuild import main as rebuild_main
+        rebuild_main(args[1:])
+        return 0
     ap = argparse.ArgumentParser(prog="paperfig")
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build", help="blueprint -> .drawio + PNG/PDF + lint report")
