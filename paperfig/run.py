@@ -323,7 +323,14 @@ def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
     for rel in ("content.md", "render_check.md", "scene.json"):
         if not (d / rel).is_file():
             out.append(f"missing {rel}")
-    renders = list((d / "concepts").glob("*.png")) if (d / "concepts").is_dir() else []
+    man = d / "concepts" / "manifest.json"
+    if man.is_file():
+        from .rebuild import check_concepts
+        st = d / "refs" / "style" / "style.json"
+        out.extend(f"concepts/manifest.json: {p}" for p in check_concepts(man, st if st.is_file() else None))
+    else:
+        out.append("missing concepts/manifest.json — the prompts the renders were made from")
+    renders = list((d / "concepts").glob("concept-*.png")) if (d / "concepts").is_dir() else []
     if not renders:
         out.append("missing concepts/*.png — the concept renders the user chose from")
     build = _last_build(rec)

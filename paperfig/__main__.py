@@ -216,27 +216,34 @@ def _kb(a) -> int:
         print(json.dumps(kb.gaps(), indent=1, ensure_ascii=False))
         return 0
     if a.kb_cmd == "fetch-crop":
-        from . import refs
-        k = kb.load_kb()
-        c = k.cards.get(a.card_id)
-        if c is None:
-            raise PaperFigError(f"no card '{a.card_id}' in the knowledge base")
-        key, url, fig = kb.fetch_recipe(c)
-        if not key:
-            raise PaperFigError(f"card '{a.card_id}' has no fetch recipe (arXiv id or pdf_url) — add `fetch` to it")
-        pdf = refs.fetch_url(url, key) if url else refs.fetch(key)
-        f = c.get("fetch") if isinstance(c.get("fetch"), dict) else {}
-        if f.get("page") and f.get("bbox_pt"):  # the recorded box: the exact crop the card was written from
-            print(refs.crop_bbox(pdf, f["page"], f["bbox_pt"], Path(a.out_dir) / f"fig{fig}.png"))
-            return 0
-        crops = refs.crop_figures(pdf, Path(a.out_dir), numbers={fig})
-        for cr in crops:
-            if cr.problem:
-                raise PaperFigError(f"{a.card_id}: figure {fig} — {cr.problem}")
-            print(cr.png)
-        if not crops:
-            raise PaperFigError(f"{a.card_id}: figure {fig} not found in {pdf}")
+        print(kb.fetch_card_crop(a.card_id, a.out_dir))
         return 0
+    if a.kb_cmd == "style":
+        import json as _json
+        from .contact import compose
+        out = Path(a.out)
+        hits = kb.style_refs(a.domain, a.type, a.venue, a.n, a.exclude_paper)
+        cands, notes = [], []
+        for h in hits:
+            try:
+                crop = kb.fetch_card_crop(h["id"], out / "crops" / h["id"])
+            except (PaperFigError, OSError) as e:  # offline or a moved PDF: say so, keep the rest
+                notes.append(f"{h['id']}: {e}")
+                continue
+            cands.append(dict(h, n=len(cands) + 1, crop=str(crop)))
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "style.json").write_text(_json.dumps({"candidates": cands, "picked": [], "notes": notes}, indent=1,
+                                                    ensure_ascii=False), encoding="utf-8")
+        for c in cands:
+            print(f"{c['n']:2d}  q{c['quality']}  {c['id']:32s} {str(c.get('venue'))} {c.get('year')}  {', '.join(c['why'])}")
+        for n_ in notes:
+            print("note: " + n_, file=sys.stderr)
+        if cands:
+            print(compose([(f"{c['n']} · {str(c['title'])[:60]} · {c.get('venue')} {c.get('year')}", Path(c["crop"]))
+                           for c in cands], out / "sheet.png"))
+            return 0
+        print("no style reference could be fetched — the renders follow the venue's conventions; say so", file=sys.stderr)
+        return 1
     raise PaperFigError(f"unknown kb command {a.kb_cmd!r}")
 
 
@@ -359,6 +366,14 @@ def main(argv=None) -> int:
     kpr.add_argument("--domain", required=True)
     ksub.add_parser("gaps", help="what to add next: untagged cards, cards without a structure, recurring 'other' "
                     "notes, thin families")
+    kst = ksub.add_parser("style", help="the best-designed figures of the field to take a LOOK from (render path): "
+                          "crops, measured palettes, a numbered sheet")
+    kst.add_argument("--domain")
+    kst.add_argument("--type", choices=["overview", "teaser", "module-detail"])
+    kst.add_argument("--venue")
+    kst.add_argument("--n", type=int, default=6)
+    kst.add_argument("--exclude-paper", action="append", help="the paper being drawn (repeatable)")
+    kst.add_argument("--out", required=True, help="directory: style.json, sheet.png, crops/")
     kfc = ksub.add_parser("fetch-crop", help="download a card's paper and crop its figure again (no local image cache)")
     kfc.add_argument("card_id")
     kfc.add_argument("out_dir")
@@ -409,7 +424,8 @@ def main(argv=None) -> int:
     sp.add_argument("--out", required=True)
     sp.add_argument("--facts")
     va = sub.add_parser("validate", help="check an agent artifact (schema + quotes against their sources)")
-    va.add_argument("kind", choices=["draft-analysis", "code-analysis", "facts", "refs", "card", "blueprint", "figure-plan"])
+    va.add_argument("kind", choices=["draft-analysis", "code-analysis", "facts", "refs", "card", "blueprint", "figure-plan",
+                                     "concepts"])
     va.add_argument("file")
     va.add_argument("--text", help="method text the quotes must come from (draft-analysis, facts)")
     va.add_argument("--repo", help="repository the code excerpts must come from (code-analysis)")
@@ -417,7 +433,8 @@ def main(argv=None) -> int:
                     "whose equations a plan's mechanism may cite (figure-plan); repeat it to add analysis.code.json, whose "
                     "components a plan's drawn_as may map too")
     va.add_argument("--facts", dest="facts_file", help="facts.json whose ids the plan may omit (figure-plan)")
-    va.add_argument("--refs", help="refs.json whose selections a plan concept may adapt (figure-plan)")
+    va.add_argument("--refs", help="refs.json whose selections a plan concept may adapt (figure-plan); "
+                    "RUN/refs/style/style.json whose picks the renders follow (concepts)")
     va.add_argument("--blueprint", dest="bp_file", help="blueprint that must contain the plan's core ids (figure-plan)")
     rp = sub.add_parser("run", help="run directory: init / decide / round / check")
     rsb = rp.add_subparsers(dest="run_cmd", required=True)

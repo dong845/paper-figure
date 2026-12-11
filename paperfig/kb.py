@@ -295,6 +295,69 @@ def match(paradigm=None, family=None, architecture=(), training=(), partition=No
     return hits[:max(0, int(n))]
 
 
+def style_refs(domain: str | None = None, figure_type: str | None = None, venue: str | None = None, n: int = 6,
+               exclude_paper=None, min_quality: int = 4, kb_dir=None, data=None) -> list[dict]:
+    """Figures to take a LOOK from (render path, SKILL ②): the best designed (structure.quality ≥ min_quality) method
+    figures, ranked by quality ×1.5, same domain +3, same figure type +2, same venue +1, recency (2018 = 0, +0.2 a
+    year); photo walls (measured photo_share ≥ 0.5) are no style models. One figure per paper. Each hit carries its
+    measured palette, so a concept's prompt can name real colours (user, 2026-12-11: a style described in concrete
+    words carried over; the same render with the reference image attached barely changed)."""
+    k = load_kb(kb_dir, data)
+    ex = {paper_key(x) for x in (exclude_paper or []) if x}
+    hits, seen = [], set()
+    for cid, c in k.cards.items():
+        q = int(((c.get("structure") or {}).get("quality") or {}).get("score") or 0)
+        m = c.get("measured") if isinstance(c.get("measured"), dict) else {}
+        if q < min_quality or (ex and ex & _card_keys(c)) or (m.get("photo_share") or 0) >= 0.5:
+            continue
+        score, why = 1.5 * q, [f"quality {q}"]
+        if domain and domain in (c.get("domains") or []):
+            score += 3; why.append(f"domain {domain}")
+        if figure_type and c.get("figure_type") == figure_type:
+            score += 2; why.append(figure_type)
+        if venue and str(c.get("venue", "")).lower() == venue.lower():
+            score += 1; why.append(str(c.get("venue")))
+        if isinstance(c.get("year"), int):
+            score += 0.2 * max(0, c["year"] - 2018)
+        pal = [x["hex"] for x in (m.get("palette") or []) if isinstance(x, dict) and x.get("hex")]
+        hits.append({"id": cid, "title": c.get("title"), "venue": c.get("venue"), "year": c.get("year"),
+                     "quality": q, "strengths": ((c.get("structure") or {}).get("quality") or {}).get("strengths"),
+                     "palette": pal[:8], "score": round(score, 2), "why": why, "_keys": _card_keys(c)})
+    hits.sort(key=lambda h: (-h["score"], h["id"]))
+    out = []
+    for h in hits:
+        if h["_keys"] & seen:
+            continue
+        seen |= h.pop("_keys")
+        out.append(h)
+        if len(out) >= n:
+            break
+    return out
+
+
+def fetch_card_crop(card_id: str, out_dir, kb_dir=None) -> Path:
+    """Download a card's paper and crop its figure again (no local image cache) — the crop the card was written from
+    when its box is recorded."""
+    from . import refs
+    k = load_kb(kb_dir)
+    c = k.cards.get(card_id)
+    if c is None:
+        raise PaperFigError(f"no card '{card_id}' in the knowledge base")
+    key, url, fig = fetch_recipe(c)
+    if not key:
+        raise PaperFigError(f"card '{card_id}' has no fetch recipe (arXiv id or pdf_url) — add `fetch` to it")
+    pdf = refs.fetch_url(url, key) if url else refs.fetch(key)
+    f = c.get("fetch") if isinstance(c.get("fetch"), dict) else {}
+    if f.get("page") and f.get("bbox_pt"):
+        return Path(refs.crop_bbox(pdf, f["page"], f["bbox_pt"], Path(out_dir) / f"fig{fig}.png"))
+    crops = refs.crop_figures(pdf, Path(out_dir), numbers={fig})
+    for cr in crops:
+        if cr.problem:
+            raise PaperFigError(f"{card_id}: figure {fig} — {cr.problem}")
+        return Path(cr.png)
+    raise PaperFigError(f"{card_id}: figure {fig} not found in {pdf}")
+
+
 def arrangements(partition=None, relation=None, facets: dict | None = None, figure_type=None, n: int = 10,
                  exclude_paper=None, kb_dir=None, data=None) -> list[dict]:
     """Published arrangements to take a layout skeleton from (plan layout.skeleton_from), any domain — asked for in

@@ -884,6 +884,9 @@ def _load_analyses(analysis):
 
 
 def validate(kind: str, path, text=None, repo=None, analysis=None, facts=None, refs=None, blueprint=None) -> list[str]:
+    if kind == "concepts":  # the render path's manifest; `refs` = RUN/refs/style/style.json
+        from .rebuild import check_concepts
+        return check_concepts(path, refs)
     if kind not in KINDS:
         raise PaperFigError(f"unknown artifact kind '{kind}' (one of: {', '.join(KINDS)})")
     norm = None

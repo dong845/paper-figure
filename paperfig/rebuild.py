@@ -754,6 +754,57 @@ def check_scene(scene: dict, facts_path=None, text_path=None) -> list[tuple[str,
     return out
 
 
+def check_concepts(manifest, style=None) -> list[str]:
+    """The concept renders' manifest (SKILL ④): three renders, each closing with a STYLE paragraph written from one
+    picked style reference — it names that reference (`style_ref`) and at least two of its measured colours. The first
+    blind run sent three identical generic style blocks; in the experiment that followed, a concrete description in
+    words carried a reference's look over and an attached image did not."""
+    import re
+    try:
+        items = json.loads(Path(manifest).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return [f"cannot read {manifest}: {e}"]
+    if not isinstance(items, list) or not items:
+        return ["the manifest is a JSON list of renders"]
+    picked, cands = [], {}
+    if style:
+        try:
+            st = json.loads(Path(style).read_text(encoding="utf-8"))
+            cands = {c["n"]: c for c in st.get("candidates", []) if isinstance(c, dict) and "n" in c}
+            picked = list(st.get("picked") or [])
+        except (OSError, ValueError) as e:
+            return [f"cannot read {style}: {e}"]
+    probs, styles = [], []
+    if len(items) < 3:
+        probs.append(f"{len(items)} render(s) — the user chooses among three")
+    for i, it in enumerate(items):
+        name = it.get("filename", f"item {i}") if isinstance(it, dict) else f"item {i}"
+        prompt = it.get("prompt", "") if isinstance(it, dict) else ""
+        if not re.fullmatch(r"concept-[a-z]\.png", str(name)):
+            probs.append(f"{name}: name the renders concept-a.png, concept-b.png, …")
+        if len(prompt) > 6000:
+            probs.append(f"{name}: prompt is {len(prompt)} characters (the image script takes 6000)")
+        k = prompt.find("STYLE:")
+        if k < 0:
+            probs.append(f"{name}: no 'STYLE:' paragraph — describe the look of one picked style reference")
+            continue
+        para = prompt[k:]
+        styles.append(" ".join(para.split()))
+        if picked:
+            ref = it.get("style_ref")
+            if ref not in picked:
+                probs.append(f"{name}: style_ref {ref!r} is not one of the picked style references {picked}")
+            else:
+                hexes = {h.lower() for h in cands.get(ref, {}).get("palette", [])}
+                used = {h.lower() for h in re.findall(r"#[0-9a-fA-F]{6}", para)}
+                if hexes and len(used & hexes) < 2:
+                    probs.append(f"{name}: the STYLE paragraph names {len(used & hexes)} of style reference {ref}'s "
+                                 f"measured colours ({', '.join(sorted(hexes)[:6])}) — name at least two")
+    if len(styles) >= 2 and len(set(styles)) == 1 and len(picked) >= 2:
+        probs.append("all renders carry the same STYLE paragraph — give each a different picked reference")
+    return probs
+
+
 def compare(render, built, out_path) -> Path:
     """Render | rebuild | difference, at the render's width (the rebuild is scaled to it)."""
     from PIL import ImageChops, ImageDraw, ImageFilter

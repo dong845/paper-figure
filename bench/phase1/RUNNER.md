@@ -35,6 +35,7 @@ Values come from `CONFIG`. The scene's `print_width_in` (render path) and the bl
 - References (②) run in full on every paper — never skipped or shortened for budget.
 - The run takes SKILL.md's path: render by default (`run init` without `--path`); `--path engine` only when the
   config says `"path": "engine"`.
+- Style references (render path ②): `kb style … --exclude-paper <arxiv_id>`; picked = the first two candidates.
 - `concept` (render path): as SKILL ④ auto says; the prompts are written from `content.md` alone — never name this
   paper or describe its published figure (the image model may know it; say in the reply if a render looks like it).
 - Data pictures (render path ⑥): as `assets` below — a demo image in `PREP/code/` or one licensed dataset sample,

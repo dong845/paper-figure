@@ -180,3 +180,40 @@ def test_overlapping_elements_are_flagged(tmp_path):
     res = RB.Rebuild(p).build(tmp_path / "out", formats=())
     lint = json.loads((tmp_path / "out" / "fig.lint.json").read_text())
     assert any(f["code"] == "overlap" for f in lint["findings"]), lint["findings"]
+
+
+# ---- style references (render path, user 2026-12-11) ----
+
+def test_style_refs_rank_the_field_by_design_quality():
+    from paperfig import kb
+    hits = kb.style_refs("mri-reconstruction", "overview", "cvpr", n=6)
+    assert hits and all(h["quality"] >= 4 for h in hits)
+    assert "domain mri-reconstruction" in hits[0]["why"]  # the field's own well-made figure first
+    assert all(h["palette"] for h in hits[:3])
+    assert len({h["id"].rsplit("-fig", 1)[0] for h in hits}) == len(hits)  # one figure per paper
+
+
+def _manifest(tmp_path, style_paras, refs):
+    items = [{"slide": i + 1, "filename": f"concept-{c}.png", "prompt": "CONTENT … " + para, "style_ref": r}
+             for i, (c, para, r) in enumerate(zip("abc", style_paras, refs))]
+    (tmp_path / "m.json").write_text(json.dumps(items))
+    st = {"candidates": [{"n": 1, "palette": ["#e48967", "#c22120", "#536c39"]},
+                         {"n": 2, "palette": ["#5b8def", "#f3a66a", "#ded5f3"]}], "picked": [1, 2]}
+    (tmp_path / "s.json").write_text(json.dumps(st))
+    return tmp_path / "m.json", tmp_path / "s.json"
+
+
+def test_concept_prompts_must_carry_a_picked_references_look(tmp_path):
+    generic = "A polished method figure, rounded panels with tinted fills."
+    m, s = _manifest(tmp_path, [generic] * 3, [1, 2, 1])
+    probs = RB.check_concepts(m, s)
+    assert sum("no 'STYLE:'" in p for p in probs) == 3
+    good = ["STYLE: salmon panels #e48967, red rules #c22120, serif type.",
+            "STYLE: blue boxes #5b8def with orange #f3a66a highlights, sans.",
+            "STYLE: olive #536c39 frames and #c22120 accents, neuron glyphs."]
+    m, s = _manifest(tmp_path, good, [1, 2, 1])
+    assert RB.check_concepts(m, s) == []
+    m, s = _manifest(tmp_path, [good[0]] * 3, [1, 1, 1])
+    assert any("same STYLE paragraph" in p for p in RB.check_concepts(m, s))
+    m, s = _manifest(tmp_path, ["STYLE: blue #000000 and #111111."] + good[1:], [1, 2, 1])
+    assert any("measured colours" in p for p in RB.check_concepts(m, s))

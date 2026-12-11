@@ -103,24 +103,31 @@ review instead of looping.
    report.
 
 ## ② References → **confirmation point `references`**
-References show the field's composition, density and look — what the renders should be as good as. They do not
-supply the design.
+Two kinds, picked separately. **Content references** (the scout's) are figures of similar methods: how the field
+draws this kind of mechanism. **Style references** are the field's best-designed figures, whatever their method:
+the look each render takes. Neither supplies the design.
 1. As soon as the draft analysis validates (in parallel with the code analyst — the scout needs only the draft
    analysis), dispatch **reference-scout** (`ANALYSIS`, `PAPER` = title + arXiv id or `null`,
    `FIGURE_TYPE`, `DOMAIN`, `VENUE`, `N=6`, `WORK=RUN/refs`, `TARGETS` = the user's figures to follow or `none`).
    It selects the paradigm's source figure (`role: "paradigm"`) and neighbours ranked by method-structure similarity,
    rejects figures that redraw this paper, and writes (or reuses) one card per figure in `RUN/refs/cards/`
    (following `agents/figure-card-writer.md`).
-2. `$PAPERFIG validate refs RUN/refs/refs.json`, `$PAPERFIG refs sheet RUN/refs/refs.json --out RUN/refs/sheet.png`,
-   give the user its path to open, and ask in one AskUserQuestion round: (a) which figures to follow (multiSelect;
-   the three strongest by their sheet numbers, the user's targets first, each with one line on what it would give —
-   layout, how data is drawn, look), or "none fit — search again" (re-dispatch the scout once with the user's hint);
-   (b) the message — "the figure makes <the analysis' contributions> stand out and leaves out <…>" — confirm or
-   correct. Write the picks into `refs.json` `picked`, validate again, `run decide --point references`.
-   **auto:** picked = the user's targets, else the paradigm figure and the scout's best neighbour; the message as
-   analysed.
-3. Open the picked crops yourself (`RUN/refs/crops/`): the image tool cannot see files, so ④ describes their look in
-   words — the panel style, how data is drawn, density, palette, type.
+2. Style references: `$PAPERFIG kb style --domain DOMAIN --type FIGURE_TYPE --venue VENUE --exclude-paper "ARXIV_ID
+   or TITLE" --out RUN/refs/style` → `style.json` (candidates numbered, each with its measured palette) and
+   `sheet.png`. A figure the user named to follow at Start is a style reference too: add it to `candidates` (next
+   `n`, `crop`, `palette` = the chromatic hex colours `$PAPERFIG kb measure CROP` reports).
+3. `$PAPERFIG validate refs RUN/refs/refs.json`, `$PAPERFIG refs sheet RUN/refs/refs.json --out RUN/refs/sheet.png`,
+   give the user both sheets' paths, and ask in one AskUserQuestion round: (a) which content references to follow
+   (multiSelect; the three strongest by their sheet numbers, the user's targets first, each with one line on what it
+   would give — layout, how data is drawn), or "none fit — search again" (re-dispatch the scout once with the user's
+   hint); (b) which **looks** to follow — 1 to 3 numbers from the style sheet (multiSelect; the user's own figures
+   first); (c) the message — "the figure makes <the analysis' contributions> stand out and leaves out <…>" — confirm
+   or correct. Write the content picks into `refs.json` `picked` and the style picks (their numbers) into
+   `style.json` `picked`, validate again, `run decide --point references`. **auto:** content = the user's targets,
+   else the paradigm figure and the scout's best neighbour; style = the user's figures, else the first two
+   candidates; the message as analysed.
+4. Open the picked crops yourself (`RUN/refs/crops/`, `RUN/refs/style/crops/`): the image tool cannot see files, so
+   ④ describes each look in words.
 **Offline / nothing found:** write `RUN/refs/refs.json` with `"offline": true`, `selected: []` and a `notes` entry
 saying why; the renders then follow the venue's conventions and the analysis alone — say so at the concept point.
 
@@ -155,13 +162,18 @@ design thinking has to be in this file:
    drawn, every flow, the groups and the colour semantics — plus **one composition**; the three are genuinely
    different arrangements (e.g. A: the first picked reference's arrangement, described in words; B: stages or lanes
    in reading order with the mechanism in an inset; C: built on the data, the input and output as large pictures).
-   Close every prompt with the look and the limits: *"A polished method figure as published at <venue>, flat vector
-   illustration, white background, rounded panels with tinted fills and coloured header bands, <the picked
-   references' look in words>, consistent sans-serif type with a clear hierarchy, thin dark-grey arrows, dense but
-   evenly spaced, wide (aspect about <w:h from the venue width and page share>). Spell every label exactly as
-   given; no equations inside blocks; add no other text, no numbers, no charts, no results, no title above the
-   figure, no logos."*  Aspect: the page share and column width give it; without a page share, about 2.4 : 1 for a
-   double-column figure and 1.4 : 1 for a single column.
+   Close every prompt with **`STYLE:`** — the look of one picked style reference, written while looking at its
+   crop: its measured colours as hex (from `style.json`) and what each is used for, the panel and box shapes, how
+   networks, data and tokens are drawn, the typeface (serif or sans, weight), line and arrow style, density — and
+   then the limits: *"A method figure for <venue>, white background, wide (aspect about <w:h>). Spell every label
+   exactly as given; no equations inside blocks; add no other text, no numbers, no charts, no results, no title
+   above the figure, no logos."* Each render takes a different picked reference (one pick: the same look, three
+   compositions); record it as the item's `"style_ref": <number>`. *Why concrete words:* tested on one content
+   prompt, a reference's look carried over when described this way and barely at all when the reference image was
+   attached; a generic style line gave every paper the same look. A strong style also pulls in content of its own
+   (glyphs on blocks, legend entries) — ⑤ removes it. Aspect: the page share and column width give it; without a
+   page share, about 2.4 : 1 for a double-column figure and 1.4 : 1 for a single column.
+   `$PAPERFIG validate concepts RUN/concepts/manifest.json --refs RUN/refs/style/style.json` before generating.
 2. `python3 <this skill's directory>/scripts/generate_images_codex.py RUN/concepts/manifest.json --out-dir
    RUN/concepts --orientation landscape --concurrency 3 --timeout 600` — run it in the background (2–5 minutes) and
    wait for it to finish; a failed item is re-run alone with `--only concept-b`. Then
