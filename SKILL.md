@@ -122,7 +122,8 @@ the look each render takes. Neither supplies the design.
    would give — layout, how data is drawn), or "none fit — search again" (re-dispatch the scout once with the user's
    hint); (b) which **looks** to follow — 1 to 3 numbers from the style sheet (multiSelect; the user's own figures
    first); (c) the message — "the figure makes <the analysis' contributions> stand out and leaves out <…>" — confirm
-   or correct. Write the content picks into `refs.json` `picked` (arXiv ids, or titles for papers without one) and the
+   or correct; (d) for a method with many parts, the level (③1). Write the content picks into `refs.json`
+   `picked` (arXiv ids, or titles for papers without one) and the
    style picks (their numbers) into
    `style.json` `picked`, validate again, `run decide --point references`. **auto:** content = the user's targets,
    else the paradigm figure and the scout's best neighbour; style = the user's figures, else the first two
@@ -132,34 +133,62 @@ the look each render takes. Neither supplies the design.
 **Offline / nothing found:** write `RUN/refs/refs.json` with `"offline": true`, `selected: []` and a `notes` entry
 saying why; the renders then follow the venue's conventions and the analysis alone — say so at the concept point.
 
-## ③ Content spec → `RUN/content.md`
+## ③ Level, budget and content spec → `RUN/content.md`
 The one description of what the figure must say. The render prompts are written from it, the render is checked
-against it, the scene takes its text from it. Fill it from the analyses and facts, not from taste — and from what
-published figures know: read `references/design.md` §§ From contribution to composition · Drawing vocabulary · When
-the lines are the mechanism · Against the "AI look" now. An image model draws only what its prompt names, so the
-design thinking has to be in this file:
-- **Takeaway** (the method in one sentence, ~5 s), **contribution** (what is new, the paper's names, what it solves,
-  ~30 s), **mechanism** (the part a 2-minute reader needs drawn as its lines, not a box with words).
-- **Components**: one line each — analysis id · label exactly as drawn (the paper's name and notation; variables are
-  fine, formulas stay out of blocks) · how it is drawn (block, data picture, token row, icon, glyph) · its group.
-  Proposed modules carry their exact names. A module that opens in an inset: at most two insets, siblings alike.
-- **Representations**: how each key intermediate is drawn *as itself*, not only the operator that makes it — a row
-  of coefficients that goes sparse after the threshold, tokens as chips, feature maps as stacked slices, an image as
-  a picture, two branches' lines coloured by where they come from. (A blind ISTA-Net run that wrote only the
-  operators got blocks with words; the engine's figure of the same paper showed the sparse code and read better.)
-- **Mechanism parts**: when the analysis collapses parts the mechanism needs (its depth rule was written for the
-  engine's overview), add them to `analysis.draft.json` with their quotes and to `RUN/facts.json`, re-validate both
-  (①3), and say so in the report.
-- **Flows**: every line, `from → to` with its label; which are training-only, inference-only, skip, loss.
-- **Groups**: stages, lanes or panels, in reading order; where inputs enter and outputs leave.
-- **Colour semantics**: one meaning per colour (the contribution the most saturated; data neutral; loss red …).
-- **Data pictures**: each input, output and key intermediate, and where its real image comes from (⑥).
-- **Omitted**: every fact not drawn — id, reason, where the reader finds it (caption, text, other figure). Omit
-  details, never the main line or the contribution.
+against it, the scene takes its text from it. **Decide first what the figure leaves out** — the hardest and most
+important design decision. A figure is judged by what a reader takes from it, not by how much of the method it
+holds: a blind run on an unseen paper drew 40 of the paper's 48 facts with 67 lines of text and read worse than the
+authors' figure of the same method with 35 (published double-column overviews carry a median of 31). More detail in
+the same space is more to read, smaller text and more lines; past a point density costs more than it explains.
+Read `references/design.md` §§ From contribution to composition · Drawing vocabulary · When the lines are the
+mechanism · Against the "AI look" now, then:
+1. **Level.** Sort every component of the analysis into one of three tiers, written in the file:
+   - **main line** (4–7 units, reading order): what the method does, end to end — always drawn;
+   - **contribution**: each new module, drawn as one named unit that shows its defining idea in 2–4 small steps or
+     pictures (*error map → opacity → visibility*), not its internal wiring;
+   - **detail**: everything else — operators inside a unit, heads, projections, losses that are not new, training
+     schedules, hyper-parameters, intermediate symbols the text does not need. Not drawn; the text has them.
+   At most one mechanism opens in an inset, and only when the 2-minute reader cannot get it from the unit's steps.
+   A method with many parts (the analysis has more than ~15 components or ~30 facts) gets a clean overview by
+   default; its detail belongs in a module figure of its own, not squeezed into this one.
+2. **Budget.** `$PAPERFIG kb density --type FIGURE_TYPE --width COLUMN` prints how many lines of text published
+   figures of this kind carry: aim at the median, never past the p75 (the build warns there). Count as you write —
+   if the tiers overflow, move units from contribution to detail, not into smaller type.
+3. **How to say more with less** (the moves published figures use):
+   - colour says where a thing comes from, so arrows can go: one token shape for every representation, its colour
+     the source (LightGlue colours each image's features red and blue through every layer —
+     the reader follows provenance without a single extra line);
+   - one glyph per kind of representation, repeated (a token column, a feature stack): rhythm instead of labels;
+   - a module as a strip of small steps under one title; a repeated or iterated block drawn once with ×N;
+   - a variable only where the text uses it; a loss only when it is new; inputs and outputs as one picture each.
+4. **Write the spec** — only what is drawn:
+   - **Takeaway** (one sentence, ~5 s), **contribution** (the paper's names, what it solves, ~30 s), **mechanism**
+     (what the 2-minute reader needs, if anything beyond the contribution steps).
+   - **Components** (main line and contribution tiers only): analysis id · label exactly as drawn (the paper's name
+     and notation; formulas stay out of blocks) · how it is drawn (block, step strip, data picture, token column,
+     icon, glyph) · its group. Proposed modules carry their exact names.
+   - **Representations**: how each kept intermediate is drawn *as itself* (a token column coloured by source, a
+     sparse row of cells, an image) — only those the reader needs to follow the flow.
+   - **Flows**: the lines that remain once colour carries provenance, `from → to`; training-only, inference-only,
+     skip, loss marked.
+   - **Groups**, **colour semantics** (one meaning per colour), **data pictures** (each, and where its real image
+     comes from — ⑥).
+   - **Left out**: the detail tier, as a list (these need no reason — the text has them), and any fact left out for
+     another reason (id, reason, where the reader finds it).
+   - Keeping a part keeps its lines: a fact between two drawn parts must be drawn (the gate checks it) — leave the
+     part out, or omit that fact with a reason. A contribution that is only an objective (a new loss) is a small
+     tag on the unit it trains or a caption line, not loss lines routed through the inference flow.
+   - When the analysis collapses parts a kept mechanism needs, add them to `analysis.draft.json` with their quotes
+     and to `RUN/facts.json`, re-validate both (①3), and say so in the report.
+   **Interactive:** when the method has many parts, the level is the user's call — ask it in the `references` round
+   (② step 3): *clean overview* (recommended) / *overview + one mechanism inset* / *detailed*. **auto:** clean
+   overview when the method has many parts, else overview + the one inset the contribution needs. The level is
+   recorded in the `concept` decision (④).
 
 ## ④ Concept renders → **confirmation point `concept`**
 1. Write `RUN/concepts/manifest.json` — three items, `{"slide": k, "filename": "concept-a.png", "prompt": "…"}` (b, c).
-   Each prompt (≤ 6000 characters) carries **the whole content spec in prose** — every label in quotes exactly as
+   Each prompt (≤ 6000 characters) carries **the content spec in prose — and nothing beyond it** ("draw only these
+parts") — every label in quotes exactly as
    drawn, every flow, the groups and the colour semantics — plus **one composition**; the three are genuinely
    different arrangements (e.g. A: the first picked reference's arrangement, described in words; B: stages or lanes
    in reading order with the mechanism in an inset; C: built on the data, the input and output as large pictures).
@@ -195,7 +224,8 @@ design thinking has to be in this file:
 ## ⑤ Check the chosen render → `RUN/render_check.md`
 Go through the chosen render element by element and line by line against `content.md` and `RUN/facts.json`, and
 write one line per difference: what the render shows, what the paper says (quote or fact id), and how the rebuild
-corrects it. Look hardest at the mechanism: image models draw the familiar pattern, not this paper's (the pilot's
+corrects it. Remove whatever the render adds beyond the spec — extra blocks, symbols, losses, legend rows: the
+level was decided at ③. Look hardest at the mechanism: image models draw the familiar pattern, not this paper's (the pilot's
 render wired each branch's linear layer into its own sum where the paper crosses them, and merged the two branches'
 losses the paper scores separately). Also list every data picture: the render's are generated (⑥), and every
 line that is slanted or runs through a block or label — the rebuild draws it straight and around (the user reads
@@ -207,7 +237,9 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
 2. Write `RUN/scene.json` (`"render": "concepts/<chosen>.png"`, `"venue"` and `"width"` as in `run init` — the print
    width comes from them): the
    render's composition and palette, the text of `content.md`, the corrections of `render_check.md`; element ids =
-   analysis ids; `facts.omitted` = the omitted list of `content.md`, `facts.drawn_as` for copies and merges.
+   analysis ids; `facts.must_draw` = the main-line and contribution ids of `content.md`, `facts.omitted` = the facts
+   left out for a reason, `facts.drawn_as` for copies and merges. The gate then checks that what is drawn is right
+   (both ends drawn → a drawn path) and that every must-draw part is there; a detail left out is no error.
 3. Data pictures, in this order: **the files the user gave (`RUN/inputs/data/`)** > a demo image in the repository
    (README figures excluded — they may be the paper's own figure) > **one sample of the public dataset the paper
    uses**, if its licence allows reuse (CC0, CC BY, CC BY-SA, public domain, MIT/Apache; record url + licence in the

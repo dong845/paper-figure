@@ -28,6 +28,12 @@ then judge and write the JSON in one call.
    concrete change.
 4. **Design**: is the contribution the most salient thing; is the mechanism drawn as its lines, not a box with words;
    is data drawn as data; are peers alike; would a published figure at this venue do this?
+5. **Density — what would you take out?** Name first what the figure could lose without the reader losing the
+   method (operators inside a unit, symbols the text does not need, losses that are not new, lines that colour could
+   replace). `LINT` reports the text lines against published figures of the same kind; above their p75 the figure is
+   too dense. An issue that adds something must say what it removes to pay for it (`"removes": "..."`), unless a
+   fact is wrong or the main line or contribution is missing. A figure that holds every detail of the method is not
+   the goal — the authors of an unseen paper drew it with half our labels, and theirs read better.
 
 ## Output — write `OUT` (JSON), nothing else
 ```json
@@ -40,7 +46,8 @@ then judge and write the JSON in one call.
   "vs_render": {"render": 0, "rebuild": 0, "worse_at": ["..."]},
   "issues": [{"id": "i1", "severity": "high|medium|low", "criterion": "design_quality|originality|craft|function|faithfulness",
               "where": "...", "problem": "...", "evidence": "quote from METHOD_TEXT or what you see",
-              "concrete_fix": "..."}],
+              "concrete_fix": "...", "removes": "what it takes out to pay for an addition, or null"}],
+  "remove": ["what the figure could lose, most valuable first"],
   "takeaway": "one sentence: the most valuable change"
 }
 ```

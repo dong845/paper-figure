@@ -218,6 +218,18 @@ def _kb(a) -> int:
     if a.kb_cmd == "fetch-crop":
         print(kb.fetch_card_crop(a.card_id, a.out_dir))
         return 0
+    if a.kb_cmd == "density":
+        import json as _json
+        if a.measure:
+            d = kb.measure_density()
+            print(f"measured {d['n']} figures → {kb.DENSITY_FILE}")
+        b = kb.density_budget(a.type, a.width)
+        if not b:
+            raise PaperFigError(f"no measured budget for {a.type}/{a.width} — run `kb density --measure` (maintainers)")
+        print(f"{a.type}/{a.width} (n={b['n']} published figures): labels median {b['labels']['p50']:.0f}, "
+              f"aim at or below it; above {b['labels']['p75']:.0f} (p75) the build warns; "
+              f"labels per sq in median {b['per_in2']['p50']}, p75 {b['per_in2']['p75']}")
+        return 0
     if a.kb_cmd == "style":
         import json as _json
         from .contact import compose
@@ -366,6 +378,10 @@ def main(argv=None) -> int:
     kpr.add_argument("--domain", required=True)
     ksub.add_parser("gaps", help="what to add next: untagged cards, cards without a structure, recurring 'other' "
                     "notes, thin families")
+    kde = ksub.add_parser("density", help="how many labels published figures of this kind carry (the figure's budget)")
+    kde.add_argument("--type", default="overview", choices=["overview", "teaser", "module-detail"])
+    kde.add_argument("--width", default="double", choices=["double", "single"])
+    kde.add_argument("--measure", action="store_true", help="maintainers: re-measure kb/density.json from the cached PDFs")
     kst = ksub.add_parser("style", help="the best-designed figures of the field to take a LOOK from (render path): "
                           "crops, measured palettes, a numbered sheet")
     kst.add_argument("--domain")

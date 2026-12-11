@@ -32,6 +32,7 @@ overrides them.
   horizontal label would print below the floor). A box with children is a container (its tint from its margin).
   `shape: "trapezoid"` with `taper` (`in` narrows along a left-to-right flow — an encoder; `out` widens — a decoder;
   `down` / `up` for vertical flows) keeps the render's encoder and decoder shapes; lines attach on the facing side.
+  A panel's header colour is sampled from its band; `band_fill` sets it.
   **`op`**: a circle with `symbol` (`+`, `C`, `×`). **`text`**: free text; its box shrinks to the measured text, so
   lines attach at the words; `vertical: true` for a label in a narrow gap.
 - **Colours** come from the render. Override `fill` / `stroke` only when the paper needs a different meaning than
@@ -58,7 +59,8 @@ overrides them.
 - `illustration` (a scene or actor the paper describes as visual): `grounds: {ref, quote}` with a quote the method
   text contains (checked with `--text`).
 - `crop` = where the picture is in the render, `box` = where it goes (they differ when you move or resize it; keep
-  the aspect). `clear_bg` (default true) makes the background that touches the crop's border transparent — set it
+  the aspect; a picture you move without a `crop` is cut again at its new place, and a box moved without `fill` /
+  `stroke` samples its colours there — give them when you move an element). `clear_bg` (default true) makes the background that touches the crop's border transparent — set it
   false for pictures that fill their frame (photos, k-space, MR frames). Crop tight: a crop that catches an arrow tip
   or a letter of the render's own label carries it into the figure.
 
@@ -80,6 +82,10 @@ overrides them.
   by the branch it comes from.
 
 ## Facts — `"facts"` in the scene
+- `must_draw`: the main-line and contribution component ids of `content.md`. With it, the gate checks that what
+  is drawn is right — a fact whose ends are both drawn (or both must-draw) must be a path of drawn lines — and that
+  every must-draw part is drawn; a fact with an undrawn end is a detail left out (counted, not an error). Without
+  `must_draw` every fact must be drawn or omitted, as before.
 - `drawn_as`: a component drawn by another element or by several copies — `{"ids": ["x_rec_f"], "into": ["xf",
   "fz_f"]}` (the same output in the optimisation and the inference panel), `{"ids": ["add_p"], "into": ["add_p",
   "inter1", "d2_sp"]}` (the inset's ⊕, the overview block that stands for it, its output entering the next inset).
@@ -93,6 +99,8 @@ overrides them.
   a copy of two components (a head that also merges).
 - **A loop** (this chunk's output becomes the next chunk's memory): the gate reads `G(k) → G(k−1)` around the loop
   as reversed unless the element that starts the next pass is a copy of the memory component as well.
+- **Containers:** a line into an element inside a panel also reaches the panel. A panel that carries a component's
+  id can make a fact read reversed; give the panel its own id and make the element inside the copy of the component.
 - `omitted`: `{fact id: {"reason", "where"}}` — where = caption / text / other-figure. Every omission is shown to the
   user at the concept point; omitting the main line is an error.
 - The gate quotes the paper on every miss (`fact-missing … Eq. (9): “φ′f = φf + linear(φp)”`): fix the wiring, never

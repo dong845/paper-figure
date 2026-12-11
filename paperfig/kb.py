@@ -335,6 +335,63 @@ def style_refs(domain: str | None = None, figure_type: str | None = None, venue:
     return out
 
 
+DENSITY_FILE = REPO_KB / "density.json"
+
+
+def measure_density(out=None, kb_dir=None) -> dict:
+    """Maintainers: count the text lines of every carded figure in its PDF (cached refs, the recorded box) and write
+    label-count and labels-per-square-inch percentiles per figure type and column width (double >= 5.5 in). Figures
+    with fewer than 5 text lines are raster images and are skipped. (User, 2026-12-11: our figure carried 56 labels
+    where the authors' had 35 — density needs a measured budget, not a feeling.)"""
+    import fitz
+    from .refs import cache_root
+    k = load_kb(kb_dir)
+    rows = []
+    for c in k.cards.values():
+        fe = c.get("fetch") if isinstance(c.get("fetch"), dict) else {}
+        if not (fe.get("bbox_pt") and fe.get("page") and fe.get("arxiv_id")):
+            continue
+        pdf = cache_root() / "refs" / fe["arxiv_id"] / "paper.pdf"
+        if not pdf.is_file():
+            continue
+        try:
+            pg = fitz.open(pdf)[fe["page"] - 1]
+        except Exception:  # noqa: BLE001 — a broken cache entry is skipped, the rest still count
+            continue
+        x0, y0, x1, y1 = fe["bbox_pt"]
+        lines = [l for b in pg.get_text("dict", clip=fitz.Rect(x0, y0, x1, y1))["blocks"] for l in b.get("lines", [])
+                 if "".join(s_["text"] for s_ in l["spans"]).strip()]
+        if len(lines) < 5:
+            continue
+        w, h = (x1 - x0) / 72, (y1 - y0) / 72
+        rows.append((c.get("figure_type"), "double" if w >= 5.5 else "single", len(lines), len(lines) / (w * h)))
+    out_d: dict = {"source": "paperfig kb density --measure: text lines inside each card's recorded figure box",
+                   "n": len(rows), "budgets": {}}
+    def pct(a, p):
+        a = sorted(a)
+        return round(a[min(len(a) - 1, int(p * len(a)))], 1)
+    for t in sorted({r[0] for r in rows if r[0]}):
+        for wcls in ("double", "single"):
+            sel = [r for r in rows if r[0] == t and r[1] == wcls]
+            if len(sel) < 8:
+                continue
+            out_d["budgets"][f"{t}/{wcls}"] = {"n": len(sel),
+                "labels": {f"p{q}": pct([r[2] for r in sel], q / 100) for q in (25, 50, 75, 90)},
+                "per_in2": {f"p{q}": pct([r[3] for r in sel], q / 100) for q in (25, 50, 75, 90)}}
+    Path(out or DENSITY_FILE).write_text(json.dumps(out_d, indent=1), encoding="utf-8")
+    return out_d
+
+
+def density_budget(figure_type: str = "overview", width: str = "double") -> dict | None:
+    """The measured label budget for this kind of figure (kb/density.json), or None."""
+    try:
+        d = json.loads(DENSITY_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    b = d.get("budgets", {})
+    return b.get(f"{figure_type}/{width}") or b.get(f"overview/{width}")
+
+
 def fetch_card_crop(card_id: str, out_dir, kb_dir=None) -> Path:
     """Download a card's paper and crop its figure again (no local image cache) — the crop the card was written from
     when its box is recorded."""

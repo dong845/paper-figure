@@ -262,3 +262,51 @@ def test_a_stub_is_not_a_drawn_fact(tmp_path):
     found = json.loads((tmp_path / "out" / "fig.lint.json").read_text())["findings"]
     stubs = [f["message"] for f in found if f["code"] == "line-stub"]
     assert len(stubs) == 1 and "line stub " in stubs[0], stubs  # the branch off the a→pic line is fine
+
+
+# ---- leaving out (user, 2026-12-11: "学会取舍") ----
+
+def _fact_scene(tmp_path, must):
+    p = _scene(tmp_path)
+    s = json.loads(p.read_text())
+    s["elements"][-1]["depicts"] = "glyph"
+    s["facts"] = {"must_draw": must}
+    p.write_text(json.dumps(s))
+    (tmp_path / "facts.json").write_text(json.dumps({"facts": [
+        {"id": "f1", "from": "a", "to": "b", "quote": "q", "ref": "r"},        # both drawn: must be a path
+        {"id": "f2", "from": "a", "to": "hidden_op", "quote": "q", "ref": "r"},  # a detail left out
+        {"id": "f3", "from": "b", "to": "a", "quote": "q", "ref": "r"}]}))      # drawn but wired the other way
+    return json.loads(p.read_text()), tmp_path / "facts.json"
+
+
+def test_drawn_facts_must_be_right_and_details_may_be_left_out(tmp_path):
+    s, facts = _fact_scene(tmp_path, ["a", "b"])
+    found = RB.check_scene(s, facts)
+    codes = [c for _, c, _ in found]
+    assert "fact-reversed" in codes or "fact-missing" in codes  # f3: both ends drawn, wrong direction
+    assert not any("hidden_op" in m for sev, _, m in found if sev == "error")  # f2: a detail, not an error
+    assert any("1 details left out" in m for _, c, m in found if c == "facts-covered")
+    s["facts"]["must_draw"] = ["a", "b", "hidden_op"]
+    assert any(c == "must-draw-missing" for _, c, _ in RB.check_scene(s, facts))
+
+
+def test_density_is_judged_against_published_figures(tmp_path):
+    p = _scene(tmp_path)
+    s = json.loads(p.read_text())
+    for i in range(70):  # far above any published overview's p75
+        s["elements"].append({"id": f"t{i}", "kind": "text", "box": [30 + 10 * (i % 70), 300, 8, 8], "in": "panel",
+                              "text": "x", "size": 6})
+    p.write_text(json.dumps(s))
+    RB.Rebuild(p).build(tmp_path / "out", formats=())
+    lint = json.loads((tmp_path / "out" / "fig.lint.json").read_text())
+    assert any(f["code"] == "density" and f["severity"] == "warn" for f in lint["findings"])
+    assert lint["stats"]["text_lines"] >= 70
+
+
+def test_the_leak_check_finds_a_paper_by_its_name(tmp_path):
+    """A guidance line that described a benchmark paper's own figure by name ("ReMemSplat's authors: …") passed the
+    id-only check and leaked into a blind run (2026-12-11)."""
+    from paperfig.bench import guidance_citing
+    (tmp_path / "SKILL.md").write_text("one token shape, coloured by source (ToyNet's authors: grey, blue)\n")
+    assert guidance_citing("2699.00001", root=tmp_path, name="toynet")
+    assert not guidance_citing("2699.00001", root=tmp_path, name="othernet")

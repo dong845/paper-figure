@@ -611,6 +611,28 @@ class Rebuild:
             x = self.els[x].parent if x in self.els else None
         return False
 
+    def _density(self) -> list[tuple[str, str, str]]:
+        """Text lines on the figure against what published figures of this kind carry (kb/density.json) — counted
+        the way the budget was measured: one per line of text."""
+        from .kb import density_budget
+        lines = sum(str(e.get("text") or "").count("<br>") + 1 for e in self.s.get("elements", []) if e.get("text"))
+        lines += sum(1 for e in self.s.get("edges", []) if e.get("label"))
+        width = self.s.get("width") if self.s.get("width") in ("double", "single") else ("double" if self.pw >= 5.5 else "single")
+        ftype = self.s.get("figure_type", "overview")
+        b = density_budget(ftype, width)
+        area = self.pw * self.pw * self.H / self.W
+        self.density = {"text_lines": lines, "lines": len(self.lines), "pictures":
+                        sum(1 for e in self.s.get("elements", []) if e.get("kind") == "picture"),
+                        "per_in2": round(lines / area, 2) if area else None}
+        if not b:
+            return []
+        msg = (f"{lines} text lines ({self.density['per_in2']}/sq in) on a {ftype} figure; published {ftype}/{width} "
+               f"figures carry a median of {b['labels']['p50']:.0f} (p75 {b['labels']['p75']:.0f}, "
+               f"{b['per_in2']['p50']}–{b['per_in2']['p75']}/sq in)")
+        if lines > b["labels"]["p75"] or (self.density["per_in2"] or 0) > b["per_in2"]["p75"]:
+            return [("warn", "density", msg + " — leave details out (content.md tiers) before shrinking anything")]
+        return [("info", "density", msg)]
+
     def _edge_from(self, eid: str):
         """The element id a line is drawn from (None for a line that starts at a bare point)."""
         for i, e in enumerate(self.s.get("edges", [])):
@@ -742,6 +764,7 @@ class Rebuild:
                 if x < px - 2 or y < py - 2 or x + w > px + pw + 2 or y + h > py + ph + 2:
                     found.append(("warn", "outside-parent", f"'{el.id}' sticks out of its container '{el.parent}'"))
         found.extend(self._line_problems())
+        found.extend(self._density())
         leaves = [el for el in self.els.values() if not el.children and el.kind != "lane"]
         for i, a in enumerate(leaves):  # two drawn things on top of each other (TeX measured short, a label on a box)
             for b in leaves[i + 1:]:
@@ -762,7 +785,8 @@ class Rebuild:
         counts = {k: sum(1 for f in found if f[0] == k) for k in ("error", "warn", "info")}
         lint = {"ok": counts["error"] == 0, "counts": counts,
                 "findings": [{"severity": a, "code": b, "message": c} for a, b, c in found],
-                "stats": {"smallest_text_pt": res.get("min_text_pt"), "print_width_in": self.pw}}
+                "stats": {"smallest_text_pt": res.get("min_text_pt"), "print_width_in": self.pw,
+                          **getattr(self, "density", {})}}
         (out / f"{name}.lint.json").write_text(json.dumps(lint, indent=1, ensure_ascii=False), encoding="utf-8")
         md = [f"# {name}: {counts['error']} error(s), {counts['warn']} warning(s)", ""]
         md += [f"- **{a}** `{b}` — {c}" for a, b, c in sorted(found, key=lambda f: ("error", "warn", "info").index(f[0]))]
@@ -848,8 +872,32 @@ def check_scene(scene: dict, facts_path=None, text_path=None) -> list[tuple[str,
         keep = [f for f in facts if f["id"] not in omitted]
         if facts and not keep:
             out.append(("error", "facts-all-omitted", "every fact is omitted — the figure must draw the method"))
-        elif len(keep) < len(facts) / 2:
-            out.append(("warn", "facts-mostly-omitted", f"{len(facts) - len(keep)} of {len(facts)} facts omitted"))
+        # what the figure draws must be right; what it leaves out is a choice (user, 2026-12-11: a figure that drew
+        # 40 of 48 facts read worse than the authors' overview). A fact whose two ends are both drawn must be a
+        # path of drawn lines; a fact with an undrawn end is a detail left out — unless an end is in must_draw
+        # (the main line and the contribution, from content.md), which must be drawn.
+        els = {e["id"] for e in scene.get("elements", [])}
+        copies = {}
+        for m in decl.get("drawn_as") or []:
+            into = m.get("into")
+            into = into if isinstance(into, list) else [into]
+            if any(x in els for x in into):
+                for i in m.get("ids", []):
+                    copies[i] = True
+        drawn = lambda x: x in els or x in copies  # noqa: E731
+        must = set(decl.get("must_draw") or [])
+        for m in sorted(must):
+            if not drawn(m):
+                out.append(("error", "must-draw-missing", f"'{m}' is on the main line or the contribution "
+                            "(facts.must_draw) but nothing in the scene draws it"))
+        checked, details = [], []
+        for f in keep:
+            ends = [f["from"], f["to"], *f.get("via", [])]
+            if not must or all(drawn(x) for x in ends) or (f["from"] in must and f["to"] in must):
+                checked.append(f)  # drawn (or on the main line): it must be a path of drawn lines
+            else:
+                details.append(f)  # an end is not drawn: a detail left out
+        keep = checked
         try:
             bp = as_blueprint(scene)
         except Exception as ex:  # noqa: BLE001 — a scene the gate cannot read is an error, never a pass
@@ -860,7 +908,7 @@ def check_scene(scene: dict, facts_path=None, text_path=None) -> list[tuple[str,
                     out.append((f.severity, f.code, f.message))
         missing = sum(1 for x in out if x[1] in ("fact-missing", "fact-reversed", "fact-unknown-id"))
         out.append(("info", "facts-covered", f"{len(keep) - missing} of {len(facts)} facts drawn, "
-                    f"{len(omitted)} omitted"))
+                    f"{len(details)} details left out, {len(omitted)} omitted with a reason"))
         for fid in omitted:
             out.append(("info", "fact-omitted", f"{fid}: {omitted[fid].get('reason', '')} → {omitted[fid].get('where', '')}"
                         if isinstance(omitted[fid], dict) else fid))

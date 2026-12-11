@@ -96,7 +96,7 @@ def _fetch_code(code: dict, dest: Path) -> tuple[str, list[str]]:
 GUIDANCE = ("SKILL.md", "references", "agents")
 
 
-def guidance_citing(arxiv_id: str, root=None) -> list[str]:
+def guidance_citing(arxiv_id: str, root=None, name: str | None = None) -> list[str]:
     """Lines of the shipped guidance (SKILL.md, references/, agents/) that cite a card of this paper: a blind run on it
     reads lessons drawn from its own figure. Returns 'file:line: text' entries; [] when nothing cites it."""
     from .kb import _card_keys, load_kb, paper_key
@@ -106,11 +106,12 @@ def guidance_citing(arxiv_id: str, root=None) -> list[str]:
     ids = {cid for cid, c in load_kb().cards.items() if key in _card_keys(c)}
     bare = re.sub(r"v\d+$", "", str(arxiv_id).split("/")[-1])  # guidance written after seeing the original names the id
     pat = re.compile(r"\b(" + "|".join(re.escape(i) for i in sorted(ids | {bare})) + r")\b")
+    key_name = re.sub(r"[^a-z0-9]", "", (name or "").lower())  # "rememsplat" finds "ReMemSplat's", "istanet" "ISTA-Net"
     out = []
     for g in GUIDANCE:
         for f in sorted([root / g] if (root / g).is_file() else (root / g).rglob("*.md")):
             for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-                if pat.search(line):
+                if pat.search(line) or (len(key_name) >= 4 and key_name in re.sub(r"[^a-z0-9]", "", line.lower())):
                     out.append(f"{f.relative_to(root)}:{n}: {line.strip()[:120]}")
     return out
 
@@ -134,7 +135,7 @@ def prepare(config_path) -> dict:
            "warnings": draft.warnings, "original": str(crop.png), "original_page": crop.page,
            "code_dir": str(d / "code"), "repo": c["code"]["repo"], "commit": sha, "code_files": len(files),
            "prepared": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
-           "guidance_leaks": guidance_citing(c["arxiv_id"])}
+           "guidance_leaks": guidance_citing(c["arxiv_id"], name=c["paper"])}
     (d / "prepared.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
     return rec
 
