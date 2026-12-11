@@ -29,17 +29,23 @@ RUN = ~/.cache/paper-figure/runs/bench-<paper>-<YYYYMMDD-HHMM>   (use the expand
 $PAPERFIG run init RUN --mode auto --type <figure_type> --venue <venue> --draft PREP/method.txt --code PREP/code \
     --title "<title>" --arxiv <arxiv_id> [--focus "<focus>"] --model MODEL
 ```
-Values come from `CONFIG`. The blueprint uses `figure.venue` = `<venue>` and `figure.width` = `<width>` from `CONFIG`.
+Values come from `CONFIG`. The scene's `print_width_in` (render path) and the blueprint's `figure.venue` = `<venue>` and `figure.width` = `<width>` (engine path) come from `CONFIG`.
 
 ## Auto-mode decisions (record each with `$PAPERFIG run decide … --by auto --why "…"`)
 - References (②) run in full on every paper — never skipped or shortened for budget.
-- `blueprint`: continue once every fact is drawn or listed in the plan's `omitted` (with reason); the decision lists
+- The run takes SKILL.md's path: render by default (`run init` without `--path`); `--path engine` only when the
+  config says `"path": "engine"`.
+- `concept` (render path): as SKILL ④ auto says; the prompts are written from `content.md` alone — never name this
+  paper or describe its published figure (the image model may know it; say in the reply if a render looks like it).
+- Data pictures (render path ⑥): as `assets` below — a demo image in `PREP/code/` or one licensed dataset sample,
+  otherwise the render's picture marked `"illustrative": true`.
+- `blueprint` (engine path): continue once every fact is drawn or listed in the plan's `omitted` (with reason); the decision lists
   the omitted ids and the discrepancies.
-- `assets`: never run the project's code in a benchmark (no weights). Allowed: a demo image already in `PREP/code/`
+- `assets` (engine path): never run the project's code in a benchmark (no weights). Allowed: a demo image already in `PREP/code/`
   (not a README figure of the paper's own method — that breaks the blind protocol) and one sample of the public
   dataset the paper uses when its licence allows reuse (record `url` + `licence` in the plan). Otherwise marked
   placeholders.
-- `style`: as SKILL ⑥ auto says — derive a style from the references, render the samples, look at them, pick; the
+- `style` (engine path): as `references/engine-path.md` ⑥ auto says — derive a style from the references, render the samples, look at them, pick; the
   `why` says what you saw and names the cards behind it.
 - `delivery`: accept once `$PAPERFIG run check RUN` prints `ok`.
 - ⑦: one critic round and at most one fix build (`run round --critic-of 1`), as SKILL.md says — no further critics.

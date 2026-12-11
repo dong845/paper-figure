@@ -88,7 +88,7 @@ invented connection becomes a wrong arrow. You do not design the figure.
   two-stream paper missed the terms both streams share, because only each stream's introduction was read.
 - **taxonomy** — this paper's own method facets, in the vocabulary of `TAXONOMY`:
   - `family`: one key;
-  - `paradigm`: the founding method it builds on, spelled as in `paradigms`;
+  - `paradigm`: the founding method it builds on, spelled as in `paradigms` — never this paper's own method;
   - `architecture` and `training`: 1–4 keys each;
   - `modality`.
   The scout's second route searches the knowledge base by these (`kb match`): figures of the same method

@@ -1,0 +1,87 @@
+# Rebuilding a concept render as editable draw.io (`paperfig rebuild`)
+
+Read this before writing `RUN/scene.json` (SKILL.md ⑥). The render carries the composition and the look; the scene
+carries the truth. Every coordinate is in **render pixels**; the builder snaps, samples colours, crops pictures and
+writes native draw.io (header-band panels as containers with their children inside, boxes, op circles, text,
+connectors attached to their ends — a box dragged in draw.io keeps its lines). The full field list is the docstring of
+`paperfig/rebuild.py`; a worked scene: `examples/ifp-inr.scene.json` in the skill's directory (I-FP-INR, two lanes,
+two insets). `"venue"` + `"width"` (double / single, as in `run init`) set the print width; `print_width_in`
+overrides them.
+
+## Procedure
+1. `$PAPERFIG rebuild detect RUN/concepts/<chosen>.png --out RUN/build/regions.png` — open the PNG: every box the
+   render draws with a stroke or a fill change is numbered, pixel-exact (`regions.json` beside it). Panels pierced by
+   other boxes, textured pictures and free text are not found — estimate those boxes by eye; panel, lane, box and
+   chip estimates snap to the drawn edges within 12 px (`"snap": false` for a box you moved on purpose).
+2. Write the scene top-down: panels → lanes and cards → boxes → pictures → text → edges → `facts`.
+3. `$PAPERFIG rebuild build RUN/scene.json --facts RUN/facts.json --text RUN/inputs/method.txt --out RUN/build/rN`.
+   Exit 1 = an error in `fig.lint.md` (fix it); the JSON printed names the smallest text.
+4. Open `fig.png` **and** `fig.compare.png` (render / rebuild / difference). The difference panel shows geometry drift
+   as doubled outlines; anything that looks worse than the render is a bug in the scene, not a style choice.
+   Change the scene with targeted edits, never a full rewrite. Three or four builds is normal; past that, question the
+   concept (is the render's arrangement wrong for this method?) instead of nudging boxes.
+
+## Elements
+- **ids are the analysis' component ids** wherever an element draws a component (`mlp_p`, `cg_dc`, `skip_concat_f`).
+  The facts gate reads the scene as a graph — every fact `from -> to` must be a path of drawn lines between them.
+  Labels and decorations take any other id.
+- **`panel`**: `box`, `band` (header height measured on the render), `text` (title), `indent`. The body tint is
+  sampled from the panel's margin, the band from the band. **`lane`**: a tinted band inside a panel (margin-sampled).
+  **`box` / `chip`**: `region` or `box`, `text`, `role` (title / label / small), `size`, `bold`, `align`, `valign`,
+  `indent` (room for an icon), `radius`, `vertical: true` (the label runs upward — for tall narrow bars, where a
+  horizontal label would print below the floor). A box with children is a container (its tint from its margin).
+  **`op`**: a circle with `symbol` (`+`, `C`, `×`). **`text`**: free text; its box shrinks to the measured text, so
+  lines attach at the words; `vertical: true` for a label in a narrow gap.
+- **Colours** come from the render. Override `fill` / `stroke` only when the paper needs a different meaning than
+  the render gave (lines and blocks coloured by the branch they come from, a loss in the loss colour).
+- **Markup** in `text`: `<b> <i> <sub> <sup> <br> <small>` and `$…$` TeX (MathJax): `$F(S \odot \cdot)$`. Short
+  notation reads best as HTML (`<i>x</i><sup>(<i>k</i>)</sup>`, measured exactly); TeX is measured approximately —
+  keep it to one short expression and look at it on the PNG (the build warns when two elements overlap).
+  `<small>` takes the element's `color` (white on a saturated block), else a muted grey.
+- **Type scale** (`type`: `title`, `label`, `small` in render px, `family`, `title_family`): read it off the render —
+  the panel-title and box-label heights there — then keep it: a rebuild with lighter or smaller type than the render
+  reads weaker (the first pilot's reviewer scored it down for exactly that). Print size = px × print width / render
+  width; below 5.5 pt is an error, below 7 pt a warning. Fix small text by widening its box, breaking a line,
+  `vertical`, or a wider `print_width_in` — never by shrinking everything.
+
+## Pictures — say what each one is (`depicts`)
+- `icon` / `glyph` (a snowflake, a U-Net's bars, a speech bubble): cropped from the render.
+- `data` (an input image, an MR frame, k-space, a photo of the robot's view, a result): the render's is **generated**.
+  Give the real file (`src`: `RUN/inputs/data/…`, a repo demo, a licensed dataset sample — SKILL.md ⑥ source
+  order) or set `"illustrative": true` (then the caption says "schematic"; the build warns). Without either the
+  build fails.
+- `illustration` (a scene or actor the paper describes as visual): `grounds: {ref, quote}` with a quote the method
+  text contains (checked with `--text`).
+- `crop` = where the picture is in the render, `box` = where it goes (they differ when you move or resize it; keep
+  the aspect). `clear_bg` (default true) makes the background that touches the crop's border transparent — set it
+  false for pictures that fill their frame (photos, k-space, MR frames). Crop tight: a crop that catches an arrow tip
+  or a letter of the render's own label carries it into the figure.
+
+## Edges
+- `from` / `to`: element ids. Two boxes that share a horizontal (vertical) span get a straight line in the middle of
+  the shared span; pin it with `y` (`x`) so consecutive arrows line up.
+- `via`: the elbow points, in order; each segment is made axis-aligned. A line that starts at a junction on another
+  line: `from: [x, y]` plus `of: [logical from id, to id]` so the facts gate knows where it comes from.
+- `line`: solid / dash / dashdot / dot; `color`, `width`, `arrow` (end / both / none), `label` + `label_at`.
+  Crossings get a line jump (`"jump": false` on an edge, or `"jumps": false` for the scene, for decorative lines
+  such as zoom guides). When the mechanism *is* the lines (two branches exchanging information), colour each line
+  by the branch it comes from.
+
+## Facts — `"facts"` in the scene
+- `drawn_as`: a component drawn by another element or by several copies — `{"ids": ["x_rec_f"], "into": ["xf",
+  "fz_f"]}` (the same output in the optimisation and the inference panel), `{"ids": ["add_p"], "into": ["add_p",
+  "inter1", "d2_sp"]}` (the inset's ⊕, the overview block that stands for it, its output entering the next inset).
+  A copy is a real stand-in: the path the gate finds must be one a reader would follow.
+- **An opened block** (a "Phase k" in the overview, opened in a panel below): the overview block and the panel's
+  parts are copies of the same components — `{"ids": ["r_module"], "into": ["r_mod_open", "phk"]}` — so a fact
+  through the module is found along the panel's lines, and the overview's flow still reaches the output.
+- `omitted`: `{fact id: {"reason", "where"}}` — where = caption / text / other-figure. Every omission is shown to the
+  user at the concept point; omitting the main line is an error.
+- The gate quotes the paper on every miss (`fact-missing … Eq. (9): “φ′f = φf + linear(φp)”`): fix the wiring, never
+  the fact.
+
+## When to depart from the render
+The render is a draft by a model that does not know the method. Keep its composition, palette and hierarchy; change
+whatever the paper contradicts (the pilot split one forward-model/loss pair into one per branch, Alg. 1 l. 8–9, and
+re-crossed an inset the render had wired straight), and whatever reads worse than it should (a label below the
+floor, a line through text). Make room by moving boxes on the render's grid, not by shrinking type.

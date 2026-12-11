@@ -433,10 +433,13 @@ def main(argv=None) -> int:
     ri.add_argument("--focus")
     ri.add_argument("--model")
     ri.add_argument("--page-share", type=float, help="the fraction of the page height the figure may take (the user's answer)")
+    ri.add_argument("--path", choices=["render", "engine"], default="render",
+                    help="render (default): concept renders rebuilt as draw.io; engine: the blueprint engine")
     rd = rsb.add_parser("decide")
     rd.add_argument("dir")
-    from .run import POINTS
-    rd.add_argument("--point", required=True, choices=list(POINTS))
+    from .run import POINTS, POINTS_RENDER
+    rd.add_argument("--point", required=True, choices=list(dict.fromkeys(POINTS + POINTS_RENDER)),
+                    help="render path: references, concept, delivery; engine path: references, blueprint, assets, style, delivery")
     rd.add_argument("--decision", required=True)
     rd.add_argument("--by", required=True, choices=["user", "auto"])
     rd.add_argument("--why", required=True)
@@ -564,7 +567,7 @@ def main(argv=None) -> int:
 
             if a.run_cmd == "init":
                 print(R.init(a.dir, a.mode, a.type, a.venue, a.draft, a.code, a.title, a.arxiv, a.focus, a.model,
-                             a.page_share))
+                             a.page_share, path=a.path))
             elif a.run_cmd == "decide":
                 R.decide(a.dir, a.point, a.decision, a.by, a.why)
                 print(f"recorded {a.point}: {a.decision}")

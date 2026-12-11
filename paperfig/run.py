@@ -14,9 +14,17 @@ from .errors import PaperFigError
 # the user confirmation points (spec §4); `references` (user, 2026-11-25): the user picks the figures to follow before
 # the plan, so the costly steps follow a look they chose, not one guessed for them
 POINTS = ("references", "blueprint", "assets", "style", "delivery")
+# the render-led path (user, 2026-12-11): a Codex concept render is the design, rebuilt as editable draw.io; the user
+# picks the render (`concept`) instead of approving a blueprint, assets and a style sample one by one
+POINTS_RENDER = ("references", "concept", "delivery")
+PATHS = ("render", "engine")
+
+
+def points(rec: dict) -> tuple:
+    return POINTS_RENDER if rec.get("path") == "render" else POINTS  # runs from before the field: engine
 REPORT_SECTIONS = ("## Figure", "## References", "## Rounds", "## Open issues", "## Placeholders")
 DELIVER_FILES = ("fig.drawio", "fig.png", "fig.pdf", "fig.lint.md")
-DELIVER_OPTIONAL = ("fig.svg", "fig.blueprint.json")  # delivered when the round built it (the blueprint: rebuild or
+DELIVER_OPTIONAL = ("fig.svg", "fig.blueprint.json", "fig.scene.json")  # delivered when the round built it (the blueprint: rebuild or
 # absorb hand edits without the run cache)
 SUBDIRS = ("inputs", "assets", "refs", "samples", "build", "critic")
 
@@ -44,9 +52,11 @@ def _write(d: Path, rec: dict) -> None:
 
 def init(run_dir, mode: str, figure_type: str, venue: str | None = None, draft: str | None = None, code: str | None = None,
          paper_title: str | None = None, arxiv_id: str | None = None, focus: str | None = None, model: str | None = None,
-         page_share: float | None = None) -> Path:
+         page_share: float | None = None, path: str = "engine") -> Path:
     from .kb import REPO_KB, kb_version
 
+    if path not in PATHS:
+        raise PaperFigError(f"path must be one of {', '.join(PATHS)}, got {path!r}")
     if mode not in ("interactive", "auto"):
         raise PaperFigError(f"mode must be interactive or auto, got {mode!r}")
     if figure_type not in ("overview", "teaser", "module-detail"):
@@ -61,7 +71,7 @@ def init(run_dir, mode: str, figure_type: str, venue: str | None = None, draft: 
     for s in SUBDIRS:
         (d / s).mkdir(parents=True, exist_ok=True)
     ab = lambda p: str(Path(p).expanduser().resolve()) if p else None  # noqa: E731
-    _write(d, {"created": _now(), "mode": mode, "model": model, "kb_version": kb_version(REPO_KB),
+    _write(d, {"created": _now(), "mode": mode, "model": model, "kb_version": kb_version(REPO_KB), "path": path,
                "paper": {"title": paper_title, "arxiv_id": arxiv_id},
                "figure": {"type": figure_type, "venue": venue, "focus": focus, "page_share": page_share},
                "inputs": {"draft": ab(draft), "code": ab(code)}, "decisions": [], "rounds": []})
@@ -69,11 +79,12 @@ def init(run_dir, mode: str, figure_type: str, venue: str | None = None, draft: 
 
 
 def decide(run_dir, point: str, decision: str, by: str, why: str) -> None:
-    if point not in POINTS:
-        raise PaperFigError(f"unknown confirmation point {point!r} (one of: {', '.join(POINTS)})")
+    rec = _read(run_dir)  # in auto mode nobody is asked, but the user may still step in (--by user)
+    if point not in points(rec):
+        raise PaperFigError(f"unknown confirmation point {point!r} for the {rec.get('path', 'engine')} path "
+                            f"(one of: {', '.join(points(rec))})")
     if by not in ("user", "auto"):
         raise PaperFigError(f"by must be user or auto, got {by!r}")
-    rec = _read(run_dir)  # in auto mode nobody is asked, but the user may still step in (--by user)
     if not decision.strip() or not why.strip():
         raise PaperFigError("a decision needs both the decision and the reason")
     rec["decisions"].append({"point": point, "decision": decision, "by": by, "why": why, "at": _now()})
@@ -305,6 +316,57 @@ def _design_review_problems(d: Path) -> list[str]:
     return out
 
 
+def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
+    """The render path's artifacts, and the scene gate run again on the last build's own scene — a lint file is not
+    trusted on its word."""
+    out = []
+    for rel in ("content.md", "render_check.md", "scene.json"):
+        if not (d / rel).is_file():
+            out.append(f"missing {rel}")
+    renders = list((d / "concepts").glob("*.png")) if (d / "concepts").is_dir() else []
+    if not renders:
+        out.append("missing concepts/*.png — the concept renders the user chose from")
+    build = _last_build(rec)
+    if build is None:
+        return out
+    built = build / "fig.scene.json"
+    if not built.is_file():
+        out.append(f"last round's {built} is missing — build it with `paperfig rebuild build`")
+        return out
+    from .rebuild import check_scene
+    try:
+        scene_built = json.loads(built.read_text(encoding="utf-8"))
+        facts = d / "facts.json"
+        text = d / "inputs" / "method.txt"
+        for sev, code, msg in check_scene(scene_built, facts if facts.is_file() else None, text if text.is_file() else None):
+            if sev == "error":
+                out.append(f"{built.name}: {code}: {msg}")
+    except (OSError, ValueError, PaperFigError) as e:
+        out.append(f"{built}: unreadable ({e})")
+        return out
+    if final and (d / "scene.json").is_file():
+        try:
+            now = json.loads((d / "scene.json").read_text(encoding="utf-8"))
+        except ValueError as e:
+            out.append(f"scene.json: unreadable ({e})")
+        else:
+            if not _same_but_paths(now, scene_built):
+                out.append("scene.json changed after the last build round — build and look at it again before delivery")
+    return out
+
+
+def _same_but_paths(a: dict, b: dict) -> bool:
+    """The build makes the render and picture `src` paths absolute; the same scene otherwise."""
+    import copy
+    a, b = copy.deepcopy(a), copy.deepcopy(b)
+    for x in (a, b):
+        x.pop("render", None)
+        for e in x.get("elements", []):
+            if e.get("src"):
+                e["src"] = Path(e["src"]).name
+    return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+
+
 def check(run_dir, final: bool = False) -> list[str]:
     from .artifacts import validate
 
@@ -337,8 +399,12 @@ def check(run_dir, final: bool = False) -> list[str]:
         val("code-analysis", "analysis.code.json", repo=rec["inputs"]["code"])
         if not rec["inputs"].get("draft"):  # code-only: facts cite file:line and were never re-checked here
             val("facts", "facts.json", analysis=[d / "analysis.code.json"], repo=rec["inputs"]["code"])
-    val("blueprint", "blueprint.json")
-    if (d / "blueprint.json").is_file() and '"generated"' in (d / "blueprint.json").read_text(encoding="utf-8"):
+    render = rec.get("path") == "render"
+    if render:
+        probs.extend(_render_problems(d, rec, final))
+    else:
+        val("blueprint", "blueprint.json")
+    if not render and (d / "blueprint.json").is_file() and '"generated"' in (d / "blueprint.json").read_text(encoding="utf-8"):
         from .illustrate import check_grounds  # a generated scene must be one the paper or code describes
         try:
             text = d / "inputs" / "method.txt"
@@ -346,13 +412,14 @@ def check(run_dir, final: bool = False) -> list[str]:
         except PaperFigError:
             bad = {}  # an invalid blueprint is reported by its own validation above
         probs.extend(f"blueprint.json: illustration '{k}': {v}" for k, v in bad.items())
-    if rec["inputs"].get("draft") or rec["inputs"].get("code"):
+    if not render and (rec["inputs"].get("draft") or rec["inputs"].get("code")):
         val("figure-plan", "figure_plan.json", facts=d / "facts.json" if (d / "facts.json").is_file() else None,
             refs=d / "refs" / "refs.json" if (d / "refs" / "refs.json").is_file() else None,
             blueprint=d / "blueprint.json" if (d / "blueprint.json").is_file() else None,
             analysis=[d / n for n in ("analysis.draft.json", "analysis.code.json") if (d / n).is_file()] or None)
-    probs.extend(_design_review_problems(d))
-    if need("brief.json"):
+    if not render:
+        probs.extend(_design_review_problems(d))
+    if not render and need("brief.json"):
         try:
             json.loads((d / "brief.json").read_text(encoding="utf-8"))
         except ValueError as e:
@@ -365,7 +432,7 @@ def check(run_dir, final: bool = False) -> list[str]:
                 probs.append("refs/refs.json: no reference selected and no note saying why")
         except ValueError:
             pass
-    if need("samples/samples.json"):
+    if not render and need("samples/samples.json"):
         try:
             if not json.loads((d / "samples" / "samples.json").read_text(encoding="utf-8")).get("shown"):
                 probs.append("samples/samples.json: no style sample was shown")
@@ -377,7 +444,8 @@ def check(run_dir, final: bool = False) -> list[str]:
         last = rec["rounds"][-1]
         if last["lint"].get("error", 1) or not last["lint"].get("ok"):
             probs.append(f"final round {last['n']} still has lint errors — errors block delivery")
-    need("brief.md")
+    if not render:
+        need("brief.md")
     if need("report.md"):
         rep = (d / "report.md").read_text(encoding="utf-8", errors="replace")
         plan_v2 = False
@@ -386,13 +454,13 @@ def check(run_dir, final: bool = False) -> list[str]:
                 plan_v2 = json.loads((d / "figure_plan.json").read_text(encoding="utf-8")).get("brief_version") == 2
             except (OSError, ValueError):
                 pass
-        want = REPORT_SECTIONS + (("## Omitted",) if (d / "figure_plan.json").is_file() else ()) + \
-            (("## Caption draft",) if plan_v2 else ())
+        want = REPORT_SECTIONS + (("## Omitted",) if (d / "figure_plan.json").is_file() or render else ()) + \
+            (("## Caption draft",) if plan_v2 or render else ())
         miss = [h for h in want if h.lower() not in rep.lower()]
         if miss:
             probs.append(f"report.md lacks section(s): {', '.join(miss)}")
     have = {x["point"] for x in rec["decisions"]}
-    for p in POINTS if final else POINTS[:-1]:
+    for p in points(rec) if final else points(rec)[:-1]:
         if p not in have:
             probs.append(f"no decision 'paperfig run decide --point {p}' recorded (decision '{p}')")
     if final:

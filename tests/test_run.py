@@ -84,7 +84,7 @@ def test_round_records_lint_and_critic(tmp_path):
 
 def test_run_cli_roundtrip(tmp_path):
     r = subprocess.run([sys.executable, "-m", "paperfig", "run", "init", str(tmp_path / "r"), "--mode", "auto",
-                        "--type", "overview", "--code", str(tmp_path)], capture_output=True, text=True)
+                        "--type", "overview", "--code", str(tmp_path), "--path", "engine"], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     r = subprocess.run([sys.executable, "-m", "paperfig", "run", "decide", str(tmp_path / "r"), "--point", "assets",
                         "--decision", "placeholders for 2 images", "--by", "auto", "--why", "benchmark: no user"],

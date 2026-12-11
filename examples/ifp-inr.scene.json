@@ -1,0 +1,1220 @@
+{
+ "_comment": "I-FP-INR (arXiv 2607.04069) pilot scene: the render (a Codex concept, not shipped) sat beside it as concept.png; ids are the run's analysis ids; built with --facts (39 facts drawn, 2 omitted). See references/rebuild.md.",
+ "render": "concept.png",
+ "print_width_in": 7.16,
+ "type": {
+  "family": "Helvetica",
+  "title_family": "Nunito",
+  "title": 33,
+  "label": 25,
+  "small": 20
+ },
+ "elements": [
+  {
+   "id": "opt",
+   "kind": "panel",
+   "box": [
+    8,
+    14,
+    1660,
+    558
+   ],
+   "band": 62,
+   "text": "Optimization stage",
+   "indent": 26
+  },
+  {
+   "id": "lane_p",
+   "kind": "lane",
+   "box": [
+    18,
+    118,
+    1272,
+    189
+   ],
+   "in": "opt",
+   "radius": 14
+  },
+  {
+   "id": "lane_f",
+   "kind": "lane",
+   "box": [
+    18,
+    352,
+    1272,
+    197
+   ],
+   "in": "opt",
+   "radius": 14
+  },
+  {
+   "id": "chip_p",
+   "kind": "chip",
+   "region": 1,
+   "in": "opt",
+   "text": "I-P-INR",
+   "bold": true,
+   "size": 26
+  },
+  {
+   "id": "chip_f",
+   "kind": "chip",
+   "region": 13,
+   "in": "opt",
+   "text": "I-F-INR",
+   "bold": true,
+   "size": 26
+  },
+  {
+   "id": "p_opt",
+   "kind": "box",
+   "region": 8,
+   "in": "opt",
+   "text": "<i>P</i> = (<i>i</i>, <i>j</i>, <i>t</i>)"
+  },
+  {
+   "id": "pe",
+   "kind": "box",
+   "region": 6,
+   "in": "opt",
+   "text": "positional<br>encoding"
+  },
+  {
+   "id": "inter1",
+   "kind": "box",
+   "region": 2,
+   "in": "opt",
+   "text": "<b>First interaction module</b> (a)",
+   "size": 24,
+   "vertical": true
+  },
+  {
+   "id": "inter2",
+   "kind": "box",
+   "region": 3,
+   "in": "opt",
+   "text": "<b>Second interaction module</b> (b)",
+   "size": 24,
+   "vertical": true
+  },
+  {
+   "id": "mlp_p",
+   "kind": "box",
+   "region": 5,
+   "in": "opt",
+   "text": "MLP θ<sub>p</sub><br><small>WIRE</small>"
+  },
+  {
+   "id": "mlp_p2",
+   "kind": "box",
+   "region": 7,
+   "in": "opt",
+   "text": "MLP"
+  },
+  {
+   "id": "x_in",
+   "kind": "picture",
+   "box": [
+    170,
+    396,
+    124,
+    130
+   ],
+   "in": "opt",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true
+  },
+  {
+   "id": "x_in_l",
+   "kind": "text",
+   "box": [
+    182,
+    358,
+    110,
+    36
+   ],
+   "in": "opt",
+   "text": "image <i>x</i>"
+  },
+  {
+   "id": "cunet",
+   "kind": "box",
+   "region": 15,
+   "in": "opt",
+   "text": "complex U-Net<br><small>α-fusion</small>",
+   "valign": "bottom",
+   "size": 21
+  },
+  {
+   "id": "unet_glyph",
+   "kind": "picture",
+   "box": [
+    372,
+    412,
+    148,
+    62
+   ],
+   "in": "cunet",
+   "snap": false,
+   "crop": [
+    358,
+    410,
+    176,
+    74
+   ],
+   "depicts": "glyph"
+  },
+  {
+   "id": "mlp_f",
+   "kind": "box",
+   "region": 14,
+   "in": "opt",
+   "text": "MLP θ<sub>f</sub><br><small>Leaky ReLU</small>"
+  },
+  {
+   "id": "mlp_f2",
+   "kind": "box",
+   "region": 18,
+   "in": "opt",
+   "text": "MLP"
+  },
+  {
+   "id": "xp",
+   "kind": "picture",
+   "box": [
+    1108,
+    158,
+    128,
+    130
+   ],
+   "in": "opt",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true
+  },
+  {
+   "id": "xp_l",
+   "kind": "text",
+   "box": [
+    1150,
+    118,
+    60,
+    36
+   ],
+   "in": "opt",
+   "text": "<i>x</i><sup>p</sup>"
+  },
+  {
+   "id": "xf",
+   "kind": "picture",
+   "box": [
+    1108,
+    393,
+    128,
+    130
+   ],
+   "in": "opt",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true
+  },
+  {
+   "id": "xf_l",
+   "kind": "text",
+   "box": [
+    1150,
+    353,
+    60,
+    36
+   ],
+   "in": "opt",
+   "text": "<i>x</i><sup>f</sup>"
+  },
+  {
+   "id": "fwd_p",
+   "kind": "box",
+   "box": [
+    1300,
+    190,
+    172,
+    66
+   ],
+   "in": "opt",
+   "snap": false,
+   "text": "forward<br>$F(S \\odot \\cdot)$",
+   "fill": "#d9dbe1",
+   "stroke": "#6b7280"
+  },
+  {
+   "id": "loss_p",
+   "kind": "box",
+   "box": [
+    1498,
+    190,
+    150,
+    66
+   ],
+   "in": "opt",
+   "snap": false,
+   "text": "<b>DC loss</b><br><small>NIK + rel. L2</small>",
+   "fill": "#fe8b8b",
+   "stroke": "#dc2626"
+  },
+  {
+   "id": "fwd_f",
+   "kind": "box",
+   "box": [
+    1300,
+    425,
+    172,
+    66
+   ],
+   "in": "opt",
+   "snap": false,
+   "text": "forward<br>$F(S \\odot \\cdot)$",
+   "fill": "#d9dbe1",
+   "stroke": "#6b7280"
+  },
+  {
+   "id": "loss_f",
+   "kind": "box",
+   "box": [
+    1498,
+    425,
+    150,
+    66
+   ],
+   "in": "opt",
+   "snap": false,
+   "text": "<b>DC loss</b><br><small>NIK + rel. L2</small>",
+   "fill": "#fe8b8b",
+   "stroke": "#dc2626"
+  },
+  {
+   "id": "ky",
+   "kind": "picture",
+   "box": [
+    1525,
+    292,
+    96,
+    96
+   ],
+   "crop": [
+    1522,
+    149,
+    116,
+    117
+   ],
+   "in": "opt",
+   "clear_bg": false,
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true
+  },
+  {
+   "id": "ky_l",
+   "kind": "text",
+   "box": [
+    1330,
+    306,
+    180,
+    66
+   ],
+   "in": "opt",
+   "text": "measured<br>k-space <i>y</i>",
+   "align": "right"
+  },
+  {
+   "id": "sample_l",
+   "kind": "text",
+   "box": [
+    296,
+    296,
+    150,
+    34
+   ],
+   "in": "opt",
+   "text": "sample at <i>P</i>",
+   "size": 21
+  },
+  {
+   "id": "inf",
+   "kind": "panel",
+   "box": [
+    8,
+    592,
+    746,
+    330
+   ],
+   "band": 56,
+   "text": "Inference · every 50 iterations",
+   "indent": 26
+  },
+  {
+   "id": "fz_p",
+   "kind": "chip",
+   "region": 27,
+   "in": "inf",
+   "text": "I-P-INR",
+   "bold": true,
+   "align": "center",
+   "indent": 44
+  },
+  {
+   "id": "fz_p_ic",
+   "kind": "picture",
+   "box": [
+    36,
+    740,
+    36,
+    36
+   ],
+   "in": "fz_p",
+   "snap": false,
+   "depicts": "icon"
+  },
+  {
+   "id": "fz_f",
+   "kind": "chip",
+   "region": 30,
+   "in": "inf",
+   "text": "I-F-INR",
+   "bold": true,
+   "align": "center",
+   "indent": 44
+  },
+  {
+   "id": "fz_f_ic",
+   "kind": "picture",
+   "box": [
+    36,
+    826,
+    36,
+    36
+   ],
+   "in": "fz_f",
+   "snap": false,
+   "depicts": "icon"
+  },
+  {
+   "id": "average",
+   "kind": "box",
+   "region": 29,
+   "in": "inf",
+   "text": "average"
+  },
+  {
+   "id": "cg_dc",
+   "kind": "box",
+   "region": 28,
+   "in": "inf",
+   "text": "CG data<br>consistency"
+  },
+  {
+   "id": "ky2",
+   "kind": "picture",
+   "region": 25,
+   "in": "inf",
+   "clear_bg": false,
+   "depicts": "data",
+   "illustrative": true
+  },
+  {
+   "id": "ky2_l",
+   "kind": "text",
+   "box": [
+    372,
+    676,
+    36,
+    36
+   ],
+   "in": "inf",
+   "text": "<i>y</i>"
+  },
+  {
+   "id": "x_rec",
+   "kind": "picture",
+   "box": [
+    578,
+    728,
+    134,
+    130
+   ],
+   "in": "inf",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true
+  },
+  {
+   "id": "xrec_l",
+   "kind": "text",
+   "box": [
+    572,
+    684,
+    160,
+    38
+   ],
+   "in": "inf",
+   "text": "refined <i>x</i><sub>rec</sub>"
+  },
+  {
+   "id": "da",
+   "kind": "panel",
+   "box": [
+    764,
+    592,
+    410,
+    330
+   ],
+   "band": 58,
+   "text": "(a) First interaction module",
+   "size": 27,
+   "indent": 20
+  },
+  {
+   "id": "d1_p",
+   "kind": "text",
+   "box": [
+    782,
+    690,
+    52,
+    36
+   ],
+   "in": "da",
+   "text": "φ<sub>p</sub>",
+   "size": 27
+  },
+  {
+   "id": "d1_f",
+   "kind": "text",
+   "box": [
+    782,
+    835,
+    52,
+    36
+   ],
+   "in": "da",
+   "text": "φ<sub>f</sub>",
+   "size": 27
+  },
+  {
+   "id": "lin_p",
+   "kind": "box",
+   "box": [
+    876,
+    738,
+    96,
+    38
+   ],
+   "in": "da",
+   "text": "linear",
+   "snap": false,
+   "fill": "#e8e9ec",
+   "stroke": "#9ca3af"
+  },
+  {
+   "id": "lin_f",
+   "kind": "box",
+   "box": [
+    876,
+    786,
+    96,
+    38
+   ],
+   "in": "da",
+   "text": "linear",
+   "snap": false,
+   "fill": "#fbd3b4",
+   "stroke": "#e8782a"
+  },
+  {
+   "id": "add_p",
+   "kind": "op",
+   "box": [
+    992,
+    690,
+    36,
+    36
+   ],
+   "in": "da",
+   "symbol": "+",
+   "size": 26
+  },
+  {
+   "id": "add_f",
+   "kind": "op",
+   "box": [
+    1042,
+    835,
+    36,
+    36
+   ],
+   "in": "da",
+   "symbol": "+",
+   "size": 26
+  },
+  {
+   "id": "d1_op",
+   "kind": "text",
+   "box": [
+    1092,
+    690,
+    60,
+    36
+   ],
+   "in": "da",
+   "text": "φ′<sub>p</sub>",
+   "size": 27
+  },
+  {
+   "id": "d1_of",
+   "kind": "text",
+   "box": [
+    1100,
+    835,
+    60,
+    36
+   ],
+   "in": "da",
+   "text": "φ′<sub>f</sub>",
+   "size": 27
+  },
+  {
+   "id": "db",
+   "kind": "panel",
+   "box": [
+    1185,
+    592,
+    483,
+    330
+   ],
+   "band": 58,
+   "text": "(b) Second interaction module",
+   "size": 27,
+   "indent": 20
+  },
+  {
+   "id": "d2_sp",
+   "kind": "text",
+   "box": [
+    1196,
+    668,
+    66,
+    32
+   ],
+   "in": "db",
+   "text": "φ′<sub>p</sub>",
+   "align": "left"
+  },
+  {
+   "id": "d2_mp",
+   "kind": "text",
+   "box": [
+    1196,
+    726,
+    160,
+    32
+   ],
+   "in": "db",
+   "text": "MLP θ<sub>p</sub>(φ′<sub>p</sub>)",
+   "align": "left"
+  },
+  {
+   "id": "d2_mf",
+   "kind": "text",
+   "box": [
+    1196,
+    814,
+    160,
+    32
+   ],
+   "in": "db",
+   "text": "MLP θ<sub>f</sub>(φ′<sub>f</sub>)",
+   "align": "left"
+  },
+  {
+   "id": "d2_sf",
+   "kind": "text",
+   "box": [
+    1196,
+    872,
+    66,
+    32
+   ],
+   "in": "db",
+   "text": "φ′<sub>f</sub>",
+   "align": "left"
+  },
+  {
+   "id": "fuse_concat",
+   "kind": "op",
+   "box": [
+    1388,
+    767,
+    40,
+    40
+   ],
+   "in": "db",
+   "symbol": "C",
+   "size": 22
+  },
+  {
+   "id": "skip_concat_p",
+   "kind": "op",
+   "box": [
+    1517,
+    702,
+    40,
+    40
+   ],
+   "in": "db",
+   "symbol": "C",
+   "size": 22
+  },
+  {
+   "id": "skip_concat_f",
+   "kind": "op",
+   "box": [
+    1517,
+    832,
+    40,
+    40
+   ],
+   "in": "db",
+   "symbol": "C",
+   "size": 22
+  },
+  {
+   "id": "d2_op",
+   "kind": "text",
+   "box": [
+    1590,
+    704,
+    62,
+    36
+   ],
+   "in": "db",
+   "text": "φ′<sub>p</sub>",
+   "size": 27
+  },
+  {
+   "id": "d2_of",
+   "kind": "text",
+   "box": [
+    1590,
+    834,
+    62,
+    36
+   ],
+   "in": "db",
+   "text": "φ′<sub>f</sub>",
+   "size": 27
+  },
+  {
+   "id": "p_inf",
+   "kind": "text",
+   "box": [
+    88,
+    652,
+    40,
+    34
+   ],
+   "in": "inf",
+   "text": "<i>P</i>"
+  },
+  {
+   "id": "x_inf",
+   "kind": "text",
+   "box": [
+    88,
+    880,
+    40,
+    34
+   ],
+   "in": "inf",
+   "text": "<i>x</i>"
+  }
+ ],
+ "edges": [
+  {
+   "from": "xp",
+   "to": "fwd_p"
+  },
+  {
+   "from": "xf",
+   "to": "fwd_f"
+  },
+  {
+   "from": "fwd_p",
+   "to": "loss_p",
+   "color": "#dc2626"
+  },
+  {
+   "from": "fwd_f",
+   "to": "loss_f",
+   "color": "#dc2626"
+  },
+  {
+   "from": "ky",
+   "to": "loss_p",
+   "color": "#dc2626",
+   "line": "dash"
+  },
+  {
+   "from": "ky",
+   "to": "loss_f",
+   "color": "#dc2626",
+   "line": "dash"
+  },
+  {
+   "from": "p_opt",
+   "to": "pe"
+  },
+  {
+   "from": "pe",
+   "to": "inter1"
+  },
+  {
+   "from": "inter1",
+   "to": "mlp_p"
+  },
+  {
+   "from": "mlp_p",
+   "to": "inter2"
+  },
+  {
+   "from": "inter2",
+   "to": "mlp_p2"
+  },
+  {
+   "from": "mlp_p2",
+   "to": "xp"
+  },
+  {
+   "from": "x_in",
+   "to": "cunet"
+  },
+  {
+   "from": "cunet",
+   "to": "inter1"
+  },
+  {
+   "from": "inter1",
+   "to": "mlp_f",
+   "y": 456
+  },
+  {
+   "from": "mlp_f",
+   "to": "inter2",
+   "y": 456
+  },
+  {
+   "from": "inter2",
+   "to": "mlp_f2",
+   "y": 457
+  },
+  {
+   "from": "mlp_f2",
+   "to": "xf",
+   "y": 457
+  },
+  {
+   "from": [
+    263,
+    249
+   ],
+   "to": "cunet",
+   "via": [
+    [
+     263,
+     338
+    ],
+    [
+     445,
+     338
+    ]
+   ],
+   "line": "dash",
+   "of": [
+    "p_opt",
+    "cunet"
+   ]
+  },
+  {
+   "from": "fz_p",
+   "to": "average",
+   "via": [
+    [
+     214,
+     757
+    ],
+    [
+     214,
+     802
+    ]
+   ]
+  },
+  {
+   "from": "fz_f",
+   "to": "average",
+   "via": [
+    [
+     214,
+     844
+    ],
+    [
+     214,
+     802
+    ]
+   ]
+  },
+  {
+   "from": "average",
+   "to": "cg_dc"
+  },
+  {
+   "from": "ky2",
+   "to": "cg_dc"
+  },
+  {
+   "from": "cg_dc",
+   "to": "x_rec"
+  },
+  {
+   "from": "x_rec",
+   "to": "x_in",
+   "via": [
+    [
+     736,
+     793
+    ],
+    [
+     736,
+     582
+    ],
+    [
+     235,
+     582
+    ]
+   ],
+   "line": "dashdot"
+  },
+  {
+   "from": "d1_p",
+   "to": "add_p"
+  },
+  {
+   "from": [
+    850,
+    708
+   ],
+   "to": "lin_p",
+   "via": [
+    [
+     850,
+     757
+    ]
+   ],
+   "arrow": "end",
+   "of": [
+    "d1_p",
+    "lin_p"
+   ]
+  },
+  {
+   "from": "lin_p",
+   "to": "add_f",
+   "via": [
+    [
+     1060,
+     757
+    ]
+   ]
+  },
+  {
+   "from": "d1_f",
+   "to": "add_f",
+   "color": "#e8782a"
+  },
+  {
+   "from": [
+    850,
+    853
+   ],
+   "to": "lin_f",
+   "via": [
+    [
+     850,
+     805
+    ]
+   ],
+   "color": "#e8782a",
+   "of": [
+    "d1_f",
+    "lin_f"
+   ]
+  },
+  {
+   "from": "lin_f",
+   "to": "add_p",
+   "via": [
+    [
+     1010,
+     805
+    ]
+   ],
+   "color": "#e8782a"
+  },
+  {
+   "from": "add_p",
+   "to": "d1_op"
+  },
+  {
+   "from": "add_f",
+   "to": "d1_of",
+   "color": "#e8782a"
+  },
+  {
+   "from": "d2_sp",
+   "to": "skip_concat_p",
+   "via": [
+    [
+     1537,
+     684
+    ]
+   ],
+   "line": "dash",
+   "color": "#9ca3af"
+  },
+  {
+   "from": "d2_mp",
+   "to": "fuse_concat",
+   "via": [
+    [
+     1408,
+     742
+    ]
+   ]
+  },
+  {
+   "from": "d2_mf",
+   "to": "fuse_concat",
+   "via": [
+    [
+     1408,
+     830
+    ]
+   ],
+   "color": "#e8782a"
+  },
+  {
+   "from": "d2_sf",
+   "to": "skip_concat_f",
+   "via": [
+    [
+     1537,
+     888
+    ]
+   ],
+   "line": "dash",
+   "color": "#9ca3af"
+  },
+  {
+   "from": "fuse_concat",
+   "to": "skip_concat_p",
+   "via": [
+    [
+     1468,
+     787
+    ],
+    [
+     1468,
+     722
+    ]
+   ],
+   "color": "#8b6fd6"
+  },
+  {
+   "from": "fuse_concat",
+   "to": "skip_concat_f",
+   "via": [
+    [
+     1468,
+     787
+    ],
+    [
+     1468,
+     852
+    ]
+   ],
+   "color": "#8b6fd6"
+  },
+  {
+   "from": "skip_concat_p",
+   "to": "d2_op"
+  },
+  {
+   "from": "skip_concat_f",
+   "to": "d2_of",
+   "color": "#e8782a"
+  },
+  {
+   "from": "p_inf",
+   "to": "fz_p",
+   "x": 108
+  },
+  {
+   "from": "x_inf",
+   "to": "fz_f",
+   "x": 108
+  }
+ ],
+ "facts": {
+  "omitted": {
+   "kspace->init_recon": {
+    "reason": "one-time initialization (coil-combined zero-filled image)",
+    "where": "caption"
+   },
+   "init_recon->image_input": {
+    "reason": "one-time initialization, stated with the input x",
+    "where": "caption"
+   }
+  },
+  "drawn_as": [
+   {
+    "ids": [
+     "kspace"
+    ],
+    "into": [
+     "ky",
+     "ky2"
+    ]
+   },
+   {
+    "ids": [
+     "coord_grid"
+    ],
+    "into": [
+     "p_opt",
+     "p_inf"
+    ]
+   },
+   {
+    "ids": [
+     "image_input"
+    ],
+    "into": [
+     "x_in",
+     "x_inf"
+    ]
+   },
+   {
+    "ids": [
+     "x_rec_f"
+    ],
+    "into": [
+     "xf",
+     "fz_f"
+    ]
+   },
+   {
+    "ids": [
+     "x_rec_p"
+    ],
+    "into": [
+     "xp",
+     "fz_p"
+    ]
+   },
+   {
+    "ids": [
+     "spatial_pe",
+     "temporal_pe"
+    ],
+    "into": "pe"
+   },
+   {
+    "ids": [
+     "pe_concat"
+    ],
+    "into": [
+     "pe",
+     "d1_p"
+    ]
+   },
+   {
+    "ids": [
+     "feat_fuse"
+    ],
+    "into": "cunet"
+   },
+   {
+    "ids": [
+     "feat_proj"
+    ],
+    "into": [
+     "cunet",
+     "d1_f"
+    ]
+   },
+   {
+    "ids": [
+     "add_p"
+    ],
+    "into": [
+     "add_p",
+     "inter1",
+     "d2_sp"
+    ]
+   },
+   {
+    "ids": [
+     "add_f"
+    ],
+    "into": [
+     "add_f",
+     "inter1",
+     "d2_sf"
+    ]
+   },
+   {
+    "ids": [
+     "mlp_p"
+    ],
+    "into": [
+     "mlp_p",
+     "d2_mp"
+    ]
+   },
+   {
+    "ids": [
+     "mlp_f"
+    ],
+    "into": [
+     "mlp_f",
+     "d2_mf"
+    ]
+   },
+   {
+    "ids": [
+     "forward_op"
+    ],
+    "into": [
+     "fwd_p",
+     "fwd_f"
+    ]
+   },
+   {
+    "ids": [
+     "loss_nik",
+     "loss_rell2"
+    ],
+    "into": [
+     "loss_p",
+     "loss_f"
+    ]
+   }
+  ]
+ }
+}

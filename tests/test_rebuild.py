@@ -82,3 +82,101 @@ def test_unknown_parent_is_refused(tmp_path):
     p.write_text(json.dumps(s))
     with pytest.raises(PaperFigError, match="unknown"):
         RB.Rebuild(p)
+
+
+# ---- the render path in the run directory (paperfig run) ----
+
+def _render_run(tmp_path):
+    from paperfig import run
+    (tmp_path / "p.pdf").write_bytes(b"%PDF-1.4")
+    return run.init(tmp_path / "r", mode="auto", figure_type="overview", venue="cvpr", draft=str(tmp_path / "p.pdf"),
+                    path="render")
+
+
+def test_render_path_has_its_own_confirmation_points(tmp_path):
+    from paperfig import run
+    d = _render_run(tmp_path)
+    run.decide(d, "concept", "B", "auto", "fewest structural errors")
+    with pytest.raises(PaperFigError, match="render path"):
+        run.decide(d, "blueprint", "continue", "auto", "x")
+    e = run.init(tmp_path / "e", mode="auto", figure_type="overview", venue="cvpr", draft=str(tmp_path / "p.pdf"))
+    run.decide(e, "blueprint", "continue", "auto", "the engine path is the API default (older callers)")
+
+
+def test_cli_starts_render_runs_by_default(tmp_path):
+    import subprocess
+    import sys
+    (tmp_path / "p.pdf").write_bytes(b"%PDF-1.4")
+    r = subprocess.run([sys.executable, "-m", "paperfig", "run", "init", str(tmp_path / "r"), "--mode", "auto",
+                        "--type", "overview", "--venue", "cvpr", "--draft", str(tmp_path / "p.pdf")],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert json.loads((tmp_path / "r" / "run.json").read_text())["path"] == "render"
+
+
+def test_check_reruns_the_scene_gate_on_the_last_build(tmp_path):
+    from paperfig import run
+    d = _render_run(tmp_path)
+    s = json.loads(_scene(tmp_path).read_text())
+    s["render"] = str(tmp_path / "r.png")
+    (d / "scene.json").write_text(json.dumps(s))
+    res = RB.Rebuild(d / "scene.json").build(d / "build" / "r1", formats=("png",))
+    assert not res["ok"]  # the picture does not say what it depicts
+    lint = d / "build" / "r1" / "fig.lint.json"
+    crit = d / "critic" / "r1.json"
+    crit.write_text(json.dumps({"viewed_png": True, "scores": {}, "issues": []}))
+    run.record_round(d, 1, lint, crit)
+    probs = run.check(d, final=True)
+    assert any("picture-depicts" in p for p in probs), probs
+    assert any("missing content.md" in p for p in probs) and any("concepts/*.png" in p for p in probs)
+    assert not any("blueprint" in p or "figure_plan" in p or "samples" in p for p in probs), probs
+    s["elements"][-1]["depicts"] = "glyph"
+    (d / "scene.json").write_text(json.dumps(s))
+    probs = run.check(d, final=True)
+    assert any("scene.json changed after the last build" in p for p in probs), probs
+
+
+# ---- what the first blind run (ISTA-Net, 2026-12-11) ran into ----
+
+def test_a_transparent_render_is_read_on_white_not_as_its_hidden_noise(tmp_path):
+    import numpy as np
+    a = np.zeros((40, 60, 4), np.uint8)
+    a[..., :3] = np.random.default_rng(0).integers(0, 255, (40, 60, 3))  # noise under alpha 0
+    a[10:30, 20:40] = (200, 40, 40, 255)  # one opaque red box
+    p = tmp_path / "r.png"
+    Image.fromarray(a, "RGBA").save(p)
+    rgb = np.asarray(RB._open_rgb(p))
+    assert (rgb[0, 0] == 255).all() and tuple(rgb[20, 30]) == (200, 40, 40)
+    assert RB.flatten(p) and Image.open(p).mode == "RGB" and (tmp_path / "r.rgba.png").is_file()
+    assert not RB.flatten(p)
+
+
+def test_print_width_from_the_venue(tmp_path):
+    p = _scene(tmp_path)
+    s = json.loads(p.read_text())
+    del s["print_width_in"]
+    s.update(venue="cvpr", width="single")
+    p.write_text(json.dumps(s))
+    from paperfig.pipeline import load_formats
+    assert RB.Rebuild(p).s["print_width_in"] == load_formats()["cvpr"]["columnwidth_in"]
+
+
+def test_small_text_takes_the_element_colour(tmp_path):
+    p = _scene(tmp_path)
+    s = json.loads(p.read_text())
+    s["elements"][1].update(text="encoder<br><small>conv</small>", color="#ffffff")
+    p.write_text(json.dumps(s))
+    res = RB.Rebuild(p).build(tmp_path / "out", formats=())
+    from paperfig.markup import SMALL_COLOR
+    cell = [c for c in ET.parse(res["drawio"]).getroot().iter("mxCell") if c.get("id") == "a"][0]
+    assert SMALL_COLOR not in cell.get("value") and "#ffffff" in cell.get("value")
+
+
+def test_overlapping_elements_are_flagged(tmp_path):
+    p = _scene(tmp_path)
+    s = json.loads(p.read_text())
+    s["elements"].append({"id": "t", "kind": "text", "box": [90, 170, 150, 40], "in": "panel", "text": "a long label"})
+    p.write_text(json.dumps(s))
+    res = RB.Rebuild(p).build(tmp_path / "out", formats=())
+    lint = json.loads((tmp_path / "out" / "fig.lint.json").read_text())
+    assert any(f["code"] == "overlap" for f in lint["findings"]), lint["findings"]

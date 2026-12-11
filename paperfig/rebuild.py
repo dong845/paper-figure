@@ -18,10 +18,17 @@ Scene (JSON; coordinates in render pixels, [x, y, w, h]):
    "type": {"family": "Helvetica", "title_family": "Nunito", "title": 30, "label": 24, "small": 20},
    "elements": [ {"id", "kind": panel|lane|box|chip|op|picture|text, "box": [..] or "region": n, "in": parent id,
                   "crop": [..] (picture: its place in the render when it moves), "vertical" (text runs upward),
+                  picture: "depicts": icon|glyph|illustration|data, "src" (a real file), "illustrative",
+                  "grounds": {"ref", "quote"} (illustration),
                   "text", "role": title|label|small, "bold", "align", "band": px (panel header), "fill"/"stroke"/
                   "color" overrides, "src": file (picture), "snap": false, "symbol" (op)}, ...],
    "edges": [ {"from": id or [x, y], "to": id or [x, y], "via": [[x, y], ...], "line": solid|dash|dashdot|dot,
-               "color", "width", "arrow": end|both|none, "label", "label_at": [x, y]}, ...]}
+               "color", "width", "arrow": end|both|none, "label", "label_at": [x, y],
+               "of": [from id, to id] (the logical ends when an end is a junction point)}, ...],
+   "facts": {"omitted": {fact id: {"reason", "where"}}, "drawn_as": [{"ids": [...], "into": element id}]}}
+
+Element ids are the analysis' component ids wherever an element draws a component: the facts gate (`--facts`)
+reads the scene as a graph and needs every fact drawn as a path of lines, or omitted with a reason.
 """
 from __future__ import annotations
 
@@ -48,8 +55,29 @@ DASH = {"solid": None, "dash": "8 5", "dashdot": "10 4 2 4", "dot": "2 4"}
 
 # ---------------------------------------------------------------- render analysis
 
+def _open_rgb(path) -> Image.Image:
+    """A render as RGB on white. Codex sometimes returns RGBA whose transparent pixels hold noise; read as plain RGB
+    that noise is what every viewer, the colour sampling and the crops would see (blind ISTA-Net run, 2026-12-11)."""
+    im = Image.open(path)
+    if im.mode in ("RGBA", "LA", "P"):
+        im = im.convert("RGBA")
+        return Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).convert("RGB")
+    return im.convert("RGB")
+
+
+def flatten(path) -> bool:
+    """Composite a render onto white in place (the original kept as <name>.rgba.png); False if it had no alpha."""
+    path = Path(path)
+    if Image.open(path).mode not in ("RGBA", "LA", "P"):
+        return False
+    rgb = _open_rgb(path)
+    path.replace(path.with_suffix(".rgba.png"))
+    rgb.save(path)
+    return True
+
+
 def _load(path) -> np.ndarray:
-    return np.asarray(Image.open(path).convert("RGB")).astype(int)
+    return np.asarray(_open_rgb(path)).astype(int)
 
 
 def detect(render, min_area: int = 900, rect_min: float = 0.88) -> list[dict]:
@@ -89,7 +117,7 @@ def detect(render, min_area: int = 900, rect_min: float = 0.88) -> list[dict]:
 def annotate(render, regions, out_path):
     from PIL import ImageDraw
 
-    im = Image.open(render).convert("RGB")
+    im = _open_rgb(render)
     d = ImageDraw.Draw(im)
     for r in regions:
         d.rectangle((r["x"], r["y"], r["x"] + r["w"], r["y"] + r["h"]), outline=(230, 0, 0), width=1)
@@ -225,9 +253,10 @@ class Rebuild:
         self.path = Path(scene_path)
         self.s = json.loads(self.path.read_text())
         self.render = (self.path.parent / self.s["render"]).resolve()
+        self.s["render"] = str(self.render)  # absolute in the copy the build keeps (fig.scene.json)
         if not self.render.is_file():
             raise PaperFigError(f"render not found: {self.render}")
-        self.img = Image.open(self.render).convert("RGB")
+        self.img = _open_rgb(self.render)
         self.a = np.asarray(self.img).astype(int)
         self.W, self.H = self.img.size
         self.t = {"family": "Helvetica", "title_family": "Helvetica", "title": 30, "label": 24, "small": 20}
@@ -236,6 +265,8 @@ class Rebuild:
         self.els: dict[str, El] = {}
         regions = None
         for e in self.s["elements"]:
+            if e.get("src"):  # absolute, so the copy a build keeps still finds the file
+                e["src"] = str((self.path.parent / e["src"]).resolve())
             if e["id"] in self.els:
                 raise PaperFigError(f"duplicate element id '{e['id']}'")
             if "region" in e:
@@ -277,7 +308,14 @@ class Rebuild:
         for el in self.els.values():  # a container's middle is its content: its tint is in the margin
             if el.children and el.kind in ("box", "chip") and "fill" not in el.spec:
                 el.fill = self._margin_color(el.box, 0)
-        self.k = self.s.get("print_width_in", 7.16) * 72.0 / self.W  # pt per render px
+        if "print_width_in" not in self.s:  # the venue's text or column width (kb/formats.json), like a blueprint's
+            if not self.s.get("venue"):
+                raise PaperFigError("the scene needs print_width_in, or venue + width (double / single)")
+            from .blueprint import Figure
+            from .pipeline import venue_width
+            self.s["print_width_in"] = venue_width(Figure(type="overview", venue=self.s["venue"],
+                                                          width=self.s.get("width", "double")))
+        self.k = self.s["print_width_in"] * 72.0 / self.W  # pt per render px
         self.cells: list[str] = []
         self.min_pt: list[tuple[float, str]] = []
 
@@ -306,9 +344,10 @@ class Rebuild:
         sz = float(el_spec.get("size", self.t[role if role in self.t else "label"]))
         return sz
 
-    def _text_html(self, text):
-        from .markup import to_html
-        return to_html(text)
+    def _text_html(self, text, color=None):
+        from .markup import SMALL_COLOR, to_html
+        h = to_html(text)
+        return h.replace(SMALL_COLOR, color) if color else h  # white text on a saturated box: its <small> too
 
     def _fit(self, el: El, text: str, size: float, bold: bool, fam: str, pad_x: float, pad_y: float) -> float:
         """The largest size ≤ the asked one at which the text fits the box; note any shrink."""
@@ -384,7 +423,7 @@ class Rebuild:
         if el.children:
             st["container"] = 1
         st.update(_font_keys(fam, size, bold, sp.get("color", TEXT_COLOR)))
-        self._cell(el.id, self._text_html(sp.get("text", "")), _style(st), el)
+        self._cell(el.id, self._text_html(sp.get("text", ""), sp.get("color")), _style(st), el)
 
     def _op(self, el: El):
         sp = el.spec
@@ -420,7 +459,8 @@ class Rebuild:
         if sp.get("vertical"):
             st["horizontal"] = 0
         st.update(_font_keys(fam, size, bold, sp.get("color", TEXT_COLOR)))
-        self._cell(el.id, self._text_html(sp.get("text", "")), "text;" + _style({k: v for k, v in st.items() if k != "text"}), el)
+        self._cell(el.id, self._text_html(sp.get("text", ""), sp.get("color")),
+                   "text;" + _style({k: v for k, v in st.items() if k != "text"}), el)
 
     def _attach(self, end, other_pt):
         """(cell id or None, point) where a line leaves / meets `end`: an element's side facing `other_pt`, or a
@@ -498,7 +538,7 @@ class Rebuild:
               "endArrow": "block" if e.get("arrow", "end") in ("end", "both") else "none",
               "startArrow": "block" if e.get("arrow") == "both" else "none", "endFill": 1, "startFill": 1,
               "endSize": e.get("head", 7), "startSize": e.get("head", 7), "jettySize": "auto",
-              "jumpStyle": "arc", "jumpSize": 10}
+              "jumpStyle": "arc" if e.get("jump", self.s.get("jumps", True)) else "none", "jumpSize": 10}
         if DASH.get(line):
             st["dashed"] = 1
             st["dashPattern"] = DASH[line]
@@ -528,7 +568,7 @@ class Rebuild:
             self._cell(cid + "-label", self._text_html(e["label"]), "text;" + _style(st2),
                        geo=(lx - tw / 2 - 3, ly - th / 2 - 1, tw + 6, th + 2))
 
-    def build(self, out_dir, name="fig", formats=("png", "pdf")) -> dict:
+    def build(self, out_dir, name="fig", formats=("png", "pdf"), facts=None, text=None) -> dict:
         out = Path(out_dir)
         out.mkdir(parents=True, exist_ok=True)
         assets = out / "assets"
@@ -566,7 +606,8 @@ class Rebuild:
         from .export import export
         from .pipeline import scale_pdf_to_width
         if "png" in formats:
-            png = export(dio, "png", out / f"{name}.png", scale=2, border=8)
+            png = export(dio, "png", out / f"{name}.png", border=8,  # 300 dpi at the print width, like the engine
+                         width_px=round(self.s.get("print_width_in", 7.16) * 300))
             res["png"] = str(png)
             ov = export(anchored, "png", out / f".{name}.anchored.png", width_px=self.W, border=0)
             res["compare"] = str(compare(self.render, ov, out / f"{name}.compare.png"))
@@ -578,17 +619,147 @@ class Rebuild:
             pt, who = min(self.min_pt)
             res["min_text_pt"] = round(pt, 2)
             res["min_text_at"] = who
+        found = check_scene(self.s, facts, text)
+        if self.min_pt:
+            pt, who = min(self.min_pt)
+            if pt < FLOOR_PT:
+                found.append(("error", "min-font", f"'{who}' prints at {pt:.2f} pt, below the {FLOOR_PT} pt floor — "
+                              "shorten the text, widen its box or raise print_width_in"))
+            elif pt < GOAL_PT:
+                found.append(("warn", "min-font", f"smallest text {pt:.2f} pt ('{who}'), below the {GOAL_PT} pt goal"))
+        for el in self.els.values():  # a child outside its container moves wrongly when the container is dragged
+            if el.parent:
+                px, py, pw, ph = self.els[el.parent].box
+                x, y, w, h = el.box
+                if x < px - 2 or y < py - 2 or x + w > px + pw + 2 or y + h > py + ph + 2:
+                    found.append(("warn", "outside-parent", f"'{el.id}' sticks out of its container '{el.parent}'"))
+        leaves = [el for el in self.els.values() if not el.children and el.kind != "lane"]
+        for i, a in enumerate(leaves):  # two drawn things on top of each other (TeX measured short, a label on a box)
+            for b in leaves[i + 1:]:
+                if a.parent == b.id or b.parent == a.id:
+                    continue
+                ax, ay, aw, ah = a.box
+                bx, by, bw, bh = b.box
+                ox = min(ax + aw, bx + bw) - max(ax, bx)
+                oy = min(ay + ah, by + bh) - max(ay, by)
+                if ox > 3 and oy > 3 and ox * oy > 0.08 * min(aw * ah, bw * bh):
+                    found.append(("warn", "overlap", f"'{a.id}' and '{b.id}' overlap ({ox:.0f}×{oy:.0f} px) — look at it"))
+        for n in self.notes:
+            found.append(("info", "text-fit", n))
+        counts = {k: sum(1 for f in found if f[0] == k) for k in ("error", "warn", "info")}
+        lint = {"ok": counts["error"] == 0, "counts": counts,
+                "findings": [{"severity": a, "code": b, "message": c} for a, b, c in found],
+                "stats": {"smallest_text_pt": res.get("min_text_pt"), "print_width_in": self.s.get("print_width_in", 7.16)}}
+        (out / f"{name}.lint.json").write_text(json.dumps(lint, indent=1, ensure_ascii=False), encoding="utf-8")
+        md = [f"# {name}: {counts['error']} error(s), {counts['warn']} warning(s)", ""]
+        md += [f"- **{a}** `{b}` — {c}" for a, b, c in sorted(found, key=lambda f: ("error", "warn", "info").index(f[0]))]
+        (out / f"{name}.lint.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+        (out / f"{name}.scene.json").write_text(json.dumps(self.s, indent=1, ensure_ascii=False), encoding="utf-8")
+        res["ok"], res["counts"] = lint["ok"], counts
         return res
+
+
+FLOOR_PT, GOAL_PT = 5.5, 7.0
+DEPICTS = ("icon", "glyph", "illustration", "data")
+
+
+def _norm(t: str) -> str:
+    import re
+    return re.sub(r"\s+", " ", t).strip().lower()
+
+
+def as_blueprint(scene: dict):
+    """The scene as a blueprint graph for the facts gate: containers are groups, everything else a node, each line an
+    edge between its logical ends (an end drawn at a junction point names its element with `of`)."""
+    from .blueprint import load
+
+    PV = [{"source": "draft", "ref": "scene"}]
+    els = {e["id"]: e for e in scene.get("elements", [])}
+    kids: dict = {}
+    for e in scene.get("elements", []):
+        kids.setdefault(e.get("in"), []).append(e["id"])
+
+    def node(eid):
+        e = els[eid]
+        if kids.get(eid):
+            return {"id": eid, "title": "", "provenance": PV, "layout": {"type": "column"},
+                    "children": [node(c) for c in kids[eid]]}
+        return {"id": eid, "label": eid, "provenance": PV}
+    edges = []
+    for i, e in enumerate(scene.get("edges", [])):
+        of = e.get("of") or [None, None]
+        a = e["from"] if isinstance(e["from"], str) else of[0]
+        b = e["to"] if isinstance(e["to"], str) else of[1]
+        if a in els and b in els and a != b:
+            edges.append({"id": e.get("id", f"e{i}"), "src": a, "dst": b, "provenance": PV})
+    root = {"id": "_root", "provenance": PV, "layout": {"type": "column"}, "children": [node(c) for c in kids.get(None, [])]}
+    return load({"schema_version": 1, "figure": {"type": "overview", "venue": "cvpr", "width": "double"},
+                 "root": root, "edges": edges})
+
+
+def check_scene(scene: dict, facts_path=None, text_path=None) -> list[tuple[str, str, str]]:
+    """(severity, code, message). Errors block delivery: a fact neither drawn nor omitted, a data picture that is not a
+    real file nor marked schematic, an illustration without a quote the paper contains."""
+    out = []
+    text = _norm(Path(text_path).read_text(encoding="utf-8", errors="replace")) if text_path else None
+    for e in scene.get("elements", []):
+        if e.get("kind") != "picture":
+            continue
+        d = e.get("depicts")
+        if d not in DEPICTS:
+            out.append(("error", "picture-depicts", f"'{e['id']}': say what the picture is — depicts: {' | '.join(DEPICTS)}"))
+        elif d == "data" and not e.get("src") and not e.get("illustrative"):
+            out.append(("error", "picture-data-generated", f"'{e['id']}': a data picture cut from the render is generated — "
+                        "give the real file (src) or mark it illustrative (the caption then says schematic)"))
+        elif d == "data" and not e.get("src"):
+            out.append(("warn", "picture-schematic", f"'{e['id']}': schematic stand-in — the caption must say so"))
+        elif d == "illustration" and not e.get("src"):
+            q = (e.get("grounds") or {}).get("quote", "")
+            if not q or not (e.get("grounds") or {}).get("ref"):
+                out.append(("error", "illustration-grounds", f"'{e['id']}': an illustration needs grounds {{ref, quote}} "
+                            "where the paper describes the scene"))
+            elif text is not None and _norm(q) not in text:
+                out.append(("error", "illustration-grounds", f"'{e['id']}': the quote is not in the method text: “{q[:80]}”"))
+    if facts_path:
+        from .facts import check_facts, load_facts
+        facts = load_facts(facts_path)
+        decl = scene.get("facts") or {}
+        omitted = decl.get("omitted") or {}
+        for fid, o in omitted.items():
+            if not isinstance(o, dict) or not str(o.get("reason", "")).strip() or not str(o.get("where", "")).strip():
+                out.append(("error", "fact-omitted-reason", f"omitted fact '{fid}' needs a reason and where the reader finds it"))
+        known = {f["id"] for f in facts}
+        for fid in omitted:
+            if fid not in known:
+                out.append(("error", "fact-unknown", f"omitted fact '{fid}' is not in {facts_path}"))
+        keep = [f for f in facts if f["id"] not in omitted]
+        if facts and not keep:
+            out.append(("error", "facts-all-omitted", "every fact is omitted — the figure must draw the method"))
+        elif len(keep) < len(facts) / 2:
+            out.append(("warn", "facts-mostly-omitted", f"{len(facts) - len(keep)} of {len(facts)} facts omitted"))
+        try:
+            bp = as_blueprint(scene)
+        except Exception as ex:  # noqa: BLE001 — a scene the gate cannot read is an error, never a pass
+            out.append(("error", "fact-gate", f"the scene cannot be read as a graph: {ex}"))
+        else:
+            for f in check_facts(bp, keep, drawn_as=decl.get("drawn_as")):
+                if f.severity in ("error", "warn"):
+                    out.append((f.severity, f.code, f.message))
+        missing = sum(1 for x in out if x[1] in ("fact-missing", "fact-reversed", "fact-unknown-id"))
+        out.append(("info", "facts-covered", f"{len(keep) - missing} of {len(facts)} facts drawn, "
+                    f"{len(omitted)} omitted"))
+        for fid in omitted:
+            out.append(("info", "fact-omitted", f"{fid}: {omitted[fid].get('reason', '')} → {omitted[fid].get('where', '')}"
+                        if isinstance(omitted[fid], dict) else fid))
+    return out
 
 
 def compare(render, built, out_path) -> Path:
     """Render | rebuild | difference, at the render's width (the rebuild is scaled to it)."""
     from PIL import ImageChops, ImageDraw, ImageFilter
 
-    r = Image.open(render).convert("RGB")
-    b = Image.open(built).convert("RGB")
-    bg = Image.new("RGB", b.size, "white")
-    b = Image.alpha_composite(Image.new("RGBA", b.size, "white"), Image.open(built).convert("RGBA")).convert("RGB")
+    r = _open_rgb(render)
+    b = _open_rgb(built)
     b = b.resize((r.width, round(b.height * r.width / b.width)))
     h = max(r.height, b.height)
     rb = Image.new("RGB", (r.width, h), "white")
@@ -615,19 +786,31 @@ def main(argv=None):
     d = sub.add_parser("detect", help="number the render's enclosed regions (for a scene's \"region\": n)")
     d.add_argument("render")
     d.add_argument("--out", required=True, help="annotated PNG; the regions go beside it as JSON")
+    fl = sub.add_parser("flatten", help="composite renders onto white in place (originals kept as *.rgba.png)")
+    fl.add_argument("renders", nargs="+")
     b = sub.add_parser("build", help="scene JSON → draw.io + PNG/PDF + compare sheet")
     b.add_argument("scene")
     b.add_argument("--out", required=True)
     b.add_argument("--name", default="fig")
+    b.add_argument("--facts", help="RUN/facts.json: every fact drawn (a path of lines) or in the scene's facts.omitted")
+    b.add_argument("--text", help="RUN/inputs/method.txt: illustration quotes are checked against it")
+    b.add_argument("--formats", default="png,pdf")
     a = ap.parse_args(argv)
+    if a.cmd == "flatten":
+        for f in a.renders:
+            print(("flattened " if flatten(f) else "already flat ") + f)
+        return
     if a.cmd == "detect":
         regs = detect(a.render)
         annotate(a.render, regs, a.out)
         Path(a.out).with_suffix(".json").write_text(json.dumps(regs, indent=0))
         print(f"{len(regs)} regions → {a.out}")
     else:
-        res = Rebuild(a.scene).build(a.out, a.name)
-        print(json.dumps(res, indent=1))
+        res = Rebuild(a.scene).build(a.out, a.name, formats=tuple(a.formats.split(",")), facts=a.facts, text=a.text)
+        print(json.dumps(res, indent=1, ensure_ascii=False))
+        print((Path(a.out) / f"{a.name}.lint.md").read_text(encoding="utf-8"))
+        if not res["ok"]:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

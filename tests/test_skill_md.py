@@ -40,6 +40,13 @@ def test_every_named_file_exists():
     names = set(re.findall(r"`((?:agents|references|kb|styles|bench|paperfig/schema)/[A-Za-z0-9_./-]+\.(?:md|json))`", "\n".join(DOCS)))
     missing = [n for n in names if "<" not in n and not (ROOT / n).exists()]
     assert not missing, missing
+    # every agent and reference is reachable from SKILL.md: named there, or in a reference file SKILL.md names (the
+    # engine path's files hang off references/engine-path.md since the render path became the first one, 2026-12-11)
+    hop = SKILL + "".join((ROOT / n).read_text(encoding="utf-8") for n in re.findall(r"`(references/[a-z-]+\.md)`", SKILL)
+                          if (ROOT / n).is_file())
     for n in ("agents/draft-analyst.md", "agents/code-analyst.md", "agents/reference-scout.md", "agents/figure-card-writer.md",
-              "agents/reviewer.md", "references/blueprint.md", "references/design.md", "references/build-kb.md"):
+              "agents/figure-reviewer.md", "references/rebuild.md", "references/engine-path.md", "references/build-kb.md"):
         assert n in SKILL or n.split("/")[1].replace(".md", "") in SKILL, n
+    for n in ("agents/reviewer.md", "references/blueprint.md", "references/design.md", "references/layout.md",
+              "references/derive.md"):
+        assert n in hop or n.split("/")[1].replace(".md", "") in hop, n
