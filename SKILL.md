@@ -122,7 +122,8 @@ the look each render takes. Neither supplies the design.
    would give — layout, how data is drawn), or "none fit — search again" (re-dispatch the scout once with the user's
    hint); (b) which **looks** to follow — 1 to 3 numbers from the style sheet (multiSelect; the user's own figures
    first); (c) the message — "the figure makes <the analysis' contributions> stand out and leaves out <…>" — confirm
-   or correct. Write the content picks into `refs.json` `picked` and the style picks (their numbers) into
+   or correct. Write the content picks into `refs.json` `picked` (arXiv ids, or titles for papers without one) and the
+   style picks (their numbers) into
    `style.json` `picked`, validate again, `run decide --point references`. **auto:** content = the user's targets,
    else the paradigm figure and the scout's best neighbour; style = the user's figures, else the first two
    candidates; the message as analysed.
@@ -166,9 +167,11 @@ design thinking has to be in this file:
    crop: its measured colours as hex (from `style.json`) and what each is used for, the panel and box shapes, how
    networks, data and tokens are drawn, the typeface (serif or sans, weight), line and arrow style, density — and
    then the limits: *"A method figure for <venue>, white background, wide (aspect about <w:h>). Spell every label
-   exactly as given; no equations inside blocks; add no other text, no numbers, no charts, no results, no title
-   above the figure, no logos."* Each render takes a different picked reference (one pick: the same look, three
-   compositions); record it as the item's `"style_ref": <number>`. *Why concrete words:* tested on one content
+   exactly as given; no equations inside blocks; every connector is straight — horizontal and vertical runs with
+   right-angle elbows, no diagonal lines, no line crossing a block or a label; an opened block is matched to its
+   detail panel by the same tint and title, never by slanted zoom lines; add no other text, no numbers, no charts,
+   no results, no title above the figure, no logos."* Each render takes a different picked reference (fewer picks than renders: reuse one with a
+   different composition); record it as the item's `"style_ref": <number>`. *Why concrete words:* tested on one content
    prompt, a reference's look carried over when described this way and barely at all when the reference image was
    attached; a generic style line gave every paper the same look. A strong style also pulls in content of its own
    (glyphs on blocks, legend entries) — ⑤ removes it. Aspect: the page share and column width give it; without a
@@ -194,7 +197,9 @@ Go through the chosen render element by element and line by line against `conten
 write one line per difference: what the render shows, what the paper says (quote or fact id), and how the rebuild
 corrects it. Look hardest at the mechanism: image models draw the familiar pattern, not this paper's (the pilot's
 render wired each branch's linear layer into its own sum where the paper crosses them, and merged the two branches'
-losses the paper scores separately). Also list every data picture: the render's are generated (⑥).
+losses the paper scores separately). Also list every data picture: the render's are generated (⑥), and every
+line that is slanted or runs through a block or label — the rebuild draws it straight and around (the user reads
+a slanted zoom line across the figure as a defect).
 
 ## ⑥ Rebuild → editable draw.io
 Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts) before writing the scene.
@@ -211,7 +216,8 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
 4. `$PAPERFIG rebuild build RUN/scene.json --facts RUN/facts.json --text RUN/inputs/method.txt --out RUN/build/r1`
    → `fig.drawio`, `fig.png` (300 dpi at the print width), `fig.pdf` (vector, print width), `fig.lint.md`,
    `fig.compare.png`. Errors (a fact not drawn, a picture without provenance, text below 5.5 pt) block delivery.
-5. Open `fig.png` and `fig.compare.png` and look as a designer: is anything worse than the render (hierarchy, type,
+5. Open `fig.png` and `fig.compare.png` and look as a designer (`line-slanted` and `line-through` warnings are
+   fixed, never kept): is anything worse than the render (hierarchy, type,
    fills, spacing)? *peers* — everything at one level drawn alike? *redundancy* — does an element repeat what another
    says? *precedent* — would a published figure do this? *necessity* — does each element help the reader? Edit the
    scene (targeted edits) and build again into the same folder until it is as good as the render and the lint is

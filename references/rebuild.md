@@ -30,6 +30,8 @@ overrides them.
   **`box` / `chip`**: `region` or `box`, `text`, `role` (title / label / small), `size`, `bold`, `align`, `valign`,
   `indent` (room for an icon), `radius`, `vertical: true` (the label runs upward — for tall narrow bars, where a
   horizontal label would print below the floor). A box with children is a container (its tint from its margin).
+  `shape: "trapezoid"` with `taper` (`in` narrows along a left-to-right flow — an encoder; `out` widens — a decoder;
+  `down` / `up` for vertical flows) keeps the render's encoder and decoder shapes; lines attach on the facing side.
   **`op`**: a circle with `symbol` (`+`, `C`, `×`). **`text`**: free text; its box shrinks to the measured text, so
   lines attach at the words; `vertical: true` for a label in a narrow gap.
 - **Colours** come from the render. Override `fill` / `stroke` only when the paper needs a different meaning than
@@ -37,6 +39,9 @@ overrides them.
 - **Markup** in `text`: `<b> <i> <sub> <sup> <br> <small>` and `$…$` TeX (MathJax): `$F(S \odot \cdot)$`. Short
   notation reads best as HTML (`<i>x</i><sup>(<i>k</i>)</sup>`, measured exactly); TeX is measured approximately —
   keep it to one short expression and look at it on the PNG (the build warns when two elements overlap).
+  Text that would not fit is shrunk: up to 15 % quietly (an info line), more warns `text-shrunk` — widen the box. A
+  box given as an estimate snaps to the render's edges; when that moves it more than 4 px the lint says so
+  (`snapped`) — a box that shrank under its label is often a snap: set `"snap": false`.
   `<small>` takes the element's `color` (white on a saturated block), else a muted grey.
 - **Type scale** (`type`: `title`, `label`, `small` in render px, `family`, `title_family`): read it off the render —
   the panel-title and box-label heights there — then keep it: a rebuild with lighter or smaller type than the render
@@ -60,8 +65,15 @@ overrides them.
 ## Edges
 - `from` / `to`: element ids. Two boxes that share a horizontal (vertical) span get a straight line in the middle of
   the shared span; pin it with `y` (`x`) so consecutive arrows line up.
-- `via`: the elbow points, in order; each segment is made axis-aligned. A line that starts at a junction on another
-  line: `from: [x, y]` plus `of: [logical from id, to id]` so the facts gate knows where it comes from.
+- `via`: the elbow points, in order; each segment within 10 px of an axis is made axis-aligned. A segment that
+  stays slanted warns `line-slanted`, a line through any element other than its two ends (and their containers)
+  warns `line-through` — add an elbow or move it; do not keep either. More than three crossings between lines warn
+  `line-crossings`: move blocks so lines run side by side. No slanted zoom guides: an opened block is
+  tied to its panel by the same tint and title (as the I-FP-INR insets are). A line that starts at a junction on another
+  line: `from: [x, y]` plus `of: [logical from id, to id]` so the facts gate knows where it comes from. A line that
+  starts at a bare point on no drawn line and away from its `of` source is a stub and fails (`line-stub`): an input
+  with no drawn source is an element of its own (a text or picture with the input's id), not a line pretending to
+  come from elsewhere.
 - `line`: solid / dash / dashdot / dot; `color`, `width`, `arrow` (end / both / none), `label` + `label_at`.
   Crossings get a line jump (`"jump": false` on an edge, or `"jumps": false` for the scene, for decorative lines
   such as zoom guides). When the mechanism *is* the lines (two branches exchanging information), colour each line
@@ -75,6 +87,12 @@ overrides them.
 - **An opened block** (a "Phase k" in the overview, opened in a panel below): the overview block and the panel's
   parts are copies of the same components — `{"ids": ["r_module"], "into": ["r_mod_open", "phk"]}` — so a fact
   through the module is found along the panel's lines, and the overview's flow still reaches the output.
+- **A drawn intermediate** (a token row between two operators, an output picture) sits on the path of a fact the
+  paper states directly (`direct: true`): make it a copy of the component that produces it —
+  `{"ids": ["kmeans"], "into": ["kmeans", "z_k"]}` — so the direct fact still reads as one step. One element may be
+  a copy of two components (a head that also merges).
+- **A loop** (this chunk's output becomes the next chunk's memory): the gate reads `G(k) → G(k−1)` around the loop
+  as reversed unless the element that starts the next pass is a copy of the memory component as well.
 - `omitted`: `{fact id: {"reason", "where"}}` — where = caption / text / other-figure. Every omission is shown to the
   user at the concept point; omitting the main line is an error.
 - The gate quotes the paper on every miss (`fact-missing … Eq. (9): “φ′f = φf + linear(φp)”`): fix the wiring, never

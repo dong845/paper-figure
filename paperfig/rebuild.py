@@ -47,6 +47,12 @@ from .errors import PaperFigError
 from .measure import measure
 
 SNAP_PX = 12  # how far an estimated box side may move to meet a drawn edge
+# a trapezoid's taper → draw.io direction; draw.io turns a shape's connection points with its direction, so a
+# point meant at (vx, vy) of the box is given as the turned point (measured on the export: direction=south moved an
+# exit at (1, 0.5) to the bottom middle)
+TRAPEZOID_DIR = {"in": "south", "out": "north", "up": "east", "down": "west"}
+_UNTURN = {"south": lambda vx, vy: (vy, 1 - vx), "north": lambda vx, vy: (1 - vy, vx),
+           "east": lambda vx, vy: (vx, vy), "west": lambda vx, vy: (1 - vx, 1 - vy)}
 EDGE_T = 22  # colour step (max channel) that counts as a drawn edge
 LINE_COLOR = "#374151"
 TEXT_COLOR = "#1f2937"
@@ -262,6 +268,8 @@ class Rebuild:
         self.t = {"family": "Helvetica", "title_family": "Helvetica", "title": 30, "label": 24, "small": 20}
         self.t.update(self.s.get("type", {}))  # before the elements: text boxes are measured with it
         self.notes: list[str] = []
+        self.snapped: list[str] = []
+        self.shrunk: list[str] = []
         self.els: dict[str, El] = {}
         regions = None
         for e in self.s["elements"]:
@@ -279,7 +287,11 @@ class Rebuild:
             elif "box" in e:
                 box = list(map(float, e["box"]))
                 if e.get("snap", e.get("kind") in ("panel", "lane", "box", "chip", "picture")) and e.get("kind") != "text":
-                    box = _snap(self.a, box)
+                    est, box = box, _snap(self.a, box)
+                    moved = max(abs(a_ - b_) for a_, b_ in zip(est, box))
+                    if moved > 4:
+                        self.snapped.append(f"'{e['id']}': snapped to the render's edges, moved {moved:.0f} px "
+                                            "(\"snap\": false keeps the box as given)")
             else:
                 raise PaperFigError(f"'{e['id']}': give a box or a region")
             if e.get("kind") == "text" and e.get("text") and e.get("tight", True):
@@ -308,16 +320,18 @@ class Rebuild:
         for el in self.els.values():  # a container's middle is its content: its tint is in the margin
             if el.children and el.kind in ("box", "chip") and "fill" not in el.spec:
                 el.fill = self._margin_color(el.box, 0)
-        if "print_width_in" not in self.s:  # the venue's text or column width (kb/formats.json), like a blueprint's
+        self.pw = self.s.get("print_width_in")
+        if self.pw is None:  # the venue's text or column width (kb/formats.json), like a blueprint's
             if not self.s.get("venue"):
                 raise PaperFigError("the scene needs print_width_in, or venue + width (double / single)")
             from .blueprint import Figure
             from .pipeline import venue_width
-            self.s["print_width_in"] = venue_width(Figure(type="overview", venue=self.s["venue"],
+            self.pw = venue_width(Figure(type="overview", venue=self.s["venue"],
                                                           width=self.s.get("width", "double")))
-        self.k = self.s["print_width_in"] * 72.0 / self.W  # pt per render px
+        self.k = self.pw * 72.0 / self.W  # pt per render px
         self.cells: list[str] = []
         self.min_pt: list[tuple[float, str]] = []
+        self.lines: list[tuple[str, list, tuple]] = []  # (edge id, points, (from id, to id)) for the line checks
 
     # -- helpers
     def _abs(self, eid):
@@ -361,7 +375,8 @@ class Rebuild:
                 break
             s -= 0.5
         if s < size:
-            self.notes.append(f"'{el.id}': text shrunk {size:.1f} → {s:.1f} px to fit")
+            msg = f"'{el.id}': text shrunk {size:.1f} → {s:.1f} px to fit"
+            (self.shrunk if s < 0.85 * size else self.notes).append(msg)
         self.min_pt.append((s * self.k, el.id))
         return s
 
@@ -412,7 +427,12 @@ class Rebuild:
         size = self._fit(el, sp.get("text", ""), self._size(role, sp), bold, fam, 6 + sp.get("indent", 0) / 2, 3)
         if vertical:
             el.box = [el.box[0], el.box[1], el.box[3], el.box[2]]
-        st = {"rounded": 1, "arcSize": sp.get("radius", 10), "absoluteArcSize": 1, "whiteSpace": "wrap", "html": 1,
+        shape = {}
+        if sp.get("shape") == "trapezoid":  # an encoder narrows along the flow, a decoder widens (`taper`: in / out)
+            shape = {"shape": "trapezoid", "perimeter": "trapezoidPerimeter", "fixedSize": 1,
+                     "size": round(min(el.box[2], el.box[3]) * 0.22, 1),
+                     "direction": TRAPEZOID_DIR[sp.get("taper", "in")]}
+        st = {**shape, "rounded": 1, "arcSize": sp.get("radius", 10), "absoluteArcSize": 1, "whiteSpace": "wrap", "html": 1,
               "fillColor": el.fill, "strokeColor": el.stroke, "strokeWidth": sp.get("stroke_width", 1.4),
               "align": sp.get("align", "center"), "verticalAlign": sp.get("valign", "middle"),
               "spacingLeft": sp.get("indent", 0)}
@@ -532,6 +552,8 @@ class Rebuild:
             elif abs(a2[1] - b2[1]) < 10:
                 fixed[-2] = (a2[0], b2[1])
         inner = fixed[1:-1]
+        ends = tuple(x if isinstance(x, str) else None for x in (e["from"], e["to"]))
+        self.lines.append((e.get("id", f"e{i}"), fixed, tuple(e.get("of") or ends)))
         line = e.get("line", "solid")
         col = e.get("color", LINE_COLOR)
         st = {"edgeStyle": "none", "rounded": 1, "html": 1, "strokeColor": col, "strokeWidth": e.get("width", 1.8),
@@ -542,9 +564,14 @@ class Rebuild:
         if DASH.get(line):
             st["dashed"] = 1
             st["dashPattern"] = DASH[line]
+        def unturn(eid, c):
+            sp_ = self.els[eid].spec if eid in self.els else {}
+            return _UNTURN[TRAPEZOID_DIR[sp_.get("taper", "in")]](*c) if sp_.get("shape") == "trapezoid" else c
         if sc:
+            sc = unturn(sid, sc)
             st.update(exitX=f"{sc[0]:.4f}", exitY=f"{sc[1]:.4f}", exitDx=0, exitDy=0, exitPerimeter=0)
         if tc:
+            tc = unturn(tid, tc)
             st.update(entryX=f"{tc[0]:.4f}", entryY=f"{tc[1]:.4f}", entryDx=0, entryDy=0, entryPerimeter=0)
         cid = e.get("id", f"e{i}")
         src = f' source="{sid}"' if sid else ""
@@ -567,6 +594,87 @@ class Rebuild:
             st2.update(fk)
             self._cell(cid + "-label", self._text_html(e["label"]), "text;" + _style(st2),
                        geo=(lx - tw / 2 - 3, ly - th / 2 - 1, tw + 6, th + 2))
+
+    def _related(self, a: str | None, b: str) -> bool:
+        """b is a or one of a's ancestors / descendants (a line may run inside its own end's container)."""
+        if a is None:
+            return False
+        x = a
+        while x:
+            if x == b:
+                return True
+            x = self.els[x].parent if x in self.els else None
+        x = b
+        while x:
+            if x == a:
+                return True
+            x = self.els[x].parent if x in self.els else None
+        return False
+
+    def _edge_from(self, eid: str):
+        """The element id a line is drawn from (None for a line that starts at a bare point)."""
+        for i, e in enumerate(self.s.get("edges", [])):
+            if e.get("id", f"e{i}") == eid:
+                return e["from"] if isinstance(e["from"], str) else None
+        return None
+
+    def _line_problems(self) -> list[tuple[str, str, str]]:
+        """The reader's line rules (user: straight runs, nothing through text): a slanted segment, or a line that
+        crosses an element other than its own two ends."""
+        out = []
+        leaves = [el for el in self.els.values() if not el.children and el.kind not in ("lane",)]
+
+        def on_line(pt, skip):
+            for oid, opts, _ in self.lines:
+                if oid == skip:
+                    continue
+                for (x1, y1), (x2, y2) in zip(opts, opts[1:]):
+                    if min(x1, x2) - 3 <= pt[0] <= max(x1, x2) + 3 and min(y1, y2) - 3 <= pt[1] <= max(y1, y2) + 3:
+                        return True
+            return False
+
+        for eid, pts, ends in self.lines:  # a line that starts at a bare point must branch off a drawn line or its source
+            src = ends[0]
+            if src is not None and src not in [x for x in (self._edge_from(eid),) if x]:
+                sx, sy = pts[0]
+                el = self.els.get(src)
+                at_src = el is not None and el.box[0] - 8 <= sx <= el.box[0] + el.box[2] + 8 and \
+                    el.box[1] - 8 <= sy <= el.box[1] + el.box[3] + 8
+                if not at_src and not on_line(pts[0], eid):
+                    out.append(("error", "line-stub", f"line {eid} starts at a bare point and stands for '{src}' → … — "
+                                "draw it from its source (or branch it off a drawn line); a stub is not a drawn fact"))
+        segs = [(eid, a, b) for eid, pts, _ in self.lines for a, b in zip(pts, pts[1:])]
+        crossings = 0
+        for i, (e1, (ax1, ay1), (ax2, ay2)) in enumerate(segs):
+            for e2, (bx1, by1), (bx2, by2) in segs[i + 1:]:
+                if e1 == e2:
+                    continue
+                h1, v2 = abs(ay1 - ay2) < 1.5, abs(bx1 - bx2) < 1.5
+                v1, h2 = abs(ax1 - ax2) < 1.5, abs(by1 - by2) < 1.5
+                if h1 and v2 and min(ax1, ax2) + 2 < bx1 < max(ax1, ax2) - 2 and min(by1, by2) + 2 < ay1 < max(by1, by2) - 2:
+                    crossings += 1
+                elif v1 and h2 and min(bx1, bx2) + 2 < ax1 < max(bx1, bx2) - 2 and min(ay1, ay2) + 2 < by1 < max(ay1, ay2) - 2:
+                    crossings += 1
+        if crossings > 3:
+            out.append(("warn", "line-crossings", f"{crossings} line crossings — a tangle reads slowly: move blocks so "
+                        "lines run side by side, or start a crossing line on the other side"))
+        for eid, pts, ends in self.lines:
+            for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+                if abs(x2 - x1) > 1.5 and abs(y2 - y1) > 1.5:
+                    out.append(("warn", "line-slanted", f"line {eid}: a slanted segment ({x1:.0f},{y1:.0f})→({x2:.0f},"
+                                f"{y2:.0f}) — run lines horizontally and vertically (add a `via` elbow)"))
+                    break
+            hit = set()
+            for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+                lo_x, hi_x, lo_y, hi_y = min(x1, x2), max(x1, x2), min(y1, y2), max(y1, y2)
+                for el in leaves:
+                    if el.id in hit or any(self._related(end, el.id) for end in ends if end):
+                        continue
+                    bx, by, bw, bh = el.box
+                    if hi_x > bx + 2 and lo_x < bx + bw - 2 and hi_y > by + 2 and lo_y < by + bh - 2:
+                        hit.add(el.id)
+                        out.append(("warn", "line-through", f"line {eid} runs through '{el.id}' — route it around"))
+        return out
 
     def build(self, out_dir, name="fig", formats=("png", "pdf"), facts=None, text=None) -> dict:
         out = Path(out_dir)
@@ -607,13 +715,13 @@ class Rebuild:
         from .pipeline import scale_pdf_to_width
         if "png" in formats:
             png = export(dio, "png", out / f"{name}.png", border=8,  # 300 dpi at the print width, like the engine
-                         width_px=round(self.s.get("print_width_in", 7.16) * 300))
+                         width_px=round(self.pw * 300))
             res["png"] = str(png)
             ov = export(anchored, "png", out / f".{name}.anchored.png", width_px=self.W, border=0)
             res["compare"] = str(compare(self.render, ov, out / f"{name}.compare.png"))
         if "pdf" in formats:
             pdf = export(dio, "pdf", out / f"{name}.pdf", border=4)
-            scale_pdf_to_width(pdf, self.s.get("print_width_in", 7.16) * 72.0)
+            scale_pdf_to_width(pdf, self.pw * 72.0)
             res["pdf"] = str(pdf)
         if self.min_pt:
             pt, who = min(self.min_pt)
@@ -633,6 +741,7 @@ class Rebuild:
                 x, y, w, h = el.box
                 if x < px - 2 or y < py - 2 or x + w > px + pw + 2 or y + h > py + ph + 2:
                     found.append(("warn", "outside-parent", f"'{el.id}' sticks out of its container '{el.parent}'"))
+        found.extend(self._line_problems())
         leaves = [el for el in self.els.values() if not el.children and el.kind != "lane"]
         for i, a in enumerate(leaves):  # two drawn things on top of each other (TeX measured short, a label on a box)
             for b in leaves[i + 1:]:
@@ -646,10 +755,14 @@ class Rebuild:
                     found.append(("warn", "overlap", f"'{a.id}' and '{b.id}' overlap ({ox:.0f}×{oy:.0f} px) — look at it"))
         for n in self.notes:
             found.append(("info", "text-fit", n))
+        for n in self.shrunk:
+            found.append(("warn", "text-shrunk", n + " — more than 15 % smaller than the type scale: widen the box"))
+        for n in self.snapped:
+            found.append(("info", "snapped", n))
         counts = {k: sum(1 for f in found if f[0] == k) for k in ("error", "warn", "info")}
         lint = {"ok": counts["error"] == 0, "counts": counts,
                 "findings": [{"severity": a, "code": b, "message": c} for a, b, c in found],
-                "stats": {"smallest_text_pt": res.get("min_text_pt"), "print_width_in": self.s.get("print_width_in", 7.16)}}
+                "stats": {"smallest_text_pt": res.get("min_text_pt"), "print_width_in": self.pw}}
         (out / f"{name}.lint.json").write_text(json.dumps(lint, indent=1, ensure_ascii=False), encoding="utf-8")
         md = [f"# {name}: {counts['error']} error(s), {counts['warn']} warning(s)", ""]
         md += [f"- **{a}** `{b}` — {c}" for a, b, c in sorted(found, key=lambda f: ("error", "warn", "info").index(f[0]))]

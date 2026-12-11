@@ -1,0 +1,15 @@
+{
+ "paper": "rememsplat",
+ "title": "Feed-Forward Long Sequence Streaming 3D Gaussian Splatting with Token Memory Retrieval",
+ "arxiv_id": "2612.17335",
+ "venue": "cvpr",
+ "width": "double",
+ "figure": 3,
+ "figure_type": "overview",
+ "focus": null,
+ "domain": "3d-reconstruction",
+ "blind": true,
+ "path": "render",
+ "draft_only": true,
+ "note": "unseen-paper test (published 2026-12-10, after both models' training data); no code: draft only"
+}

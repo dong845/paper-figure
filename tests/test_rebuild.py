@@ -158,7 +158,9 @@ def test_print_width_from_the_venue(tmp_path):
     s.update(venue="cvpr", width="single")
     p.write_text(json.dumps(s))
     from paperfig.pipeline import load_formats
-    assert RB.Rebuild(p).s["print_width_in"] == load_formats()["cvpr"]["columnwidth_in"]
+    rb = RB.Rebuild(p)
+    assert rb.pw == load_formats()["cvpr"]["columnwidth_in"]
+    assert "print_width_in" not in rb.s  # the build's copy stays the scene as written (run check compares them)
 
 
 def test_small_text_takes_the_element_colour(tmp_path):
@@ -217,3 +219,46 @@ def test_concept_prompts_must_carry_a_picked_references_look(tmp_path):
     assert any("same STYLE paragraph" in p for p in RB.check_concepts(m, s))
     m, s = _manifest(tmp_path, ["STYLE: blue #000000 and #111111."] + good[1:], [1, 2, 1])
     assert any("measured colours" in p for p in RB.check_concepts(m, s))
+
+
+def test_slanted_lines_and_lines_through_elements_are_flagged(tmp_path):
+    """User, 2026-12-11: the zoom lines to an opened phase ran slanted across the figure."""
+    p = _scene(tmp_path)
+    s = json.loads(p.read_text())
+    s["edges"].append({"from": "a", "to": "b", "via": [[170, 300], [570, 120]]})  # a diagonal leg
+    s["edges"].append({"from": [60, 200], "to": [700, 200], "arrow": "none"})  # straight through a, pic and b
+    p.write_text(json.dumps(s))
+    RB.Rebuild(p).build(tmp_path / "out", formats=())
+    codes = [f["code"] for f in json.loads((tmp_path / "out" / "fig.lint.json").read_text())["findings"]]
+    assert "line-slanted" in codes and "line-through" in codes
+    p2 = _scene(tmp_path / "clean") if (tmp_path / "clean").mkdir() is None else None
+    RB.Rebuild(p2).build(tmp_path / "clean" / "out", formats=())
+    codes = [f["code"] for f in json.loads((tmp_path / "clean" / "out" / "fig.lint.json").read_text())["findings"]]
+    assert "line-slanted" not in codes and "line-through" not in codes
+
+
+def test_trapezoids_keep_their_lines_on_the_facing_side(tmp_path):
+    """draw.io turns a shape's connection points with its direction: an encoder's exit at its right edge must be
+    written as the turned point, or the line leaves from the bottom (measured, 2026-12-11)."""
+    p = _scene(tmp_path)
+    s = json.loads(p.read_text())
+    s["elements"][1].update(shape="trapezoid", taper="in")
+    s["edges"] = [{"id": "x", "from": "a", "to": "b"}]
+    p.write_text(json.dumps(s))
+    res = RB.Rebuild(p).build(tmp_path / "out", formats=())
+    edge = [c for c in ET.parse(res["drawio"]).getroot().iter("mxCell") if c.get("id") == "x"][0]
+    st = edge.get("style")
+    assert "exitX=0.5000" in st and "exitY=0.0000" in st, st
+
+
+def test_a_stub_is_not_a_drawn_fact(tmp_path):
+    """ReMemSplat blind run: inputs drawn as labelled stubs (`from: [x, y]` + `of`) counted as drawn from their source."""
+    p = _scene(tmp_path)
+    s = json.loads(p.read_text())
+    s["edges"].append({"id": "stub", "from": [300, 330], "to": "b", "of": ["a", "b"]})  # starts nowhere near 'a'
+    s["edges"].append({"id": "branch", "from": [280, 195], "to": "b", "via": [[280, 300], [570, 300]], "of": ["a", "b"]})
+    p.write_text(json.dumps(s))
+    RB.Rebuild(p).build(tmp_path / "out", formats=())
+    found = json.loads((tmp_path / "out" / "fig.lint.json").read_text())["findings"]
+    stubs = [f["message"] for f in found if f["code"] == "line-stub"]
+    assert len(stubs) == 1 and "line stub " in stubs[0], stubs  # the branch off the a→pic line is fine
