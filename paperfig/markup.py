@@ -124,7 +124,7 @@ def parse(label: str) -> list[list[Run]]:
 
 
 SMALL_SCALE = 0.8
-SMALL_COLOR = "#6b7280"
+SMALL_COLOR = "#4b5563"  # ≥ 5.8:1 on the pastel fills figures use; #6b7280 fell to 3.7–4.2 (text-contrast, 2026-12-12)
 SMALL_SPAN = f'<span style="font-size:{round(SMALL_SCALE * 100)}%;color:{SMALL_COLOR}">'
 
 

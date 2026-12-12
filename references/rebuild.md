@@ -47,8 +47,13 @@ overrides them.
   **`port`**: one end of a connection drawn as a small dashed tag instead of a line across the figure; `joins` names
   its twin (*→ next chunk* on the output, *next chunk →* at the start). The facts gate follows the pair as one
   connection; a port without its twin fails (`port-unpaired`).
-  **`op`**: a circle with `symbol` (`+`, `C`, `×`) and `grounds: {ref, quote}` — the equation that defines it,
-  quoted from the method text (the build fails without it). Draw what the equation says: which inputs it adds,
+  **`op`**: a circle with `symbol` (`+`, `C`, `×`) and **`eq`** — the id of the analysis equation it draws. When
+  that equation has a `form` (`--analysis`), the build checks the operator against it: the symbol fits the
+  operation (`op-form`), every term has a line into it, each weighted term's line carries its weight (an edge
+  `label`, or a `text` beside the line or on the bundle — `w` is not `1 − w`), and a detached term is drawn in the
+  scene's stop-gradient style — declare it once: `"codes": {"stop_gradient": "dash"}` — and only detached
+  terms are. Without an analysis equation, `grounds: {ref, quote}` quotes the equation (the build fails without
+  one or the other). Draw what the equation says: which inputs it adds,
   concatenates or multiplies, and what weights them (*w·a + (1 − w)·b* is a mix whose two inputs carry *w* and
   *1 − w* on their lines, not a ⊕ with *w* as a third input). A minus between two pictures of a difference is an
   `op` too (symbol `−`, grounded in its equation). **`state`** on a box or chip: `frozen` /
@@ -96,6 +101,23 @@ overrides them.
   reads weaker (the first pilot's reviewer scored it down for exactly that). Print size = px × print width / render
   width; below 5.5 pt is an error, below 7 pt a warning. Fix small text by widening its box, breaking a line,
   `vertical`, or a wider `print_width_in` — never by shrinking everything.
+
+## A paper's second figure (`family`)
+`"family": "EARLIER/deliver/fig.drawio"` — the paper's earlier figure made with this skill. Use its component ids
+for the same components; the build compares each shared one (shape, fill within ΔE 8, its name) and the typeface,
+and warns `family-mismatch`. `$PAPERFIG rebuild palette EARLIER/deliver/fig.drawio` lists its colours per element for
+the concept prompts' STYLE paragraph.
+
+## Print: type, lines, colour (checked on every build)
+- Type and line weights are set **by construction** at the print width: label and small text at least 7 pt (the
+  build raises the scene's `type` and reports `type-raised`), connectors at least 0.6 pt, outlines 0.5 pt, cell grid
+  lines 0.25 pt. A box too small for 7 pt text then shows as `text-shrunk` — widen the box, never shrink the type.
+  A width the scene sets below 0.25 pt warns `thin-line`.
+- `cvd-confusable`: two colours that code a difference (line colours, legend colours, block fills) merge under
+  protanopia, deuteranopia or tritanopia — move them apart in lightness, or let a second cue (pattern, label, shape)
+  carry the difference. `gray-confusable`: two line colours merge in greyscale print — give one a pattern.
+- `text-contrast`: text below 4.5 : 1 against what it sits on warns, below 3 : 1 fails — darken the text or lighten
+  the fill (the render's pale-grey-on-tint is the usual cause).
 
 ## Pictures — say what each one is (`depicts`)
 - `icon` / `glyph` (a snowflake, a U-Net's bars, a speech bubble): cropped from the render.

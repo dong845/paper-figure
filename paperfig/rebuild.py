@@ -22,7 +22,7 @@ Scene (JSON; coordinates in render pixels, [x, y, w, h]):
                   picture: "depicts": icon|glyph|illustration|data, "src" (a real file), "illustrative",
                   "grounds": {"ref", "quote"} (illustration),
                   "text", "role": title|label|small, "bold", "align", "band": px (panel header), "fill"/"stroke"/
-                  "color" overrides, "src": file (picture), "snap": false, "symbol" + "grounds": {ref, quote} (op),
+                  "color" overrides, "src": file (picture), "snap": false, "symbol" + "eq" (an analysis equation with a form) or "grounds": {ref, quote} (op),
                   "state": frozen|tuned|trainable|none (box, chip, op); key: "state" | "symbol" | "line" (a legend
                   sample beside its word); dots: "n", "color";
                   solid: "depth", "grid" [c, r, l], "grid_alpha", "marks"; stack: "n", "offset", "toward",
@@ -31,6 +31,8 @@ Scene (JSON; coordinates in render pixels, [x, y, w, h]):
                "color", "width", "arrow": end|both|none, "label", "label_at": [x, y], "size" / "role": "small"
                (the label's type), "label_fill",
                "of": [from id, to id] (the logical ends when an end is a junction point)}, ...],
+   "codes": {"stop_gradient": "dash"} (the line style that means a detached term), "family": an earlier
+   figure's fig.drawio of the same paper (its components keep shape, colour and name here),
    "facts": {"omitted": {fact id: {"reason", "where"}}, "drawn_as": [{"ids": [...], "into": element id}]}}
 
 Element ids are the analysis' component ids wherever an element draws a component: the facts gate (`--facts`)
@@ -43,6 +45,7 @@ import html
 import io
 import json
 import math
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -273,6 +276,11 @@ class Rebuild:
         self.s["render"] = str(self.render)  # absolute in the copy the build keeps (fig.scene.json)
         if not self.render.is_file():
             raise PaperFigError(f"render not found: {self.render}")
+        if self.s.get("family"):  # an earlier figure of the same paper this one must match (its fig.drawio)
+            fam = (self.path.parent / self.s["family"]).resolve()
+            if not fam.is_file():
+                raise PaperFigError(f"family figure not found: {fam}")
+            self.s["family"] = str(fam)
         self.img = _open_rgb(self.render)
         self.a = np.asarray(self.img).astype(int)
         self.W, self.H = self.img.size
@@ -346,6 +354,13 @@ class Rebuild:
             self.pw = venue_width(Figure(type="overview", venue=self.s["venue"],
                                                           width=self.s.get("width", "double")))
         self.k = self.pw * 72.0 / self.W  # pt per render px
+        goal_px = GOAL_PT / self.k  # 7 pt at the print width, by construction (renders come back at 4.5–6 pt)
+        self.raised = []
+        for role in ("label", "small"):
+            if self.t[role] < goal_px - 0.05:
+                self.raised.append(f"{role} {self.t[role]:.0f} → {goal_px:.1f} px")
+                self.t[role] = round(goal_px, 1)
+        self.t["title"] = max(self.t["title"], round(self.t["label"] * 1.15, 1))
         self.cells: list[str] = []
         self.min_pt: list[tuple[float, str]] = []
         self.badge_misses: list[str] = []  # boxes too small for their state icons
@@ -353,6 +368,10 @@ class Rebuild:
         self.lines: list[tuple[str, list, tuple]] = []  # (edge id, points, (from id, to id)) for the line checks
 
     # -- helpers
+    def _w(self, sp: dict, default_px: float, floor_pt: float, key: str = "stroke_width") -> float:
+        """A stroke width in render px: the scene's, else the default raised to `floor_pt` at the print width."""
+        return float(sp[key]) if key in sp else max(default_px, floor_pt / self.k)
+
     def _abs(self, eid):
         return self.els[eid].box
 
@@ -440,7 +459,7 @@ class Rebuild:
             of = self._margin_color(el.src, band)
             st = {"swimlane": None, "rounded": 1, "arcSize": r, "absoluteArcSize": 1, "startSize": f"{band:.1f}",
                   "fillColor": sp.get("band_fill", bf), "swimlaneFillColor": sp.get("fill", of),
-                  "strokeColor": el.stroke, "strokeWidth": sp.get("stroke_width", 1.6), "horizontal": 1,
+                  "strokeColor": el.stroke, "strokeWidth": f"{self._w(sp, 1.6, OUTLINE_PT):.2f}", "horizontal": 1,
                   "align": sp.get("align", "left"), "spacingLeft": sp.get("indent", 18), "verticalAlign": "middle",
                   "html": 1, "collapsible": 0, "container": 1, "swimlaneLine": 0, "shadow": 0}
             st["swimlane"] = None
@@ -448,7 +467,7 @@ class Rebuild:
             self.min_pt.append((size * self.k, el.id))
         else:
             style = _style({"rounded": 1, "arcSize": r, "absoluteArcSize": 1, "fillColor": el.fill,
-                            "strokeColor": el.stroke, "strokeWidth": sp.get("stroke_width", 1.4), "container": 1,
+                            "strokeColor": el.stroke, "strokeWidth": f"{self._w(sp, 1.4, OUTLINE_PT):.2f}", "container": 1,
                             "html": 1, "align": "left", "verticalAlign": "top", "spacingLeft": 12, "spacingTop": 4})
         fk = _font_keys(fam, size, sp.get("bold", True), sp.get("color", TEXT_COLOR))
         value = self._text_html(sp.get("text", ""))
@@ -486,7 +505,7 @@ class Rebuild:
         elif sp.get("shape") == "ellipse":  # a badge or a step number: draw.io caps a box's corner radius
             shape = {"shape": "ellipse", "perimeter": "ellipsePerimeter"}
         st = {**shape, "rounded": 1, "arcSize": sp.get("radius", 10), "absoluteArcSize": 1, "whiteSpace": "wrap", "html": 1,
-              "fillColor": el.fill, "strokeColor": el.stroke, "strokeWidth": sp.get("stroke_width", 1.4),
+              "fillColor": el.fill, "strokeColor": el.stroke, "strokeWidth": f"{self._w(sp, 1.4, OUTLINE_PT):.2f}",
               "align": sp.get("align", "center"), "verticalAlign": sp.get("valign", "middle"),
               "spacingLeft": sp.get("indent", 0)}
         if room:
@@ -570,7 +589,7 @@ class Rebuild:
         self._group(el, solid_cells(w, h, float(sp.get("depth", min(w, h) * 0.25)), sp.get("grid", (0, 0, 0)),
                                     fill=el.fill, stroke=el.stroke, grid_alpha=float(sp.get("grid_alpha", 0.55)),
                                     marks=float(sp.get("marks", 0)), seed=el.id,
-                                    stroke_width=float(sp.get("stroke_width", 1.2))))
+                                    stroke_width=self._w(sp, 1.2, OUTLINE_PT)))
 
     def _stack(self, el: El, assets: Path):
         """`n` sheets shifted by `offset` px (a clip of frames, a stack of maps), one cell each. A stack of frames
@@ -582,7 +601,7 @@ class Rebuild:
         x, y, w, h = el.box
         sheets = stack_cells(w, h, int(sp.get("n", 4)), float(sp.get("offset", 8)), sp.get("toward", "right"),
                              fill=sp.get("fill", "#ffffff"), stroke=el.stroke,
-                             stroke_width=float(sp.get("stroke_width", 1.2)))
+                             stroke_width=self._w(sp, 1.2, OUTLINE_PT))
         files = [(self.path.parent / f).resolve() for f in sp.get("frames", [])]
         for f in files:
             if not f.is_file():
@@ -654,7 +673,7 @@ class Rebuild:
         sp = el.spec
         size = float(sp.get("size", self.t["label"]))
         st = {"ellipse": None, "whiteSpace": "wrap", "html": 1, "fillColor": sp.get("fill", "#ffffff"),
-              "strokeColor": sp.get("stroke", LINE_COLOR), "strokeWidth": sp.get("stroke_width", 1.6),
+              "strokeColor": sp.get("stroke", LINE_COLOR), "strokeWidth": f"{self._w(sp, 1.6, OUTLINE_PT):.2f}",
               "aspect": "fixed"}
         st.update(_font_keys(self.t["family"], size, True, sp.get("color", TEXT_COLOR)))
         self.min_pt.append((size * self.k, el.id))
@@ -775,7 +794,7 @@ class Rebuild:
         self.lines.append((e.get("id", f"e{i}"), fixed, tuple(e.get("of") or ends)))
         line = e.get("line", "solid")
         col = e.get("color", LINE_COLOR)
-        st = {"edgeStyle": "none", "rounded": 1, "html": 1, "strokeColor": col, "strokeWidth": e.get("width", 1.8),
+        st = {"edgeStyle": "none", "rounded": 1, "html": 1, "strokeColor": col, "strokeWidth": f"{self._w(e, 1.8, LINE_PT, 'width'):.2f}",
               "endArrow": "block" if e.get("arrow", "end") in ("end", "both") else "none",
               "startArrow": "block" if e.get("arrow") == "both" else "none", "endFill": 1, "startFill": 1,
               "endSize": e.get("head", 7), "startSize": e.get("head", 7), "jettySize": "auto",
@@ -902,6 +921,118 @@ class Rebuild:
             if ew * eh > 0.12 * (x1 - x0) * (y1 - y0) and min(ew, eh) > 80:
                 out.append(("warn", "figure-empty", f"an empty {ew:.0f}×{eh:.0f} px area between the figure's parts at "
                             f"({ex:.0f},{ey:.0f}) — move the parts together"))
+        return out
+
+    def _family_checks(self) -> list[tuple[str, str, str]]:
+        """A paper's figures read as one set: a component drawn in an earlier figure of the paper (`family`: its
+        fig.drawio) keeps its shape, colour and name here, and the typeface is the same."""
+        if not self.s.get("family"):
+            return []
+        from . import color
+        prev = drawio_cells(self.s["family"])
+        out, diff = [], []
+        for el in self.els.values():
+            c = prev.get(el.id)
+            if c is None or el.kind in ("text", "picture", "key", "port"):
+                continue
+            st, val = c
+            shape_now = el.spec.get("shape") or ("swimlane" if el.kind == "panel" else "ellipse" if el.kind == "op" else "")
+            shape_then = st.get("shape") or ("swimlane" if "swimlane" in st else "ellipse" if "ellipse" in st else "")
+            if shape_now == "trapezoid" or shape_then == "trapezoid":
+                if shape_now != shape_then:
+                    diff.append(f"'{el.id}' is a {shape_then or 'box'} there, a {shape_now or 'box'} here")
+            f0 = st.get("fillColor", "")
+            if f0.startswith("#") and str(el.fill).startswith("#") and color.de2000(f0, el.fill) > 8:
+                diff.append(f"'{el.id}' is filled {f0} there, {el.fill} here")
+            if el.spec.get("text") and _plain(val) and _plain(val) != _plain(el.spec.get("text")):
+                diff.append(f"'{el.id}' reads “{_plain(val)[:30]}” there, “{_plain(el.spec['text'])[:30]}” here")
+        if diff:
+            out.append(("warn", "family-mismatch", "this figure differs from the paper's earlier figure: " + "; ".join(diff[:8])
+                        + " — the same component keeps its shape, colour and name across the paper's figures"))
+        fonts = {st.get("fontFamily") for st, _ in prev.values() if st.get("fontFamily")}
+        if fonts and self.t["family"] not in fonts:
+            out.append(("warn", "family-mismatch", f"the earlier figure is set in {', '.join(sorted(fonts))}, this one in "
+                        f"{self.t['family']} — use the same typeface (`type.family`)"))
+        return out
+
+    def _print_checks(self) -> list[tuple[str, str, str]]:
+        """What print and readers need beyond the drawing: colour codes that survive colour-vision deficiency and
+        greyscale, text that contrasts with what it sits on, lines thick enough to reproduce. The engine path had these
+        checks; the render path lost them until 2026-12-12."""
+        from . import color
+        from .markup import SMALL_COLOR
+        out = []
+        if self.raised:
+            out.append(("info", "type-raised", "type raised to 7 pt at the print width: " + ", ".join(self.raised)))
+        # colour codes: line colours, legend-key colours, block fills — where colour alone tells things apart
+        codes: dict = {}
+        for i, e in enumerate(self.s.get("edges", [])):
+            if str(e.get("color", "")).startswith("#"):
+                codes.setdefault(e["color"].lower(), ("line", e.get("id", f"e{i}")))
+        for el in self.els.values():
+            if el.kind == "solid" and str(el.fill).startswith("#"):
+                codes.setdefault(el.fill.lower(), ("block", el.id))
+            if el.kind == "key" and str(el.spec.get("color", "")).startswith("#"):
+                codes.setdefault(el.spec["color"].lower(), ("line", el.id))
+        cl = list(codes.items())
+        cvd, gray = [], []
+        for a in range(len(cl)):
+            for b in range(a + 1, len(cl)):
+                (c1, (k1, i1)), (c2, (k2, i2)) = cl[a], cl[b]
+                if color.de2000(c1, c2) < TONE_DE:
+                    continue  # one colour twice: not a code
+                bad = [(k, color.de2000(color.simulate(c1, k), color.simulate(c2, k))) for k in ("protan", "deutan", "tritan")]
+                bad = [f"{k} ΔE {d:.0f}" for k, d in bad if d < TONE_DE]
+                if bad:
+                    cvd.append(f"{i1} {c1} / {i2} {c2} ({', '.join(bad)})")
+                if "line" in (k1, k2) and color.de2000(color.simulate(c1, "gray"), color.simulate(c2, "gray")) < TONE_DE:
+                    gray.append(f"{i1} {c1} / {i2} {c2}")
+        if cvd:
+            out.append(("warn", "cvd-confusable", "colours that code a difference merge for colour-blind readers: "
+                        + "; ".join(cvd[:6]) + " — pick colours apart in lightness too, or add a second cue (pattern, label)"))
+        if gray:
+            out.append(("warn", "gray-confusable", "line colours that merge in greyscale print: " + "; ".join(gray[:6])
+                        + " — give one line another pattern (dashed, dotted) or a clearly different lightness"))
+        # text contrast against what it sits on
+        def bg(el):  # its own fill (a box with a label), else the nearest container's, else the white page
+            if el.kind in ("box", "chip", "port") and str(el.fill).startswith("#"):
+                return el.fill
+            x = self.els.get(el.parent) if el.parent else None
+            while x is not None:
+                if x.kind in ("box", "chip", "panel", "lane") and str(x.fill).startswith("#"):
+                    return x.fill
+                x = self.els.get(x.parent) if x.parent else None
+            return "#ffffff"
+        seen = set()
+        for el in self.els.values():
+            text = str(el.spec.get("text") or "")
+            if not text or el.kind in ("panel",):
+                continue
+            back = bg(el)
+            fg = el.spec.get("color", TEXT_COLOR)
+            pairs = [(fg, "text")] + ([(el.spec.get("color", SMALL_COLOR), "small text")] if "<small>" in text else [])
+            for f, what in pairs:
+                try:
+                    cr = color.contrast(f, back)
+                except (ValueError, TypeError):
+                    continue
+                if (el.id, what) in seen:
+                    continue
+                seen.add((el.id, what))
+                if cr < 3.0:
+                    out.append(("error", "text-contrast", f"'{el.id}': {what} {f} on {back} has contrast {cr:.1f} < 3"))
+                elif cr < 4.5:
+                    out.append(("warn", "text-contrast", f"'{el.id}': {what} {f} on {back} has contrast {cr:.1f} < 4.5 "
+                                "— darken the text or lighten the fill"))
+        # line weights the scene set below what print reproduces
+        for i, e in enumerate(self.s.get("edges", [])):
+            if "width" in e and float(e["width"]) * self.k < HAIR_PT:
+                out.append(("warn", "thin-line", f"line {e.get('id', f'e{i}')} prints at {float(e['width']) * self.k:.2f} pt, "
+                            f"below {HAIR_PT} pt — it may vanish in print"))
+        for el in self.els.values():
+            if "stroke_width" in el.spec and float(el.spec["stroke_width"]) * self.k < HAIR_PT:
+                out.append(("warn", "thin-line", f"'{el.id}': outline prints at {float(el.spec['stroke_width']) * self.k:.2f} "
+                            f"pt, below {HAIR_PT} pt"))
         return out
 
     def _density(self) -> list[tuple[str, str, str]]:
@@ -1101,6 +1232,8 @@ class Rebuild:
                 x, y, w, h = el.box
                 if x < px - 2 or y < py - 2 or x + w > px + pw + 2 or y + h > py + ph + 2:
                     found.append(("warn", "outside-parent", f"'{el.id}' sticks out of its container '{el.parent}'"))
+        found.extend(self._print_checks())
+        found.extend(self._family_checks())
         found.extend(self._line_problems())
         found.extend(self._density())
         found.extend(self._space())
@@ -1141,6 +1274,10 @@ class Rebuild:
 
 
 FLOOR_PT, GOAL_PT = 5.5, 7.0
+# Print line weights (pt at the print width): journals ask for lines that survive reproduction (Nature: 0.25–1 pt;
+# most publishers: nothing thinner than 0.25 pt). Defaults are raised to these at the figure's own scale.
+LINE_PT, OUTLINE_PT, HAIR_PT = 0.6, 0.5, 0.25
+TONE_DE = 10.0  # ΔE2000 below which two colours read as one (the engine's TONE_DE_MIN)
 DEPICTS = ("icon", "glyph", "illustration", "data")
 # A part's parameters (the analysis' `params`): what is trained, what is frozen, what has none. The MARS blind run
 # (arXiv 2611.12508) marked only its two encoders; the authors' figure marked every block, and that is what tells a
@@ -1194,13 +1331,21 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
     real file nor marked schematic, an illustration without a quote the paper contains."""
     out = []
     text = _norm(Path(text_path).read_text(encoding="utf-8", errors="replace")) if text_path else None
+    eq_ids = set()
+    if analysis_path and Path(analysis_path).is_file():
+        try:
+            eq_ids = {q.get("id") for q in json.loads(Path(analysis_path).read_text(encoding="utf-8")).get("equations", [])}
+        except ValueError:
+            pass
     ports = {e["id"]: e for e in scene.get("elements", []) if e.get("kind") == "port"}
     for pid, e in ports.items():
         if e.get("joins") not in ports or e["joins"] == pid:
             out.append(("error", "port-unpaired", f"port '{pid}': `joins` must name its twin port (a matching tag) — "
                         "a lone port is a stub"))
     for e in scene.get("elements", []):
-        if e.get("kind") == "op":  # the operator is drawn from the paper's equation, not from the render's symbol
+        if e.get("kind") == "op" and e.get("eq") and e["eq"] in eq_ids:
+            pass  # linked to an analysis equation: its verified quote grounds it (and _form_problems checks the form)
+        elif e.get("kind") == "op":  # the operator is drawn from the paper's equation, not from the render's symbol
             g = e.get("grounds") or {}
             q = str(g.get("quote", ""))
             if not q.strip() or not str(g.get("ref", "")).strip():
@@ -1240,6 +1385,7 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
             elif text is not None and _norm(q) not in text:
                 out.append(("error", "illustration-grounds", f"'{e['id']}': the quote is not in the method text: “{q[:80]}”"))
     out.extend(_state_problems(scene, analysis_path))
+    out.extend(_form_problems(scene, analysis_path))
     out.extend(_legend_problems(scene))
     if facts_path:
         from .facts import check_facts, load_facts
@@ -1296,6 +1442,138 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
         for fid in omitted:
             out.append(("info", "fact-omitted", f"{fid}: {omitted[fid].get('reason', '')} → {omitted[fid].get('where', '')}"
                         if isinstance(omitted[fid], dict) else fid))
+    return out
+
+
+OP_SYMBOLS = {"sum": {"+", "Σ", "∑", "⊕"}, "weighted_sum": {"+", "Σ", "∑", "⊕"}, "difference": {"−", "-", "⊖"},
+              "product": {"×", "⊗", "⊙", "·", "*"}, "concat": {"C", "©", "‖"}, "sigmoid": {"σ"}}
+
+
+def drawio_cells(path) -> dict:
+    """{cell id: (style dict, value)} of a .drawio file this module wrote (uncompressed)."""
+    import xml.etree.ElementTree as ET
+    out = {}
+    for c in ET.parse(path).getroot().iter("mxCell"):
+        st = {}
+        for part in (c.get("style") or "").split(";"):
+            k, _, v = part.partition("=")
+            if k:
+                st[k] = v
+        out[c.get("id")] = (st, c.get("value") or "")
+    return out
+
+
+def palette(path) -> list[str]:
+    """The colours an earlier figure uses, per element, for a new concept prompt's STYLE paragraph."""
+    rows = []
+    for cid, (st, val) in drawio_cells(path).items():
+        if "." in cid or cid in ("0", "1", "page"):
+            continue
+        f, k = st.get("fillColor", ""), st.get("strokeColor", "")
+        if f.startswith("#") or k.startswith("#"):
+            words = " ".join(re.sub(r"<[^>]+>", " ", html.unescape(val)).split())
+            rows.append(f"{cid:24s} fill {f or '-':8s} stroke {k or '-':8s} {words[:40]}")
+    return rows
+
+
+def _plain(t) -> str:
+    """A label as comparable text: no markup or spaces, one minus sign, lower case."""
+    import re
+    t = re.sub(r"<[^>]+>", "", str(t or "")).replace("&amp;", "&")
+    return re.sub(r"[\s·⋅$\\{}_^]", "", t.replace("−", "-").replace("–", "-")).lower()
+
+
+def _weight_on(label: str, w: str) -> bool:
+    """`label` names the weight `w`: "w" is not "1 − w", but "W_j" is in "LN_j W_j"."""
+    a, b = _plain(label), _plain(w)
+    if not b or b not in a:
+        return False
+    rest = a.replace(b, "", 1) if a.endswith(b) else a
+    return a == b or (a.endswith(b) and not rest.endswith(("-", "+", "1")))
+
+
+def _form_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str]]:
+    """An operator drawn as its equation says (the analysis' `form`): its symbol, every term wired in, each weight
+    labelled on its line, detached terms in the scene's stop-gradient style and only those. The MARS blind run drew
+    δ = w·sg(δ̃_sem) + (1 − w)·sg(δ̃_res) as a ⊕ fed by w with solid lines, and the facts gate passed it."""
+    if not analysis_path or not Path(analysis_path).is_file():
+        return []
+    try:
+        a = json.loads(Path(analysis_path).read_text(encoding="utf-8"))
+    except ValueError:
+        return []
+    eqs = {e["id"]: e for e in a.get("equations", []) if isinstance(e, dict) and e.get("form")}
+    els = {e["id"]: e for e in scene.get("elements", [])}
+    copies: dict = {}
+    for m in (scene.get("facts") or {}).get("drawn_as") or []:
+        into = m.get("into") if isinstance(m.get("into"), list) else [m.get("into")]
+        for c in m.get("ids", []):
+            copies.setdefault(c, set()).update(x for x in into if x in els)
+    def drawn(cid):
+        return ({cid} if cid in els else set()) | copies.get(cid, set())
+    def centre(end):
+        if isinstance(end, list):
+            return float(end[0]), float(end[1])
+        b = els[end].get("box") or [0, 0, 0, 0]
+        return b[0] + b[2] / 2, b[1] + b[3] / 2
+    def near(edge, box, tol=60.0):  # a label beside the line, or one label on a bundle of lines
+        pts = [centre(edge["from"])] + [tuple(map(float, q)) for q in edge.get("via", [])] + [centre(edge["to"])]
+        cx, cy = box[0] + box[2] / 2, box[1] + box[3] / 2
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            dx, dy = x1 - x0, y1 - y0
+            t = max(0.0, min(1.0, ((cx - x0) * dx + (cy - y0) * dy) / (dx * dx + dy * dy or 1)))
+            if math.hypot(cx - (x0 + t * dx), cy - (y0 + t * dy)) <= tol:
+                return True
+        return False
+    texts = [(e.get("box"), e.get("text", "")) for e in scene.get("elements", []) if e.get("kind") == "text" and e.get("box")]
+    sg = (scene.get("codes") or {}).get("stop_gradient")
+    out = []
+    for op in [e for e in scene.get("elements", []) if e.get("kind") == "op"]:
+        if not op.get("eq"):
+            if any(op["id"] in e.get("relates", []) or (e["form"].get("output") == op["id"]) for e in eqs.values()):
+                out.append(("warn", "op-form", f"op '{op['id']}': the analysis gives its equation's form — link it with "
+                            "\"eq\" so the build can check the operator"))
+            continue
+        eq = eqs.get(op["eq"])
+        if eq is None:
+            out.append(("error", "op-form", f"op '{op['id']}': eq '{op['eq']}' is not an analysis equation with a form"))
+            continue
+        form, sym = eq["form"], str(op.get("symbol", "+"))
+        if sym not in OP_SYMBOLS.get(form["op"], {sym}):
+            out.append(("error", "op-form", f"op '{op['id']}' draws '{sym}' but {eq['id']} is a {form['op'].replace('_', ' ')} "
+                        f"({eq.get('text', '')[:60]}) — draw {' / '.join(sorted(OP_SYMBOLS[form['op']]))}"))
+        incoming = [e for e in scene.get("edges", []) if e.get("to") == op["id"]]
+        used: set = set()
+        for t in form["terms"]:
+            src = drawn(t["from"])
+            if not src:
+                continue  # a term the figure leaves out (a detail) — the facts gate judges omissions
+            cands = [k for k, e in enumerate(incoming) if k not in used and
+                     (e.get("from") in src or (e.get("of") or [None])[0] in src)]
+            if not cands:
+                out.append(("error", "op-form", f"op '{op['id']}': the term from '{t['from']}' ({eq['id']}) has no line into it"))
+                continue
+            if t.get("weight"):
+                hit = [k for k in cands if _weight_on(incoming[k].get("label", ""), t["weight"]) or
+                       any(_weight_on(txt, t["weight"]) and near(incoming[k], b) for b, txt in texts)]
+                if not hit:
+                    out.append(("error", "op-form", f"op '{op['id']}': the term from '{t['from']}' is weighted by "
+                                f"{t['weight']} ({eq['id']}) — label its line with the weight"))
+                k = (hit or cands)[0]
+            else:
+                k = cands[0]
+            used.add(k)
+            line = incoming[k].get("line", "solid")
+            if t.get("detached"):
+                if not sg:
+                    out.append(("warn", "op-form", f"op '{op['id']}': {eq['id']} detaches a term — declare the scene's "
+                                "\"codes\": {\"stop_gradient\": \"dash\"} and draw detached lines in it"))
+                elif line != sg:
+                    out.append(("error", "op-form", f"op '{op['id']}': the term from '{t['from']}' is detached in "
+                                f"{eq['id']} but its line is {line}, not the stop-gradient {sg}"))
+            elif sg and line == sg:
+                out.append(("error", "op-form", f"op '{op['id']}': the term from '{t['from']}' is drawn {sg} (stop-gradient) "
+                            f"but {eq['id']} does not detach it"))
     return out
 
 
@@ -1391,7 +1669,11 @@ def check_concepts(manifest, style=None) -> list[str]:
             continue
         para = prompt[k:]
         styles.append(" ".join(para.split()))
-        if picked:
+        if it.get("style_ref") == "family":  # a paper's later figure: the look is the earlier figure's (its palette)
+            if len(set(re.findall(r"#[0-9a-fA-F]{6}", para))) < 2:
+                probs.append(f"{name}: a family render's STYLE names the earlier figure's colours (rebuild palette) — "
+                             "at least two hex colours")
+        elif picked:
             ref = it.get("style_ref")
             if ref not in picked:
                 probs.append(f"{name}: style_ref {ref!r} is not one of the picked style references {picked}")
@@ -1471,6 +1753,8 @@ def main(argv=None):
     d = sub.add_parser("detect", help="number the render's enclosed regions (for a scene's \"region\": n)")
     d.add_argument("render")
     d.add_argument("--out", required=True, help="annotated PNG; the regions go beside it as JSON")
+    pa = sub.add_parser("palette", help="an earlier figure's colours per element (for a family's STYLE paragraph)")
+    pa.add_argument("drawio")
     fl = sub.add_parser("flatten", help="composite renders onto white in place (originals kept as *.rgba.png)")
     fl.add_argument("renders", nargs="+")
     b = sub.add_parser("build", help="scene JSON → draw.io + PNG/PDF + compare sheet")
@@ -1482,6 +1766,9 @@ def main(argv=None):
     b.add_argument("--analysis", help="RUN/analysis.draft.json: each drawn part's parameter state (`params`) is checked")
     b.add_argument("--formats", default="png,pdf")
     a = ap.parse_args(argv)
+    if a.cmd == "palette":
+        print("\n".join(palette(a.drawio)))
+        return
     if a.cmd == "flatten":
         for f in a.renders:
             print(("flattened " if flatten(f) else "already flat ") + f)

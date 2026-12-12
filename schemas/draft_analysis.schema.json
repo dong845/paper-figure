@@ -537,6 +537,57 @@
                 "minLength": 8
               }
             }
+          },
+          "form": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "terms"
+            ],
+            "description": "What the equation's operator does, for an operator the figure draws (a sum, a difference, a weighted mix, a product, a concatenation, a sigmoid): the build checks the drawn symbol, that every term is wired in, that weights are labelled and that detached terms are drawn as stop-gradient.",
+            "properties": {
+              "op": {
+                "enum": [
+                  "sum",
+                  "weighted_sum",
+                  "difference",
+                  "product",
+                  "concat",
+                  "sigmoid",
+                  "softmax",
+                  "other"
+                ]
+              },
+              "output": {
+                "type": "string"
+              },
+              "terms": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "from"
+                  ],
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "description": "the component whose output is this term"
+                    },
+                    "weight": {
+                      "type": "string",
+                      "description": "the coefficient as the text writes it: w, 1 − w, λ_t, W_j"
+                    },
+                    "detached": {
+                      "type": "boolean",
+                      "description": "true when the text stops its gradient: sg(·), detach, stop-gradient"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

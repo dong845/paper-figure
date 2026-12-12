@@ -111,6 +111,12 @@ def _draft(data, text, probs):
         for m in e["relates"]:
             if m not in comp:
                 probs.append(f"equations[{i}]: relates '{m}' is not a component id")
+        for j, term in enumerate((e.get("form") or {}).get("terms", [])):
+            if term["from"] not in comp:
+                probs.append(f"equations[{i}].form.terms[{j}]: '{term['from']}' is not a component id")
+        out = (e.get("form") or {}).get("output")
+        if out and out not in comp:
+            probs.append(f"equations[{i}].form.output: '{out}' is not a component id")
     if text is not None:
         _quotes(data, ("components", "data_flow", "stages", "losses", "train_vs_infer", "contributions", "existing_figures",
                        "equations"), text, probs)

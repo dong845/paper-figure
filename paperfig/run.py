@@ -262,9 +262,55 @@ def deliver(run_dir, out) -> list[Path]:
                     shutil.copyfile(src, out / extra)
                 copied.append(out / extra)
                 break
+    tex = figure_tex(out, rec)
+    if tex is not None:
+        copied.append(tex)
     rec["delivered"] = {"dir": str(out.resolve()), "round": rec["rounds"][-1]["n"], "files": files, "at": _now()}
     _write(d, rec)
     return copied
+
+
+def _latex(text: str) -> str:
+    """The report's caption (Markdown + <sub>/<sup>) as LaTeX text."""
+    import re
+    t = text.strip()
+    for a, b in (("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("#", r"\#"), ("_", r"\_")):
+        t = t.replace(a, b)
+    t = re.sub(r"<sub>(.*?)</sub>", r"\\textsubscript{\1}", t)
+    t = re.sub(r"<sup>(.*?)</sup>", r"\\textsuperscript{\1}", t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", t)
+    t = re.sub(r"\*(.+?)\*", r"\\textit{\1}", t)
+    return re.sub(r"<[^>]+>", "", t)
+
+
+def figure_tex(out, rec) -> Path | None:
+    """`figure.tex` beside the delivered figure: the LaTeX float with the PDF at its column width, the report's caption
+    draft and a label, ready to \\input (user, 2026-12-12)."""
+    import re
+    out = Path(out)
+    report, scene = out / "report.md", out / "fig.scene.json"
+    if not report.is_file() or not (out / "fig.pdf").is_file():
+        return None
+    m = re.search(r"^## Caption draft\s*\n(.*?)(?=^## |\Z)", report.read_text(encoding="utf-8"), re.S | re.M)
+    para = m.group(1).strip().split("\n\n")[0] if m else ""  # the caption paragraph, not the notes after it
+    caption = _latex(" ".join(para.split())) if para else "% the report has no caption draft"
+    width = None
+    if scene.is_file():
+        sc = json.loads(scene.read_text(encoding="utf-8"))
+        width = sc.get("width") or ("double" if float(sc.get("print_width_in") or 0) >= 5.5 else None)
+    double = width == "double"
+    title = ((rec.get("paper") or {}).get("title") or "method").split(":")[0]
+    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:30] or "method"
+    kind = (rec.get("figure") or {}).get("type") or "overview"
+    env = "figure*" if double else "figure"
+    body = (f"% paper-figure: the {kind} figure, sized for a {'double' if double else 'single'}-column page.\n"
+            "% Symbols in the caption (δ, σ, ẑ …) are Unicode: replace them with your paper's macros ($\\delta$) if your\n"
+            "% LaTeX setup does not take Unicode text.\n"
+            f"\\begin{{{env}}}[t]\n  \\centering\n"
+            f"  \\includegraphics[width={'\\textwidth' if double else '\\linewidth'}]{{fig.pdf}}\n"
+            f"  \\caption{{{caption}}}\n  \\label{{fig:{slug}-{kind}}}\n\\end{{{env}}}\n")
+    (out / "figure.tex").write_text(body, encoding="utf-8")
+    return out / "figure.tex"
 
 
 REVIEW_SCORES = ("design_quality", "originality", "function", "faithfulness")

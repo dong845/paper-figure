@@ -59,6 +59,8 @@ review instead of looping.
    - **real images**: sample inputs or results to show (copy them to `RUN/inputs/data/`), or stand-ins for now;
    - **page share**: how much of the page height the figure may take (about 1/4, 1/3, 1/2) → `run init --page-share`
      (it sets the render's aspect);
+   - **another figure of this paper made with this skill** (its run folder) — the new one joins its **family**:
+     same component names, shapes, colours and typeface (④ STYLE from it, ⑥ `family`);
    - any figure or sketch of the method the authors already have — copy it to `RUN/inputs/user-draft.<ext>` (after
      `run init`); study what it does well and describe its arrangement in one concept's prompt. It is unpublished:
      never card it, never put it in the knowledge base.
@@ -209,7 +211,7 @@ mechanism · Against the "AI look" now, then:
    although their compositions differed). The three compositions are genuinely
    different arrangements (e.g. A: the first picked reference's arrangement, described in words; B: stages or lanes
    in reading order with the mechanism in an inset; C: built on the data, the input and output as large pictures).
-   Close every prompt with **`STYLE:`** — the look of one picked style reference, written while looking at its
+   For a figure in a **family** (Start), every render's STYLE paragraph describes the earlier figure instead — its colours from `$PAPERFIG rebuild palette EARLIER/deliver/fig.drawio`, its shapes and typeface, with `"style_ref": "family"` — so the paper's figures read as one set. Otherwise close every prompt with **`STYLE:`** — the look of one picked style reference, written while looking at its
    crop: its measured colours as hex (from `style.json`) and what each is used for, the panel and box shapes, how
    networks, data and tokens are drawn, the typeface (serif or sans, weight), line and arrow style, density — and
    then the limits: *"A method figure for <venue>, white background, wide (aspect about <w:h>). Spell every label
@@ -258,7 +260,8 @@ rebuild closes the space (`fit`) and shortens the loop (a short return or a `por
 Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts) before writing the scene.
 1. `$PAPERFIG rebuild detect RUN/concepts/<chosen>.png --out RUN/build/regions.png` and open it.
 2. Write `RUN/scene.json` (`"render": "concepts/<chosen>.png"`, `"venue"` and `"width"` as in `run init` — the print
-   width comes from them): the
+   width comes from them; in a family, `"family": "EARLIER/deliver/fig.drawio"` and the same component ids — the build
+   warns `family-mismatch` where a shared component changes shape, colour or name): the
    render's composition and palette, the text of `content.md`, the corrections of `render_check.md`; element ids =
    analysis ids; `facts.must_draw` = the main-line and contribution ids of `content.md`, `facts.omitted` = the facts
    left out for a reason, `facts.drawn_as` for copies and merges. The gate then checks that what is drawn is right
@@ -282,7 +285,9 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    → `fig.drawio`, `fig.png` (300 dpi at the print width), `fig.pdf` (vector, print width), `fig.lint.md`,
    `fig.compare.png`. Errors (a fact not drawn, a picture without provenance, text below 5.5 pt, an operator
    without the equation that defines it, a part drawn with the wrong parameter state) block delivery. The facts gate
-   checks connections, not what an operator does: every `op` quotes its equation (`grounds`), and you draw what the
+   checks connections; what an operator does is checked against the analysis: link every `op` to its equation
+   (`eq`; equations the figure draws carry a `form`) and declare the stop-gradient line style (`codes`) — the build
+   then catches a wrong symbol, a missing term, an unlabelled weight or a detached term drawn solid. Draw what the
    equation says — the MARS blind run drew *w·δ̃<sub>sem</sub> + (1 − w)·δ̃<sub>res</sub>* as a ⊕ fed by *w*, and
    only the reviewer caught it.
 5. **Audit before you look at the design**: go element by element and line by line through the build against the
@@ -291,7 +296,8 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    representation *and* on a margin is two dashed lines); which tensor feeds which operator; the exact symbol (a
    normalized ẑ is not z); which parts are frozen, tuned, parameter-free. The MARS run's first audit found four
    such errors after the gate had passed. Then open `fig.png` and `fig.compare.png` and look as a designer (`line-slanted`, `line-through`, `line-detour`,
-   `line-parallel`, `panel-empty` and `figure-empty` warnings are fixed, never kept): is anything worse than the render (hierarchy, type,
+   `line-parallel`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable` and `text-contrast` warnings are
+   fixed, never kept — a figure is read by colour-blind reviewers and printed in greyscale): is anything worse than the render (hierarchy, type,
    fills, spacing)? *peers* — everything at one level drawn alike? *redundancy* — does an element repeat what another
    says? *precedent* — would a published figure do this? *necessity* — does each element help the reader? Edit the
    scene (targeted edits) and build again into the same folder until it is as good as the render and the lint is
@@ -319,7 +325,10 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    the review's scores and issues and how each was resolved), `## Open issues`, `## Placeholders` (schematic pictures
    still to replace — what, where — or "none"; dataset samples with url and licence), `## Caption draft` (one
    paragraph the author can adapt: what the figure shows, the codes a reader cannot infer, "schematic" for
-   illustrative pictures; only names and numbers the method text states). End with how to edit: open `fig.drawio` in
+   illustrative pictures; only names and numbers the method text states — audit it like the figure: every count,
+   every claim about what is trained, frozen or detached, traced to a sentence; the MARS caption said "three scales"
+   where the paper has four scales and three differences). `run deliver` writes `figure.tex` beside the figure:
+   the LaTeX float at the column width with this caption and a label. End with how to edit: open `fig.drawio` in
    draw.io (boxes move with their lines; panels move with their contents).
 4. `$PAPERFIG kb harvest RUN` (benchmark runners skip it); `$PAPERFIG run deliver RUN --out OUT`; then
    `$PAPERFIG run check RUN` must print `ok` (it re-runs the facts gate on the delivered scene).

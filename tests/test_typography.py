@@ -28,7 +28,8 @@ def test_small_text_is_muted_and_counts_for_the_print_floor(tmp_path):
     plain = P.build(_bp(tmp_path / "a", "Encoder"), "soft-pastel", out_dir=tmp_path / "a" / "o", formats=())
     small = P.build(_bp(tmp_path / "b", "Encoder<br><small>n × 64</small>"), "soft-pastel", out_dir=tmp_path / "b" / "o", formats=())
     v = parse_cells(small.drawio.read_text())["pf-enc"].value
-    assert "font-size:80%" in v.replace(" ", "") and "#6b7280" in v
+    from paperfig.markup import SMALL_COLOR
+    assert "font-size:80%" in v.replace(" ", "") and SMALL_COLOR in v
     assert not [f for f in small.report.findings if f.code == "text-overflow"]  # the span is read back as <small>
     assert small.report.stats["smallest_text_pt"] < plain.report.stats["smallest_text_pt"]  # the floor sees it
 

@@ -96,7 +96,16 @@ invented connection becomes a wrong arrow. You do not design the figure.
   architecture, not just the same topic. Use `other` plus a `note` when nothing fits.
 - **contributions** — what the authors claim as their contributions, in their words; training procedures (curricula,
   progressive learning) go here with `components: []` when no module carries them.
-- **equations** — the equations that define the contributions' mechanisms (not every equation in the paper): `text` is
+- **equations** — the equations that define the contributions' mechanisms (not every equation in the paper). For
+  each equation whose operator a figure draws — a sum, a difference, a weighted mix, a product, a concatenation, a
+  sigmoid — add its `form`: `op` (`sum` · `weighted_sum` · `difference` · `product` · `concat` · `sigmoid` ·
+  `softmax` · `other`), `output` (the component it produces) and `terms`, one per operand: `from` (the component
+  whose output it is), `weight` exactly as written (`w`, `1 − w`, `λ_t`, `W_j`), `detached: true` when the text
+  stops its gradient (`sg(·)`, *detach*, *stop-gradient*). Example, *δ = w sg(δ̃_sem) + (1 − w) sg(δ̃_res)*:
+  `{"op": "weighted_sum", "output": "fuse", "terms": [{"from": "norm", "weight": "w", "detached": true},
+  {"from": "norm", "weight": "1 − w", "detached": true}]}`. The build checks the drawn operator against it — a
+  mix drawn as a plain sum with *w* as a third input, or a detached term drawn solid, is caught there.
+  For every equation, `text` is
   your clean reading, `provenance.quote` the equation's words or symbols *verbatim as they appear in the method text*
   (PDF text may be garbled — quote it as it is; the validator checks it), `relates` the component ids it defines. The
   figure's mechanism panel is checked against these. `[]` when the text gives none.

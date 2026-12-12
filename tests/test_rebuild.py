@@ -1,5 +1,6 @@
 """Render-led rebuild (user, 2026-12-11): a concept render's composition and palette, rebuilt as editable draw.io."""
 import json
+import re
 import xml.etree.ElementTree as ET
 
 import pytest
@@ -644,3 +645,94 @@ def test_an_ellipse_box_is_a_circle_not_a_capped_rounded_square(tmp_path):
     p = _write(tmp_path, s)
     RB.Rebuild(p).build(tmp_path / "out", formats=())
     assert "shape=ellipse" in _cells(tmp_path / "out" / "fig.drawio")["n1"].get("style")
+
+
+def test_print_checks_colour_codes_contrast_and_line_weights(tmp_path):
+    """User, 2026-12-12: the render path had lost the engine's colour-blind, greyscale and contrast checks."""
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "icon"
+    s["elements"][1].update(fill="#9ca3af", text="encoder<br><small>frozen</small>", color="#6b7280", snap=False)
+    s["edges"] = [{"from": "a", "to": "pic", "color": "#d62728"}, {"from": "pic", "to": "b", "color": "#2ca02c",
+                                                                    "width": 0.2}]
+    rb = RB.Rebuild(_write(tmp_path, s))
+    rb.build(tmp_path / "out", formats=())
+    codes = {f["code"]: f for f in json.loads((tmp_path / "out" / "fig.lint.json").read_text())["findings"]}
+    assert "cvd-confusable" in codes  # red/green lines merge for deuteranopes
+    assert codes["text-contrast"]["severity"] in ("warn", "error")
+    assert "thin-line" in codes
+    # by construction: type at least 7 pt and lines at least 0.6 pt at the print width
+    assert rb.t["label"] * rb.k >= RB.GOAL_PT - 0.05
+    cells = _cells(tmp_path / "out" / "fig.drawio")
+    e0 = next(c for k, c in cells.items() if c.get("edge") == "1" and "#d62728" in (c.get("style") or ""))
+    w = float(re.search(r"strokeWidth=([0-9.]+)", e0.get("style")).group(1))
+    assert w * rb.k >= RB.LINE_PT - 0.01
+
+
+def test_an_operator_is_checked_against_its_equations_form(tmp_path):
+    """MARS r1 drew δ = w·sg(δ̃_sem) + (1 − w)·sg(δ̃_res) as '+' fed by w with solid lines; the facts gate passed it."""
+    ana = tmp_path / "analysis.json"
+    ana.write_text(json.dumps({"components": [{"id": "na"}, {"id": "nb"}, {"id": "g"}, {"id": "mix"}],
+                               "equations": [{"id": "eq_mix", "text": "d = w sg(a) + (1 - w) sg(b)", "relates": ["mix"],
+                                              "form": {"op": "weighted_sum", "output": "mix", "terms": [
+                                                  {"from": "na", "weight": "w", "detached": True},
+                                                  {"from": "nb", "weight": "1 − w", "detached": True}]}}]}))
+    def scene(symbol="Σ", lines="dash", labels=True):
+        els = [{"id": "na", "kind": "box", "box": [0, 0, 80, 40]}, {"id": "nb", "kind": "box", "box": [0, 200, 80, 40]},
+               {"id": "g", "kind": "box", "box": [200, 100, 60, 40]},
+               {"id": "mix", "kind": "op", "box": [120, 105, 30, 30], "symbol": symbol, "eq": "eq_mix"}]
+        if labels:
+            els += [{"id": "l1", "kind": "text", "box": [140, 60, 20, 20], "text": "<i>w</i>"},
+                    {"id": "l2", "kind": "text", "box": [140, 160, 40, 20], "text": "1 − <i>w</i>"}]
+        edges = [{"from": "na", "to": "mix", "via": [[135, 20]], "line": lines},
+                 {"from": "nb", "to": "mix", "via": [[135, 220]], "line": lines}, {"from": "g", "to": "mix"}]
+        return {"elements": els, "edges": edges, "codes": {"stop_gradient": "dash"}}
+    form = lambda s: [m for sev, c, m in RB.check_scene(s, None, None, ana) if c == "op-form"]  # noqa: E731
+    assert form(scene()) == []
+    assert any("draws '×'" in m for m in form(scene(symbol="×")))
+    assert sum("label its line" in m for m in form(scene(labels=False))) == 2
+    assert sum("not the stop-gradient" in m for m in form(scene(lines="solid"))) == 2
+    assert not any(c == "op-grounds" for _, c, _ in RB.check_scene(scene(), None, None, ana))  # eq grounds it
+    assert RB._weight_on("LN<sub>j</sub> W<sub>j</sub>", "W_j") and not RB._weight_on("1 − w", "w")
+
+
+def test_a_papers_second_figure_keeps_the_first_ones_components(tmp_path):
+    """A paper's figures read as one set (user, 2026-12-12)."""
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "icon"
+    RB.Rebuild(_write(tmp_path, s)).build(tmp_path / "first", formats=())
+    second = tmp_path / "second"
+    second.mkdir()
+    _render(second / "r.png")
+    s2 = json.loads(json.dumps(s))
+    s2["family"] = str(tmp_path / "first" / "fig.drawio")
+    s2["elements"][1].update(fill="#f59e0b", text="enc.")  # same component, another colour and name
+    (second / "scene.json").write_text(json.dumps(s2))
+    RB.Rebuild(second / "scene.json").build(second / "out", formats=())
+    msgs = [f["message"] for f in json.loads((second / "out" / "fig.lint.json").read_text())["findings"]
+            if f["code"] == "family-mismatch"]
+    assert msgs and "'a' is filled" in msgs[0] and "'a' reads" in msgs[0]
+    assert any("fill #" in r for r in RB.palette(tmp_path / "first" / "fig.drawio"))
+
+
+def test_a_family_render_describes_the_earlier_figure(tmp_path):
+    good = ["STYLE: the earlier figure: blue panels #d6e9fc, grey blocks #e1e2e1, serif type.",
+            "STYLE: the earlier figure: blue panels #d6e9fc, grey blocks #e1e2e1, serif type, wider.",
+            "STYLE: the earlier figure: blue panels #d6e9fc, grey blocks #e1e2e1, serif type, taller."]
+    m, s = _manifest(tmp_path, good, ["family", "family", "family"])
+    assert RB.check_concepts(m, s) == []
+    m, s = _manifest(tmp_path, ["STYLE: like the earlier figure."] * 3, ["family"] * 3)
+    assert sum("family render" in p for p in RB.check_concepts(m, s)) == 3
+
+
+def test_delivery_writes_a_latex_float_with_the_caption(tmp_path):
+    from paperfig.run import figure_tex
+    out = tmp_path / "deliver"
+    out.mkdir()
+    (out / "fig.pdf").write_bytes(b"%PDF-1.4")
+    (out / "fig.scene.json").write_text(json.dumps({"width": "double"}))
+    (out / "report.md").write_text("## Figure\nx\n\n## Caption draft\nOverview of *ToyNet*: a 50% cut of ℓ<sub>res</sub>"
+                                   " & more.\n\nEdit: open `fig.drawio` in draw.io.\n")
+    tex = figure_tex(out, {"paper": {"title": "ToyNet: a test"}, "figure": {"type": "overview"}}).read_text()
+    assert "\\begin{figure*}" in tex and "width=\\textwidth" in tex and "\\label{fig:toynet-overview}" in tex
+    assert "\\textit{ToyNet}" in tex and "50\\%" in tex and "\\textsubscript{res}" in tex and "\\&" in tex
+    assert "Edit:" not in tex
