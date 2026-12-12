@@ -11,3 +11,6 @@ bench export-ignore
 bench/** export-ignore
 tools export-ignore
 tools/** export-ignore
+# kb/index.json is generated from the cards and read only by `paperfig kb validate` (maintainers); at 518 cards the
+# source archive passed 3 MB with it (2026-12-12). The cards themselves ship.
+kb/index.json export-ignore
