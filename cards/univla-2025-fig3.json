@@ -1,0 +1,174 @@
+{
+ "id": "univla-2025-fig3",
+ "title": "UniVLA: Learning to Act Anywhere with Task-centric Latent Actions",
+ "paper_url": "https://arxiv.org/abs/2505.06111",
+ "venue": "RSS",
+ "year": 2025,
+ "domains": [
+  "robotics"
+ ],
+ "figure": 3,
+ "figure_type": "overview",
+ "layout_pattern": "encoder-decoder",
+ "flow_direction": "bottom-to-top",
+ "elements": [
+  "icon",
+  "thumbnail",
+  "token-sequence",
+  "text-box"
+ ],
+ "proposed_highlight": "Colour distinguishes token streams: red appears only on the latent-action branch.",
+ "lesson": "A fat grey auto-regressive Transformer bar in the middle takes tokens from the bottom and a tinted action decoder attached on top, with the latent-action branch entering from the side as key-value input.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2505.06111",
+  "figure": 3,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue from Semantic Scholar (Robotics: Science and Systems); year 2025. Small figure with a single stack.",
+ "arrangement": {
+  "partition": "single",
+  "units": "no enclosures; coloured token groups and a tinted decoder overlay",
+  "inputs_at": "bottom",
+  "inputs_as": "icons labelled Third-view RGB and Task Instruction, tokenised into blue and yellow squares",
+  "losses_at": "none drawn",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "vla-robot-policy",
+  "paradigm": "RT-2",
+  "paradigm_source": false,
+  "architecture": [
+   "bridge-to-llm",
+   "transformer-stack",
+   "adapter-conditioning",
+   "tokenizer-latent"
+  ],
+  "training": [
+   "supervised",
+   "multi-stage-training"
+  ],
+  "modality": [
+   "image",
+   "text",
+   "action"
+  ],
+  "depicts": [
+   "icons",
+   "token-rows",
+   "boxes-only"
+  ],
+  "task": "generalist policy predicting latent action tokens, decoded to embodiment-specific actions"
+ },
+ "insights": {
+  "structure": "One grey Auto-regressive Transformer bar with vision tokens (blue) and instruction tokens (yellow) below and an Action Decoder overlay above that pulls key-value from red latent-action tokens.",
+  "data": "Tokens are coloured squares in rows per source; a row of robot arm pictures marks heterogeneous action spaces at the top left.",
+  "emphasis": "The purple Action Decoder and the red latent-action branch are the only saturated colours on a grey backbone.",
+  "flow": "Bottom to top for the main stream; red tokens enter from the right as KV and produce the latent action detokenizer above.",
+  "avoid": "The decoder overlay is a faint translucent rectangle over the transformer and the Q/KV labels are tiny, so attention wiring is hard to follow."
+ },
+ "structure": {
+  "core": {
+   "relation": "fusion",
+   "what": "a decoder with Q from visual tokens and KV from latent-action tokens attached on top of one autoregressive transformer"
+  },
+  "relations": [
+   {
+    "type": "sequence",
+    "form": "inputs, tokenizers, transformer, decoder, actions bottom to top"
+   },
+   {
+    "type": "fusion",
+    "form": "Q from visual tokens meets KV from latent action tokens in the action decoder"
+   },
+   {
+    "type": "alternatives",
+    "form": "arm photos show heterogeneous action spaces handled by the decoder"
+   }
+  ],
+  "channels": {
+   "colour": "blue = vision tokens, yellow = instruction tokens, red = latent action tokens, purple = action decoder",
+   "shape": "squares = tokens, rounded rectangles = components",
+   "line": "grey arrows = flow; labelled Q and KV",
+   "frame": "none; tinted blocks only"
+  },
+  "quality": {
+   "score": 3,
+   "strengths": "Token colour per source is consistent from input to the attention arrows; the stack is minimal and readable at small size.",
+   "weaknesses": "The decoder is a translucent overlay that blurs its boundary with the transformer; text is small; the training stages are in another figure."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2505.06111",
+  "figure": 3
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e4e7f8",
+    "share": 0.188,
+    "neutral": false
+   },
+   {
+    "hex": "#fff6e6",
+    "share": 0.159,
+    "neutral": false
+   },
+   {
+    "hex": "#f2e6e5",
+    "share": 0.137,
+    "neutral": false
+   },
+   {
+    "hex": "#699bf4",
+    "share": 0.128,
+    "neutral": false
+   },
+   {
+    "hex": "#cabbe1",
+    "share": 0.094,
+    "neutral": false
+   },
+   {
+    "hex": "#7c7c7c",
+    "share": 0.084,
+    "neutral": true
+   },
+   {
+    "hex": "#f9c938",
+    "share": 0.076,
+    "neutral": false
+   },
+   {
+    "hex": "#f6f3f7",
+    "share": 0.048,
+    "neutral": true
+   },
+   {
+    "hex": "#d44f5b",
+    "share": 0.036,
+    "neutral": false
+   },
+   {
+    "hex": "#fbc9b9",
+    "share": 0.035,
+    "neutral": false
+   },
+   {
+    "hex": "#f59b94",
+    "share": 0.016,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.743,
+  "ink_ratio": 0.257,
+  "photo_share": 0.079,
+  "aspect": 1.869,
+  "size_px": [
+   684,
+   366
+  ]
+ }
+}

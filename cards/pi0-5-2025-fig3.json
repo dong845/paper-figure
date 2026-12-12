@@ -1,0 +1,174 @@
+{
+ "id": "pi0-5-2025-fig3",
+ "title": "π0.5: a Vision-Language-Action Model with Open-World Generalization",
+ "paper_url": "https://arxiv.org/abs/2504.16054",
+ "venue": "arXiv",
+ "year": 2025,
+ "domains": [
+  "robotics"
+ ],
+ "figure": 3,
+ "figure_type": "overview",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "token-sequence",
+  "text-box",
+  "callout",
+  "legend"
+ ],
+ "proposed_highlight": "The action expert is the only beige-tinted block, set apart on the right of the post-training panel.",
+ "lesson": "Training and inference are two halves split by a thick dotted line, with the same VLM stack drawn twice and colour-matched prompt/output text boxes showing which supervision each prompt buys.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2504.16054",
+  "figure": 3,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue shown as arXiv because Semantic Scholar lists arXiv.org and the first page names no conference; year = arXiv preprint year. Text uses monospace fonts.",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "left half pre-training, right half post-training and inference, split by a vertical dotted line with a header each",
+  "inputs_at": "bottom",
+  "inputs_as": "three robot/web photos plus quoted prompts in coloured boxes",
+  "losses_at": "none drawn",
+  "shared": "the same VLM stack is repeated in both halves; the action expert is added on the right",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "vla-robot-policy",
+  "paradigm": "pi0",
+  "paradigm_source": false,
+  "architecture": [
+   "bridge-to-llm",
+   "transformer-stack",
+   "mixture-of-experts"
+  ],
+  "training": [
+   "multi-stage-training",
+   "multi-objective",
+   "supervised"
+  ],
+  "modality": [
+   "image",
+   "text",
+   "action"
+  ],
+  "depicts": [
+   "real-photos",
+   "quoted-text",
+   "token-rows"
+  ],
+  "task": "generalist robot policy trained on mixed robot and web data, with subtask prediction then continuous actions"
+ },
+ "insights": {
+  "structure": "Two stage panels split by a dotted line show the same wide VLM block bottom to top; outputs sit above it and prompts below.",
+  "data": "Three real photos feed trapezoid encoders; prompts and outputs are quoted text in pale-coloured rounded boxes, discretised actions as numbered pills.",
+  "emphasis": "The colour of each prompt box is repeated on its matching output box (pink subtasks, yellow actions, purple captions, grey boxes), tying supervision to output.",
+  "flow": "Bottom to top within each panel, left to right between panels; dashed boxes mark generated text that is fed back.",
+  "avoid": "Small monospace labels inside the VLM block are hard to read; the right panel's dashed prompts and action expert crowd the right edge."
+ },
+ "structure": {
+  "core": {
+   "relation": "stages",
+   "what": "pre-training and post-training/inference as two panels split by a dotted line, each showing the same VLM stack"
+  },
+  "relations": [
+   {
+    "type": "stages",
+    "form": "dotted divider with two headed panels"
+   },
+   {
+    "type": "pairing",
+    "form": "each prompt box colour reused on the output box it supervises"
+   },
+   {
+    "type": "sequence",
+    "form": "images and prompt at bottom, VLM, outputs on top"
+   },
+   {
+    "type": "iteration",
+    "form": "dashed subtask text feeds back as the low-level command on the right"
+   }
+  ],
+  "channels": {
+   "colour": "pastel fill = task type (pink subtask, yellow action, purple caption, grey boxes), repeated input to output; blue = vision tokens and VLM",
+   "shape": "trapezoid = encoder, wide rounded box = model, pills = tokens",
+   "line": "dotted vertical = stage split; dashed outline = generated intermediate text",
+   "frame": "none; boxes carry the grouping"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Colour pairs prompts to outputs so the multi-task supervision reads at a glance; the two stages show the same model so what changes is clear.",
+   "weaknesses": "Model labels are tiny monospace grey; the action expert and noise region is cramped at the right edge."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2504.16054",
+  "figure": 3
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#a1ccdb",
+    "share": 0.282,
+    "neutral": false
+   },
+   {
+    "hex": "#efe8ea",
+    "share": 0.189,
+    "neutral": false
+   },
+   {
+    "hex": "#5e5e5e",
+    "share": 0.13,
+    "neutral": true
+   },
+   {
+    "hex": "#b2b1b0",
+    "share": 0.119,
+    "neutral": true
+   },
+   {
+    "hex": "#fef2de",
+    "share": 0.105,
+    "neutral": false
+   },
+   {
+    "hex": "#ddddbb",
+    "share": 0.054,
+    "neutral": false
+   },
+   {
+    "hex": "#5f757c",
+    "share": 0.039,
+    "neutral": false
+   },
+   {
+    "hex": "#7c9eaa",
+    "share": 0.038,
+    "neutral": false
+   },
+   {
+    "hex": "#94bbc8",
+    "share": 0.026,
+    "neutral": false
+   },
+   {
+    "hex": "#b1a77f",
+    "share": 0.017,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.683,
+  "ink_ratio": 0.317,
+  "photo_share": 0.096,
+  "aspect": 2.431,
+  "size_px": [
+   1415,
+   582
+  ]
+ }
+}

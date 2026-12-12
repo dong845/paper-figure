@@ -1,0 +1,163 @@
+{
+ "id": "mpflow-2026-fig1",
+ "title": "MPFlow: Multi-modal Posterior-Guided Flow Matching for Zero-Shot MRI Reconstruction",
+ "paper_url": "https://arxiv.org/abs/2603.03710",
+ "venue": "arXiv",
+ "year": 2026,
+ "domains": [
+  "mri-reconstruction",
+  "medical-imaging"
+ ],
+ "figure": 1,
+ "figure_type": "composite",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "matrix",
+  "text-box",
+  "icon",
+  "callout",
+  "arrow-labels"
+ ],
+ "proposed_highlight": "A blue (target) and an orange (auxiliary) feature extractor are drawn in both panels and a snowflake marks the frozen copies in (b), so the reuse of (a) in (b) is read at a glance.",
+ "lesson": "Two dashed grey panels side by side: (a) a training view with two mirrored encoder-decoder trapezoid branches and a similarity matrix between them; (b) an inference loop of white rounded boxes, thumbnails and a small inset for data consistency.",
+ "notes": "venue a Lecture Notes volume is from memory, unverified; year = arXiv preprint year (2026). Crop and caption read.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2603.03710",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "two dashed rounded panels titled (a) Training PAMRI and (b) Image reconstruction with MPFlow",
+  "inputs_at": "left",
+  "inputs_as": "real MR patches and slices, paired target and auxiliary modality",
+  "losses_at": "a Reconstruction loss pill above and below the branches in (a); a PAMRI loss box in (b)",
+  "shared": "the same blue and orange extractor trapezoids appear in both panels, frozen in (b)",
+  "legend_at": "inside"
+ },
+ "taxonomy": {
+  "family": "diffusion-generation",
+  "paradigm": "Flow-Matching",
+  "paradigm_source": false,
+  "architecture": [
+   "multi-stream",
+   "plug-in-module"
+  ],
+  "training": [
+   "matching-loss",
+   "training-free"
+  ],
+  "modality": [
+   "image",
+   "mri-kspace"
+  ],
+  "depicts": [
+   "real-photos",
+   "data-thumbnails",
+   "similarity-matrix",
+   "boxes-only"
+  ],
+  "task": "zero-shot multi-modal flow-matching MRI reconstruction"
+ },
+ "insights": {
+  "structure": "Panel (a) puts two encoder-decoder trapezoid branches one above the other with a patch-wise similarity matrix in between; panel (b) is a loop of white pill boxes around the frozen flow-matching model and the two frozen extractors.",
+  "data": "Paired patches and slices are real MR tiles; the similarity matrix is drawn as a labelled grid A_i by T_j with diagonal-highlighted cells; the data-consistency inset shows two thumbnails and a minus.",
+  "emphasis": "Trapezoid colour (blue and orange) names the two modalities across panels and the snowflake marks frozen parts; the matrix sits at the figure's centre of (a).",
+  "flow": "Left to right in both panels; loss pills loop back above and below the branches in (a); (b) feeds x_t to x_t+1 through a column of boxes.",
+  "avoid": "Panel (b) has many equally weighted white boxes and crossing connections, so the guidance path is hard to follow."
+ },
+ "structure": {
+  "core": {
+   "relation": "pairing",
+   "what": "two modality branches linked by a patch-wise similarity matrix, reused frozen to guide the sampler"
+  },
+  "relations": [
+   {
+    "type": "pairing",
+    "form": "blue and orange extractors with a matrix of A_i and T_j cells between them"
+   },
+   {
+    "type": "iteration",
+    "form": "x_t through flow matching model to x_t+1 in a box column"
+   },
+   {
+    "type": "shared",
+    "form": "the same two extractors appear in both panels, marked frozen in (b)"
+   },
+   {
+    "type": "zoom",
+    "form": "an inset box expands the data-consistency block"
+   }
+  ],
+  "channels": {
+   "colour": "blue = target modality, orange = auxiliary modality, purple = decoder, grey = panel frame",
+   "shape": "trapezoid = extractor/decoder, pill = loss, rounded rectangle = process",
+   "line": "solid = flow, dashed grey = panel frame",
+   "frame": "dashed grey panel = one phase (training versus inference)"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "shared colours and the frozen marker link training to inference; the similarity matrix is drawn",
+   "weaknesses": "panel (b) has many equal-weight boxes and long connectors"
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2603.03710",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#f0f2f6",
+    "share": 0.772,
+    "neutral": true
+   },
+   {
+    "hex": "#909193",
+    "share": 0.088,
+    "neutral": true
+   },
+   {
+    "hex": "#404040",
+    "share": 0.067,
+    "neutral": true
+   },
+   {
+    "hex": "#dae6f2",
+    "share": 0.028,
+    "neutral": false
+   },
+   {
+    "hex": "#fcf0dd",
+    "share": 0.025,
+    "neutral": false
+   },
+   {
+    "hex": "#9dadca",
+    "share": 0.009,
+    "neutral": false
+   },
+   {
+    "hex": "#dccbb9",
+    "share": 0.006,
+    "neutral": false
+   },
+   {
+    "hex": "#ccab86",
+    "share": 0.004,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.163,
+  "ink_ratio": 0.837,
+  "photo_share": null,
+  "aspect": 3.039,
+  "size_px": [
+   939,
+   309
+  ]
+ }
+}

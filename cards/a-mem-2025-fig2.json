@@ -1,0 +1,165 @@
+{
+ "id": "a-mem-2025-fig2",
+ "title": "A-MEM: Agentic Memory for LLM Agents",
+ "paper_url": "https://arxiv.org/abs/2502.12110",
+ "venue": "NeurIPS",
+ "year": 2025,
+ "domains": [
+  "llm-agents"
+ ],
+ "figure": 2,
+ "figure_type": "overview",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "icon",
+  "text-box",
+  "arrow-labels",
+  "legend"
+ ],
+ "proposed_highlight": "The notebook icon is the single repeated object and the big memory box is the main frame.",
+ "lesson": "Four named columns follow the memory lifecycle left to right, and the same blue notebook icon is reused in every column so the unit being stored, linked, evolved and retrieved is recognisable.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2502.12110",
+  "figure": 2,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue and year from Semantic Scholar metadata. Heavy use of icons (globe, robot, notebook, LLM logo).",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "four columns titled Note Construction, Link Generation, Memory Evolution and Memory Retrieval, the middle two on a grey tint, the last on a pink tint",
+  "inputs_at": "left",
+  "inputs_as": "icons for Environment and LLM agents plus two speech-bubble chat boxes",
+  "losses_at": "none drawn",
+  "shared": "the notebook icon (a memory note) is the same object in every column",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "llm-agent",
+  "paradigm": "MemGPT",
+  "paradigm_source": false,
+  "architecture": [
+   "memory-bank",
+   "agent-loop",
+   "retrieval-augmented"
+  ],
+  "training": [
+   "training-free"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "icons",
+   "quoted-text",
+   "boxes-only"
+  ],
+  "task": "agent memory with note construction, linking, evolution and retrieval"
+ },
+ "insights": {
+  "structure": "Four tinted columns read left to right as lifecycle stages, each containing the same notebook icons in boxes.",
+  "data": "Chat messages as speech-bubble text boxes, notes as blue notebook icons, attributes as small icon-labelled list.",
+  "emphasis": "Blue down arrows and the LLM logo marks the action step in each column; the memory box with Box 1..n is the largest element.",
+  "flow": "Left to right across columns with black arrows; top to bottom within a column.",
+  "avoid": "Many small icons and labels per column; the arrow from Note Construction to Link Generation runs up and across the figure."
+ },
+ "structure": {
+  "core": {
+   "relation": "stages",
+   "what": "four columns for the memory lifecycle, the same note icon moving through each"
+  },
+  "relations": [
+   {
+    "type": "stages",
+    "form": "four titled columns note construction, link generation, memory evolution and retrieval"
+   },
+   {
+    "type": "retrieval",
+    "form": "top-k notes retrieved by query embedding into a relative memory row"
+   },
+   {
+    "type": "pairing",
+    "form": "two conversations each turned into one note"
+   }
+  ],
+  "channels": {
+   "colour": "blue = notes and arrows, grey tint = memory area, pink tint = retrieval column",
+   "shape": "notebook icon = memory note, boxes = memory boxes",
+   "line": "black arrows = flow, blue block arrows = actions",
+   "frame": "tinted columns"
+  },
+  "quality": {
+   "score": 3,
+   "strengths": "The same icon for a note in every column lets the lifecycle be followed; stage titles are on top.",
+   "weaknesses": "Icon density is high; long arrows cross the figure; attributes list is cramped."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2502.12110",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#dcdcdc",
+    "share": 0.512,
+    "neutral": true
+   },
+   {
+    "hex": "#8d8c8d",
+    "share": 0.245,
+    "neutral": true
+   },
+   {
+    "hex": "#2e2e2e",
+    "share": 0.157,
+    "neutral": true
+   },
+   {
+    "hex": "#5197d9",
+    "share": 0.021,
+    "neutral": false
+   },
+   {
+    "hex": "#556973",
+    "share": 0.018,
+    "neutral": false
+   },
+   {
+    "hex": "#fecbcc",
+    "share": 0.017,
+    "neutral": false
+   },
+   {
+    "hex": "#73858f",
+    "share": 0.011,
+    "neutral": false
+   },
+   {
+    "hex": "#93a0a8",
+    "share": 0.01,
+    "neutral": false
+   },
+   {
+    "hex": "#b2d0ec",
+    "share": 0.005,
+    "neutral": false
+   },
+   {
+    "hex": "#dbaaac",
+    "share": 0.003,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.822,
+  "ink_ratio": 0.178,
+  "photo_share": 0.423,
+  "aspect": 2.122,
+  "size_px": [
+   1095,
+   516
+  ]
+ }
+}

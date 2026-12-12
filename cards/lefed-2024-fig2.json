@@ -1,0 +1,170 @@
+{
+ "id": "lefed-2024-fig2",
+ "title": "Consistency-Guided Differential Decoding for Enhancing Semi-Supervised Medical Image Segmentation",
+ "paper_url": "https://arxiv.org/abs/2309.14819",
+ "venue": "IEEE TMI",
+ "year": 2024,
+ "domains": [
+  "medical-imaging"
+ ],
+ "figure": 2,
+ "figure_type": "overview",
+ "layout_pattern": "u-shape",
+ "flow_direction": "bottom-to-top",
+ "elements": [
+  "thumbnail",
+  "feature-map-3d",
+  "matrix",
+  "legend",
+  "operator-glyph",
+  "shape-labels"
+ ],
+ "lesson": "A vertically oriented U-Net is drawn as three columns of 3-D slabs (two decoders in beige, one shared encoder in blue between them), with element-wise subtract and sum glyphs between columns and the feature-map heat-maps of each scale shown in dashed boxes at the left.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2309.14819",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue/year: IEEE Transactions on Medical Imaging (first-page header), 2024 per Semantic Scholar title match.",
+ "arrangement": {
+  "partition": "single",
+  "units": "one canvas, three vertical columns (decoder B, encoder, decoder A) with a dash-dot bordered strip of feature heat-maps at left",
+  "inputs_at": "top",
+  "inputs_as": "stacked CT slices (middle) with ground-truth mask stacks",
+  "losses_at": "L_CE on the left decoder's side, L_MSE across the top between the two predictions, deep-supervised L_Dice in red down the right edge",
+  "shared": "the central blue encoder is shared by both decoders via arrows",
+  "legend_at": "bottom"
+ },
+ "taxonomy": {
+  "family": "medical-segmentation",
+  "paradigm": "U-Net",
+  "paradigm_source": false,
+  "architecture": [
+   "u-shape",
+   "multi-stream"
+  ],
+  "training": [
+   "supervised",
+   "multi-objective"
+  ],
+  "modality": [
+   "image"
+  ],
+  "depicts": [
+   "real-photos",
+   "feature-maps-3d",
+   "plots"
+  ],
+  "task": "semi-supervised medical segmentation with two differently decoded branches and feature-difference learning"
+ },
+ "structure": {
+  "core": {
+   "relation": "streams",
+   "what": "left decoder (beige) and right decoder (beige) climb either side of one central encoder (blue), with subtract-and-add glyphs at each of four scales exposing the discrepancy"
+  },
+  "relations": [
+   {
+    "type": "shared",
+    "form": "one blue column between two beige decoders"
+   },
+   {
+    "type": "zoom",
+    "form": "a dash-dot strip at left shows two viridis heat-map pairs per scale"
+   },
+   {
+    "type": "pairing",
+    "form": "green dash-dot arrows between the columns at every scale"
+   }
+  ],
+  "channels": {
+   "colour": "beige = decoder, blue = encoder, red = labeled-data losses, purple = unlabeled loss, green dash = inconsistent learning",
+   "shape": "3-D slabs shrinking with depth = feature maps, circled minus/plus = operators",
+   "line": "red = labeled loss, purple = unlabeled loss, green dash-dot = difference learning",
+   "frame": "dash-dot boxes = per-scale feature visualisations"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Real feature heat-maps are shown at all four scales next to the slabs they come from, making the claimed decoder discrepancy visible as data.",
+   "weaknesses": "The vertical flow reads against the usual left-right convention; labels like 'C 16 -> 2' with UpSample x16 crowd the right edge."
+  }
+ },
+ "insights": {
+  "structure": "Three vertical columns sharing one canvas; scale levels align horizontally across them, so each row is one resolution.",
+  "data": "Stacked CT slices as thin layered squares at top, 3-D slabs for features, viridis heat-maps for per-scale features.",
+  "emphasis": "The inconsistent-learning links are the only green dash-dot lines, running across every scale between the columns.",
+  "flow": "Bottom-to-top inside the columns; red loss arrows run down the far right.",
+  "avoid": "Deep-supervision labels (C 16 -> 2, UpSample xN) are stacked tightly on the right edge and compete with the losses."
+ },
+ "fetch": {
+  "arxiv_id": "2309.14819",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e0e1e2",
+    "share": 0.276,
+    "neutral": true
+   },
+   {
+    "hex": "#17181d",
+    "share": 0.187,
+    "neutral": false
+   },
+   {
+    "hex": "#7b7d80",
+    "share": 0.183,
+    "neutral": true
+   },
+   {
+    "hex": "#e8d9de",
+    "share": 0.089,
+    "neutral": false
+   },
+   {
+    "hex": "#ff1010",
+    "share": 0.065,
+    "neutral": false
+   },
+   {
+    "hex": "#a0c6c6",
+    "share": 0.063,
+    "neutral": false
+   },
+   {
+    "hex": "#ff8f91",
+    "share": 0.036,
+    "neutral": false
+   },
+   {
+    "hex": "#40a879",
+    "share": 0.031,
+    "neutral": false
+   },
+   {
+    "hex": "#c61ecd",
+    "share": 0.027,
+    "neutral": false
+   },
+   {
+    "hex": "#6284b6",
+    "share": 0.026,
+    "neutral": false
+   },
+   {
+    "hex": "#080e1d",
+    "share": 0.016,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.735,
+  "ink_ratio": 0.265,
+  "photo_share": 0.721,
+  "aspect": 1.49,
+  "size_px": [
+   1259,
+   845
+  ]
+ }
+}

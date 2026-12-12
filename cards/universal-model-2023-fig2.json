@@ -6,7 +6,8 @@
  "year": 2023,
  "domains": [
   "medical-imaging",
-  "segmentation"
+  "segmentation",
+  "detection-segmentation"
  ],
  "figure": 2,
  "figure_type": "overview",

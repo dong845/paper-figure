@@ -6,7 +6,8 @@
  "year": 2024,
  "domains": [
   "audio",
-  "llm"
+  "llm",
+  "speech"
  ],
  "figure": 4,
  "figure_type": "module-detail",

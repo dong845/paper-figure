@@ -1,0 +1,173 @@
+{
+ "id": "videojam-2025-fig4",
+ "title": "VideoJAM: Joint Appearance-Motion Representations for Enhanced Motion Generation in Video Models",
+ "paper_url": "https://arxiv.org/abs/2502.02492",
+ "venue": "ICML",
+ "year": 2025,
+ "domains": [
+  "video",
+  "diffusion"
+ ],
+ "figure": 4,
+ "figure_type": "overview",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "text-box",
+  "legend",
+  "arrow-labels",
+  "equation"
+ ],
+ "proposed_highlight": "The only beige elements are the added layers, so the modification is findable at a glance.",
+ "lesson": "Training and inference are two panels split by a dashed line; the video and motion stacks run through one model with added input/output layers marked by a legend that colours existing against added layers.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2502.02492",
+  "figure": 4,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue and year from Semantic Scholar metadata. Motion is shown as optical-flow colour renders under the frames.",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "left panel (a) Training, right panel (b) Inference, separated by a dashed vertical line",
+  "inputs_at": "left",
+  "inputs_as": "real frame stacks of a dancer plus colour-coded optical-flow stacks beneath; a quoted prompt at the top of the inference panel",
+  "losses_at": "loss arrow L drawn at the top of the training panel linking the two predictions back to the inputs",
+  "shared": "the same diffusion blocks serve both video and motion streams",
+  "legend_at": "inside"
+ },
+ "taxonomy": {
+  "family": "video-generation",
+  "paradigm": "DiT",
+  "paradigm_source": false,
+  "architecture": [
+   "transformer-stack",
+   "adapter-conditioning",
+   "multi-stream"
+  ],
+  "training": [
+   "denoising-diffusion",
+   "multi-objective"
+  ],
+  "modality": [
+   "video",
+   "text"
+  ],
+  "depicts": [
+   "real-photos",
+   "data-thumbnails",
+   "icons"
+  ],
+  "task": "joint appearance and motion prediction in a video diffusion model, with inner-guidance at inference"
+ },
+ "insights": {
+  "structure": "Two vertical stacks (video above, motion below) enter one column of diffusion blocks through a split input layer and leave through a split output layer.",
+  "data": "Real noisy video stacks and optical-flow colour stacks at both ends, a quoted prompt in the inference panel.",
+  "emphasis": "Added layers are beige against blue for existing ones, so the contribution is the beige strip at the input and output; an 'Inner-Guidance' brace marks the inference novelty.",
+  "flow": "Left to right with a loop arrow back over the top for the loss; in (b) dotted coloured arrows fan out to three model copies.",
+  "avoid": "Dotted arrows in (b) are thin and colour-coded without a key; the legend sits between the blocks."
+ },
+ "structure": {
+  "core": {
+   "relation": "streams",
+   "what": "video and motion streams share one column of diffusion blocks with split added layers at input and output"
+  },
+  "relations": [
+   {
+    "type": "streams",
+    "form": "video row and motion row at both ends"
+   },
+   {
+    "type": "alternatives",
+    "form": "panel (a) training and panel (b) inference"
+   },
+   {
+    "type": "iteration",
+    "form": "loss arrow loops from predictions back to the inputs"
+   },
+   {
+    "type": "shared",
+    "form": "one diffusion block column used for both streams"
+   }
+  ],
+  "channels": {
+   "colour": "beige = added layer, light blue = existing layer, dark teal = existing latents; arrow colours in (b) mark which stream goes where",
+   "shape": "tall bars = linear layers, squares = latents",
+   "line": "solid = flow, dotted = guidance routes",
+   "frame": "dashed vertical rule between panels"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The added layers are colour-keyed and sit exactly at the two ends of the stack; both streams are drawn as real data.",
+   "weaknesses": "Dotted guidance arrows are hard to trace; legend is crammed inside the block column."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2502.02492",
+  "figure": 4
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#b8d0e1",
+    "share": 0.298,
+    "neutral": false
+   },
+   {
+    "hex": "#afafaf",
+    "share": 0.183,
+    "neutral": true
+   },
+   {
+    "hex": "#e5e5e6",
+    "share": 0.176,
+    "neutral": true
+   },
+   {
+    "hex": "#606161",
+    "share": 0.116,
+    "neutral": true
+   },
+   {
+    "hex": "#f9e1ca",
+    "share": 0.087,
+    "neutral": false
+   },
+   {
+    "hex": "#54849c",
+    "share": 0.056,
+    "neutral": false
+   },
+   {
+    "hex": "#d5d9ec",
+    "share": 0.026,
+    "neutral": false
+   },
+   {
+    "hex": "#8195a4",
+    "share": 0.024,
+    "neutral": false
+   },
+   {
+    "hex": "#a1b3c3",
+    "share": 0.021,
+    "neutral": false
+   },
+   {
+    "hex": "#6f6e78",
+    "share": 0.013,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.567,
+  "ink_ratio": 0.433,
+  "photo_share": 0.681,
+  "aspect": 3.018,
+  "size_px": [
+   1373,
+   455
+  ]
+ }
+}

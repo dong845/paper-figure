@@ -1,0 +1,174 @@
+{
+ "id": "med3dvlm-2025-fig1",
+ "title": "Med3DVLM: An Efficient Vision-Language Model for 3D Medical Image Analysis",
+ "paper_url": "https://arxiv.org/abs/2503.20047",
+ "venue": "arXiv",
+ "year": 2025,
+ "domains": [
+  "medical-imaging"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "matrix",
+  "token-sequence",
+  "icon",
+  "text-box",
+  "legend",
+  "shape-labels"
+ ],
+ "lesson": "Two titled panels split by a thin vertical rule show the two training stages: left is a CLIP-style similarity matrix with CT volumes and report snippets, right is a token-level VLM stack, with the same orange vision encoder in both and a frozen/trainable key.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2503.20047",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "notes": "year = arXiv preprint year; first page says submitted to IEEE; OpenAlex lists IEEE JBHI 2025, not verified.",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "two side-by-side areas, each with a grey rounded title label (Contrastive Training / VLM Training), separated by a thin vertical rule",
+  "inputs_at": "left",
+  "inputs_as": "a stack of real CT volume slices on a peach panel; report snippets in white cards on a blue panel; a text prompt in a blue-outlined box",
+  "losses_at": "the similarity matrix with blue diagonal cells stands in for the contrastive loss; VLM answers are the output at the top",
+  "shared": "the orange DCFormer vision encoder appears in both panels with a flame/snowflake icon showing trainable vs frozen",
+  "legend_at": "inside"
+ },
+ "taxonomy": {
+  "family": "contrastive-vlp",
+  "paradigm": "CLIP",
+  "paradigm_source": false,
+  "architecture": [
+   "two-tower",
+   "bridge-to-llm"
+  ],
+  "training": [
+   "contrastive-1to1",
+   "instruction-tuning",
+   "multi-stage-training"
+  ],
+  "modality": [
+   "image",
+   "text"
+  ],
+  "depicts": [
+   "real-photos",
+   "quoted-text",
+   "similarity-matrix",
+   "token-rows",
+   "icons"
+  ],
+  "task": "3D CT image-text contrastive pretraining then LLM-based report generation and VQA"
+ },
+ "structure": {
+  "core": {
+   "relation": "pairing",
+   "what": "CT-volume vision encoder outputs I0..I4 and report-text encoder outputs T0..T4 meet in a 5x5 similarity matrix whose diagonal is blue"
+  },
+  "relations": [
+   {
+    "type": "pairing",
+    "form": "I-tiles down the left and T-tiles across the top of one numeric similarity matrix"
+   },
+   {
+    "type": "stages",
+    "form": "a vertical rule separates contrastive training from VLM training"
+   },
+   {
+    "type": "sequence",
+    "form": "VLM panel stacks encoder, projector, token rows, LLM and answer tokens bottom to top"
+   },
+   {
+    "type": "shared",
+    "form": "the orange vision encoder recurs in both panels"
+   }
+  ],
+  "channels": {
+   "colour": "orange = vision side, blue = text side, brown = projector, grey = LLM; blue diagonal = positives",
+   "shape": "rounded rectangles = modules, rows of small squares = tokens",
+   "line": "thin black arrows = flow",
+   "frame": "title tabs name each stage; the legend (snowflake/flame) sits inside the left panel"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The CLIP-style matrix has real numeric cells with the diagonal highlighted and the CT stack and report cards are drawn as data; the frozen/trainable icons answer 'what is trained' at a glance.",
+   "weaknesses": "The two panels are small and different in height; the projector in the right panel is dark brown that fights the orange encoder."
+  }
+ },
+ "insights": {
+  "structure": "Two panels side by side under tab titles, each a self-contained pipeline, split by a thin vertical rule.",
+  "data": "CT volumes as offset slice stacks, report snippets as white cards, a numeric similarity grid, and token rows as small squares.",
+  "emphasis": "The matrix diagonal is blue against orange cells, and flame icons mark every trainable module.",
+  "flow": "Left panel runs left to right into the matrix; right panel runs bottom to top into the LLM and answers.",
+  "avoid": "The panels differ in orientation and size, so reading order must be inferred from titles."
+ },
+ "fetch": {
+  "arxiv_id": "2503.20047",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#858586",
+    "share": 0.216,
+    "neutral": true
+   },
+   {
+    "hex": "#e2e2e1",
+    "share": 0.174,
+    "neutral": true
+   },
+   {
+    "hex": "#ef861c",
+    "share": 0.125,
+    "neutral": false
+   },
+   {
+    "hex": "#565656",
+    "share": 0.118,
+    "neutral": true
+   },
+   {
+    "hex": "#639ac5",
+    "share": 0.11,
+    "neutral": false
+   },
+   {
+    "hex": "#3270a1",
+    "share": 0.065,
+    "neutral": false
+   },
+   {
+    "hex": "#f4e2cf",
+    "share": 0.065,
+    "neutral": false
+   },
+   {
+    "hex": "#824910",
+    "share": 0.053,
+    "neutral": false
+   },
+   {
+    "hex": "#e0ae7d",
+    "share": 0.049,
+    "neutral": false
+   },
+   {
+    "hex": "#a7c7e0",
+    "share": 0.025,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.677,
+  "ink_ratio": 0.323,
+  "photo_share": 0.264,
+  "aspect": 3.013,
+  "size_px": [
+   1383,
+   459
+  ]
+ }
+}

@@ -1,0 +1,162 @@
+{
+ "id": "show-o2-2025-fig1",
+ "title": "Show-o2: Improved Native Unified Multimodal Models",
+ "paper_url": "https://arxiv.org/abs/2506.15564",
+ "venue": "NeurIPS",
+ "year": 2025,
+ "domains": [
+  "vision-language",
+  "diffusion"
+ ],
+ "figure": 1,
+ "figure_type": "composite",
+ "layout_pattern": "multi-branch",
+ "flow_direction": "top-to-bottom",
+ "elements": [
+  "thumbnail",
+  "token-sequence",
+  "text-box",
+  "image-grid"
+ ],
+ "lesson": "One unified backbone has an LM head and a flow head at its output, so autoregressive text and flow-matching vision share one transformer; the right panel then proves it with real example prompts.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2506.15564",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "notes": "venue per OpenAlex listing; year = venue year as listed there.",
+ "taxonomy": {
+  "family": "multimodal-llm",
+  "paradigm": "Show-o",
+  "architecture": [
+   "multi-stream",
+   "tokenizer-latent"
+  ],
+  "training": [
+   "autoregressive",
+   "denoising-diffusion"
+  ],
+  "modality": [
+   "image",
+   "text",
+   "video"
+  ],
+  "depicts": [
+   "real-photos",
+   "token-rows",
+   "quoted-text"
+  ],
+  "task": "unified understanding and generation (text, image, video)",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "shared",
+   "what": "text and visual streams pass through their own encoder paths into one token row that enters a single Show-o2 transformer, which splits again into an LM head and a flow head"
+  },
+  "relations": [
+   {
+    "type": "streams",
+    "form": "two vertical streams (text via embedding layer, vision via 3D VAE, noise scheduler, semantic layers, projector, fusion) side by side above the transformer"
+   },
+   {
+    "type": "shared",
+    "form": "one rounded green band with the 'Show-o2 (Causal & Full Attention)' name spans both streams"
+   },
+   {
+    "type": "alternatives",
+    "form": "two heads under the band, a grey LM Head left and an orange Flow Head right, each leading to its decoder"
+   }
+  ],
+  "channels": {
+   "colour": "grey = text path, red/blue/purple = vision-path modules, green = unified tokens and backbone, orange = flow head",
+   "shape": "rounded rectangle = module, small green square = token",
+   "line": "thin vertical black lines = tokens, no heads drawn",
+   "frame": "dotted lines separate task examples"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The two-stream input and two-head output are aligned in two columns, so text and vision can be traced from top to bottom through one wide band; the right column proves the generality with real tasks.",
+   "weaknesses": "Component names are small and the vision stream (noise scheduler, semantic layers, projector, fusion) is packed; the right panel competes with the left for attention."
+  }
+ },
+ "insights": {
+  "structure": "A left architecture column and a right gallery of task examples under dotted dividers.",
+  "data": "Real images, video frames and quoted prompts at the top and in the right gallery; tokens are small green squares in a row.",
+  "emphasis": "The name 'Show-o2' in colour inside the wide band, and the orange flow head against grey LM head.",
+  "flow": "Top to bottom; two columns meet at the shared band and split again.",
+  "avoid": "Left column is dense; the gallery on the right has no connection lines to the architecture."
+ },
+ "arrangement": {
+  "partition": "single",
+  "units": "one tall column of boxes with a gallery column at the right",
+  "inputs_at": "top",
+  "inputs_as": "real photos and video frames with a quoted question",
+  "losses_at": "none",
+  "shared": "one backbone band shared by text and vision tokens",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2506.15564",
+  "figure": 1
+ },
+ "layout_note": "The left half is the architecture as a tall column; the right half lists the tasks it supports as examples stacked under a dotted header.",
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e5e4e4",
+    "share": 0.379,
+    "neutral": true
+   },
+   {
+    "hex": "#d3e4be",
+    "share": 0.202,
+    "neutral": false
+   },
+   {
+    "hex": "#313131",
+    "share": 0.118,
+    "neutral": true
+   },
+   {
+    "hex": "#8e8e8e",
+    "share": 0.103,
+    "neutral": true
+   },
+   {
+    "hex": "#f3c7b3",
+    "share": 0.08,
+    "neutral": false
+   },
+   {
+    "hex": "#b1c3e4",
+    "share": 0.074,
+    "neutral": false
+   },
+   {
+    "hex": "#707c7e",
+    "share": 0.013,
+    "neutral": false
+   },
+   {
+    "hex": "#cda77e",
+    "share": 0.013,
+    "neutral": false
+   },
+   {
+    "hex": "#e0ebde",
+    "share": 0.012,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.506,
+  "ink_ratio": 0.494,
+  "photo_share": 0.474,
+  "aspect": 1.572,
+  "size_px": [
+   1096,
+   697
+  ]
+ }
+}

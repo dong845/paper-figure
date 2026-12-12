@@ -1,0 +1,162 @@
+{
+ "id": "video-r1-2025-fig3",
+ "title": "Video-R1: Reinforcing Video Reasoning in MLLMs",
+ "paper_url": "https://arxiv.org/abs/2503.21776",
+ "venue": "NeurIPS",
+ "year": 2025,
+ "domains": [
+  "video",
+  "llm-agents"
+ ],
+ "figure": 3,
+ "figure_type": "overview",
+ "layout_pattern": "multi-branch",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "text-box",
+  "legend",
+  "arrow-labels"
+ ],
+ "proposed_highlight": "The shuffled branch is dashed and lavender everywhere it appears.",
+ "lesson": "Ordered and shuffled frame inputs on the left produce two output groups, tinted green and lavender, so the temporal-reward comparison is the fork in the figure.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2503.21776",
+  "figure": 3,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue and year from Semantic Scholar metadata. Dashed outlines mark the shuffled branch.",
+ "arrangement": {
+  "partition": "single",
+  "units": "tinted rounded groups: green ordered frames and outputs, lavender shuffled frames and outputs, purple rewards, pink advantages",
+  "inputs_at": "left",
+  "inputs_as": "filmstrip of real movie frames and a question box",
+  "losses_at": "none drawn",
+  "shared": "one Policy Model box serves both frame branches",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "multimodal-llm",
+  "paradigm": "PPO",
+  "paradigm_source": false,
+  "architecture": [
+   "multi-stream",
+   "bridge-to-llm"
+  ],
+  "training": [
+   "rl-online",
+   "multi-objective"
+  ],
+  "modality": [
+   "video",
+   "text"
+  ],
+  "depicts": [
+   "real-photos",
+   "quoted-text",
+   "boxes-only"
+  ],
+  "task": "group-relative RL for video reasoning with a temporal reward comparing ordered and shuffled frames"
+ },
+ "insights": {
+  "structure": "One Policy Model box splits into two output groups, ordered above and shuffled below, which both feed the reward and a reference model, followed by group computation and advantages.",
+  "data": "Filmstrips of real frames in rounded boxes (solid green for ordered, dashed grey for shuffled); outputs as small rounded cells o1..oG.",
+  "emphasis": "Dashed outline and lavender tint for the shuffled branch and the Temporal Reward box set the novelty against solid green.",
+  "flow": "Left to right with curved arrows branching from the policy and merging at the reward boxes.",
+  "avoid": "Three arrows from the ordered group into different boxes plus the temporal reward arrow cross each other near the middle."
+ },
+ "structure": {
+  "core": {
+   "relation": "alternatives",
+   "what": "ordered and shuffled frame inputs are two branches of one policy, whose outputs meet at a Temporal Reward box"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "solid ordered branch against dashed shuffled branch"
+   },
+   {
+    "type": "fusion",
+    "form": "both output groups meet at the reward function and temporal reward"
+   },
+   {
+    "type": "sequence",
+    "form": "rewards then group compute then advantages left to right"
+   }
+  ],
+  "channels": {
+   "colour": "green = ordered, lavender = shuffled, blue = frozen/reward modules, yellow = policy and group compute, purple = rewards, pink = advantages",
+   "shape": "rounded rectangles = modules, cells = outputs",
+   "line": "solid = ordered path, dashed = shuffled path",
+   "frame": "tinted rounded group boxes"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The dashed versus solid frame boxes carry the one idea; groups are tinted and labelled above; frames are real.",
+   "weaknesses": "Crossing arrows near the middle; colour of ref model, reward function and temporal reward is identical so roles blur."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2503.21776",
+  "figure": 3
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e7e8eb",
+    "share": 0.39,
+    "neutral": true
+   },
+   {
+    "hex": "#252525",
+    "share": 0.146,
+    "neutral": true
+   },
+   {
+    "hex": "#8f9091",
+    "share": 0.12,
+    "neutral": true
+   },
+   {
+    "hex": "#dbe4f4",
+    "share": 0.118,
+    "neutral": false
+   },
+   {
+    "hex": "#f5dbde",
+    "share": 0.074,
+    "neutral": false
+   },
+   {
+    "hex": "#e2f0d9",
+    "share": 0.069,
+    "neutral": false
+   },
+   {
+    "hex": "#fdf3ce",
+    "share": 0.06,
+    "neutral": false
+   },
+   {
+    "hex": "#c1c7d3",
+    "share": 0.01,
+    "neutral": false
+   },
+   {
+    "hex": "#c9bfa4",
+    "share": 0.007,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.658,
+  "ink_ratio": 0.342,
+  "photo_share": 0.259,
+  "aspect": 2.784,
+  "size_px": [
+   1094,
+   393
+  ]
+ }
+}

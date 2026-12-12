@@ -1,0 +1,168 @@
+{
+ "id": "research-2025-fig2",
+ "title": "ReSearch: Learning to Reason with Search for LLMs via RL",
+ "paper_url": "https://arxiv.org/abs/2503.19470",
+ "venue": "NeurIPS",
+ "year": 2025,
+ "domains": [
+  "llm"
+ ],
+ "figure": 2,
+ "figure_type": "composite",
+ "layout_pattern": "two-stage-stacked",
+ "flow_direction": "top-to-bottom",
+ "elements": [
+  "icon",
+  "text-box",
+  "token-sequence",
+  "arrow-labels",
+  "callout"
+ ],
+ "lesson": "A zoom panel expands only the 'Rollout' stack of the pipeline and shows a real think/search/result trace, with the tag colours (purple search, red result) carrying the loop.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2503.19470",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "notes": "venue per OpenAlex listing; year = venue year as listed there.",
+ "taxonomy": {
+  "family": "llm-agent",
+  "paradigm": "ReAct",
+  "architecture": [
+   "agent-loop"
+  ],
+  "training": [
+   "rl-online"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "quoted-text",
+   "icons",
+   "boxes-only"
+  ],
+  "task": "search-augmented reasoning trained with GRPO",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "zoom",
+   "what": "the Rollout stack of the GRPO pipeline above is opened in a lower panel that shows the LLM-policy / search loop with a worked question"
+  },
+  "relations": [
+   {
+    "type": "stages",
+    "form": "top row: question x -> LLM Policy+Search -> rollout y_1..y_G -> Reference model / Reward -> r_1..r_G -> Group Computation -> A_1..A_G"
+   },
+   {
+    "type": "zoom",
+    "form": "a small expand glyph and grey curved line run from the Rollout stack to the panel (b) frame"
+   },
+   {
+    "type": "iteration",
+    "form": "in (b) numbered circles 1-2-3 loop around LLM Policy and Search while the output rollout box on the right collects the full trace"
+   }
+  ],
+  "channels": {
+   "colour": "blue = LLM policy, yellow = search tool; in text purple = <search> tag, red = <result> tag",
+   "shape": "light grey rounded rectangles = data stacks, white rounded boxes = operators",
+   "line": "thick black = main data flow, thin grey = KL / feedback",
+   "frame": "grey outline boxes group the two panels; (a)/(b) letters at left"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The abstract rollout is paired with a concrete question and trace in the zoom panel, and the colour of the tag strings reuses the colour of the LLM/Search boxes.",
+   "weaknesses": "The grey feedback lines run in two long loops across the top of panel (a), and the three numbered steps are listed in a legend away from the loop they number."
+  }
+ },
+ "insights": {
+  "structure": "Two horizontal panels separated by a dash-dot line; (a) a long row of stacks and operators, (b) a closed LLM-Search loop flanked by input and output boxes.",
+  "data": "Item stacks y_i, r_i, A_i drawn as grey rounded columns; the rollout is shown as real quoted text with coloured tags.",
+  "emphasis": "Blue/yellow tool boxes plus the colour-coded tag text mark the contribution (search inside the policy).",
+  "flow": "(a) left to right with feedback arcs above; (b) a clockwise loop with numbered steps.",
+  "avoid": "Long grey return arcs across the top of (a) are hard to trace."
+ },
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "two stacked rectangular panels, the lower one an expansion of one stack of the upper",
+  "inputs_at": "left",
+  "inputs_as": "a symbol x in a grey box above 'Question' in (a); a real question in a grey box in (b)",
+  "losses_at": "reward stack and KL box sit on the path between rollout and advantages",
+  "shared": "LLM Policy icon box repeated in both panels in the same blue",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2503.19470",
+  "figure": 2
+ },
+ "layout_note": "Panel (a) on top is the GRPO pipeline as a left-to-right row; panel (b) below is the zoomed rollout, joined by a grey curved arrow and a dash-dot divider.",
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e0e0e0",
+    "share": 0.316,
+    "neutral": true
+   },
+   {
+    "hex": "#2c2d2d",
+    "share": 0.174,
+    "neutral": true
+   },
+   {
+    "hex": "#929292",
+    "share": 0.17,
+    "neutral": true
+   },
+   {
+    "hex": "#fde6a3",
+    "share": 0.114,
+    "neutral": false
+   },
+   {
+    "hex": "#bee2fc",
+    "share": 0.108,
+    "neutral": false
+   },
+   {
+    "hex": "#f2d8da",
+    "share": 0.028,
+    "neutral": false
+   },
+   {
+    "hex": "#efa595",
+    "share": 0.022,
+    "neutral": false
+   },
+   {
+    "hex": "#9e6dca",
+    "share": 0.02,
+    "neutral": false
+   },
+   {
+    "hex": "#bca7dc",
+    "share": 0.019,
+    "neutral": false
+   },
+   {
+    "hex": "#f66a5c",
+    "share": 0.017,
+    "neutral": false
+   },
+   {
+    "hex": "#6c6d62",
+    "share": 0.011,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.833,
+  "ink_ratio": 0.167,
+  "photo_share": 0.0,
+  "aspect": 1.629,
+  "size_px": [
+   1111,
+   682
+  ]
+ }
+}

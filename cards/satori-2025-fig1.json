@@ -1,0 +1,168 @@
+{
+ "id": "satori-2025-fig1",
+ "title": "Satori: RL with Chain-of-Action-Thought Enhances LLM Reasoning",
+ "paper_url": "https://arxiv.org/abs/2502.02508",
+ "venue": "ICML",
+ "year": 2025,
+ "domains": [
+  "llm"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "two-stage-stacked",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "icon",
+  "text-box",
+  "graph",
+  "token-sequence"
+ ],
+ "lesson": "Reasoning trajectories are drawn as chains of green and red dots with dashed back-arcs, so a self-correction is visible as geometry before the text trace is read.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2502.02508",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "notes": "venue per OpenAlex listing; year = venue year as listed there.",
+ "taxonomy": {
+  "family": "llm-alignment",
+  "paradigm": "Chain-of-Thought",
+  "architecture": [
+   "multi-stage"
+  ],
+  "training": [
+   "multi-stage-training",
+   "rl-online"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "quoted-text",
+   "graph-glyphs",
+   "icons"
+  ],
+  "task": "autoregressive search through self-reflection",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "stages",
+   "what": "Format Tuning with a generator/critic demonstration on the left leads by a big arrow to RL self-improvement on trajectory graphs on the right"
+  },
+  "relations": [
+   {
+    "type": "stages",
+    "form": "two rounded blue frames titled 'Stage 1' and 'Stage 2' joined by one wide blue arrow labelled Satori-FT"
+   },
+   {
+    "type": "sequence",
+    "form": "stage 1: chat bubbles from Generator, Critic, Generator turn into a dot-and-arc graph, then into a colored demonstration text"
+   },
+   {
+    "type": "alternatives",
+    "form": "stage 2: four trajectory chains of dots, some branching, each marked with a green tick or red cross"
+   }
+  ],
+  "channels": {
+   "colour": "green = correct step, red = wrong step; blue frame = stage; orange/blue role names for generator/critic",
+   "shape": "circle = one reasoning step; speech bubble = a role's turn",
+   "line": "solid arrow = next step, dashed arc = revisit/reflect",
+   "frame": "blue rounded frames = stage"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The same dot-and-arc glyph is used for the text trace, the demonstration and the RL rollouts, so the reader links text to search structure; ticks and crosses give the reward without a legend.",
+   "weaknesses": "Text inside the speech bubbles and demonstration is small; the right stage carries little text, so the two panels are unequal in density."
+  }
+ },
+ "insights": {
+  "structure": "Two equal-height framed stages in a row, the left holding three sub-columns (dialog, graph, trace) and the right a stack of trajectories.",
+  "data": "A concrete 2+3+8 arithmetic example is shown as bubbles and coloured trace text; trajectories are dots.",
+  "emphasis": "The final Satori logo glyph at the end of the pipeline and the large arrow carry the model name.",
+  "flow": "Left to right, with the left stage flowing left to right inside as well.",
+  "avoid": "Small body text in bubbles."
+ },
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "two rounded blue frames, one per training stage",
+  "inputs_at": "left",
+  "inputs_as": "a question in a grey bubble and role icons",
+  "losses_at": "a tick/cross next to each trajectory = outcome reward",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2502.02508",
+  "figure": 1
+ },
+ "layout_note": "Two framed stages sit side by side with a large blue arrow between them; the stage titles are above the frames.",
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#f2ecea",
+    "share": 0.386,
+    "neutral": true
+   },
+   {
+    "hex": "#a5a5a6",
+    "share": 0.113,
+    "neutral": true
+   },
+   {
+    "hex": "#ddeaf6",
+    "share": 0.103,
+    "neutral": false
+   },
+   {
+    "hex": "#575758",
+    "share": 0.086,
+    "neutral": true
+   },
+   {
+    "hex": "#b3cde4",
+    "share": 0.07,
+    "neutral": false
+   },
+   {
+    "hex": "#b6d6a9",
+    "share": 0.066,
+    "neutral": false
+   },
+   {
+    "hex": "#478dca",
+    "share": 0.061,
+    "neutral": false
+   },
+   {
+    "hex": "#e6978f",
+    "share": 0.038,
+    "neutral": false
+   },
+   {
+    "hex": "#475f6a",
+    "share": 0.036,
+    "neutral": false
+   },
+   {
+    "hex": "#dfd6c8",
+    "share": 0.022,
+    "neutral": false
+   },
+   {
+    "hex": "#8897a1",
+    "share": 0.019,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.718,
+  "ink_ratio": 0.282,
+  "photo_share": 0.063,
+  "aspect": 4.67,
+  "size_px": [
+   1359,
+   291
+  ]
+ }
+}

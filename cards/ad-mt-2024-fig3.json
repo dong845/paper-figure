@@ -1,0 +1,164 @@
+{
+ "id": "ad-mt-2024-fig3",
+ "title": "Alternate Diverse Teaching for Semi-supervised Medical Image Segmentation",
+ "paper_url": "https://arxiv.org/abs/2311.17325",
+ "venue": "MICCAI",
+ "year": 2024,
+ "domains": [
+  "medical-imaging"
+ ],
+ "figure": 3,
+ "figure_type": "composite",
+ "layout_pattern": "multi-branch",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "icon",
+  "callout",
+  "legend",
+  "arrow-labels",
+  "equation",
+  "shape-labels"
+ ],
+ "lesson": "Two teachers are drawn as red and blue rows above and below a central black Student box, with the loss-side module opened in a purple zoom panel at the right tied by dotted lines.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2311.17325",
+  "figure": 3,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue/year from OpenAlex search metadata (MICCAI 2024 lecture notes), not read from the PDF.",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "main diagram with a blue-tinted box (RPA) and a green-tinted box (CCM loss) inside; a separate purple-bordered detail panel at the right",
+  "inputs_at": "left",
+  "inputs_as": "the letter u_i with an arrow, no images",
+  "losses_at": "L_u sits in the green box right of the Student; the loss is fed by the combined pseudo-label q_i",
+  "shared": "EMA arrows from the student into each teacher drawn as small dashed icons",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "medical-segmentation",
+  "paradigm": "Mean-Teacher",
+  "paradigm_source": false,
+  "architecture": [
+   "teacher-student",
+   "multi-stream"
+  ],
+  "training": [
+   "self-distillation",
+   "multi-objective"
+  ],
+  "modality": [
+   "image"
+  ],
+  "depicts": [
+   "boxes-only",
+   "token-rows"
+  ],
+  "task": "semi-supervised medical segmentation with two alternately updated teachers"
+ },
+ "structure": {
+  "core": {
+   "relation": "streams",
+   "what": "Teacher1 (red) on top, Teacher2 (blue) on the bottom and the black Student in the middle, with predictions q^t1 and q^t2 converging on the CCM block at the right"
+  },
+  "relations": [
+   {
+    "type": "streams",
+    "form": "red and blue wire rows loop from the input over and under the student into CCM"
+   },
+   {
+    "type": "iteration",
+    "form": "RPA box shows a switch routing the input alternately to A1 or A2 with red dots on the active path"
+   },
+   {
+    "type": "zoom",
+    "form": "dotted lines open CCM into a purple panel showing coloured prediction bars q^t1, q^t2, q^s and a consist/conflict mask"
+   }
+  ],
+  "channels": {
+   "colour": "red = teacher 1, blue = teacher 2, light blue and green tints = the two modules; bars in the zoom panel keep the same red/blue/green/pink coding",
+   "shape": "rounded boxes = models, small circles = switch/EMA nodes",
+   "line": "coloured wires = each teacher's predictions, dotted = zoom",
+   "frame": "tinted rectangles = modules, purple panel = detail"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Teacher colours are carried through wires, modules and bars in the zoom, so ownership of each prediction is traceable.",
+   "weaknesses": "No images at all, so the segmentation task is not visible; the EMA icons are tiny."
+  }
+ },
+ "insights": {
+  "structure": "A single horizontal band with two teachers above and below the student, and the conflict module detailed in a separate bordered panel at the right.",
+  "data": "Only symbols (u_i, p_i, q_i) and small coloured bars for prediction vectors; no medical images.",
+  "emphasis": "The two new modules are named in coloured serif titles over tinted boxes (blue RPA, green CCM), with CCM in grey-purple.",
+  "flow": "Wires in teacher colours leave the input, pass the student and merge at the CCM block; a dotted callout opens it.",
+  "avoid": "The figure never shows an image or mask, so a reader cannot tell it segments; tiny EMA symbols between boxes are easy to miss."
+ },
+ "fetch": {
+  "arxiv_id": "2311.17325",
+  "figure": 3
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#efeaf2",
+    "share": 0.322,
+    "neutral": false
+   },
+   {
+    "hex": "#d9e0d9",
+    "share": 0.21,
+    "neutral": false
+   },
+   {
+    "hex": "#e3edfb",
+    "share": 0.139,
+    "neutral": false
+   },
+   {
+    "hex": "#b3cee3",
+    "share": 0.076,
+    "neutral": false
+   },
+   {
+    "hex": "#f3dbcb",
+    "share": 0.067,
+    "neutral": false
+   },
+   {
+    "hex": "#434243",
+    "share": 0.061,
+    "neutral": true
+   },
+   {
+    "hex": "#478cb7",
+    "share": 0.036,
+    "neutral": false
+   },
+   {
+    "hex": "#ffe28b",
+    "share": 0.033,
+    "neutral": false
+   },
+   {
+    "hex": "#b2ae94",
+    "share": 0.032,
+    "neutral": false
+   },
+   {
+    "hex": "#a3362a",
+    "share": 0.025,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.571,
+  "ink_ratio": 0.429,
+  "photo_share": 0.0,
+  "aspect": 3.162,
+  "size_px": [
+   841,
+   266
+  ]
+ }
+}

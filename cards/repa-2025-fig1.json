@@ -1,0 +1,170 @@
+{
+ "id": "repa-2025-fig1",
+ "title": "Representation Alignment for Generation (REPA)",
+ "paper_url": "https://arxiv.org/abs/2410.06940",
+ "venue": "ICLR",
+ "year": 2025,
+ "domains": [
+  "diffusion"
+ ],
+ "figure": 1,
+ "figure_type": "composite",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "bottom-to-top",
+ "elements": [
+  "thumbnail",
+  "plot",
+  "text-box",
+  "shape-labels"
+ ],
+ "lesson": "The whole method is a single small side-branch: a stack of DiT/SiT blocks with an MLP tapped off block 3 and compared to a frozen encoder, and the plot next to it shows the benefit as a gap between two curves.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2410.06940",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "notes": "venue per OpenAlex listing; year = venue year as listed there. The crop includes the page's abstract text; use the card for the drawing only (the sketch at bottom-left and the plot).",
+ "taxonomy": {
+  "family": "diffusion-generation",
+  "paradigm": "DiT",
+  "architecture": [
+   "transformer-stack",
+   "teacher-student",
+   "plug-in-module"
+  ],
+  "training": [
+   "denoising-diffusion",
+   "distillation"
+  ],
+  "modality": [
+   "image"
+  ],
+  "depicts": [
+   "real-photos",
+   "boxes-only",
+   "plots"
+  ],
+  "task": "faster diffusion transformer training by representation alignment",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "pairing",
+   "what": "a column of green DiT/SiT blocks on the right and a grey pretrained visual encoder on the left, linked at one hidden layer by a yellow MLP to a 'Representation Alignment' box"
+  },
+  "relations": [
+   {
+    "type": "pairing",
+    "form": "a single arrow from the fourth block through the yellow MLP to the alignment box, with the encoder feeding the same box from below"
+   },
+   {
+    "type": "sequence",
+    "form": "under the block stack a noisy image thumbnail goes up through the blocks to a Denoising Objective box"
+   },
+   {
+    "type": "alternatives",
+    "form": "a plot of FID versus training iteration with four lines, a double-headed arrow marking '17.5x faster'"
+   }
+  ],
+  "channels": {
+   "colour": "green = denoising blocks, grey = frozen encoder, yellow = new MLP; red vs blue in the plot = with vs without the method",
+   "shape": "rounded green bar = block, white rectangle = loss",
+   "line": "black arrow = tap/feature path",
+   "frame": "none"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The added part is only one yellow MLP and one box; its small size makes the method look as simple as it is, and the plot beside it gives a numeric headline.",
+   "weaknesses": "The architecture sketch is small within a text-heavy page crop; the image thumbnails are tiny; the plot is a separate idea from the sketch."
+  }
+ },
+ "insights": {
+  "structure": "Two panels side by side: a left sketch (encoder + block stack) and a right plot.",
+  "data": "Clean and noisy image thumbnails at the bottom of the two stacks; FID curves with markers in the plot.",
+  "emphasis": "The yellow MLP and the red curves; the double arrow '17.5x faster' states the claim.",
+  "flow": "Bottom to top in the sketch; left to right in the plot.",
+  "avoid": "The figure is small relative to the text above it."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "a left sketch and a right plot, no frames",
+  "inputs_at": "bottom",
+  "inputs_as": "real image thumbnails (clean image to the encoder, noised image to the stack)",
+  "losses_at": "Denoising Objective box on top of the stack, Representation Alignment box on the encoder side",
+  "shared": "none",
+  "legend_at": "inside"
+ },
+ "fetch": {
+  "arxiv_id": "2410.06940",
+  "figure": 1
+ },
+ "layout_note": "The crop includes the abstract paragraph above; the figure itself is a small architecture sketch at bottom-left and a training-curve plot at bottom-right.",
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#d3d3d3",
+    "share": 0.34,
+    "neutral": true
+   },
+   {
+    "hex": "#1b1b1b",
+    "share": 0.262,
+    "neutral": true
+   },
+   {
+    "hex": "#7b7b7b",
+    "share": 0.227,
+    "neutral": true
+   },
+   {
+    "hex": "#c4e0b3",
+    "share": 0.117,
+    "neutral": false
+   },
+   {
+    "hex": "#ea473a",
+    "share": 0.011,
+    "neutral": false
+   },
+   {
+    "hex": "#d6ebca",
+    "share": 0.008,
+    "neutral": false
+   },
+   {
+    "hex": "#fad09b",
+    "share": 0.008,
+    "neutral": false
+   },
+   {
+    "hex": "#4b8bf4",
+    "share": 0.008,
+    "neutral": false
+   },
+   {
+    "hex": "#7e886d",
+    "share": 0.007,
+    "neutral": false
+   },
+   {
+    "hex": "#fadad6",
+    "share": 0.007,
+    "neutral": false
+   },
+   {
+    "hex": "#cedffb",
+    "share": 0.005,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.73,
+  "ink_ratio": 0.27,
+  "photo_share": 0.077,
+  "aspect": 1.007,
+  "size_px": [
+   912,
+   906
+  ]
+ }
+}

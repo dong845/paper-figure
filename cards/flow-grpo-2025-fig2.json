@@ -1,0 +1,134 @@
+{
+ "id": "flow-grpo-2025-fig2",
+ "title": "Flow-GRPO: Training Flow Matching Models via Online RL",
+ "paper_url": "https://arxiv.org/abs/2505.05470",
+ "venue": "NeurIPS",
+ "year": 2025,
+ "domains": [
+  "diffusion"
+ ],
+ "figure": 2,
+ "figure_type": "overview",
+ "layout_pattern": "loop",
+ "flow_direction": "mixed",
+ "elements": [
+  "thumbnail",
+  "equation",
+  "icon",
+  "text-box",
+  "callout",
+  "brackets"
+ ],
+ "lesson": "The sampling loop is unrolled in a zoom panel as rows of five noisy-to-clean images, each in its own border colour, and the same colours follow into the reward and advantage stack on the right.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2505.05470",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "notes": "venue per OpenAlex listing; year = venue year as listed there.",
+ "taxonomy": {
+  "family": "diffusion-generation",
+  "paradigm": "Flow-Matching",
+  "architecture": [
+   "unrolled-iterative",
+   "agent-loop"
+  ],
+  "training": [
+   "rl-online"
+  ],
+  "modality": [
+   "image",
+   "text"
+  ],
+  "depicts": [
+   "real-photos",
+   "equations",
+   "boxes-only"
+  ],
+  "task": "online RL fine-tuning of text-to-image flow models",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "iteration",
+   "what": "a prompt feeds the flow-matching T2I model; an ODE-to-SDE rollout is unrolled as five parallel denoising columns, rewards and group advantages are computed, and a dashed 'Policy Optimization' arrow returns to the model"
+  },
+  "relations": [
+   {
+    "type": "iteration",
+    "form": "a circular arrow labelled 'SDE Sampling' around the model box at top left and a long dashed 'Policy Optimization' arrow from the GRPO panel at right"
+   },
+   {
+    "type": "zoom",
+    "form": "two grey dashed lines open the model box into the 'Markov Decision Process via SDE Sampling' panel below"
+   },
+   {
+    "type": "stages",
+    "form": "s_0 noise row, s_1 partly denoised row, dotted gap, s_T final images, in five colour-coded columns"
+   },
+   {
+    "type": "fusion",
+    "form": "the five outputs feed one Reward Function box, then rewards R^1..R^G, a group-computation bar, advantages A^1..A^G"
+   }
+  ],
+  "channels": {
+   "colour": "five border colours = five samples of the group; green = model and MDP panel, red bold = the new noise term sigma_t dw",
+   "shape": "rounded square = sample, reward or advantage",
+   "line": "solid = data flow, dashed = gradient flow, dotted = skipped steps",
+   "frame": "grey rounded rectangle = the GRPO panel; green header = the MDP"
+  },
+  "quality": {
+   "score": 5,
+   "strengths": "The group-of-G samples are drawn as real images with matching border colours throughout, and the one changed term of the SDE is red in the equation, so the contribution is findable at a glance.",
+   "weaknesses": "A long dashed arrow wraps over the top, the three regions (model, MDP, GRPO) are packed into one frame, and the speech-bubble remark is off the main path."
+  }
+ },
+ "insights": {
+  "structure": "Model box at top left unrolled into a large panel at lower left; GRPO panel in a grey frame at right; reward function box between them at bottom right.",
+  "data": "Gaussian-noise thumbnails turn into recognisable cup photos down five coloured columns; the SDE equation sits between the rows.",
+  "emphasis": "The noise term sigma_t dw in bold red inside the equation and a callout bubble about few-step sampling.",
+  "flow": "Down each column for denoising, then right and up through reward to advantage, then dashed back to the model.",
+  "avoid": "Packed: the arrows from model to MDP and back to GRPO cross the top; the callout floats."
+ },
+ "arrangement": {
+  "partition": "single",
+  "units": "a green-headed rounded panel for the rollout and a grey rounded panel for GRPO",
+  "inputs_at": "top",
+  "inputs_as": "a quoted prompt above the model box",
+  "losses_at": "GRPO objective as an equation inside the right panel",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2505.05470",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#ebe7e2",
+    "share": 0.533,
+    "neutral": false
+   },
+   {
+    "hex": "#959494",
+    "share": 0.34,
+    "neutral": true
+   },
+   {
+    "hex": "#292928",
+    "share": 0.127,
+    "neutral": true
+   }
+  ],
+  "whitespace_ratio": 0.647,
+  "ink_ratio": 0.353,
+  "photo_share": 0.833,
+  "aspect": 1.608,
+  "size_px": [
+   994,
+   618
+  ]
+ }
+}

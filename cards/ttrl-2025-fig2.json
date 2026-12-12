@@ -1,0 +1,144 @@
+{
+ "id": "ttrl-2025-fig2",
+ "title": "TTRL: Test-Time Reinforcement Learning",
+ "paper_url": "https://arxiv.org/abs/2504.16084",
+ "venue": "NeurIPS",
+ "year": 2025,
+ "domains": [
+  "llm"
+ ],
+ "figure": 2,
+ "figure_type": "overview",
+ "layout_pattern": "loop",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "text-box",
+  "arrow-labels",
+  "brackets"
+ ],
+ "lesson": "A single dashed arrow from the reward stack back over the whole pipeline to the LLM draws the RL loop, with a tinted green sub-panel marking which part (label estimation) replaces ground truth.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2504.16084",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "notes": "venue per OpenAlex listing; year = venue year as listed there. The figure crop includes the blue statement box and the section heading above the diagram.",
+ "taxonomy": {
+  "family": "llm-alignment",
+  "paradigm": "PPO",
+  "architecture": [
+   "agent-loop"
+  ],
+  "training": [
+   "rl-online"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "boxes-only",
+   "equations"
+  ],
+  "task": "label-free test-time RL for reasoning",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "iteration",
+   "what": "a left-to-right pipeline q -> LLM -> M sampled predictions -> majority vote y -> rewards, closed by one dashed 'Policy Optimization' arrow back to the LLM"
+  },
+  "relations": [
+   {
+    "type": "sequence",
+    "form": "five stations in one row joined by short solid arrows, labelled on the arrows (Majority Voting, Reward Calculation)"
+   },
+   {
+    "type": "iteration",
+    "form": "a long dashed arrow rising from the reward stack, running over the top and dropping into the LLM box"
+   },
+   {
+    "type": "fusion",
+    "form": "M prediction boxes y_hat_1..y_hat_M collapse through the Majority Voting arrow into one box y"
+   }
+  ],
+  "channels": {
+   "colour": "orange = the trained LLM; green band = label estimation stage, blue band = the whole TTRL frame; grey = data stacks",
+   "shape": "rounded box = one sample or reward; tall grey rounded rectangle = a set",
+   "line": "solid = forward data flow, dashed = gradient/policy update",
+   "frame": "dashed rounded rectangle groups the sampled predictions"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The one new idea, a label obtained by voting over the model's own samples, sits as a single box between two stacks, and the update loop is visibly different (dashed) from the data flow.",
+   "weaknesses": "Stacked sample boxes are abstract symbols (y_hat_i, R(y_hat_i, y)); no example question or answers are shown, and the green and blue bands overlap awkwardly at the left."
+  }
+ },
+ "insights": {
+  "structure": "Linear row of five stations under a blue title band, with a green sub-panel under the first three marking label estimation.",
+  "data": "Samples and rewards are labelled rounded boxes in grey column stacks with ellipsis; the voted label y is a plain box.",
+  "emphasis": "The LLM is the only warm-coloured box; the dashed feedback line is the only line that leaves the row.",
+  "flow": "Left to right, then one dashed return over the top.",
+  "avoid": "No concrete example; every item is a symbol."
+ },
+ "arrangement": {
+  "partition": "single",
+  "units": "one shaded frame with a green sub-panel and a dashed grouping around the predictions",
+  "inputs_at": "left",
+  "inputs_as": "symbol q in a white box",
+  "losses_at": "none drawn; rewards are the last stack",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2504.16084",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e0e9e3",
+    "share": 0.375,
+    "neutral": false
+   },
+   {
+    "hex": "#eff4f8",
+    "share": 0.363,
+    "neutral": false
+   },
+   {
+    "hex": "#e3effb",
+    "share": 0.163,
+    "neutral": false
+   },
+   {
+    "hex": "#373839",
+    "share": 0.068,
+    "neutral": true
+   },
+   {
+    "hex": "#f7e9d5",
+    "share": 0.016,
+    "neutral": false
+   },
+   {
+    "hex": "#0f417f",
+    "share": 0.006,
+    "neutral": false
+   },
+   {
+    "hex": "#c4cfdb",
+    "share": 0.006,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.244,
+  "ink_ratio": 0.756,
+  "photo_share": 0.0,
+  "aspect": 1.646,
+  "size_px": [
+   1113,
+   676
+  ]
+ }
+}

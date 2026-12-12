@@ -1,0 +1,167 @@
+{
+ "id": "fast3r-2025-fig2",
+ "title": "Fast3R: Towards 3D Reconstruction of 1000+ Images in One Forward Pass",
+ "paper_url": "https://arxiv.org/abs/2501.13928",
+ "venue": "CVPR",
+ "year": 2025,
+ "domains": [
+  "3d-reconstruction"
+ ],
+ "figure": 2,
+ "figure_type": "overview",
+ "layout_pattern": "linear-pipeline",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "token-sequence",
+  "icon",
+  "text-box",
+  "arrow-labels",
+  "legend"
+ ],
+ "proposed_highlight": "The Fusion Transformer is the tallest, most saturated block and the only one crossing all rows.",
+ "lesson": "Three stage labels along the bottom (per-view tokenization, global fusion, decode) head three colour-coded column groups, with one tall fusion bar crossing all view rows.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2501.13928",
+  "figure": 2,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue and year from Semantic Scholar metadata. Shared weights are marked by dashed lines with small labels between rows.",
+ "arrangement": {
+  "partition": "single",
+  "units": "no enclosures; stages are named by coloured captions under three columns",
+  "inputs_at": "left",
+  "inputs_as": "real indoor photos with green frames",
+  "losses_at": "none drawn",
+  "shared": "dashed lines marked 'Shared Weights' tie the ViT encoders and the heads across rows",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "dense-prediction",
+  "paradigm": "DUSt3R",
+  "paradigm_source": false,
+  "architecture": [
+   "transformer-stack",
+   "multi-stream",
+   "tokenizer-latent"
+  ],
+  "training": [
+   "supervised"
+  ],
+  "modality": [
+   "image",
+   "3d-scene"
+  ],
+  "depicts": [
+   "real-photos",
+   "token-rows",
+   "3d-render"
+  ],
+  "task": "feed-forward reconstruction of many unposed images into per-view and global point maps"
+ },
+ "insights": {
+  "structure": "Four view rows with identical ViT encoders feed one tall Fusion Transformer bar; outputs fan to a Global Head and Local Head per row.",
+  "data": "Real photos in, stacked token squares, depth/confidence-style heatmaps and per-view point-map thumbnails beside a large RGB point-map render.",
+  "emphasis": "The tall peach Fusion Transformer bar is the only element that spans every row; index-embedding icons (lock for fixed, dice for random) mark the novelty.",
+  "flow": "Left to right with brown and green arrows; a fan-out from each fused token column into two heads.",
+  "avoid": "The per-row heads and thumbnails make the right half dense, and the large point-map renders on the far right are detached from the heads that produce them."
+ },
+ "structure": {
+  "core": {
+   "relation": "fusion",
+   "what": "all view rows converge into one tall Fusion Transformer bar and diverge again into per-row global and local heads"
+  },
+  "relations": [
+   {
+    "type": "streams",
+    "form": "four view rows with shared-weight ViT encoders"
+   },
+   {
+    "type": "fusion",
+    "form": "tall bar across all rows"
+   },
+   {
+    "type": "shared",
+    "form": "dashed lines labelled Shared Weights between encoders and heads"
+   },
+   {
+    "type": "stages",
+    "form": "three captions under columns: per-view tokenization, global fusion, decode"
+   }
+  ],
+  "channels": {
+   "colour": "green = encoding, brown/orange = fusion, blue = global head, grey = local head",
+   "shape": "rounded rectangles = modules, squares = tokens, icons = index embeddings",
+   "line": "solid arrows = flow; dashed = weight sharing",
+   "frame": "none beyond module outlines"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The fusion step is one bar that every row touches; stage colours match the captions below; real outputs are shown next to each head.",
+   "weaknesses": "Two head types per row plus four output thumbnails crowd the right side; weight-sharing is only dashed text-labelled lines."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2501.13928",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#f9e4d4",
+    "share": 0.294,
+    "neutral": false
+   },
+   {
+    "hex": "#e2efd8",
+    "share": 0.168,
+    "neutral": false
+   },
+   {
+    "hex": "#5d5921",
+    "share": 0.101,
+    "neutral": false
+   },
+   {
+    "hex": "#d2d4d3",
+    "share": 0.096,
+    "neutral": true
+   },
+   {
+    "hex": "#b9b7a1",
+    "share": 0.09,
+    "neutral": false
+   },
+   {
+    "hex": "#8d9174",
+    "share": 0.077,
+    "neutral": false
+   },
+   {
+    "hex": "#d7e1f1",
+    "share": 0.066,
+    "neutral": false
+   },
+   {
+    "hex": "#385178",
+    "share": 0.053,
+    "neutral": false
+   },
+   {
+    "hex": "#ebedea",
+    "share": 0.044,
+    "neutral": true
+   }
+  ],
+  "whitespace_ratio": 0.513,
+  "ink_ratio": 0.487,
+  "photo_share": 0.505,
+  "aspect": 2.503,
+  "size_px": [
+   1379,
+   551
+  ]
+ }
+}

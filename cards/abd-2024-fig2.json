@@ -1,0 +1,166 @@
+{
+ "id": "abd-2024-fig2",
+ "title": "Adaptive Bidirectional Displacement for Semi-Supervised Medical Image Segmentation",
+ "paper_url": "https://arxiv.org/abs/2405.00378",
+ "venue": "CVPR",
+ "year": 2024,
+ "domains": [
+  "medical-imaging"
+ ],
+ "figure": 2,
+ "figure_type": "overview",
+ "layout_pattern": "two-stage-stacked",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "matrix",
+  "legend",
+  "arrow-labels",
+  "callout",
+  "equation"
+ ],
+ "lesson": "Two stacked lettered bands run the same left-to-right flow for unlabeled (A) and labeled (B) data, so the reader sees the shared patch-swap step once per data kind; green and red cells in the confidence grids mark the swapped patches that reappear as boxes on the images.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2405.00378",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue/year from OpenAlex search metadata (CVPR 2024), not read from the PDF.",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "two full-width rounded grey-bordered bands titled ABD-R and ABD-I, lettered A and B; inside, blue-outlined boxes group each image with its caption",
+  "inputs_at": "left",
+  "inputs_as": "real cardiac MRI slices with weak and strong augmented copies in dashed boxes, coloured square patch markers drawn on them",
+  "losses_at": "semi-supervised loss between prediction pairs at the right end of band A; supervised losses sit beside the ground-truth masks in band B",
+  "shared": "the two networks f_theta1 (dark blue) and f_theta2 (grey-blue) are redrawn in both bands with the same trapezoid encoder-decoder",
+  "legend_at": "top"
+ },
+ "taxonomy": {
+  "family": "medical-segmentation",
+  "paradigm": "Mean-Teacher",
+  "paradigm_source": false,
+  "architecture": [
+   "teacher-student",
+   "multi-stream"
+  ],
+  "training": [
+   "supervised",
+   "multi-objective"
+  ],
+  "modality": [
+   "image"
+  ],
+  "depicts": [
+   "real-photos",
+   "similarity-matrix",
+   "icons",
+   "equations"
+  ],
+  "task": "semi-supervised cardiac MRI segmentation with patch displacement between weak and strong views"
+ },
+ "structure": {
+  "core": {
+   "relation": "streams",
+   "what": "weak-view and strong-view networks run as two parallel rows whose prediction masks feed confidence-rank grids, then patches are swapped between the rows"
+  },
+  "relations": [
+   {
+    "type": "streams",
+    "form": "two horizontal rows, weak (dark blue) and strong (grey) encoder-decoder, share one input image on the left"
+   },
+   {
+    "type": "pairing",
+    "form": "each row's confidence rank is a 4x4 grid with the lowest-confidence cell red and top cells green, linked by dashed KL arrows to the opposite row"
+   },
+   {
+    "type": "stages",
+    "form": "two stacked bands, unlabeled then labeled, repeat the same sequence with different loss terms"
+   }
+  ],
+  "channels": {
+   "colour": "orange/green/blue/red square outlines on images tie each patch to its position in the rank grid and the swapped result; dark blue vs grey = the two networks",
+   "shape": "trapezoid pairs = encoder-decoder, grids = confidence ranks",
+   "line": "solid = data flow, dashed blue = semi-supervised loss, hatched = stop-grad (key at top right)",
+   "frame": "outer grey rounded box = data kind; blue frames = image groups"
+  },
+  "quality": {
+   "score": 3,
+   "strengths": "Real MRI thumbnails with coloured patch boxes make the swap operation legible, and the confidence grids show which patches are chosen.",
+   "weaknesses": "Very dense: dozens of small labelled mask tiles and a legend inside band B; curved coloured swap arrows cross the images."
+  }
+ },
+ "insights": {
+  "structure": "Two full-width bands of the same pipeline, one for unlabeled and one for labeled data, each a single left-to-right row of image, two networks, prediction tiles, rank grids and swapped samples.",
+  "data": "Real cardiac MRI slices with dashed-bordered weak/strong copies and black-white prediction masks are the inputs and outputs; confidence ranks are small coloured grids.",
+  "emphasis": "The novel displacement step is carried by coloured square patch outlines repeated on the image, the rank grid and the new training sample, plus curved arrows between the two images.",
+  "flow": "Black arrows run left to right through each band; dashed blue lines loop back from predictions to the losses.",
+  "avoid": "Predictions, rank grids, swapped samples and four prediction tiles all appear at the same small size, so the core swap is hard to find at a glance."
+ },
+ "fetch": {
+  "arxiv_id": "2405.00378",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e6e6e7",
+    "share": 0.521,
+    "neutral": true
+   },
+   {
+    "hex": "#a2a2a2",
+    "share": 0.2,
+    "neutral": true
+   },
+   {
+    "hex": "#3e3e3e",
+    "share": 0.126,
+    "neutral": true
+   },
+   {
+    "hex": "#6b8eac",
+    "share": 0.044,
+    "neutral": false
+   },
+   {
+    "hex": "#bec5d2",
+    "share": 0.028,
+    "neutral": false
+   },
+   {
+    "hex": "#8eadbf",
+    "share": 0.027,
+    "neutral": false
+   },
+   {
+    "hex": "#35a371",
+    "share": 0.021,
+    "neutral": false
+   },
+   {
+    "hex": "#264e6b",
+    "share": 0.012,
+    "neutral": false
+   },
+   {
+    "hex": "#d0e6ed",
+    "share": 0.01,
+    "neutral": false
+   },
+   {
+    "hex": "#bf1628",
+    "share": 0.009,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.655,
+  "ink_ratio": 0.345,
+  "photo_share": 0.67,
+  "aspect": 1.842,
+  "size_px": [
+   1385,
+   752
+  ]
+ }
+}

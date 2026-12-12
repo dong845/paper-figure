@@ -1,0 +1,166 @@
+{
+ "id": "vggt-2025-fig2",
+ "title": "VGGT: Visual Geometry Grounded Transformer",
+ "paper_url": "https://arxiv.org/abs/2503.11651",
+ "venue": "CVPR",
+ "year": 2025,
+ "domains": [
+  "3d-reconstruction"
+ ],
+ "figure": 2,
+ "figure_type": "overview",
+ "layout_pattern": "linear-pipeline",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "token-sequence",
+  "icon",
+  "text-box",
+  "arrow-labels"
+ ],
+ "proposed_highlight": "The dashed repeated block is the only tinted, labelled region and sits in the middle of the figure.",
+ "lesson": "Per-view token columns in three colours run through one dashed 'x L times' loop and fan out to four labelled output thumbnails, so the one-pass many-views-to-many-outputs idea is geometry.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2503.11651",
+  "figure": 2,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue and year from Semantic Scholar metadata. Output heads drawn as a camera-head neural-net glyph and a green DPT block.",
+ "arrangement": {
+  "partition": "single",
+  "units": "one dashed rounded box encloses the repeated Global Attention then Frame Attention pair; no other enclosures",
+  "inputs_at": "left",
+  "inputs_as": "three real church photos with patch grids",
+  "losses_at": "none drawn",
+  "shared": "one alternating-attention block applied to all three view columns at once",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "dense-prediction",
+  "paradigm": "DUSt3R",
+  "paradigm_source": false,
+  "architecture": [
+   "transformer-stack",
+   "multi-stream",
+   "tokenizer-latent"
+  ],
+  "training": [
+   "supervised"
+  ],
+  "modality": [
+   "image",
+   "3d-scene"
+  ],
+  "depicts": [
+   "real-photos",
+   "token-rows",
+   "3d-render"
+  ],
+  "task": "feed-forward prediction of cameras, depth, point maps and tracks from a set of images"
+ },
+ "insights": {
+  "structure": "Three horizontal view lanes with colour-coded token columns pass through a single dashed loop box (Global Attention in blue, Frame Attention in yellow) and split into a camera branch and a DPT branch.",
+  "data": "Inputs are real photos with white patch grids; tokens are stacked squares, one colour per view, with an orange camera token on top; outputs are real depth, point-map and track thumbnails.",
+  "emphasis": "The alternating-attention loop is the only dashed, tinted, labelled block and is centred; camera tokens are the only orange cells.",
+  "flow": "Strict left to right with grey arrows; one fork at the right into camera head and DPT head, then to four stacked outputs.",
+  "avoid": "Frame Attention appears as three separate yellow boxes while Global Attention is one tall blue box, so the two operations look unrelated in scale; output labels float without frames."
+ },
+ "structure": {
+  "core": {
+   "relation": "fusion",
+   "what": "per-view token columns converge into one global-attention box and diverge again into per-view frame-attention boxes inside a repeated block"
+  },
+  "relations": [
+   {
+    "type": "streams",
+    "form": "three view lanes with one colour per view from photo to token column"
+   },
+   {
+    "type": "iteration",
+    "form": "dashed box labelled 'x L times' around global then frame attention"
+   },
+   {
+    "type": "fusion",
+    "form": "tall blue Global Attention bar spans all three lanes"
+   },
+   {
+    "type": "alternatives",
+    "form": "four output types stacked on the right, each with a real thumbnail"
+   }
+  ],
+  "channels": {
+   "colour": "view identity for tokens (peach, green, blue); orange for camera tokens; blue vs yellow fill distinguishes global vs frame attention; green for heads",
+   "shape": "squares = tokens, rounded rectangles = attention ops, circles-and-lines glyph = camera head",
+   "line": "grey arrows = data flow; dashed outline = repeated block",
+   "frame": "dashed grey box = repeated block"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The core relation of global versus per-frame attention is visible as one tall bar against three short ones; one colour per view is kept from photo to token; all four outputs are drawn as real results.",
+   "weaknesses": "Colours for attention type and for view identity overlap in hue; no loss or training is shown; the heads are tiny next to the outputs."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2503.11651",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#fad18a",
+    "share": 0.204,
+    "neutral": false
+   },
+   {
+    "hex": "#c5e0b4",
+    "share": 0.2,
+    "neutral": false
+   },
+   {
+    "hex": "#d8e2f3",
+    "share": 0.132,
+    "neutral": false
+   },
+   {
+    "hex": "#e1e1e1",
+    "share": 0.095,
+    "neutral": true
+   },
+   {
+    "hex": "#a9cd8e",
+    "share": 0.088,
+    "neutral": false
+   },
+   {
+    "hex": "#9dbfe4",
+    "share": 0.083,
+    "neutral": false
+   },
+   {
+    "hex": "#9b9b9b",
+    "share": 0.07,
+    "neutral": true
+   },
+   {
+    "hex": "#cf6e14",
+    "share": 0.065,
+    "neutral": false
+   },
+   {
+    "hex": "#efdfc8",
+    "share": 0.02,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.707,
+  "ink_ratio": 0.293,
+  "photo_share": 0.349,
+  "aspect": 2.826,
+  "size_px": [
+   1382,
+   489
+  ]
+ }
+}

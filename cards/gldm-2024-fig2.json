@@ -1,0 +1,169 @@
+{
+ "id": "gldm-2024-fig2",
+ "title": "Zero-Shot Dynamic MRI Reconstruction With Global-to-Local Diffusion Model",
+ "paper_url": "https://arxiv.org/abs/2411.03723",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "mri-reconstruction",
+  "medical-imaging"
+ ],
+ "figure": 2,
+ "figure_type": "composite",
+ "layout_pattern": "two-stage-stacked",
+ "flow_direction": "mixed",
+ "elements": [
+  "thumbnail",
+  "feature-map-3d",
+  "plot",
+  "icon",
+  "brackets",
+  "callout",
+  "matrix"
+ ],
+ "proposed_highlight": "The pink GM and blue LM cubes alternate with orange OU cubes in the green pipeline, so the global-to-local order is read from colour alone.",
+ "lesson": "Two tinted training panels sit on top (pink global model, blue local model), the green iterative-reconstruction row runs below, and the orange optimization unit is a side column that opens the small cubes of the pipeline.",
+ "notes": "venue NMR in Biomedicine is from memory, unverified; year = arXiv preprint year (2024). Crop and caption read.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2411.03723",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "two dashed-outline tinted training panels (pink, blue) over a green pipeline panel, with an orange side column; each holds a three-step mini flow",
+  "inputs_at": "left",
+  "inputs_as": "real cine MR frame stacks and radial k-space spoke thumbnails",
+  "losses_at": "none drawn",
+  "shared": "orange OU cube appears after both GM and LM and is zoomed in the right column",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "diffusion-generation",
+  "paradigm": "Score-SDE",
+  "paradigm_source": false,
+  "architecture": [
+   "multi-stage",
+   "unrolled-iterative"
+  ],
+  "training": [
+   "denoising-diffusion",
+   "multi-stage-training"
+  ],
+  "modality": [
+   "image",
+   "mri-kspace"
+  ],
+  "depicts": [
+   "real-photos",
+   "data-thumbnails",
+   "plots",
+   "feature-maps-3d"
+  ],
+  "task": "zero-shot dynamic MRI reconstruction with diffusion prior"
+ },
+ "insights": {
+  "structure": "Top row holds two training panels with the same three-box structure (sampling frames, U-Net, noise distributions); the green row below chains GM, OU, LM, OU cubes between image stacks; an orange column unpacks the OU.",
+  "data": "k-space spoke patterns per frame are drawn as coloured radial line plots; image stacks show 16 frames with IFFT arrows; the low-rank prior is a coloured matrix factorisation.",
+  "emphasis": "Colour per model (pink global, blue local, orange optimisation) is repeated in panel tint, title text and cube face, so each stage is traceable.",
+  "flow": "Top panels read left to right; the pipeline row reads left to right through stacks and cubes; the OU callout is dashed to the right.",
+  "avoid": "Many tiny drawings share one frame with three header colours, so the reader needs a moment to see which panel trains and which reconstructs."
+ },
+ "structure": {
+  "core": {
+   "relation": "stages",
+   "what": "global-model then local-model reconstruction as coloured cubes alternating with a shared optimisation cube"
+  },
+  "relations": [
+   {
+    "type": "stages",
+    "form": "GM then OU then LM then OU cubes between input, middle and output stacks"
+   },
+   {
+    "type": "alternatives",
+    "form": "pink and blue training panels mirror each other with 16-frame versus 4-frame groups"
+   },
+   {
+    "type": "zoom",
+    "form": "orange dashed callout from the OU cube to a side column of low-rank and data-consistency detail"
+   },
+   {
+    "type": "iteration",
+    "form": "diffusion noise distributions drawn as overlapping sigma bell curves"
+   }
+  ],
+  "channels": {
+   "colour": "pink = global model, blue = local model, orange = optimisation unit, green = reconstruction pipeline",
+   "shape": "cube = a trained module, rounded rectangle = a panel",
+   "line": "black arrows = flow, dashed coloured outline = panel boundary, dashed orange = zoom",
+   "frame": "tinted dashed panel = one stage"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "stage colours are consistent across panels, cubes and titles; k-space and image data are shown as pictures",
+   "weaknesses": "dense; three bell-curve and U-Net icons repeat with little size to separate them"
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2411.03723",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#f0f3e9",
+    "share": 0.295,
+    "neutral": false
+   },
+   {
+    "hex": "#d3ddbf",
+    "share": 0.186,
+    "neutral": false
+   },
+   {
+    "hex": "#fbf1d7",
+    "share": 0.144,
+    "neutral": false
+   },
+   {
+    "hex": "#fde1e7",
+    "share": 0.125,
+    "neutral": false
+   },
+   {
+    "hex": "#ddebf7",
+    "share": 0.119,
+    "neutral": false
+   },
+   {
+    "hex": "#ebf5fd",
+    "share": 0.039,
+    "neutral": false
+   },
+   {
+    "hex": "#d46558",
+    "share": 0.03,
+    "neutral": false
+   },
+   {
+    "hex": "#93b1b4",
+    "share": 0.025,
+    "neutral": false
+   },
+   {
+    "hex": "#376d7c",
+    "share": 0.013,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.054,
+  "ink_ratio": 0.946,
+  "photo_share": 0.243,
+  "aspect": 2.687,
+  "size_px": [
+   1392,
+   518
+  ]
+ }
+}

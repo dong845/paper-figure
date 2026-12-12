@@ -1,0 +1,152 @@
+{
+ "id": "sc-ndb-2024-fig1",
+ "title": "Self-Consistent Nested Diffusion Bridge for Accelerated MRI Reconstruction",
+ "paper_url": "https://arxiv.org/abs/2412.09998",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "mri-reconstruction",
+  "medical-imaging"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "equation",
+  "arrow-labels",
+  "text-box",
+  "legend",
+  "image-grid"
+ ],
+ "proposed_highlight": "The pink 'Train' and 'Train & Inference' tags mark which bridge is used at inference; the loss L_selfcon is a blue arc closing each lower panel.",
+ "lesson": "Four rounded tinted panels in a 2x2 grid, each a row of real MR images linked by yellow forward and green reverse arrows, with a dashed black frame and a title grouping the left pair and the right pair.",
+ "notes": "venue a journal or conference is from memory, unverified; year = arXiv preprint year (2024). Crop and caption read.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2412.09998",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "two dashed black frames (Nested Diffusion Bridge A and B), each holding an upper and a lower tinted rounded panel with one diffusion bridge",
+  "inputs_at": "left",
+  "inputs_as": "real knee MR images: fully sampled x0 and undersampled y0",
+  "losses_at": "below the lower panel, a blue arc between y0 and the predicted y-bar",
+  "shared": "a double-headed dotted blue arrow marks Share Weights between the two frames",
+  "legend_at": "inside"
+ },
+ "taxonomy": {
+  "family": "diffusion-generation",
+  "paradigm": "Score-SDE",
+  "paradigm_source": false,
+  "architecture": [
+   "multi-stream",
+   "siamese"
+  ],
+  "training": [
+   "denoising-diffusion",
+   "multi-objective"
+  ],
+  "modality": [
+   "image",
+   "mri-kspace"
+  ],
+  "depicts": [
+   "real-photos",
+   "equations",
+   "data-thumbnails"
+  ],
+  "task": "diffusion-bridge accelerated MRI reconstruction"
+ },
+ "insights": {
+  "structure": "Left and right frames mirror each other (x to y bridge versus y to x bridge); each frame stacks a primary bridge over a nested one, with a small model box between them passing the output.",
+  "data": "Each state x_0, x_t-1, x_t, y_0 is a real knee MR tile under a salmon label, noise visibly increasing along the row; the equation of the forward process sits above each row.",
+  "emphasis": "Share Weights dotted arrow between the two frames and the pink Train tags show the self-consistency idea; blue tint marks the trained bridges, grey the frozen ones.",
+  "flow": "Each row reads left to right (forward arrows yellow) and right to left (reverse arrows green); red arrows drop to the model box and then to the nested panel below.",
+  "avoid": "Four panels with identical row structure and a lot of equation text make the difference between A and B hard to find quickly."
+ },
+ "structure": {
+  "core": {
+   "relation": "pairing",
+   "what": "two mirrored diffusion bridges, each nesting a second bridge, connected by a Share Weights arrow"
+  },
+  "relations": [
+   {
+    "type": "pairing",
+    "form": "left and right dashed frames mirror each other with swapped x and y roles"
+   },
+   {
+    "type": "iteration",
+    "form": "four image tiles per row with yellow forward and green reverse arrows"
+   },
+   {
+    "type": "shared",
+    "form": "dotted blue double arrow labelled Share Weights between frames"
+   },
+   {
+    "type": "zoom",
+    "form": "red arrow from a row to a model box and into the nested panel below"
+   }
+  ],
+  "channels": {
+   "colour": "blue tint = trained bridge, grey tint = frozen bridge, yellow = forward diffusion, green = reverse diffusion",
+   "shape": "rounded panel = one bridge, small box = model",
+   "line": "solid = diffusion steps, red = model output, blue arc = loss, dotted = weight sharing",
+   "frame": "dashed black frame = one nested bridge"
+  },
+  "quality": {
+   "score": 3,
+   "strengths": "mirror symmetry shows the pairing, real images show the noise progression",
+   "weaknesses": "all four rows look alike so the nesting is hard to see; equations are small"
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2412.09998",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e2e1e1",
+    "share": 0.309,
+    "neutral": true
+   },
+   {
+    "hex": "#d9e2f4",
+    "share": 0.253,
+    "neutral": false
+   },
+   {
+    "hex": "#232323",
+    "share": 0.171,
+    "neutral": true
+   },
+   {
+    "hex": "#5d5d5d",
+    "share": 0.145,
+    "neutral": true
+   },
+   {
+    "hex": "#f9e2d5",
+    "share": 0.093,
+    "neutral": false
+   },
+   {
+    "hex": "#b8c3cc",
+    "share": 0.022,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.187,
+  "ink_ratio": 0.813,
+  "photo_share": null,
+  "aspect": 1.547,
+  "size_px": [
+   1078,
+   697
+  ]
+ }
+}

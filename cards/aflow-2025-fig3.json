@@ -1,0 +1,138 @@
+{
+ "id": "aflow-2025-fig3",
+ "title": "AFlow: Automating Agentic Workflow Generation",
+ "paper_url": "https://arxiv.org/abs/2410.10762",
+ "venue": "ICLR",
+ "year": 2025,
+ "domains": [
+  "llm-agents"
+ ],
+ "figure": 3,
+ "figure_type": "overview",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "icon",
+  "text-box",
+  "graph",
+  "legend",
+  "arrow-labels",
+  "other"
+ ],
+ "proposed_highlight": "The loop arrow with a Global Performance box is the visual centre of the middle panel.",
+ "lesson": "Three bold-titled panels read as space, search and result, with the middle panel's MCTS tree quadrants arranged around a loop arrow so the iterate-until-converged cycle is the centre.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2410.10762",
+  "figure": 3,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue and year from Semantic Scholar metadata. Each panel has a bold serif title and rounded black frame.",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "three rounded frames titled Search Space, Search via AFLOW and Search Result",
+  "inputs_at": "left",
+  "inputs_as": "yellow parameter boxes with quoted prompt text, operator icon list and a code snippet",
+  "losses_at": "none drawn",
+  "shared": "nodes and operator icons are reused across all three panels",
+  "legend_at": "bottom"
+ },
+ "taxonomy": {
+  "family": "llm-agent",
+  "paradigm": "Tree-of-Thoughts",
+  "paradigm_source": false,
+  "architecture": [
+   "tree-search",
+   "agent-loop",
+   "graph-message-passing"
+  ],
+  "training": [
+   "training-free"
+  ],
+  "modality": [
+   "text",
+   "code"
+  ],
+  "depicts": [
+   "icons",
+   "code",
+   "graph-glyphs",
+   "quoted-text"
+  ],
+  "task": "automated workflow search by Monte Carlo tree search over code-represented nodes and operators"
+ },
+ "insights": {
+  "structure": "Three equal-height framed panels; the middle one has four tree icons placed on four corners of a cycle with a grey circular arrow and a yellow Global Performance box.",
+  "data": "Code snippet, quoted prompt, operator icons, node circles and example workflow graphs on coloured backgrounds.",
+  "emphasis": "The centre panel's loop arrow with a red X stop condition; colour backgrounds (yellow, blue, grey) set the three result workflows apart.",
+  "flow": "Left to right across panels; clockwise cycle in the middle panel.",
+  "avoid": "The middle panel's text and four trees at small size; the legend shares space with a tree at the bottom."
+ },
+ "structure": {
+  "core": {
+   "relation": "iteration",
+   "what": "four stages of tree search arranged on a loop around a Global Performance box"
+  },
+  "relations": [
+   {
+    "type": "stages",
+    "form": "three framed panels search space, search, result"
+   },
+   {
+    "type": "iteration",
+    "form": "circular grey arrow with stop condition between four tree quadrants"
+   },
+   {
+    "type": "alternatives",
+    "form": "three result workflows on yellow, blue and brown backgrounds"
+   },
+   {
+    "type": "zoom",
+    "form": "code-represented edge and node parameters shown in detail in the first panel"
+   }
+  ],
+  "channels": {
+   "colour": "yellow = fixed parameters and math workflow, blue = QA workflow, brown = code workflow; orange/yellow in tree = workflow state",
+   "shape": "circles = nodes, squares = operators, diamonds = conditions",
+   "line": "solid = flow, dashed grey tree edges",
+   "frame": "rounded black panel frames"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Titles give the three-step story; the cycle uses the middle for the loop; results are drawn as real workflow graphs.",
+   "weaknesses": "Dense small text and icons; tree quadrants are tiny."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2410.10762",
+  "figure": 3
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#adadad",
+    "share": 0.492,
+    "neutral": true
+   },
+   {
+    "hex": "#f0f0f0",
+    "share": 0.406,
+    "neutral": true
+   },
+   {
+    "hex": "#d1d1d1",
+    "share": 0.102,
+    "neutral": true
+   }
+  ],
+  "whitespace_ratio": 0.546,
+  "ink_ratio": 0.454,
+  "photo_share": 0.987,
+  "aspect": 1.603,
+  "size_px": [
+   1111,
+   693
+  ]
+ }
+}

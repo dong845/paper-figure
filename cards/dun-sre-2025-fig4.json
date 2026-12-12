@@ -1,0 +1,167 @@
+{
+ "id": "dun-sre-2025-fig4",
+ "title": "DUN-SRE: Deep Unrolling Network With Spatiotemporal Rotation Equivariance for Dynamic MRI Reconstruction",
+ "paper_url": "https://arxiv.org/abs/2506.10309",
+ "venue": "IEEE Journal of Selected Topics in Signal Processing",
+ "year": 2025,
+ "domains": [
+  "mri-reconstruction",
+  "medical-imaging"
+ ],
+ "figure": 4,
+ "figure_type": "composite",
+ "layout_pattern": "nested-zoom",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "shape-labels",
+  "legend",
+  "brackets",
+  "callout",
+  "arrow-labels",
+  "text-box"
+ ],
+ "proposed_highlight": "The prox block is shown at two zoom levels, a bubble of coloured chips and a dashed sub-bubble that opens one grey chip into its own layers.",
+ "lesson": "A left-to-right pipeline (raw k-space, calibration, iteration 1 to K, output) carries a thick black arrow, and below it iteration 1 and iteration K open into rounded bubbles of coloured layer chips, with a dashed legend box at the right.",
+ "notes": "venue from the PDF first-page header; year = arXiv preprint year (2506.10309).",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2506.10309",
+  "figure": 4,
+  "read": "figure crop and caption"
+ },
+ "arrangement": {
+  "partition": "single",
+  "units": "one pipeline row of salmon pre-processing boxes and two blue iteration blocks; below, two white rounded bubbles holding rows of coloured chips; right, a dashed legend box",
+  "inputs_at": "left",
+  "inputs_as": "real cine MR frames and ESPIRiT coil-map thumbnails with array-size labels",
+  "losses_at": "none drawn",
+  "shared": "ESPIRiT maps feed the iteration blocks through a double-arrowed feedback with the input images",
+  "legend_at": "right"
+ },
+ "taxonomy": {
+  "family": "inverse-problem-reconstruction",
+  "paradigm": "MoDL",
+  "paradigm_source": false,
+  "architecture": [
+   "unrolled-iterative",
+   "plug-in-module"
+  ],
+  "training": [
+   "supervised"
+  ],
+  "modality": [
+   "image",
+   "mri-kspace"
+  ],
+  "depicts": [
+   "real-photos",
+   "data-thumbnails",
+   "boxes-only"
+  ],
+  "task": "dynamic MRI reconstruction with unrolled equivariant network"
+ },
+ "insights": {
+  "structure": "The pipeline row alternates salmon pre-processing boxes with pale-blue DC and darker-blue Prox boxes under Iteration 1 and Iteration K; a bubble below each opens the layer stack, and one chip opens again into a dashed sub-bubble.",
+  "data": "Raw k-space and input and output images are real cine frames with array sizes in brackets (N_x, N_y, N_t, N_coil) under each; ESPIRiT maps are a 3x3 thumbnail grid.",
+  "emphasis": "Layer chips carry the contribution, with colour = equivariance type and a legend box listing six chip kinds.",
+  "flow": "Left to right on thick black arrows; bubbles and their layer rows read left to right below; dashed lines connect the block to its bubble.",
+  "avoid": "The legend is far from the chips it explains and the shades of blue are close, so matching a chip to its legend entry takes effort."
+ },
+ "structure": {
+  "core": {
+   "relation": "iteration",
+   "what": "an unrolled chain from raw data to output with DC and Prox pairs, whose Prox opens into coloured layers"
+  },
+  "relations": [
+   {
+    "type": "iteration",
+    "form": "Iteration 1 then an ellipsis then Iteration K between input and output images"
+   },
+   {
+    "type": "zoom",
+    "form": "rounded bubbles under each block open its layers, and one chip opens a dashed sub-bubble"
+   },
+   {
+    "type": "fusion",
+    "form": "ESPIRiT maps and the image estimate exchange through double dashed arrows"
+   },
+   {
+    "type": "sequence",
+    "form": "pre-processing boxes left of the iterations (time-average, calibration, initial recon)"
+   }
+  ],
+  "channels": {
+   "colour": "salmon = pre-processing, pale blue = DC, steel blue = Prox, chip colours = equivariance type per legend",
+   "shape": "rectangle = operation, bubble = zoom of a block, small tall chip = layer",
+   "line": "thick black = main flow, thin black = inside bubble, dashed = zoom",
+   "frame": "white rounded bubble = inside of a block; dashed box = legend"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "two levels of zoom keep the unrolled loop and the layer design in one picture; sizes under each data tile",
+   "weaknesses": "legend sits at the far right; chip colours are close shades"
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2506.10309",
+  "figure": 4
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#d5d2d0",
+    "share": 0.369,
+    "neutral": true
+   },
+   {
+    "hex": "#1d1d1d",
+    "share": 0.151,
+    "neutral": true
+   },
+   {
+    "hex": "#7e7f7e",
+    "share": 0.135,
+    "neutral": true
+   },
+   {
+    "hex": "#adcaea",
+    "share": 0.109,
+    "neutral": false
+   },
+   {
+    "hex": "#adbae2",
+    "share": 0.067,
+    "neutral": false
+   },
+   {
+    "hex": "#667b8a",
+    "share": 0.053,
+    "neutral": false
+   },
+   {
+    "hex": "#3e5766",
+    "share": 0.043,
+    "neutral": false
+   },
+   {
+    "hex": "#8ba9c2",
+    "share": 0.038,
+    "neutral": false
+   },
+   {
+    "hex": "#f2ddb3",
+    "share": 0.033,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.626,
+  "ink_ratio": 0.374,
+  "photo_share": 0.48,
+  "aspect": 4.071,
+  "size_px": [
+   1425,
+   350
+  ]
+ }
+}

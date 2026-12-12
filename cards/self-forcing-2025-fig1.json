@@ -1,0 +1,170 @@
+{
+ "id": "self-forcing-2025-fig1",
+ "title": "Self Forcing: Bridging the Train-Test Gap in Autoregressive Video Diffusion",
+ "paper_url": "https://arxiv.org/abs/2506.08009",
+ "venue": "NeurIPS",
+ "year": 2025,
+ "domains": [
+  "video"
+ ],
+ "figure": 1,
+ "figure_type": "teaser",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "bottom-to-top",
+ "elements": [
+  "thumbnail",
+  "equation",
+  "arrow-labels",
+  "text-box"
+ ],
+ "proposed_highlight": "Colour-matched equation terms and frame borders turn the claim of matching train and test distributions into something visible.",
+ "lesson": "Three training paradigms are three equal panels sharing one grey Causal DiT bar, with the conditioning inputs coloured red when they are ground truth and green when self-generated, so the train-test mismatch is a colour.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2506.08009",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue and year from Semantic Scholar metadata. Probability factorisation is typeset above each panel with the mismatching terms in red.",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "three equal panels separated by dashed vertical rules with captions (a)(b)(c) below, the third bold and marked ours",
+  "inputs_at": "bottom",
+  "inputs_as": "noisy frame thumbnails with red or green borders",
+  "losses_at": "none drawn",
+  "shared": "the same grey Causal DiT bar repeats in each panel",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "video-generation",
+  "paradigm": "Diffusion-Forcing",
+  "paradigm_source": false,
+  "architecture": [
+   "transformer-stack",
+   "recurrent"
+  ],
+  "training": [
+   "denoising-diffusion",
+   "autoregressive"
+  ],
+  "modality": [
+   "video"
+  ],
+  "depicts": [
+   "real-photos",
+   "equations",
+   "3d-render"
+  ],
+  "task": "training schemes for autoregressive video diffusion: teacher forcing, diffusion forcing and self forcing"
+ },
+ "insights": {
+  "structure": "Three equal panels with an identical bar and the same three output frames, so only the inputs and arrow wiring differ between them.",
+  "data": "Real video frames, noisy versions beneath the bar and generated frames above; the first-order equation sits above each panel.",
+  "emphasis": "Our panel has green borders on self-generated frames, a bold caption and an equality sign in green against the red inequality of the others.",
+  "flow": "Bottom to top inside each panel (noisy input, Causal DiT, frames); dotted arrows loop outputs back to inputs in (c).",
+  "avoid": "Inputs overlap one another in panel (a) and thin arrows crossing under the bar are hard to trace."
+ },
+ "structure": {
+  "core": {
+   "relation": "alternatives",
+   "what": "three training paradigms drawn as side-by-side panels around the same Causal DiT bar, differing only in what each frame conditions on"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "panels a, b, c with captions below"
+   },
+   {
+    "type": "pairing",
+    "form": "red inputs against green self-generated inputs, matched to the equation above"
+   },
+   {
+    "type": "iteration",
+    "form": "dotted curved arrows return generated frames as inputs in the third panel"
+   }
+  ],
+  "channels": {
+   "colour": "red frame/term = ground truth or mismatched condition, green = self-generated or matched condition",
+   "shape": "grey rounded bar = model, framed squares = frames",
+   "line": "solid arrows = conditioning, dotted curved = feeding back generated frames",
+   "frame": "dashed vertical rules between panels"
+  },
+  "quality": {
+   "score": 5,
+   "strengths": "The contribution is a colour change in the same layout; the equation above each panel is colour-matched to the frames; panels are equal width and aligned.",
+   "weaknesses": "Arrows crossing below the bar are thin; frame thumbnails overlap in panel (a)."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2506.08009",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e8e8e8",
+    "share": 0.521,
+    "neutral": true
+   },
+   {
+    "hex": "#898989",
+    "share": 0.186,
+    "neutral": true
+   },
+   {
+    "hex": "#313132",
+    "share": 0.126,
+    "neutral": true
+   },
+   {
+    "hex": "#7db061",
+    "share": 0.039,
+    "neutral": false
+   },
+   {
+    "hex": "#8bb27b",
+    "share": 0.027,
+    "neutral": false
+   },
+   {
+    "hex": "#c50d0d",
+    "share": 0.025,
+    "neutral": false
+   },
+   {
+    "hex": "#de4e4e",
+    "share": 0.019,
+    "neutral": false
+   },
+   {
+    "hex": "#e6dacd",
+    "share": 0.018,
+    "neutral": false
+   },
+   {
+    "hex": "#75705d",
+    "share": 0.017,
+    "neutral": false
+   },
+   {
+    "hex": "#abcb9f",
+    "share": 0.012,
+    "neutral": false
+   },
+   {
+    "hex": "#f69694",
+    "share": 0.012,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.588,
+  "ink_ratio": 0.412,
+  "photo_share": 0.603,
+  "aspect": 2.757,
+  "size_px": [
+   1103,
+   400
+  ]
+ }
+}

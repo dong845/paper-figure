@@ -1,0 +1,178 @@
+{
+ "id": "titan-2025-fig1",
+ "title": "A multimodal whole-slide foundation model for pathology",
+ "paper_url": "https://arxiv.org/abs/2411.19666",
+ "venue": "Nature Medicine",
+ "year": 2025,
+ "domains": [
+  "medical-imaging"
+ ],
+ "figure": 1,
+ "figure_type": "composite",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "mixed",
+ "elements": [
+  "thumbnail",
+  "plot",
+  "icon",
+  "text-box",
+  "callout",
+  "brackets",
+  "shape-labels"
+ ],
+ "lesson": "Five lettered panels mix dataset statistics, a zoom from slide to region to feature grid, a three-stage training diagram with vertical brackets, and a UMAP; stage bars use a black bracket per stage so the training schedule reads as a timeline.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2411.19666",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue/year from OpenAlex search metadata (Nature Medicine 2025), not read from the PDF. Panels A and E are data statistics and embeddings, not method.",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "lettered panels A-E on white, no frames; panel C has a stage bracket on top and panel D has Stage 2 / Stage 3 brackets on the left",
+  "inputs_at": "left",
+  "inputs_as": "real H&E whole-slide thumbnail, an 8192 px region crop with grid, real stacked pairs with generated captions and pathology reports in rounded text boxes",
+  "losses_at": "iBOT pretraining and CoCa pretraining named on the double arrows between the model boxes",
+  "shared": "the light-blue TITAN box recurs in B, C and D",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "self-supervised-vision",
+  "paradigm": "DINO",
+  "paradigm_source": false,
+  "architecture": [
+   "hierarchical",
+   "teacher-student"
+  ],
+  "training": [
+   "self-distillation",
+   "contrastive-1to1",
+   "multi-stage-training"
+  ],
+  "modality": [
+   "image",
+   "text"
+  ],
+  "depicts": [
+   "real-photos",
+   "quoted-text",
+   "plots",
+   "icons"
+  ],
+  "task": "slide-level foundation model pretrained in three stages: vision self-distillation, then region captions and reports"
+ },
+ "structure": {
+  "core": {
+   "relation": "stages",
+   "what": "three pretraining stages shown as vertical black brackets (Stage 1 vision-only, Stage 2 with generated captions, Stage 3 with pathology reports) around the same light-blue TITAN box"
+  },
+  "relations": [
+   {
+    "type": "zoom",
+    "form": "a black box on the slide thumbnail opens into a 16x16 patch grid, then a 16x16 blue feature grid"
+   },
+   {
+    "type": "stages",
+    "form": "stage brackets run left of panel D and above panel C"
+   },
+   {
+    "type": "pairing",
+    "form": "TITAN and a text encoder/multimodal decoder pair joined by a double arrow labelled CoCa pretraining"
+   },
+   {
+    "type": "sequence",
+    "form": "WSI -> patch encoder -> TITAN -> slide embedding in a small column, panel B"
+   }
+  ],
+  "channels": {
+   "colour": "light blue = TITAN, green = patch encoder, yellow = caption/language modules, pink = slide embedding",
+   "shape": "rounded rectangles = models, small grids = feature maps",
+   "line": "black arrows = flow, grey double arrows = loss relation",
+   "frame": "no frames; brackets and bold letters partition"
+  },
+  "quality": {
+   "score": 3,
+   "strengths": "The zoom from a real slide to its 16x16 feature grid shows the tokenization concretely, and colour keeps TITAN recognisable across panels.",
+   "weaknesses": "A and E are data panels and take about 40% of the canvas; the stage structure is split between C and D."
+  }
+ },
+ "insights": {
+  "structure": "Five lettered panels on white with no frames; a slide-to-grid zoom in C, stage brackets in C and D.",
+  "data": "Real H&E slide thumbnails, an annotated 8,192 px region grid, blue feature grids, text in rounded quote boxes, bar chart and UMAP scatter.",
+  "emphasis": "The model box is the same light blue everywhere and sits at the centre of each method panel.",
+  "flow": "A and B read down; C reads left to right; D reads left to right with stages stacked vertically.",
+  "avoid": "Dataset bar chart and UMAP crowd the method panels; stage labels live in two separate places."
+ },
+ "fetch": {
+  "arxiv_id": "2411.19666",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#d8d7d8",
+    "share": 0.269,
+    "neutral": true
+   },
+   {
+    "hex": "#8c8c8d",
+    "share": 0.188,
+    "neutral": true
+   },
+   {
+    "hex": "#c0e4fb",
+    "share": 0.151,
+    "neutral": false
+   },
+   {
+    "hex": "#2e2e2d",
+    "share": 0.13,
+    "neutral": true
+   },
+   {
+    "hex": "#9db2c3",
+    "share": 0.064,
+    "neutral": false
+   },
+   {
+    "hex": "#d6d3c3",
+    "share": 0.059,
+    "neutral": false
+   },
+   {
+    "hex": "#fef4c2",
+    "share": 0.056,
+    "neutral": false
+   },
+   {
+    "hex": "#c97375",
+    "share": 0.036,
+    "neutral": false
+   },
+   {
+    "hex": "#73415b",
+    "share": 0.02,
+    "neutral": false
+   },
+   {
+    "hex": "#f8dbf3",
+    "share": 0.014,
+    "neutral": false
+   },
+   {
+    "hex": "#24aec6",
+    "share": 0.013,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.691,
+  "ink_ratio": 0.309,
+  "photo_share": 0.426,
+  "aspect": 0.904,
+  "size_px": [
+   1429,
+   1580
+  ]
+ }
+}

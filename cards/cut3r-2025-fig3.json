@@ -1,0 +1,166 @@
+{
+ "id": "cut3r-2025-fig3",
+ "title": "Continuous 3D Perception Model with Persistent State",
+ "paper_url": "https://arxiv.org/abs/2501.12387",
+ "venue": "CVPR",
+ "year": 2025,
+ "domains": [
+  "3d-reconstruction"
+ ],
+ "figure": 3,
+ "figure_type": "overview",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "token-sequence",
+  "icon",
+  "text-box",
+  "arrow-labels"
+ ],
+ "proposed_highlight": "The repeated update/readout box with circular arrows is the one bordered, high-contrast element; the state column links it row to row.",
+ "lesson": "A vertical stack of State 0..3 with a recurrent update box per frame, each emitting a pointmap thumbnail, makes the persistent state visible as a column down the figure's spine.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2501.12387",
+  "figure": 3,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue and year from Semantic Scholar metadata. Right panel is a separate query mode with a frozen (snowflake) state; the layout pattern covers the two panels.",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "left tinted green panel for online reconstruction, right tinted blue panel for structure inference, separated by a vertical divider",
+  "inputs_at": "left",
+  "inputs_as": "real indoor photos in a column; a coloured ray-map square in the right panel",
+  "losses_at": "none drawn",
+  "shared": "the State Readout box reappears in the right panel with the snowflake-frozen state",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "dense-prediction",
+  "paradigm": "DUSt3R",
+  "paradigm_source": false,
+  "architecture": [
+   "recurrent",
+   "memory-bank",
+   "encoder-decoder"
+  ],
+  "training": [
+   "supervised"
+  ],
+  "modality": [
+   "image",
+   "3d-scene"
+  ],
+  "depicts": [
+   "real-photos",
+   "3d-render",
+   "token-rows"
+  ],
+  "task": "online dense 3D reconstruction from an image stream with a persistent state, plus querying unseen regions with ray maps"
+ },
+ "insights": {
+  "structure": "Left panel stacks one row per frame with the state column running vertically between rows; the right panel reuses the readout box for ray-map queries.",
+  "data": "Real photos in, pointmap renders with green camera frusta and a growing scene reconstruction out, and the state drawn as a row of gradient-coloured cells.",
+  "emphasis": "The State Update / State Readout box with circular arrows is the only black-outlined rounded box repeated per frame; the tinted panels separate modes.",
+  "flow": "Left to right per row (image, encoder, update, pointmap) and top to bottom for the state chain.",
+  "avoid": "The large scene render in the right panel dominates and overlaps the lower panel boundary; labels sit far below the thumbnails."
+ },
+ "structure": {
+  "core": {
+   "relation": "iteration",
+   "what": "State 0 to State 3 stacked vertically, each updated by the next frame's tokens, with a pointmap and reconstruction emitted at every step"
+  },
+  "relations": [
+   {
+    "type": "iteration",
+    "form": "vertical state chain with one update/readout box per input frame"
+   },
+   {
+    "type": "sequence",
+    "form": "image, encoder E_I, token cells, update box, pointmap per row"
+   },
+   {
+    "type": "alternatives",
+    "form": "right panel shows querying with a ray map via state readout"
+   },
+   {
+    "type": "zoom",
+    "form": "scene reconstruction column shows the accumulated result at each time"
+   }
+  ],
+  "channels": {
+   "colour": "green tint = online reconstruction mode, blue tint = inference mode; token cell shade = frame index (yellow to brown)",
+   "shape": "trapezoid = encoder, rounded rectangle = update/readout, cells = tokens",
+   "line": "black arrows = flow; vertical arrows = state passing",
+   "frame": "tinted rounded panels group the two modes"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The recurrence is a vertical column of states so the persistence is geometry; each step shows its real output; the two usage modes are separate tinted panels.",
+   "weaknesses": "The right panel is crowded with a large render; text inside the update box carries two verbs; no training objective shown."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2501.12387",
+  "figure": 3
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#f2f7f1",
+    "share": 0.805,
+    "neutral": false
+   },
+   {
+    "hex": "#e0edd8",
+    "share": 0.054,
+    "neutral": false
+   },
+   {
+    "hex": "#a0a4a1",
+    "share": 0.03,
+    "neutral": true
+   },
+   {
+    "hex": "#63633f",
+    "share": 0.025,
+    "neutral": false
+   },
+   {
+    "hex": "#fee69a",
+    "share": 0.014,
+    "neutral": false
+   },
+   {
+    "hex": "#869b74",
+    "share": 0.014,
+    "neutral": false
+   },
+   {
+    "hex": "#b1c0a4",
+    "share": 0.013,
+    "neutral": false
+   },
+   {
+    "hex": "#87a1cc",
+    "share": 0.012,
+    "neutral": false
+   },
+   {
+    "hex": "#f4b78c",
+    "share": 0.009,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.265,
+  "ink_ratio": 0.735,
+  "photo_share": 0.753,
+  "aspect": 2.607,
+  "size_px": [
+   1379,
+   529
+  ]
+ }
+}

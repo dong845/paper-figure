@@ -1,0 +1,170 @@
+{
+ "id": "infusion-2024-fig1",
+ "title": "INFusion: Diffusion Regularized Implicit Neural Representations for 2D and 3D Accelerated MRI Reconstruction",
+ "paper_url": "https://arxiv.org/abs/2406.13895",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "mri-reconstruction",
+  "medical-imaging"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "loop",
+ "flow_direction": "mixed",
+ "elements": [
+  "thumbnail",
+  "equation",
+  "arrow-labels",
+  "operator-glyph"
+ ],
+ "proposed_highlight": "The orange dashed weight-update line is the only warm colour and runs around the whole figure, so it reads as the optimisation loop.",
+ "lesson": "A teal-line loop: the top row takes the INR output through noise to a diffusion sample, the bottom row evaluates the data loss, both feed a sum node, and an orange dashed arrow closes the loop back to the weights.",
+ "notes": "venue Asilomar Conference on Signals, Systems and Computers is from memory, unverified; year = arXiv preprint year (2024). Crop and caption read.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2406.13895",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "arrangement": {
+  "partition": "single",
+  "units": "no enclosed regions: three real MR images on a top row, loss equations in the lower row, one plus node",
+  "inputs_at": "left",
+  "inputs_as": "the INR symbol I_theta at left, then real brain MR images at top",
+  "losses_at": "L_diffusion and L_data on the right of each row, summed into L_total at lower right",
+  "shared": "the INR is evaluated twice, at z (top) and at r (bottom), from one start node",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "inverse-problem-reconstruction",
+  "paradigm": "Score-SDE",
+  "paradigm_source": false,
+  "architecture": [
+   "recurrent",
+   "implicit-field"
+  ],
+  "training": [
+   "multi-objective",
+   "denoising-diffusion"
+  ],
+  "modality": [
+   "image",
+   "mri-kspace"
+  ],
+  "depicts": [
+   "real-photos",
+   "equations",
+   "data-thumbnails"
+  ],
+  "task": "diffusion-regularised implicit neural representation for MRI reconstruction"
+ },
+ "insights": {
+  "structure": "One left node I_theta_j branches into a top row (evaluate, add noise, diffusion sample) and a bottom row (data loss); both rows end in a sum node with L_total, and an orange line wraps back.",
+  "data": "Only three states are images: the INR output, a noise tile q_j and the diffusion sample d_j; every other quantity is a typeset equation.",
+  "emphasis": "The loss equations are large black text and the loop line is orange dashed; the diffusion branch is an ordinary arrow with a label.",
+  "flow": "Left to right along both rows, then the sum, then an orange dashed return line along the bottom and left side.",
+  "avoid": "Everything but three thumbnails is equation text, so the loop is read as maths and the INR network and diffusion model are not drawn."
+ },
+ "structure": {
+  "core": {
+   "relation": "iteration",
+   "what": "one optimisation step drawn as a loop through two loss branches and an orange weight-update return arrow"
+  },
+  "relations": [
+   {
+    "type": "iteration",
+    "form": "orange dashed return arrow from L_total back to I_theta_j"
+   },
+   {
+    "type": "alternatives",
+    "form": "diffusion branch above and data-consistency branch below the same starting node"
+   },
+   {
+    "type": "fusion",
+    "form": "both losses meet at a plus node with weight w(j)"
+   },
+   {
+    "type": "sequence",
+    "form": "INR output to noisy tile to diffusion sample in the top row"
+   }
+  ],
+  "channels": {
+   "colour": "teal = data and signal arrows, orange = weight-update loop, black = equations",
+   "shape": "image tile = state, plain text = quantity",
+   "line": "solid teal = data flow, dashed orange = parameter update",
+   "frame": "none"
+  },
+  "quality": {
+   "score": 3,
+   "strengths": "the optimisation loop is visible as a return arrow in a single accent colour; noise and sample tiles show the diffusion step as images",
+   "weaknesses": "mostly equation text; the networks involved are not drawn"
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2406.13895",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#3a3a3a",
+    "share": 0.412,
+    "neutral": true
+   },
+   {
+    "hex": "#0b0b0b",
+    "share": 0.301,
+    "neutral": true
+   },
+   {
+    "hex": "#afafaf",
+    "share": 0.132,
+    "neutral": true
+   },
+   {
+    "hex": "#155577",
+    "share": 0.045,
+    "neutral": false
+   },
+   {
+    "hex": "#e66930",
+    "share": 0.028,
+    "neutral": false
+   },
+   {
+    "hex": "#90aebe",
+    "share": 0.025,
+    "neutral": false
+   },
+   {
+    "hex": "#f6d1c1",
+    "share": 0.023,
+    "neutral": false
+   },
+   {
+    "hex": "#ee9871",
+    "share": 0.019,
+    "neutral": false
+   },
+   {
+    "hex": "#4e7e98",
+    "share": 0.012,
+    "neutral": false
+   },
+   {
+    "hex": "#2b6584",
+    "share": 0.004,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.85,
+  "ink_ratio": 0.15,
+  "photo_share": null,
+  "aspect": 1.604,
+  "size_px": [
+   701,
+   437
+  ]
+ }
+}

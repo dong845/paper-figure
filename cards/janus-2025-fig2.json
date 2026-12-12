@@ -1,0 +1,120 @@
+{
+ "id": "janus-2025-fig2",
+ "title": "Janus: Decoupling Visual Encoding for Unified Multimodal Understanding and Generation",
+ "paper_url": "https://arxiv.org/abs/2410.13848",
+ "venue": "CVPR",
+ "year": 2025,
+ "domains": [
+  "vision-language"
+ ],
+ "figure": 2,
+ "figure_type": "overview",
+ "layout_pattern": "multi-branch",
+ "flow_direction": "bottom-to-top",
+ "elements": [
+  "text-box",
+  "arrow-labels"
+ ],
+ "lesson": "One wide transformer band is shared by two tinted tracks (blue-grey understanding, warm-yellow generation), each with its own encoder box, so the decoupling reads as geometry.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2410.13848",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "notes": "venue per OpenAlex listing; year = venue year as listed there.",
+ "taxonomy": {
+  "family": "multimodal-llm",
+  "paradigm": "LLaVA",
+  "architecture": [
+   "bridge-to-llm",
+   "multi-stream"
+  ],
+  "training": [
+   "autoregressive",
+   "multi-stage-training"
+  ],
+  "modality": [
+   "image",
+   "text"
+  ],
+  "depicts": [
+   "boxes-only"
+  ],
+  "task": "unified multimodal understanding and generation",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "shared",
+   "what": "one Auto-Regressive Transformer band spans two coloured tracks; each track has its own image encoder at the bottom and its own output head at the top"
+  },
+  "relations": [
+   {
+    "type": "shared",
+    "form": "a single full-width grey band over both tracks, with all arrows entering and leaving it vertically"
+   },
+   {
+    "type": "alternatives",
+    "form": "two side-by-side rounded panels with a '......' between them: Understanding (blue-grey) left, Image Generation (cream) right"
+   },
+   {
+    "type": "sequence",
+    "form": "inside each track a column of arrows: encoder or tokenizer -> transformer -> de-tokenizer or decoder"
+   }
+  ],
+  "channels": {
+   "colour": "blue-grey = understanding track, cream = generation track; the blue Und. Encoder and yellow Gen. Encoder tie to their tracks",
+   "shape": "rounded box = module",
+   "line": "black vertical arrows only",
+   "frame": "pale rounded panels = task"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The decoupled encoders are the only coloured boxes, placed at the bottom of each track under a shared grey transformer; arrows are short and perfectly vertical.",
+   "weaknesses": "No images or tokens are drawn, only box names; the '......' hints at more of the same without showing it."
+  }
+ },
+ "insights": {
+  "structure": "Two vertical tracks tinted blue-grey and cream under one full-width transformer box, inputs at the bottom, outputs at the top.",
+  "data": "Everything is a labelled box with plain-text variables X_v, X_q, X_a under or above the boxes.",
+  "emphasis": "The coloured encoder boxes (Und. Encoder, Gen. Encoder) are the only non-grey boxes; the shared transformer stays neutral.",
+  "flow": "Bottom to top in both tracks.",
+  "avoid": "No data is depicted; tokens or images would help show what each encoder produces."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "two pale rounded panels side by side, each holding its own tokenizer/encoder and de-tokenizer/decoder",
+  "inputs_at": "bottom",
+  "inputs_as": "labels 'Image: X_v' and 'Language Instruct: X_q' as plain text",
+  "losses_at": "none",
+  "shared": "one wide Auto-Regressive Transformer band crossing both panels",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2410.13848",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#fefaef",
+    "share": 0.945,
+    "neutral": false
+   },
+   {
+    "hex": "#9a9997",
+    "share": 0.035,
+    "neutral": true
+   }
+  ],
+  "whitespace_ratio": 0.549,
+  "ink_ratio": 0.451,
+  "photo_share": 0.388,
+  "aspect": 2.364,
+  "size_px": [
+   1222,
+   517
+  ]
+ }
+}

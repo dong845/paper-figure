@@ -1,0 +1,154 @@
+{
+ "id": "sana-2025-fig5",
+ "title": "SANA: Efficient High-Resolution Image Synthesis with Linear Diffusion Transformers",
+ "paper_url": "https://arxiv.org/abs/2410.10629",
+ "venue": "ICLR",
+ "year": 2025,
+ "domains": [
+  "diffusion"
+ ],
+ "figure": 5,
+ "figure_type": "composite",
+ "layout_pattern": "linear-pipeline",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "text-box",
+  "icon",
+  "shape-labels"
+ ],
+ "lesson": "A left-to-right pipeline ends in a block with tiny vertical module bars, and a dotted vertical line opens that block into two detail panels at the right that name each module's operations with tensor sizes.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2410.10629",
+  "figure": 5,
+  "read": "figure crop and caption"
+ },
+ "notes": "venue per OpenAlex listing; year = venue year as listed there. Crop is Figure 5, the architecture overview; Figure 1 is a gallery.",
+ "taxonomy": {
+  "family": "diffusion-generation",
+  "paradigm": "DiT",
+  "architecture": [
+   "transformer-stack",
+   "tokenizer-latent",
+   "adapter-conditioning"
+  ],
+  "training": [
+   "denoising-diffusion"
+  ],
+  "modality": [
+   "image",
+   "text"
+  ],
+  "depicts": [
+   "real-photos",
+   "quoted-text",
+   "boxes-only"
+  ],
+  "task": "efficient text-to-image diffusion transformer",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "zoom",
+   "what": "the Linear DiT block (Linear Attn, Cross Attn, Mix FFN) at the end of the pipeline is expanded on the right into Linear Attention and Mix-FFN diagrams with n x d tensor sizes"
+  },
+  "relations": [
+   {
+    "type": "sequence",
+    "form": "a real image through a grey trapezoid 'Deep Compression AutoEncoder (32x)' into the Linear DiT block, with text conditioning dropping in from above"
+   },
+   {
+    "type": "zoom",
+    "form": "a vertical dotted divider separates the overview (a) from the module panels (b), each in its own pale blue box"
+   },
+   {
+    "type": "fusion",
+    "form": "a Small LLM turns a long quoted prompt into text embeddings that drop onto the Cross Attn bar"
+   }
+  ],
+  "channels": {
+   "colour": "pink = condition/embedding modules, blue = Linear DiT block and detail panels, yellow = Scale",
+   "shape": "tall rounded bar = a layer, trapezoid = autoencoder",
+   "line": "black arrows = tensor flow, red cross over a dashed box = removed positional embedding",
+   "frame": "pale blue rounded rectangle = the Linear DiT block and each detail panel"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Dropped modules are shown rather than just omitted (a red cross on the dashed Pos Emb), and snow/flame icons on the autoencoder and block say which part is frozen and which is trained.",
+   "weaknesses": "The long prompt text at the top-left is dense and small; the left panel has no image-generation output on the right edge."
+  }
+ },
+ "insights": {
+  "structure": "Left (a) an overview row with an input block and a text column; right (b) two module detail panels after a dotted divider.",
+  "data": "A real cat photo goes in; the prompt is shown as quoted small text; tensor sizes n x d appear on the arrows.",
+  "emphasis": "A fire icon on the Linear DiT block and a snowflake on the autoencoder; the Pos Emb box is crossed out.",
+  "flow": "Left to right with the text branch dropping down from the top.",
+  "avoid": "Small dense prompt text."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "one pale-blue block in (a) and two pale-blue detail panels in (b), separated by a dotted line",
+  "inputs_at": "left",
+  "inputs_as": "a real image and a quoted text box",
+  "losses_at": "none",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2410.10629",
+  "figure": 5
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#def3ff",
+    "share": 0.422,
+    "neutral": false
+   },
+   {
+    "hex": "#e8e9ea",
+    "share": 0.353,
+    "neutral": true
+   },
+   {
+    "hex": "#1a1b1b",
+    "share": 0.084,
+    "neutral": true
+   },
+   {
+    "hex": "#7c7e7f",
+    "share": 0.067,
+    "neutral": true
+   },
+   {
+    "hex": "#91aec1",
+    "share": 0.023,
+    "neutral": false
+   },
+   {
+    "hex": "#adc4d3",
+    "share": 0.018,
+    "neutral": false
+   },
+   {
+    "hex": "#c7d9e4",
+    "share": 0.016,
+    "neutral": false
+   },
+   {
+    "hex": "#7298b0",
+    "share": 0.012,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.458,
+  "ink_ratio": 0.542,
+  "photo_share": 0.102,
+  "aspect": 2.387,
+  "size_px": [
+   1098,
+   460
+  ]
+ }
+}

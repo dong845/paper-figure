@@ -1,0 +1,178 @@
+{
+ "id": "cpath-omni-2025-fig2",
+ "title": "CPath-Omni: A Unified Multimodal Foundation Model for Patch and Whole Slide Image Analysis in Computational Pathology",
+ "paper_url": "https://arxiv.org/abs/2412.12077",
+ "venue": "CVPR",
+ "year": 2025,
+ "domains": [
+  "medical-imaging"
+ ],
+ "figure": 2,
+ "figure_type": "composite",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "matrix",
+  "callout",
+  "token-sequence",
+  "icon",
+  "text-box",
+  "shape-labels"
+ ],
+ "lesson": "A left panel for the patch model (a CLIP-style matrix) and a right panel for the slide model, whose multi-scale region encoder is opened below by a dashed zoom frame tied to its box with a diagonal connector.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2412.12077",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue/year from OpenAlex search metadata (CVPR 2025), not read from the PDF.",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "two pastel-tinted rounded panels titled CPath-CLIP (green) and SlideParser (peach), the latter containing a dashed frame for its region sequence and a larger dashed frame for the encoder detail",
+  "inputs_at": "left",
+  "inputs_as": "stacked real H&E pathology patches, a pixelated WSI thumbnail with tile grid, and region crops at 10X/20X/40X; quoted report sentence in a white box",
+  "losses_at": "no loss drawn; the image-text similarity matrix with a green diagonal stands for the CLIP objective",
+  "shared": "CPath-CLIP is reused as the blue trapezoid inside SlideParser's region encoder",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "contrastive-vlp",
+  "paradigm": "CLIP",
+  "paradigm_source": false,
+  "architecture": [
+   "two-tower",
+   "hierarchical"
+  ],
+  "training": [
+   "contrastive-1to1",
+   "multi-stage-training"
+  ],
+  "modality": [
+   "image",
+   "text"
+  ],
+  "depicts": [
+   "real-photos",
+   "quoted-text",
+   "similarity-matrix",
+   "token-rows",
+   "icons"
+  ],
+  "task": "pathology patch-level CLIP pretraining plus whole-slide region encoding into compressed tokens"
+ },
+ "structure": {
+  "core": {
+   "relation": "pairing",
+   "what": "patch image encoders (Virchow2, CLIP-L) produce I1..IN circles down the left of a matrix and Qwen2 text embeddings T1..TN along the top, with the diagonal green-shaded"
+  },
+  "relations": [
+   {
+    "type": "pairing",
+    "form": "I-circles and T-circles around a symbol matrix I_i.T_j"
+   },
+   {
+    "type": "sequence",
+    "form": "WSI split -> N regions -> multi-scale region encoder -> token compressor -> WSI tokens, linked by grey block arrows"
+   },
+   {
+    "type": "zoom",
+    "form": "a dashed frame under the slide panel opens the region encoder, showing 40X/20X/10X tiles with counts Num:1/4/16 into CPath-CLIP and an aggregator"
+   },
+   {
+    "type": "shared",
+    "form": "the same blue CPath-CLIP trapezoid recurs"
+   }
+  ],
+  "channels": {
+   "colour": "green = CPath-CLIP side, peach/orange = slide-level parts, blue = vision-token outputs",
+   "shape": "rounded rectangles = models, trapezoid = encoder, circles = embeddings",
+   "line": "thick grey block arrows = flow, thin black = branching",
+   "frame": "pastel panels = model, dashed frames = region sets and zoom"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Real H&E tiles at three magnifications and a pixelated slide thumbnail show what 'multi-scale regions' means; the zoom frame is sized to its own panel.",
+   "weaknesses": "Text in the matrix cells is small; the two panels differ in tint but not in scale."
+  }
+ },
+ "insights": {
+  "structure": "Two tinted panels side by side with the slide panel split into a top sequence and a bottom zoom frame.",
+  "data": "Stacked real histology patches, a masked WSI thumbnail with grid, and region tiles labelled 10X, 20X and 40X with tile counts.",
+  "emphasis": "Pastel green vs peach separate the two models, and the grey block arrows are the heaviest lines.",
+  "flow": "Left to right across the whole figure; the zoom frame's flow repeats left to right beneath.",
+  "avoid": "The matrix cell labels (I1.T1 ...) are small and low contrast."
+ },
+ "fetch": {
+  "arxiv_id": "2412.12077",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e5e7e4",
+    "share": 0.616,
+    "neutral": true
+   },
+   {
+    "hex": "#999c9b",
+    "share": 0.137,
+    "neutral": true
+   },
+   {
+    "hex": "#444542",
+    "share": 0.082,
+    "neutral": true
+   },
+   {
+    "hex": "#f7f0de",
+    "share": 0.039,
+    "neutral": false
+   },
+   {
+    "hex": "#d4e2ed",
+    "share": 0.033,
+    "neutral": false
+   },
+   {
+    "hex": "#696f71",
+    "share": 0.02,
+    "neutral": false
+   },
+   {
+    "hex": "#eecab4",
+    "share": 0.019,
+    "neutral": false
+   },
+   {
+    "hex": "#bccdd2",
+    "share": 0.019,
+    "neutral": false
+   },
+   {
+    "hex": "#fbeee5",
+    "share": 0.014,
+    "neutral": false
+   },
+   {
+    "hex": "#a9a0b2",
+    "share": 0.013,
+    "neutral": false
+   },
+   {
+    "hex": "#f0dcd2",
+    "share": 0.009,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.445,
+  "ink_ratio": 0.555,
+  "photo_share": 0.432,
+  "aspect": 2.785,
+  "size_px": [
+   1376,
+   494
+  ]
+ }
+}

@@ -1,0 +1,149 @@
+{
+ "id": "molmo-2025-fig2",
+ "title": "Molmo and PixMo: Open Weights and Open Data for State-of-the-Art VLMs",
+ "paper_url": "https://arxiv.org/abs/2409.17146",
+ "venue": "CVPR",
+ "year": 2025,
+ "domains": [
+  "vision-language"
+ ],
+ "figure": 2,
+ "figure_type": "overview",
+ "layout_pattern": "multi-branch",
+ "flow_direction": "mixed",
+ "elements": [
+  "thumbnail",
+  "token-sequence",
+  "text-box",
+  "icon",
+  "arrow-labels"
+ ],
+ "lesson": "A real photo and its prompt run in as two coloured tracks (blue image tokens, green text tokens) that merge into one token strip feeding the LLM, with the final pointing answer shown as a dot on the photo.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2409.17146",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "notes": "venue per OpenAlex listing; year = venue year as listed there. Crop includes the top-left input/output example of the point-to-Mt.-Rainier task.",
+ "taxonomy": {
+  "family": "multimodal-llm",
+  "paradigm": "LLaVA",
+  "architecture": [
+   "bridge-to-llm",
+   "multi-stream"
+  ],
+  "training": [
+   "supervised"
+  ],
+  "modality": [
+   "image",
+   "text"
+  ],
+  "depicts": [
+   "real-photos",
+   "token-rows",
+   "quoted-text"
+  ],
+  "task": "VLM that points and answers",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "fusion",
+   "what": "image crops go through a vision encoder and connector to blue tokens; the prompt goes through a tokenizer to green tokens; both arrive in one mixed row that feeds the LLM"
+  },
+  "relations": [
+   {
+    "type": "fusion",
+    "form": "blue curved lines from the image tokens at the bottom-left sweep up to the single mixed token strip, meeting the green tokens from the right"
+   },
+   {
+    "type": "sequence",
+    "form": "left column: multi-crop photo -> Vision Encoder -> Connector -> tokens, top to bottom"
+   },
+   {
+    "type": "zoom",
+    "form": "a pink frame opens from the small 'Molmo' box on the top row (photo -> Molmo -> photo with a dot) down to the detailed architecture"
+   }
+  ],
+  "channels": {
+   "colour": "blue = image stream, green = text stream, pink = LLM and its output",
+   "shape": "rounded square = token",
+   "line": "thin coloured arrow = stream, thick teal arrow = mixed input into LLM",
+   "frame": "pink outline = model, lilac = image panels"
+  },
+  "quality": {
+   "score": 5,
+   "strengths": "Colour tracks the modality through the whole figure, and the top row shows the same model as a black box on a real photo, so the detail below needs no further caption.",
+   "weaknesses": "The curved lines from image tokens to the mixed strip are long and cross; the output pointing text is small."
+  }
+ },
+ "insights": {
+  "structure": "A black-box input->Molmo->output row on top and a pink-framed detail panel below with image stream at the left and text stream at the right.",
+  "data": "Real photo split into overlapping crops, tokens as small squares, and a quoted prompt and answer in rounded boxes.",
+  "emphasis": "Pink LLM and output share the model colour; the interesting new part is the multi-crop input in the left column.",
+  "flow": "Top to bottom, left stream upward into the mixed row.",
+  "avoid": "Curved arcs cross; text in the answer box is tiny."
+ },
+ "arrangement": {
+  "partition": "single",
+  "units": "one pink-bordered panel below a three-box input/output row",
+  "inputs_at": "top",
+  "inputs_as": "a real photo and quoted text",
+  "losses_at": "none",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2409.17146",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#fef4df",
+    "share": 0.593,
+    "neutral": false
+   },
+   {
+    "hex": "#e9d1f7",
+    "share": 0.189,
+    "neutral": false
+   },
+   {
+    "hex": "#f27db3",
+    "share": 0.045,
+    "neutral": false
+   },
+   {
+    "hex": "#7eb0ce",
+    "share": 0.036,
+    "neutral": false
+   },
+   {
+    "hex": "#1a6fe1",
+    "share": 0.029,
+    "neutral": false
+   },
+   {
+    "hex": "#b0f5dd",
+    "share": 0.026,
+    "neutral": false
+   },
+   {
+    "hex": "#3bc940",
+    "share": 0.023,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.112,
+  "ink_ratio": 0.888,
+  "photo_share": 0.278,
+  "aspect": 1.168,
+  "size_px": [
+   655,
+   561
+  ]
+ }
+}

@@ -1,0 +1,168 @@
+{
+ "id": "fast-2025-fig4",
+ "title": "FAST: Efficient Action Tokenization for Vision-Language-Action Models",
+ "paper_url": "https://arxiv.org/abs/2501.09747",
+ "venue": "RSS",
+ "year": 2025,
+ "domains": [
+  "robotics"
+ ],
+ "figure": 4,
+ "figure_type": "overview",
+ "layout_pattern": "linear-pipeline",
+ "flow_direction": "mixed",
+ "elements": [
+  "plot",
+  "matrix",
+  "token-sequence",
+  "text-box",
+  "arrow-labels",
+  "operator-glyph"
+ ],
+ "proposed_highlight": "Numbered corner tabs give the reading order and the operator is written on the arrow.",
+ "lesson": "Five numbered cards show an action chunk becoming tokens, each card drawing the real data form of that step (curves, spectrum bars, sparse matrix, flat row, token chips) with the operator named on the arrow between cards.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2501.09747",
+  "figure": 4,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue and year from Semantic Scholar metadata. Cards use a numbered tab at the corner and a hard offset shadow.",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "five numbered cards in two rows: three on top left to right, a turning arrow down, then two below also left to right",
+  "inputs_at": "left",
+  "inputs_as": "two drawn trajectory curves (yellow and blue) in axes",
+  "losses_at": "none drawn",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "other",
+  "paradigm": "Transformer",
+  "paradigm_source": false,
+  "architecture": [
+   "tokenizer-latent",
+   "multi-stage"
+  ],
+  "training": [
+   "other"
+  ],
+  "modality": [
+   "action",
+   "time-series"
+  ],
+  "depicts": [
+   "plots",
+   "token-rows",
+   "icons"
+  ],
+  "task": "compressing robot action chunks into discrete tokens via DCT, quantisation and byte-pair encoding",
+  "note": "an action tokenisation recipe for VLA policies, drawn as a data-transformation pipeline"
+ },
+ "insights": {
+  "structure": "Five numbered cards in a wrapped row: the first three on top left to right, a long arrow turning down to the lower row which continues left to right.",
+  "data": "Each card draws the actual data form: curves, frequency bars with small waveform glyphs, a sparse number matrix with zeros greyed, a flat row of numbers and token chips.",
+  "emphasis": "The same two colours (yellow and blue-grey) follow two action dimensions through every card until BPE merges them into green tokens.",
+  "flow": "Left to right then a long labelled 'Flatten' arrow wraps to the second row, then left to right again.",
+  "avoid": "The wrap makes the arrow from card 3 to 4 long and crossing; operator names are stacked small text beside arrows."
+ },
+ "structure": {
+  "core": {
+   "relation": "stages",
+   "what": "five cards, each a different representation of the same action chunk, joined by named operators DCT, quantise, flatten, BPE"
+  },
+  "relations": [
+   {
+    "type": "stages",
+    "form": "numbered cards 1 to 5 joined by arrows labelled with operators"
+   },
+   {
+    "type": "sequence",
+    "form": "wrap from the top row to the bottom row via a long Flatten arrow"
+   },
+   {
+    "type": "pairing",
+    "form": "two action dimensions kept in yellow and blue through the steps"
+   }
+  ],
+  "channels": {
+   "colour": "yellow and blue-grey = two action dimensions; green = final tokens; grey = zero or inactive entries",
+   "shape": "cards = representation at each step; chips = tokens",
+   "line": "black arrows = operators, labelled",
+   "frame": "white cards with corner number and offset shadow"
+  },
+  "quality": {
+   "score": 5,
+   "strengths": "Each step shows the data in its true form; the colour per dimension survives every card; zeros are greyed so sparsity is visible.",
+   "weaknesses": "Row wrap breaks the left-to-right read; the long Flatten arrow crosses the card gap."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2501.09747",
+  "figure": 4
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#f2f1ec",
+    "share": 0.465,
+    "neutral": false
+   },
+   {
+    "hex": "#c9c9c3",
+    "share": 0.138,
+    "neutral": false
+   },
+   {
+    "hex": "#c8dedf",
+    "share": 0.095,
+    "neutral": false
+   },
+   {
+    "hex": "#fee69b",
+    "share": 0.084,
+    "neutral": false
+   },
+   {
+    "hex": "#e1e5ad",
+    "share": 0.077,
+    "neutral": false
+   },
+   {
+    "hex": "#5c5d5d",
+    "share": 0.069,
+    "neutral": true
+   },
+   {
+    "hex": "#d3b656",
+    "share": 0.032,
+    "neutral": false
+   },
+   {
+    "hex": "#9fa391",
+    "share": 0.021,
+    "neutral": false
+   },
+   {
+    "hex": "#ededc4",
+    "share": 0.013,
+    "neutral": false
+   },
+   {
+    "hex": "#fcf6dd",
+    "share": 0.007,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.762,
+  "ink_ratio": 0.238,
+  "photo_share": 0.0,
+  "aspect": 2.822,
+  "size_px": [
+   1408,
+   499
+  ]
+ }
+}

@@ -1,0 +1,158 @@
+{
+ "id": "search-r1-2025-fig1",
+ "title": "Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning",
+ "paper_url": "https://arxiv.org/abs/2503.09516",
+ "venue": "arXiv",
+ "year": 2025,
+ "domains": [
+  "llm-agents"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "text-box",
+  "legend",
+  "arrow-labels",
+  "operator-glyph"
+ ],
+ "proposed_highlight": "Colour marks trained versus frozen models; this is the only emphasis.",
+ "lesson": "PPO and GRPO are stacked in two rows with the same rollout module; one three-colour key (trained, frozen, search engine) lets every box be read as a role.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2503.09516",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue shown as arXiv: Semantic Scholar lists arXiv.org and the figure's paper names no top venue we verified; year = arXiv preprint year.",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "two rows separated by a dashed line, labelled PPO w. Search Engine and GRPO w. Search Engine; grey rounded groups hold the rollout module, outputs, rewards and advantages",
+  "inputs_at": "left",
+  "inputs_as": "query box q",
+  "losses_at": "none drawn",
+  "shared": "the rollout module (search engine plus policy LLM) is identical in both rows",
+  "legend_at": "right"
+ },
+ "taxonomy": {
+  "family": "llm-agent",
+  "paradigm": "PPO",
+  "paradigm_source": false,
+  "architecture": [
+   "agent-loop",
+   "retrieval-augmented"
+  ],
+  "training": [
+   "rl-online"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "boxes-only",
+   "icons"
+  ],
+  "task": "reinforcement learning of an LLM that interleaves reasoning with search-engine calls"
+ },
+ "insights": {
+  "structure": "Two stacked rows each begin with the same grey rollout module and end with a feedback arrow back to it.",
+  "data": "Variables as rounded white boxes (q, o, v, r, A) and grouped outputs o1..oG; no real data shown.",
+  "emphasis": "Trained models are yellow, frozen green and the search engine blue per the legend; the rollout module sits in a grey group.",
+  "flow": "Left to right in each row with a big curved arrow returning from advantages to the policy.",
+  "avoid": "No data examples; the feedback arrow is long and passes under the whole row."
+ },
+ "structure": {
+  "core": {
+   "relation": "alternatives",
+   "what": "PPO and GRPO as two rows with an identical rollout module and a feedback arc"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "PPO row above GRPO row split by a dashed line"
+   },
+   {
+    "type": "iteration",
+    "form": "long arc returns advantages to the policy LLM"
+   },
+   {
+    "type": "shared",
+    "form": "rollout module with the search engine and the policy repeated in both rows"
+   }
+  ],
+  "channels": {
+   "colour": "yellow = trained, green = frozen, blue = search engine (legend at right)",
+   "shape": "rounded rectangle = module or variable, grey group = stage",
+   "line": "arrows = flow; curved long arrow = feedback",
+   "frame": "grey rounded groups"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The legend keys every box role; two rows with the same rollout module make the PPO versus GRPO difference the rest of the row.",
+   "weaknesses": "Only variable names are shown so nothing about the search turns is visible."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2503.09516",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e4e4e4",
+    "share": 0.467,
+    "neutral": true
+   },
+   {
+    "hex": "#b3e4a1",
+    "share": 0.1,
+    "neutral": false
+   },
+   {
+    "hex": "#fcdf7c",
+    "share": 0.084,
+    "neutral": false
+   },
+   {
+    "hex": "#2d2f2e",
+    "share": 0.078,
+    "neutral": true
+   },
+   {
+    "hex": "#919495",
+    "share": 0.065,
+    "neutral": true
+   },
+   {
+    "hex": "#caeefb",
+    "share": 0.056,
+    "neutral": false
+   },
+   {
+    "hex": "#16303b",
+    "share": 0.053,
+    "neutral": false
+   },
+   {
+    "hex": "#50645e",
+    "share": 0.049,
+    "neutral": false
+   },
+   {
+    "hex": "#7f9180",
+    "share": 0.04,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.728,
+  "ink_ratio": 0.272,
+  "photo_share": 0.0,
+  "aspect": 2.378,
+  "size_px": [
+   1094,
+   460
+  ]
+ }
+}

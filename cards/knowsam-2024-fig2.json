@@ -1,0 +1,166 @@
+{
+ "id": "knowsam-2024-fig2",
+ "title": "Learnable Prompting SAM-Induced Knowledge Distillation for Semi-Supervised Medical Image Segmentation",
+ "paper_url": "https://arxiv.org/abs/2412.13742",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "medical-imaging"
+ ],
+ "figure": 2,
+ "figure_type": "overview",
+ "layout_pattern": "multi-branch",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "icon",
+  "legend",
+  "equation",
+  "token-sequence",
+  "arrow-labels"
+ ],
+ "lesson": "Three tinted bands (grey SAM, blue co-training, green distillation) are stacked and side by side over one shared input column, with a bottom-left legend listing losses by arrow style and colour.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2412.13742",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "notes": "year = arXiv preprint year; first page reads 'Submitted to IEEE TMI' so venue left as arXiv; OpenAlex lists the published version as IEEE Transactions (2025), not verified.",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "grey band 'Learnable Prompt for SAM' top, blue-grey 'Multi-view Co-training' bottom, green 'SAM-induced Knowledge Distillation' top right; input column framed in blue at left",
+  "inputs_at": "left",
+  "inputs_as": "real endoscopy polyp photos in blue-framed stacks, weak and strong augmented, plus mixed images",
+  "losses_at": "loss terms L_kd, L_sup, L_ent, L_mut sit on arrows in the right distillation column; key lower left",
+  "shared": "the SAM encoder is drawn twice linked by a 'Share' double arrow",
+  "legend_at": "left"
+ },
+ "taxonomy": {
+  "family": "promptable-segmentation",
+  "paradigm": "SAM",
+  "paradigm_source": false,
+  "architecture": [
+   "teacher-student",
+   "prompt-conditioned",
+   "multi-stream"
+  ],
+  "training": [
+   "distillation",
+   "multi-objective"
+  ],
+  "modality": [
+   "image"
+  ],
+  "depicts": [
+   "real-photos",
+   "icons",
+   "equations"
+  ],
+  "task": "SAM-prompted knowledge distillation into co-trained subnets for semi-supervised polyp/medical segmentation"
+ },
+ "structure": {
+  "core": {
+   "relation": "fusion",
+   "what": "two subnets F_A (blue) and F_B (orange) predictions are concatenated with a mask into a hybrid aggregation module while a frozen grey SAM branch above supplies a prediction that distils into both"
+  },
+  "relations": [
+   {
+    "type": "streams",
+    "form": "blue and orange trapezoid networks stacked in the co-training band"
+   },
+   {
+    "type": "fusion",
+    "form": "three feature tiles (yellow, teal, grey) joined by a green C circle into one concatenated block"
+   },
+   {
+    "type": "stages",
+    "form": "grey SAM band above the co-training band, with prompt arrows passing down and distillation arrows leaving right"
+   }
+  ],
+  "channels": {
+   "colour": "grey = SAM, blue/orange = the two subnets, yellow arrow = uncertainty-guided augmentation loop; green tint = distillation",
+   "shape": "trapezoids = encoders/decoders, stacked black-white tiles = prediction masks, 3-D slabs = features",
+   "line": "solid black = data flow, coloured dashed = loss types (key)",
+   "frame": "tinted bands = modules, blue outlines = image groups"
+  },
+  "quality": {
+   "score": 3,
+   "strengths": "Real polyp photos and mask stacks show data at every stage, and the SAM band is grey so the proposed co-training stands out in colour.",
+   "weaknesses": "Long arrows cross the figure (the yellow loop under the entire diagram, red supervision lines up the right); many small mask stacks look alike."
+  }
+ },
+ "insights": {
+  "structure": "A foundation-model band over a co-training band over one shared input column, with distillation on the far right.",
+  "data": "Real endoscopy photos, binary mask stacks drawn as offset layers, uncertainty maps H as grayscale thumbnails.",
+  "emphasis": "SAM parts are all grey, leaving blue and orange subnets as the only saturated shapes.",
+  "flow": "Left-to-right in each band; a yellow arrow returns along the bottom edge for uncertainty-guided augmentation.",
+  "avoid": "Long red and yellow return lines span the canvas and compete with the main flow."
+ },
+ "fetch": {
+  "arxiv_id": "2412.13742",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#f1f1f1",
+    "share": 0.365,
+    "neutral": true
+   },
+   {
+    "hex": "#d0d5dd",
+    "share": 0.343,
+    "neutral": false
+   },
+   {
+    "hex": "#e3f2d9",
+    "share": 0.108,
+    "neutral": false
+   },
+   {
+    "hex": "#404141",
+    "share": 0.061,
+    "neutral": true
+   },
+   {
+    "hex": "#4269aa",
+    "share": 0.032,
+    "neutral": false
+   },
+   {
+    "hex": "#b7642a",
+    "share": 0.026,
+    "neutral": false
+   },
+   {
+    "hex": "#92a5b0",
+    "share": 0.023,
+    "neutral": false
+   },
+   {
+    "hex": "#c4d5e2",
+    "share": 0.021,
+    "neutral": false
+   },
+   {
+    "hex": "#f4cc17",
+    "share": 0.015,
+    "neutral": false
+   },
+   {
+    "hex": "#f8e8b3",
+    "share": 0.005,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.3,
+  "ink_ratio": 0.7,
+  "photo_share": 0.175,
+  "aspect": 1.958,
+  "size_px": [
+   1382,
+   706
+  ]
+ }
+}

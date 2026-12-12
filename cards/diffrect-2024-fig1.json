@@ -1,0 +1,161 @@
+{
+ "id": "diffrect-2024-fig1",
+ "title": "DiffRect: Latent Diffusion Label Rectification for Semi-supervised Medical Image Segmentation",
+ "paper_url": "https://arxiv.org/abs/2407.09918",
+ "venue": "MICCAI",
+ "year": 2024,
+ "domains": [
+  "medical-imaging"
+ ],
+ "figure": 1,
+ "figure_type": "composite",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "mixed",
+ "elements": [
+  "thumbnail",
+  "feature-map-3d",
+  "legend",
+  "icon",
+  "equation",
+  "shape-labels"
+ ],
+ "lesson": "Three lettered rounded panels are tinted orange, blue and grey to match their titles, and a full-height legend column on the right defines eleven line styles so the arrows inside stay unlabeled.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2407.09918",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue/year from OpenAlex search metadata (MICCAI 2024 lecture notes), not read from the PDF.",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "(a) orange-bordered panel top-left, (b) blue-bordered panel full-width bottom, (c) grey panel top-right; each titled in its own colour",
+  "inputs_at": "top",
+  "inputs_as": "real cardiac MRI slices (I_s, I_w) and coloured semantic pseudo-label masks",
+  "losses_at": "L_Semi and L_Rect sit at the segmentation network's output; L_Lat-U and L_Lat-L sit under each denoising U-Net",
+  "shared": "the two denoising U-Nets in (b) repeat the same trapezoid pair with a darker fill for the labeled branch",
+  "legend_at": "right"
+ },
+ "taxonomy": {
+  "family": "medical-segmentation",
+  "paradigm": "DDPM",
+  "paradigm_source": false,
+  "architecture": [
+   "u-shape",
+   "teacher-student"
+  ],
+  "training": [
+   "denoising-diffusion",
+   "multi-objective"
+  ],
+  "modality": [
+   "image"
+  ],
+  "depicts": [
+   "real-photos",
+   "feature-maps-3d",
+   "icons",
+   "equations"
+  ],
+  "task": "latent-diffusion rectification of pseudo-labels for semi-supervised cardiac segmentation"
+ },
+ "structure": {
+  "core": {
+   "relation": "stages",
+   "what": "colour-semantic pseudo-label masks are embedded into latent cubes in (a), denoised by two conditional U-Nets in (b) and fed back to the segmentation network in (c)"
+  },
+  "relations": [
+   {
+    "type": "stages",
+    "form": "orange panel (a) drops arrows into the blue panel (b), whose output goes up to grey panel (c)"
+   },
+   {
+    "type": "iteration",
+    "form": "a circular-arrow glyph beside p(z^{t-1}|z^t) marks iterative denoising inside dashed boxes"
+   },
+   {
+    "type": "alternatives",
+    "form": "the unlabeled (strong-to-weak) and labeled (weak-to-GT) rectifiers sit side by side as twin panels"
+   }
+  ],
+  "channels": {
+   "colour": "orange = label calibration, blue = latent rectification, grey = segmentation network; latent cubes shade from pale to saturated blue",
+   "shape": "3-D cubes = latent features, trapezoid pairs = U-Nets",
+   "line": "eleven styles of arrow (key at right): solid/dotted, colour = unlabeled/labeled diffusion, coloring, supervision, skip, inference",
+   "frame": "rounded coloured borders = module"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Module colours match titles and borders; latent features are drawn as 3-D cubes next to the real MRI inputs, and the legend decodes the arrow styles.",
+   "weaknesses": "Eleven arrow styles in the key is heavy to decode; dense arrow bundles from the colouring block to the cubes."
+  }
+ },
+ "insights": {
+  "structure": "Three rounded, colour-tinted panels, two on top and one wide panel below, with a legend column along the right edge.",
+  "data": "Real MRI slices and colour-coded semantic masks enter at the top; latents are 3-D cubes, noisy ones drawn with speckle.",
+  "emphasis": "Each proposed module gets its own tint and a title in the same colour; the segmentation network is deliberately grey.",
+  "flow": "Orange arrows go down into the blue panel; green inference-flow arrows and dashed grey supervision arrows return upward.",
+  "avoid": "Eleven arrow styles with fine dotted-vs-solid differences are hard to tell apart at column width."
+ },
+ "fetch": {
+  "arxiv_id": "2407.09918",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#eaeff0",
+    "share": 0.491,
+    "neutral": true
+   },
+   {
+    "hex": "#ababab",
+    "share": 0.155,
+    "neutral": true
+   },
+   {
+    "hex": "#1d1d1d",
+    "share": 0.103,
+    "neutral": true
+   },
+   {
+    "hex": "#f7d9c5",
+    "share": 0.066,
+    "neutral": false
+   },
+   {
+    "hex": "#96b0d0",
+    "share": 0.057,
+    "neutral": false
+   },
+   {
+    "hex": "#607eaa",
+    "share": 0.041,
+    "neutral": false
+   },
+   {
+    "hex": "#c5d3e7",
+    "share": 0.035,
+    "neutral": false
+   },
+   {
+    "hex": "#c8a183",
+    "share": 0.027,
+    "neutral": false
+   },
+   {
+    "hex": "#da6226",
+    "share": 0.017,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.44,
+  "ink_ratio": 0.56,
+  "photo_share": null,
+  "aspect": 1.971,
+  "size_px": [
+   889,
+   451
+  ]
+ }
+}

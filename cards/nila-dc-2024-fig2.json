@@ -1,0 +1,174 @@
+{
+ "id": "nila-dc-2024-fig2",
+ "title": "Noise Level Adaptive Diffusion Model for Robust Reconstruction of Accelerated MRI",
+ "paper_url": "https://arxiv.org/abs/2403.05245",
+ "venue": "MICCAI",
+ "year": 2024,
+ "domains": [
+  "mri-reconstruction",
+  "medical-imaging"
+ ],
+ "figure": 2,
+ "figure_type": "composite",
+ "layout_pattern": "two-stage-stacked",
+ "flow_direction": "mixed",
+ "elements": [
+  "thumbnail",
+  "operator-glyph",
+  "plot",
+  "arrow-labels",
+  "legend",
+  "callout",
+  "image-grid"
+ ],
+ "proposed_highlight": "The purple Nila-DC block is the contribution: its inside is drawn in the top-left panel and its decay schedule in the top-right graph.",
+ "lesson": "The reverse chain is a bottom strip of real images going from noise to the clean scan with a repeating yellow-then-purple block pair, while the new data-consistency block is opened in a tinted panel above and its scalar schedule is plotted beside it.",
+ "notes": "venue from the PDF first page ('Accepted by MICCAI (2024)'); year = arXiv preprint year (2403.05245), same as the venue year.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2403.05245",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "three rounded tinted panels: (a) purple, top-left, the DC operation; (b) cream, top-right, the lambda plot; (c) green, bottom, the full reverse chain",
+  "inputs_at": "left",
+  "inputs_as": "real MR slices (noisy x_t, zero-filled, coil sensitivity, mask) as thumbnails",
+  "losses_at": "none drawn",
+  "shared": "the measurement stack f' runs along a long bottom line and feeds a small k-space thumbnail into every Nila-DC block",
+  "legend_at": "bottom"
+ },
+ "taxonomy": {
+  "family": "diffusion-generation",
+  "paradigm": "Score-SDE",
+  "paradigm_source": false,
+  "architecture": [
+   "unrolled-iterative",
+   "plug-in-module"
+  ],
+  "training": [
+   "denoising-diffusion",
+   "training-free"
+  ],
+  "modality": [
+   "image",
+   "mri-kspace"
+  ],
+  "depicts": [
+   "real-photos",
+   "data-thumbnails",
+   "plots",
+   "equations"
+  ],
+  "task": "diffusion-prior accelerated MRI reconstruction"
+ },
+ "insights": {
+  "structure": "Bottom panel is the whole reverse process as a row of Diffusion-reverse (yellow) and Nila-DC (purple) block pairs between image thumbnails; the top panel opens one Nila-DC block as a computation graph and a second panel plots its schedule.",
+  "data": "Every state x_t..x_0 is a real brain slice going from noise to clean; the measurement is a stack of k-space thumbnails feeding each DC block from a bottom line.",
+  "emphasis": "The purple block colour is reused in the top panel's tint, tying the zoom panel to its instance in the chain; the lambda plot shows the new attenuation rule with keep/decay annotated on the curve.",
+  "flow": "Left to right along the bottom chain; the top panel reads left to right through multiplications and sums; a grey dashed arrow links block to panel.",
+  "avoid": "The top-left graph has crossing lines and many small labels (Conjugate, A^H A) that are hard to read at column width."
+ },
+ "structure": {
+  "core": {
+   "relation": "zoom",
+   "what": "the repeated Diffusion-reverse / Nila-DC pair in a bottom image chain opens upward into a panel showing the new DC operation"
+  },
+  "relations": [
+   {
+    "type": "iteration",
+    "form": "x_t to x_0 image thumbnails separated by yellow/purple block pairs with an ellipsis"
+   },
+   {
+    "type": "zoom",
+    "form": "grey dashed arrow from one purple block up into the top-left operation panel"
+   },
+   {
+    "type": "fusion",
+    "form": "measurement k-space thumbnails enter every Nila-DC block from a long bottom line"
+   },
+   {
+    "type": "alternatives",
+    "form": "a plot panel shows the keep versus decay regimes of the attenuation"
+   }
+  ],
+  "channels": {
+   "colour": "yellow = diffusion step, purple = proposed DC block and its panel, green = whole chain",
+   "shape": "rectangles = operators, circled glyphs = element-wise ops",
+   "line": "solid black = data flow, grey dashed = zoom callout, red dashed vertical = regime switch in the plot",
+   "frame": "tinted rounded panel = one sub-figure"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "the proposed block is both located in the chain and opened with a matching colour; real images show the noise-to-scan progression",
+   "weaknesses": "top-left graph is dense with crossing lines and tiny operator labels"
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2403.05245",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#f2f5f1",
+    "share": 0.742,
+    "neutral": true
+   },
+   {
+    "hex": "#232323",
+    "share": 0.133,
+    "neutral": true
+   },
+   {
+    "hex": "#757575",
+    "share": 0.08,
+    "neutral": true
+   },
+   {
+    "hex": "#b7b6dd",
+    "share": 0.017,
+    "neutral": false
+   },
+   {
+    "hex": "#f1d885",
+    "share": 0.016,
+    "neutral": false
+   },
+   {
+    "hex": "#f4eada",
+    "share": 0.003,
+    "neutral": false
+   },
+   {
+    "hex": "#c3c9e1",
+    "share": 0.003,
+    "neutral": false
+   },
+   {
+    "hex": "#988d75",
+    "share": 0.003,
+    "neutral": false
+   },
+   {
+    "hex": "#655139",
+    "share": 0.002,
+    "neutral": false
+   },
+   {
+    "hex": "#e4f9ef",
+    "share": 0.001,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.051,
+  "ink_ratio": 0.949,
+  "photo_share": null,
+  "aspect": 1.615,
+  "size_px": [
+   919,
+   569
+  ]
+ }
+}

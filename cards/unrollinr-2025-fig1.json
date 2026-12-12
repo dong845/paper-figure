@@ -1,0 +1,171 @@
+{
+ "id": "unrollinr-2025-fig1",
+ "title": "Self-supervised Deep Unrolled Model with Implicit Neural Representation Regularization for Accelerating MRI Reconstruction",
+ "paper_url": "https://arxiv.org/abs/2510.06611",
+ "venue": "arXiv",
+ "year": 2025,
+ "domains": [
+  "mri-reconstruction",
+  "medical-imaging"
+ ],
+ "figure": 1,
+ "figure_type": "composite",
+ "layout_pattern": "nested-zoom",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "icon",
+  "graph",
+  "arrow-labels",
+  "shape-labels",
+  "callout"
+ ],
+ "proposed_highlight": "The blue container holds just two coloured boxes, Regularization Network (orange) and Data Consistency (green), and the orange one is the part that opens below.",
+ "lesson": "A short top pipeline (zero-filled knee, blue Unrolled Network container, final reconstruction) is zoomed by two red dashed lines into a pink dashed lower panel that draws the regularisation network step by step.",
+ "notes": "venue an IEEE journal is from memory, unverified; year = arXiv preprint year (2025). Crop and caption read.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2510.06611",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "arrangement": {
+  "partition": "single",
+  "units": "a blue rounded container with two boxes on the top row, and a pink dashed rounded panel below holding a five-step flow",
+  "inputs_at": "left",
+  "inputs_as": "real knee MR images (zero-filled, output) and a coordinate-grid overlay on an image",
+  "losses_at": "none drawn",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "inverse-problem-reconstruction",
+  "paradigm": "MoDL",
+  "paradigm_source": false,
+  "architecture": [
+   "unrolled-iterative",
+   "implicit-field"
+  ],
+  "training": [
+   "reconstruction"
+  ],
+  "modality": [
+   "image",
+   "mri-kspace"
+  ],
+  "depicts": [
+   "real-photos",
+   "data-thumbnails",
+   "boxes-only"
+  ],
+  "task": "self-supervised unrolled MRI reconstruction with an implicit neural representation prior"
+ },
+ "insights": {
+  "structure": "Top row is an image, a blue container with two boxes, and an image; red dashed lines drop from the orange box to a pink panel that shows grid, hash encoding, vector and MLP in order.",
+  "data": "Input and output are real knee images, the coordinate grid is overlaid on a thumbnail, hash tables are stacked blue slabs, and the MLP is a node-and-edge drawing.",
+  "emphasis": "The zoom lines and the orange colour of the Regularization box tie the lower panel to the contribution; the lower panel takes about two thirds of the height.",
+  "flow": "Left to right on both rows with plain black arrows; the red dashed lines fan from the box to the panel corners.",
+  "avoid": "The unrolled iteration (repeat count, z^t feedback) is shown once with no loop arrow, so the repetition is only in the caption."
+ },
+ "structure": {
+  "core": {
+   "relation": "zoom",
+   "what": "a two-box unrolled network at the top opens, through a dashed callout, into the step-by-step regularisation network below"
+  },
+  "relations": [
+   {
+    "type": "zoom",
+    "form": "two red dashed lines run from the orange box to the corners of the pink panel"
+   },
+   {
+    "type": "sequence",
+    "form": "coordinates grid, hash-encoding, coordinate vector, MLP, regularisation output left to right"
+   },
+   {
+    "type": "iteration",
+    "form": "blue container labelled Unrolled Network around the two alternating boxes"
+   },
+   {
+    "type": "fusion",
+    "form": "z^t flows from the regularisation box to the data-consistency box"
+   }
+  ],
+  "channels": {
+   "colour": "orange = regularisation network, green = data consistency, blue = unrolled container, pink = zoom panel",
+   "shape": "rounded rectangle = module, circles = MLP nodes, slabs = hash tables",
+   "line": "solid black = flow, red dashed = zoom callout",
+   "frame": "blue container = the unrolled loop, pink dashed frame = detail"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "two-level layout with a visible zoom; every stage of the INR is drawn as a picture of what it is",
+   "weaknesses": "the iteration count and the loop are not drawn"
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2510.06611",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#c0d7f0",
+    "share": 0.262,
+    "neutral": false
+   },
+   {
+    "hex": "#cacaca",
+    "share": 0.182,
+    "neutral": true
+   },
+   {
+    "hex": "#0e0d0e",
+    "share": 0.157,
+    "neutral": true
+   },
+   {
+    "hex": "#6e7070",
+    "share": 0.138,
+    "neutral": true
+   },
+   {
+    "hex": "#f8caab",
+    "share": 0.098,
+    "neutral": false
+   },
+   {
+    "hex": "#c4dbb1",
+    "share": 0.078,
+    "neutral": false
+   },
+   {
+    "hex": "#4e3c3f",
+    "share": 0.028,
+    "neutral": false
+   },
+   {
+    "hex": "#908c7c",
+    "share": 0.024,
+    "neutral": false
+   },
+   {
+    "hex": "#f3ddd2",
+    "share": 0.017,
+    "neutral": false
+   },
+   {
+    "hex": "#92a6b9",
+    "share": 0.016,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.625,
+  "ink_ratio": 0.375,
+  "photo_share": null,
+  "aspect": 1.919,
+  "size_px": [
+   925,
+   482
+  ]
+ }
+}

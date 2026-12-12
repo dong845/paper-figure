@@ -1,0 +1,169 @@
+{
+ "id": "storm-2025-fig2",
+ "title": "STORM: Token-Efficient Long Video Understanding for Multimodal LLMs",
+ "paper_url": "https://arxiv.org/abs/2503.04130",
+ "venue": "ICCV",
+ "year": 2025,
+ "domains": [
+  "vision-language"
+ ],
+ "figure": 2,
+ "figure_type": "composite",
+ "layout_pattern": "encoder-decoder",
+ "flow_direction": "bottom-to-top",
+ "elements": [
+  "thumbnail",
+  "token-sequence",
+  "text-box",
+  "callout",
+  "arrow-labels"
+ ],
+ "lesson": "Video frames stacked at the bottom are tinted by colour per segment, and the same four colours then colour the token groups through the projector, so the reader can follow which frames become which tokens.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2503.04130",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "notes": "venue per OpenAlex listing; year = venue year as listed there.",
+ "taxonomy": {
+  "family": "multimodal-llm",
+  "paradigm": "LLaVA",
+  "architecture": [
+   "bridge-to-llm",
+   "plug-in-module"
+  ],
+  "training": [
+   "supervised"
+  ],
+  "modality": [
+   "video",
+   "text"
+  ],
+  "depicts": [
+   "real-photos",
+   "token-rows",
+   "quoted-text"
+  ],
+  "task": "long video understanding with token compression",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "sequence",
+   "what": "a vertical stack: frames -> Image Encoder -> Mamba-Based Temporal Projector -> Token Compression -> MLLM, with the text query entering from the right"
+  },
+  "relations": [
+   {
+    "type": "sequence",
+    "form": "four wide grey bands stacked bottom to top joined by short grey arrows, tokens drawn between the bands"
+   },
+   {
+    "type": "zoom",
+    "form": "a dashed callout from the projector band opens a panel at the right with the bidirectional spatio-temporal scan paths"
+   },
+   {
+    "type": "fusion",
+    "form": "the text question box at right feeds the top MLLM band; the answer box is placed top-right with underlined key phrases"
+   }
+  ],
+  "channels": {
+   "colour": "red/yellow/green/blue = four frame groups, then a four-colour gradient = summary tokens",
+   "shape": "rounded square = token, wide band = module, perspective frames = video",
+   "line": "grey arrows = data flow, blue/orange arrows = scan directions",
+   "frame": "dashed rounded rectangle = zoom panel"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Per-segment colour from frames through tokens to gradient summary tokens shows what the temporal projector does (merge segments), and the example question and answer anchor it.",
+   "weaknesses": "The four-colour gradient is the only cue that summary tokens mix the segments; the small zoom panel carries two ideas (scan paths and the token mapping) with little spacing."
+  }
+ },
+ "insights": {
+  "structure": "Left column of four stacked bands with a right column holding the text query above a dashed zoom panel.",
+  "data": "Real video frames fanned in perspective; tokens are small rounded squares in rows; the question and answer are quoted text.",
+  "emphasis": "The thick-outlined Mamba projector and Token Compression bands are the only bold boxes; the zoom panel details the projector.",
+  "flow": "Bottom to top in the left column, text arrow from the right up to the top band.",
+  "avoid": "Zoom panel is crowded."
+ },
+ "arrangement": {
+  "partition": "single",
+  "units": "a stack of grey full-width bands with a dashed zoom box at right",
+  "inputs_at": "bottom",
+  "inputs_as": "a fan of real video frames and a quoted question",
+  "losses_at": "none",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2503.04130",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e1e1e1",
+    "share": 0.223,
+    "neutral": true
+   },
+   {
+    "hex": "#a2a2a2",
+    "share": 0.188,
+    "neutral": true
+   },
+   {
+    "hex": "#f5d120",
+    "share": 0.099,
+    "neutral": false
+   },
+   {
+    "hex": "#ffb3a5",
+    "share": 0.098,
+    "neutral": false
+   },
+   {
+    "hex": "#3a3a3a",
+    "share": 0.092,
+    "neutral": true
+   },
+   {
+    "hex": "#72d6eb",
+    "share": 0.061,
+    "neutral": false
+   },
+   {
+    "hex": "#c4d562",
+    "share": 0.061,
+    "neutral": false
+   },
+   {
+    "hex": "#99d5a7",
+    "share": 0.06,
+    "neutral": false
+   },
+   {
+    "hex": "#ffc460",
+    "share": 0.059,
+    "neutral": false
+   },
+   {
+    "hex": "#eae6ea",
+    "share": 0.039,
+    "neutral": false
+   },
+   {
+    "hex": "#ff4949",
+    "share": 0.019,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.532,
+  "ink_ratio": 0.468,
+  "photo_share": 0.871,
+  "aspect": 2.301,
+  "size_px": [
+   1307,
+   568
+  ]
+ }
+}
