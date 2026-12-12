@@ -1,0 +1,158 @@
+{
+ "id": "sequoia-2024-fig1",
+ "title": "Sequoia: Scalable, Robust, and Hardware-aware Speculative Decoding",
+ "paper_url": "https://arxiv.org/abs/2402.12374",
+ "venue": "NeurIPS",
+ "year": 2024,
+ "domains": [
+  "efficient-ml",
+  "llm"
+ ],
+ "figure": 1,
+ "figure_type": "teaser",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "plot",
+  "graph",
+  "legend",
+  "callout",
+  "arrow-labels"
+ ],
+ "proposed_highlight": "The optimised tree is shown last with an uneven shape, and its curve is the one that keeps rising.",
+ "lesson": "Pair a results curve with four small tree sketches, where speculated tokens are green circles hanging off orange inputs, so the curve's labels (1 sequence, k sequences, binary tree, Sequoia) can be matched to a drawn shape.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2402.12374",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue and year from the PDF footer ('38th Conference on Neural Information Processing Systems (NeurIPS 2024)').",
+ "taxonomy": {
+  "family": "llm-efficiency",
+  "paradigm": "Speculative-Decoding",
+  "architecture": [
+   "tree-search"
+  ],
+  "training": [
+   "training-free"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "plots",
+   "graph-glyphs"
+  ],
+  "task": "speculative decoding with an optimised tree of speculated tokens",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "alternatives",
+   "what": "left a line plot of generated tokens vs tree size for four strategies, right four tree glyphs (single sequence, full k-ary tree, k independent sequences, optimal topology) drawn as circles and arrows"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "panels (b)-(e) draw four token topologies using the same two circle colours"
+   },
+   {
+    "type": "pairing",
+    "form": "legend names the curve colours in plot (a) with the same words as the sketches below"
+   },
+   {
+    "type": "zoom",
+    "form": "a header row 'V100 A100 H100 Offloading Future' with arrows drops onto dashed verticals in the plot"
+   }
+  ],
+  "channels": {
+   "colour": "orange circle = input token, green circle = speculated token; line colour in plot = strategy",
+   "shape": "circle = one token, grey arrow = draft dependency",
+   "line": "grey arrow = dependency, dashed vertical = hardware regime",
+   "frame": "none, caption under each panel"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "the topologies are drawn in one shared circle vocabulary, with the proposed one last and different in shape; the plot is read against hardware names on top",
+   "weaknesses": "the curve legend and the sketches are in separate panels; the connection is by wording only"
+  }
+ },
+ "insights": {
+  "structure": "Panel (a) plot on the left, four tree sketches in a 2x2 arrangement on the right, legend row at the top.",
+  "data": "Tokens are coloured circles linked by grey arrows; the plot is a standard four-line chart with dashed vertical regime markers.",
+  "emphasis": "The Sequoia line in a bright teal ends highest; the proposed tree (e) is bottom right.",
+  "flow": "Plot first, then sketches read top to bottom, left to right, (b) to (e).",
+  "avoid": "No colour ties the plot's lines to the sketches."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "one plot panel and four small tree-sketch panels, captioned (a)-(e)",
+  "inputs_at": "left",
+  "inputs_as": "orange circles at the root of each tree",
+  "losses_at": "none drawn",
+  "shared": "none",
+  "legend_at": "top"
+ },
+ "fetch": {
+  "arxiv_id": "2402.12374",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#eaeaf1",
+    "share": 0.672,
+    "neutral": false
+   },
+   {
+    "hex": "#4ea72e",
+    "share": 0.107,
+    "neutral": false
+   },
+   {
+    "hex": "#b7b7b8",
+    "share": 0.085,
+    "neutral": true
+   },
+   {
+    "hex": "#525253",
+    "share": 0.041,
+    "neutral": true
+   },
+   {
+    "hex": "#ec773c",
+    "share": 0.029,
+    "neutral": false
+   },
+   {
+    "hex": "#cfd8ce",
+    "share": 0.022,
+    "neutral": false
+   },
+   {
+    "hex": "#7fb2b9",
+    "share": 0.017,
+    "neutral": false
+   },
+   {
+    "hex": "#ea9db9",
+    "share": 0.017,
+    "neutral": false
+   },
+   {
+    "hex": "#8dc578",
+    "share": 0.012,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.647,
+  "ink_ratio": 0.353,
+  "photo_share": 0.213,
+  "aspect": 2.575,
+  "size_px": [
+   1035,
+   402
+  ]
+ }
+}

@@ -1,0 +1,153 @@
+{
+ "id": "hstu-2024-fig2",
+ "title": "Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations",
+ "paper_url": "https://arxiv.org/abs/2402.17152",
+ "venue": "ICML",
+ "year": 2024,
+ "domains": [
+  "recsys"
+ ],
+ "figure": 2,
+ "figure_type": "teaser",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "left-to-right",
+ "grouping": "Features grouped by type in dashed-frame bands (numerical, categorical E/F, G, H) that persist across both columns.",
+ "elements": [
+  "text-box",
+  "arrow-labels",
+  "callout",
+  "token-sequence"
+ ],
+ "proposed_highlight": "The proposed generative side is the right column with a solid rectangle and a vertical title 'Sequentialized+model-based unified features'.",
+ "lesson": "Draw the old and new pipelines as two columns under one shared 'Training' arrow strip, with the same coloured feature boxes (E/F, G, H) flattening into time-series rows on the right, so the rewrite from tabular features to one sequence is the picture.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2402.17152",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue and year from the PDF footer ('Proceedings of the 41st International Conference on Machine Learning').",
+ "taxonomy": {
+  "family": "recommender",
+  "paradigm": "SASRec",
+  "architecture": [
+   "transformer-stack"
+  ],
+  "training": [
+   "autoregressive"
+  ],
+  "modality": [
+   "tabular",
+   "multi"
+  ],
+  "depicts": [
+   "boxes-only",
+   "token-rows"
+  ],
+  "task": "generative recommenders versus deep learning recommendation models: unifying heterogeneous features into one time series",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "alternatives",
+   "what": "two columns, DLRMs left and Generative Recommenders right, show the same features (numerical, categorical groups E/F, G, H) as per-example dashed columns versus one merged main time series plus auxiliary series"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "left column keeps one dashed column of features per emitted training example Psi_k, right column re-draws the same features as rows"
+   },
+   {
+    "type": "sequence",
+    "form": "a green arrow strip across the top labelled Training carries folders Psi_k(t_k) emitted at times t1..t9 over each column"
+   },
+   {
+    "type": "stages",
+    "form": "labelled arrows 'replace w/ models', 'merge & sequentialize', 'sequentialize' connect each left feature group to its right-hand row"
+   }
+  ],
+  "channels": {
+   "colour": "colour = feature group (purple numerical, green categorical E/F, blue G, yellow H), identical on both sides",
+   "shape": "rounded boxes = feature or time-series item; folders = training examples",
+   "line": "dashed = grouping boundary or emit path, solid arrow = transform",
+   "frame": "dotted rectangles enclose one feature group or one series"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "the same colour per feature group on both sides makes the transformation traceable row by row; the two columns are bounded by a vertical dotted divider and titled at the bottom",
+   "weaknesses": "dense small text and many dashed frames of two kinds (feature groups, emitted examples) crowd the left half"
+  }
+ },
+ "insights": {
+  "structure": "A vertical dotted divider splits the figure into DLRMs (left) and GRs (right); each side stacks the same feature groups, numerical on top then categorical E/F, G and H, with the training-example strip above both.",
+  "data": "Feature values are small labelled boxes (CTR0 at t1, E0, G0 t0, H0 t7) coloured by group, laid out as dashed columns on the left and as one long time-series row per group on the right.",
+  "emphasis": "The right column carries a merged main time series and two auxiliary rows with long vertical arrows into the sequence, the only place where items align on a time axis.",
+  "flow": "Left to right across the divider; short labelled arrows ('merge & sequentialize') jump from each left group to its row on the right, and emit arrows rise to the Training strip.",
+  "avoid": "Two different dashed frame meanings (feature group, training example) and 8 pt labels make the left half hard to parse."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "two columns separated by a dotted divider, each stacking feature-group bands in rounded dashed frames",
+  "inputs_at": "left",
+  "inputs_as": "labelled feature boxes such as CTR0 (at t1)",
+  "losses_at": "none drawn",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2402.17152",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e8eae5",
+    "share": 0.482,
+    "neutral": false
+   },
+   {
+    "hex": "#262625",
+    "share": 0.161,
+    "neutral": true
+   },
+   {
+    "hex": "#868787",
+    "share": 0.123,
+    "neutral": true
+   },
+   {
+    "hex": "#dbeef4",
+    "share": 0.113,
+    "neutral": false
+   },
+   {
+    "hex": "#fdf2cd",
+    "share": 0.083,
+    "neutral": false
+   },
+   {
+    "hex": "#afcbdb",
+    "share": 0.014,
+    "neutral": false
+   },
+   {
+    "hex": "#68b8ce",
+    "share": 0.01,
+    "neutral": false
+   },
+   {
+    "hex": "#bfcc97",
+    "share": 0.01,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.619,
+  "ink_ratio": 0.381,
+  "photo_share": 0.0,
+  "aspect": 1.658,
+  "size_px": [
+   915,
+   552
+  ]
+ }
+}

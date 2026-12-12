@@ -1,0 +1,149 @@
+{
+ "id": "flashattention-3-2024-fig1",
+ "title": "FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision",
+ "paper_url": "https://arxiv.org/abs/2407.08608",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "efficient-ml",
+  "llm"
+ ],
+ "figure": 1,
+ "figure_type": "module-detail",
+ "layout_pattern": "linear-pipeline",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "arrow-labels",
+  "legend"
+ ],
+ "proposed_highlight": "None; the overlap itself is the message.",
+ "lesson": "Draw scheduling as a two-lane time chart where each rectangle is one GEMM or softmax, coloured by loop iteration, with dashed vertical cuts so the overlap of one warpgroup's softmax with the other's GEMM is visible.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2407.08608",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue (NeurIPS) not confirmed by anything read here; year = arXiv preprint year (2024).",
+ "taxonomy": {
+  "family": "llm-efficiency",
+  "paradigm": "FlashAttention",
+  "architecture": [
+   "multi-stream"
+  ],
+  "training": [
+   "training-free"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "boxes-only"
+  ],
+  "task": "GPU kernel scheduling: pingpong overlap of softmax and matrix multiplication across two warpgroups",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "streams",
+   "what": "two horizontal lanes Warpgroup 1 and 2 share one time axis and each shows GEMM0, Softmax, GEMM1 blocks staggered so one lane's softmax sits under the other's GEMMs"
+  },
+  "relations": [
+   {
+    "type": "sequence",
+    "form": "blocks run left to right along an arrow labelled time"
+   },
+   {
+    "type": "iteration",
+    "form": "dashed vertical lines mark the switching points, and the block fill changes from pink to peach to green per iteration"
+   },
+   {
+    "type": "streams",
+    "form": "the two lanes are offset by one block so softmax and GEMMs alternate"
+   }
+  ],
+  "channels": {
+   "colour": "colour = loop iteration (same colour = same iteration)",
+   "shape": "one rectangle = one operation, width = duration",
+   "line": "dashed vertical = phase boundary, bottom arrow = time",
+   "frame": "none"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "lane stagger makes the overlap visible as geometry; one colour per iteration ties GEMM0, softmax and GEMM1 together",
+   "weaknesses": "block widths are schematic, the lanes are not tied to hardware units, and the ellipses at the right end leave the cycle implicit"
+  }
+ },
+ "insights": {
+  "structure": "Two lanes stacked, labelled at the left, sharing one time axis below; dashed verticals cut across both lanes.",
+  "data": "Operations are plain labelled rectangles; colour encodes iteration only.",
+  "emphasis": "The staggered offset of the two lanes is the only emphasis, with no highlight colour.",
+  "flow": "Left to right along a long time arrow, with trailing '...' marks showing the pattern repeats.",
+  "avoid": "No indication of the hardware resource each block uses; overlap must be inferred from the caption."
+ },
+ "arrangement": {
+  "partition": "lanes",
+  "units": "two horizontal lanes labelled Warpgroup 1 and 2 sharing one time axis",
+  "inputs_at": "left",
+  "inputs_as": "none",
+  "losses_at": "none drawn",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2407.08608",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#f9e5cf",
+    "share": 0.21,
+    "neutral": false
+   },
+   {
+    "hex": "#efcfcd",
+    "share": 0.207,
+    "neutral": false
+   },
+   {
+    "hex": "#42413f",
+    "share": 0.176,
+    "neutral": true
+   },
+   {
+    "hex": "#dce9d4",
+    "share": 0.142,
+    "neutral": false
+   },
+   {
+    "hex": "#d8dad7",
+    "share": 0.113,
+    "neutral": true
+   },
+   {
+    "hex": "#817f7b",
+    "share": 0.073,
+    "neutral": true
+   },
+   {
+    "hex": "#cfb8af",
+    "share": 0.05,
+    "neutral": false
+   },
+   {
+    "hex": "#988880",
+    "share": 0.029,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.78,
+  "ink_ratio": 0.22,
+  "photo_share": null,
+  "aspect": 5.295,
+  "size_px": [
+   1276,
+   241
+  ]
+ }
+}

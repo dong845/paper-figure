@@ -1,0 +1,163 @@
+{
+ "id": "deepseek-v2-2024-fig2",
+ "title": "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model",
+ "paper_url": "https://arxiv.org/abs/2405.04434",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "efficient-ml",
+  "llm"
+ ],
+ "figure": 2,
+ "figure_type": "composite",
+ "layout_pattern": "nested-zoom",
+ "flow_direction": "mixed",
+ "elements": [
+  "token-sequence",
+  "arrow-labels",
+  "legend",
+  "operator-glyph",
+  "callout"
+ ],
+ "proposed_highlight": "Zoomed panels carry the paper's own components under titled headings; MLA's cached latent is a hatched row.",
+ "lesson": "Zoom the Transformer block into two stacked dashed panels on the right, one for the MoE feed-forward and one for latent attention, linked by blue dashed zoom lines from the block's own boxes.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2405.04434",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue unverified: arXiv preprint only; year = arXiv preprint year (2024).",
+ "taxonomy": {
+  "family": "llm-architecture",
+  "paradigm": "MoE",
+  "architecture": [
+   "transformer-stack",
+   "mixture-of-experts"
+  ],
+  "training": [
+   "autoregressive"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "token-rows",
+   "boxes-only"
+  ],
+  "task": "an LLM block whose attention caches a compressed latent and whose feed-forward is a shared plus routed mixture of experts",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "zoom",
+   "what": "the Transformer Block at left (RMS Norm, Attention, RMS Norm, Feed-Forward Network, residual loops) is zoomed by dashed blue lines into DeepSeekMoE (top right) and Multi-Head Latent Attention (bottom right)"
+  },
+  "relations": [
+   {
+    "type": "zoom",
+    "form": "two pairs of dashed blue lines run from the Attention and Feed-Forward boxes to their detailed panels"
+   },
+   {
+    "type": "streams",
+    "form": "DeepSeekMoE draws shared experts 1..Ns on the left and routed experts 1..Nr on the right, all fed from the Input Hidden row"
+   },
+   {
+    "type": "retrieval",
+    "form": "a Router box beside a small bar-chart Top-Kr sends yellow dashed gating lines to selected routed experts via multiplication nodes"
+   },
+   {
+    "type": "fusion",
+    "form": "MLA derives q, k, v from two latents c^Q and c^KV, concatenates with RoPE parts, and feeds Multi-Head Attention; hatched circles mark the cached latent"
+   }
+  ],
+  "channels": {
+   "colour": "cream = ordinary layer, blue = routed expert, green = shared expert, yellow dashed = gating path",
+   "shape": "rounded box = layer or expert, rows of circles = hidden vectors, hatched circles = cached",
+   "line": "solid = data, yellow dashed = router weights, blue dashed = zoom link",
+   "frame": "dashed blue rectangles = block or zoom panel"
+  },
+  "quality": {
+   "score": 5,
+   "strengths": "the block and its two zoomed internals share one cream box style, and routed vs shared experts differ by one fill; hatched circles show exactly which vectors are cached",
+   "weaknesses": "MLA panel packs many subscripted symbols in small type and mixes stacked 'multi-head' tokens with single ones"
+  }
+ },
+ "insights": {
+  "structure": "Left: a narrow dashed blue Transformer Block column; right: two titled dashed panels stacked top (DeepSeekMoE) and bottom (MLA), each opened from its box by dashed lines.",
+  "data": "Hidden states are rows of small circles, per-head tensors are stacks of three offset rounded rectangles, cached vectors are hatched circles.",
+  "emphasis": "The two innovations sit in the zoomed panels and are named in their titles; routed/shared experts are the only coloured boxes.",
+  "flow": "Bottom to top in the block and in MLA, and bottom to top again in MoE with the top-Kr gating path routed along curved arrows.",
+  "avoid": "Curved arrows from the Input Hidden row to every expert cross each other heavily."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "one narrow dashed block column on the left and two titled dashed panels stacked on the right",
+  "inputs_at": "bottom",
+  "inputs_as": "rows of empty circles labelled Input Hidden",
+  "losses_at": "none drawn",
+  "shared": "shared experts drawn in green as a separate group beside the routed ones",
+  "legend_at": "inside"
+ },
+ "fetch": {
+  "arxiv_id": "2405.04434",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#fff3cd",
+    "share": 0.386,
+    "neutral": false
+   },
+   {
+    "hex": "#d4d5d5",
+    "share": 0.152,
+    "neutral": true
+   },
+   {
+    "hex": "#1f1f1e",
+    "share": 0.149,
+    "neutral": true
+   },
+   {
+    "hex": "#737474",
+    "share": 0.119,
+    "neutral": true
+   },
+   {
+    "hex": "#dae8f5",
+    "share": 0.071,
+    "neutral": false
+   },
+   {
+    "hex": "#396694",
+    "share": 0.045,
+    "neutral": false
+   },
+   {
+    "hex": "#cdd9ac",
+    "share": 0.034,
+    "neutral": false
+   },
+   {
+    "hex": "#85aace",
+    "share": 0.024,
+    "neutral": false
+   },
+   {
+    "hex": "#9a9581",
+    "share": 0.021,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.786,
+  "ink_ratio": 0.214,
+  "photo_share": 0.014,
+  "aspect": 1.237,
+  "size_px": [
+   1258,
+   1017
+  ]
+ }
+}

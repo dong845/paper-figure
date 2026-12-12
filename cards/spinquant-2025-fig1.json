@@ -1,0 +1,170 @@
+{
+ "id": "spinquant-2025-fig1",
+ "title": "SpinQuant: LLM quantization with learned rotations",
+ "paper_url": "https://arxiv.org/abs/2405.16406",
+ "venue": "ICLR",
+ "year": 2025,
+ "domains": [
+  "efficient-ml",
+  "llm"
+ ],
+ "figure": 1,
+ "figure_type": "module-detail",
+ "layout_pattern": "nested-zoom",
+ "flow_direction": "top-to-bottom",
+ "grouping": "Weights and their merged rotations sit in dashed dark groups; zoom panels are rounded dashed frames.",
+ "elements": [
+  "icon",
+  "operator-glyph",
+  "legend",
+  "arrow-labels",
+  "callout"
+ ],
+ "proposed_highlight": "Rotations R1-R4 in purple and light blue are the contribution; weights are plain yellow.",
+ "lesson": "Show where each rotation lives by zooming the block into (b) attention and (c) FFN panels and colouring merged rotations purple and online rotations as dotted light-blue boxes, with a legend row that also defines the dashed 'merge and quantize weights' group.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2405.16406",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue and year from the PDF footer ('Published as a conference paper at ICLR 2025').",
+ "taxonomy": {
+  "family": "llm-efficiency",
+  "paradigm": "other",
+  "architecture": [
+   "transformer-stack",
+   "plug-in-module"
+  ],
+  "training": [
+   "training-free"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "boxes-only",
+   "icons"
+  ],
+  "task": "post-training LLM quantization with learned rotation matrices on the residual stream and inside attention and FFN",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "zoom",
+   "what": "panel (a) shows the transformer as a residual stream with R1 and R1 inverse around each block; two grey arrows zoom into panels (b) attention and (c) feed-forward where the extra rotations R2, R3, R4 appear"
+  },
+  "relations": [
+   {
+    "type": "sequence",
+    "form": "panel (a) runs Embedding, R1, attention block, FFN block, Output across the top with the rotated stream as a pink arc over each block"
+   },
+   {
+    "type": "zoom",
+    "form": "two grey down-arrows labelled 'Reduce outliers inside the block' open the attention and FFN blocks into bottom panels"
+   },
+   {
+    "type": "alternatives",
+    "form": "legend separates mergeable rotations (solid, R1 R2) from online rotations (dotted, R3 R4)"
+   }
+  ],
+  "channels": {
+   "colour": "purple = mergeable rotation, light blue dotted = online rotation, yellow = weight matrices, grey = operators",
+   "shape": "rounded box = module, hatched narrow rectangle = K-V cache quantization, dotted narrow rectangle = activation quantization",
+   "line": "pink = rotated activation, grey = original activation",
+   "frame": "dashed dark outline = weights merged and quantized"
+  },
+  "quality": {
+   "score": 5,
+   "strengths": "rotations are the only saturated purple, so where they sit relative to every weight is visible at once; a legend row defines every glyph in place",
+   "weaknesses": "the 3 panels and 8 legend items need small text; R1 appears in many boxes so the reader tracks it by colour only"
+  }
+ },
+ "insights": {
+  "structure": "Top strip is the whole network as a residual line with two dashed blocks; below it, two rounded panels (b) attention left and (c) FFN right open the blocks, and a legend row closes the figure.",
+  "data": "No data are drawn, only operators and matrices as labelled boxes (R1, W_q, W_k, RoPE, Softmax, Swish) and small hatched bars where quantizers sit.",
+  "emphasis": "Purple R boxes and the pink rotated-activation line are the only strong hues against grey and cream.",
+  "flow": "Left to right in each panel, with grey 'Reduce outliers' arrows leading from the top strip into the two zoomed panels.",
+  "avoid": "Panels (b) and (c) wire many short lines around small boxes; the K-V quantizer glyph is easy to miss."
+ },
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "one strip for the whole network, two zoom panels in rounded dashed frames, and a legend row",
+  "inputs_at": "left",
+  "inputs_as": "none, only Embedding and X labels",
+  "losses_at": "none drawn",
+  "shared": "R1 and its inverse drawn as repeated purple boxes",
+  "legend_at": "bottom"
+ },
+ "fetch": {
+  "arxiv_id": "2405.16406",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e5e4e6",
+    "share": 0.36,
+    "neutral": true
+   },
+   {
+    "hex": "#d3a6d3",
+    "share": 0.116,
+    "neutral": false
+   },
+   {
+    "hex": "#fdf1cc",
+    "share": 0.106,
+    "neutral": false
+   },
+   {
+    "hex": "#a1a1a3",
+    "share": 0.077,
+    "neutral": true
+   },
+   {
+    "hex": "#434143",
+    "share": 0.068,
+    "neutral": true
+   },
+   {
+    "hex": "#1f3357",
+    "share": 0.06,
+    "neutral": false
+   },
+   {
+    "hex": "#4f5a75",
+    "share": 0.046,
+    "neutral": false
+   },
+   {
+    "hex": "#9b99ab",
+    "share": 0.045,
+    "neutral": false
+   },
+   {
+    "hex": "#d5ddf0",
+    "share": 0.044,
+    "neutral": false
+   },
+   {
+    "hex": "#beb8d4",
+    "share": 0.042,
+    "neutral": false
+   },
+   {
+    "hex": "#787a8d",
+    "share": 0.035,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.713,
+  "ink_ratio": 0.287,
+  "photo_share": 0.035,
+  "aspect": 2.604,
+  "size_px": [
+   1104,
+   424
+  ]
+ }
+}

@@ -1,0 +1,166 @@
+{
+ "id": "sonata-2025-fig2",
+ "title": "Sonata: Self-Supervised Learning of Reliable Point Representations",
+ "paper_url": "https://arxiv.org/abs/2503.16429",
+ "venue": "arXiv",
+ "year": 2025,
+ "domains": [
+  "3d-point-cloud",
+  "self-supervised"
+ ],
+ "figure": 2,
+ "figure_type": "teaser",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "top-to-bottom",
+ "elements": [
+  "image-grid",
+  "thumbnail",
+  "callout"
+ ],
+ "lesson": "Four stacked colour-mapped renders of the same indoor scene (RGB, CSC, MSC, Sonata) share one dotted vertical line anchored at a single sofa-arm point, so similarity heat maps are compared at the same location across methods.",
+ "notes": "Venue CVPR 2025 remembered, not confirmed by anything read (venue_source: unverified); year = arXiv preprint year. All panels are real 3D point-cloud renders, no boxes or arrows; the photo-like panels are drawn images, not recorded as embedded photos.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2503.16429",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "taxonomy": {
+  "family": "point-cloud-learning",
+  "architecture": [
+   "hierarchical"
+  ],
+  "training": [
+   "self-distillation"
+  ],
+  "modality": [
+   "point-cloud",
+   "3d-scene"
+  ],
+  "depicts": [
+   "3d-render",
+   "real-photos"
+  ],
+  "paradigm": "DINOv2",
+  "task": "showing the geometric shortcut in 3D self-supervised pretraining via pairwise similarity",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "alternatives",
+   "what": "four equal-width strips of the same scene (RGB reference, then three methods) each coloured by similarity to a query point, aligned so one vertical dotted line crosses all four"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "three methods (CSC, MSC, Sonata) stacked beneath the RGB strip, each a similarity heat map in a jet-like colour scale"
+   },
+   {
+    "type": "pairing",
+    "form": "a single dotted line with a dot at the query point on each strip ties the four panels"
+   },
+   {
+    "type": "sequence",
+    "form": "RGB at top, then older methods, ending with Sonata at the bottom"
+   }
+  ],
+  "channels": {
+   "colour": "heat colour = feature similarity to the query point (red high, blue low); RGB strip = real colours",
+   "shape": "strips are equal rectangles, circles = query point",
+   "line": "dotted vertical line = same location across methods",
+   "frame": "white gaps separate strips; rotated sans-serif labels on the left name each"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "evidence is the data itself - the same scene under each method - with the query point fixed by one line; row labels are on the left edge",
+   "weaknesses": "no legend for the colour scale; white speckles from missing points; relies on the caption for what similarity means"
+  }
+ },
+ "insights": {
+  "structure": "A single column of four wide strips with vertical rotated labels (RGB, CSC, MSC, Sonata) on the left and one dotted line crossing them.",
+  "data": "The 3D scene is shown as coloured point renders: real colours in the top strip and similarity heat maps below.",
+  "emphasis": "The proposed method is the bottom strip, where the sofa instances light up deep red and the others stay cool; no extra marker.",
+  "flow": "Top to bottom, with the dotted line as the only connector.",
+  "avoid": "Colour scale is unlabelled and the method names are unexplained inside the figure."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "four stacked strips without frames, separated by white gaps",
+  "inputs_at": "top",
+  "inputs_as": "RGB render of the scene as the top strip",
+  "losses_at": "none",
+  "shared": "one dotted line and one query dot repeated across strips",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2503.16429",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#82caa4",
+    "share": 0.236,
+    "neutral": false
+   },
+   {
+    "hex": "#f4eb9b",
+    "share": 0.117,
+    "neutral": false
+   },
+   {
+    "hex": "#241c1b",
+    "share": 0.111,
+    "neutral": false
+   },
+   {
+    "hex": "#a9c9a0",
+    "share": 0.096,
+    "neutral": false
+   },
+   {
+    "hex": "#b5bcb5",
+    "share": 0.088,
+    "neutral": false
+   },
+   {
+    "hex": "#c7e7a0",
+    "share": 0.083,
+    "neutral": false
+   },
+   {
+    "hex": "#f39258",
+    "share": 0.081,
+    "neutral": false
+   },
+   {
+    "hex": "#5cafa9",
+    "share": 0.072,
+    "neutral": false
+   },
+   {
+    "hex": "#382020",
+    "share": 0.042,
+    "neutral": false
+   },
+   {
+    "hex": "#9d514f",
+    "share": 0.041,
+    "neutral": false
+   },
+   {
+    "hex": "#726d69",
+    "share": 0.033,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.16,
+  "ink_ratio": 0.84,
+  "photo_share": null,
+  "aspect": 1.364,
+  "size_px": [
+   667,
+   489
+  ]
+ }
+}

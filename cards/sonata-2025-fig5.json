@@ -1,0 +1,139 @@
+{
+ "id": "sonata-2025-fig5",
+ "title": "Sonata: Self-Supervised Learning of Reliable Point Representations",
+ "paper_url": "https://arxiv.org/abs/2503.16429",
+ "venue": "arXiv",
+ "year": 2025,
+ "domains": [
+  "3d-point-cloud",
+  "self-supervised"
+ ],
+ "figure": 5,
+ "figure_type": "overview",
+ "layout_pattern": "hub-and-spoke",
+ "flow_direction": "mixed",
+ "elements": [
+  "image-grid",
+  "thumbnail",
+  "callout",
+  "arrow-labels",
+  "text-box"
+ ],
+ "lesson": "Views are drawn as the same letters (\"P\", \"d\", \"Pd\") on a grid: masked and local views at left, two global views at right, and the student-teacher triangles at the top centre with real scene renders below carrying red matching lines, so the view-generation recipe and the loss target sit in one panel.",
+ "notes": "Venue CVPR 2025 remembered, not confirmed by anything read (venue_source: unverified); year = arXiv preprint year. Grey rounded regions group the view types; letter cutouts on grids stand in for point clouds. Scene renders in the centre are real point-cloud renders.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2503.16429",
+  "figure": 5,
+  "read": "figure crop and caption"
+ },
+ "taxonomy": {
+  "family": "point-cloud-learning",
+  "architecture": [
+   "teacher-student",
+   "hierarchical"
+  ],
+  "training": [
+   "self-distillation"
+  ],
+  "modality": [
+   "point-cloud",
+   "3d-scene"
+  ],
+  "depicts": [
+   "3d-render",
+   "icons"
+  ],
+  "paradigm": "DINOv2",
+  "task": "self-distillation of point representations with masked, local and global views",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "pairing",
+   "what": "student and teacher towers (two inverted triangles with EMA between) are fed by masked/local views on the left and global views on the right, and the lower centre pairs matched points of two scene renders with red lines under the loss"
+  },
+  "relations": [
+   {
+    "type": "pairing",
+    "form": "red lines between corresponding points of two coloured scene renders in a \"Self-Distillation\" panel with the loss formula between them"
+   },
+   {
+    "type": "streams",
+    "form": "student triangle takes masked and local views from the left, teacher triangle takes global views from the right, EMA arrow joins them"
+   },
+   {
+    "type": "shared",
+    "form": "dark-red arrows from the view panels into the triangles and a dark-red hatched arrow into the lower renders"
+   }
+  ],
+  "channels": {
+   "colour": "dark red = pairing and view-to-model arrows; green and blue tints on the right grids = two global views; grey = panel backgrounds",
+   "shape": "triangles = encoders, grid cells = voxelised view, white dots = sampled points",
+   "line": "red solid = matching, dotted = loss separator",
+   "frame": "grey rounded panels group Masked/Local, Self-Distillation and Global views"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "the view types are drawn as the same letter shape cropped in different ways, so the augmentations read at a glance; real renders appear exactly where the loss is applied",
+   "weaknesses": "the triangles are small and the up-cast bars hard to read; red lines overlap the renders"
+  }
+ },
+ "insights": {
+  "structure": "Three grey rounded columns: left holds the masked view and four numbered local views, centre has Student/Teacher triangles over a Self-Distillation panel, right holds two global views.",
+  "data": "Views are grids with letter cutouts and white sampled-point dots; the centre shows real coloured scene renders (before and after) linked by red matching lines.",
+  "emphasis": "The loss panel in the centre gets the only real scene renders and the red correspondence lines; student and teacher are bold black triangles.",
+  "flow": "Views at the sides point inward to the triangles; the vertical arrows from the triangles continue down into the renders.",
+  "avoid": "The left-to-right ordering of views is not given, so readers must infer which view goes to which tower from arrow colour."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "three grey rounded columns (left views, central model + loss, right global views)",
+  "inputs_at": "both-sides",
+  "inputs_as": "grids with letter cutouts for views at left and right",
+  "losses_at": "the loss formula sits between the two scene renders in the central lower panel",
+  "shared": "the student-teacher pair is drawn once at the top centre",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2503.16429",
+  "figure": 5
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#edeeee",
+    "share": 0.88,
+    "neutral": true
+   },
+   {
+    "hex": "#0c0c0c",
+    "share": 0.041,
+    "neutral": true
+   },
+   {
+    "hex": "#747579",
+    "share": 0.039,
+    "neutral": true
+   },
+   {
+    "hex": "#35394b",
+    "share": 0.038,
+    "neutral": false
+   },
+   {
+    "hex": "#980000",
+    "share": 0.002,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.193,
+  "ink_ratio": 0.807,
+  "photo_share": 0.751,
+  "aspect": 1.635,
+  "size_px": [
+   662,
+   405
+  ]
+ }
+}

@@ -1,0 +1,154 @@
+{
+ "id": "proteina-2025-fig1",
+ "title": "Proteina: Scaling Flow-based Protein Structure Generative Models",
+ "paper_url": "https://arxiv.org/abs/2503.00710",
+ "venue": "arXiv",
+ "year": 2025,
+ "domains": [
+  "protein-structure",
+  "ai4science"
+ ],
+ "figure": 1,
+ "figure_type": "teaser",
+ "layout_pattern": "linear-pipeline",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "icon",
+  "token-sequence",
+  "text-box",
+  "arrow-labels"
+ ],
+ "lesson": "Show a flow as three snapshots of the same protein (scattered coloured beads, half-formed cloud, folded cartoon) joined by fat grey arrows under a 'Flow' arrow, and put the network row underneath with a circular arrow for the sampling loop.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2503.00710",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue unverified (ICLR 2025 recalled, nothing read confirms it), recorded as arXiv; year = arXiv preprint year.",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "upper band of three unframed protein renders, lower band of a left-to-right row of input boxes, a coloured token strip, a transformer box, an output strip and a vector-field box",
+  "inputs_at": "left",
+  "inputs_as": "scattered coloured beads at t=0 and plain grey text boxes for the noisy intermediate and optional fold class label",
+  "losses_at": "none",
+  "shared": "a loop arrow at the left of the lower row marks the repeated sampling",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "protein-structure",
+  "paradigm": "Flow-Matching",
+  "architecture": [
+   "transformer-stack"
+  ],
+  "training": [
+   "matching-loss"
+  ],
+  "modality": [
+   "protein"
+  ],
+  "depicts": [
+   "3d-render",
+   "token-rows",
+   "boxes-only"
+  ],
+  "task": "flow-matching generation of protein backbones with a transformer predicting the vector field, optionally conditioned on a fold class",
+  "paradigm_source": false
+ },
+ "insights": {
+  "structure": "Upper band: the flow as three protein snapshots; lower band: the network and its inputs, with a loop arrow linking them.",
+  "data": "Residues are coloured beads going from random cloud to a folded cartoon, the same bead colours reappear in the token strip beside the transformer.",
+  "emphasis": "The three renders dominate the figure; the transformer box is plain grey and the only label emphasis is the bold Flow arrow.",
+  "flow": "Left to right in both bands; short bold arrows in the lower row; four soft grey arrows carry the beads across.",
+  "avoid": "Network row is plain grey boxes with no sign of the scale contribution the title names, and the loop arrow is not tied to a step."
+ },
+ "structure": {
+  "core": {
+   "relation": "iteration",
+   "what": "three snapshots x_t=0, x_0<t<1, x_t=1 of the same coordinates, scattered to folded, connected by a soft arrow bundle under a Flow label"
+  },
+  "relations": [
+   {
+    "type": "iteration",
+    "form": "three renders joined by four wide pale-grey arrows"
+   },
+   {
+    "type": "sequence",
+    "form": "inputs, token strip, transformer, token strip, vector field in one row"
+   },
+   {
+    "type": "fusion",
+    "form": "optional fold class label stacked below the noisy input in one box group"
+   }
+  ],
+  "channels": {
+   "colour": "bead and token colour = residue identity; grey = all boxes",
+   "shape": "bead = residue, box = input or module, strip of coloured cells = per-residue tokens",
+   "line": "fat pale arrows = flow, black arrows = network I/O, loop arrow = repeated sampling",
+   "frame": "none"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The data are the diagram: the noise-to-structure flow is drawn as protein renders with shared colours; the network is a small row.",
+   "weaknesses": "Only the data path is shown; condition and scale contributions are plain boxes."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2503.00710",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#010101",
+    "share": 0.185,
+    "neutral": true
+   },
+   {
+    "hex": "#94928c",
+    "share": 0.15,
+    "neutral": false
+   },
+   {
+    "hex": "#a47667",
+    "share": 0.112,
+    "neutral": false
+   },
+   {
+    "hex": "#586f87",
+    "share": 0.109,
+    "neutral": false
+   },
+   {
+    "hex": "#4e6465",
+    "share": 0.109,
+    "neutral": false
+   },
+   {
+    "hex": "#8da67e",
+    "share": 0.107,
+    "neutral": false
+   },
+   {
+    "hex": "#a37cb4",
+    "share": 0.107,
+    "neutral": false
+   },
+   {
+    "hex": "#87608a",
+    "share": 0.103,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.663,
+  "ink_ratio": 0.337,
+  "photo_share": 0.976,
+  "aspect": 2.066,
+  "size_px": [
+   777,
+   376
+  ]
+ }
+}

@@ -1,0 +1,155 @@
+{
+ "id": "mattergen-2023-fig1",
+ "title": "MatterGen: a generative model for inorganic materials design",
+ "paper_url": "https://arxiv.org/abs/2312.03687",
+ "venue": "arXiv",
+ "year": 2023,
+ "domains": [
+  "ai4science"
+ ],
+ "figure": 1,
+ "figure_type": "composite",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "mixed",
+ "elements": [
+  "thumbnail",
+  "icon",
+  "arrow-labels",
+  "callout",
+  "text-box"
+ ],
+ "lesson": "Draw a diffusion process as one row of the same crystal at stepped corruption levels, with a forward arrow above and a reverse arrow below, and let a conditioning branch fan out beneath it as rows of green condition chips that each end in their own generated crystal.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2312.03687",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue: published in Nature (2025) per memory, nothing read confirms it, so recorded as arXiv; year = arXiv preprint year.",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "three unframed panels a, b, c: (a) a left-to-right row of five crystal renders joined by curved arrows; (b) two dashed purple-framed network boxes side by side; (c) a column of three green condition chips, each followed by a row of three crystal renders",
+  "inputs_at": "left",
+  "inputs_as": "3D ball-and-stick crystal renders, grey scattered atoms for the random end; conditions as green rounded chips with text (Li-Co-O, P63/mmc, m = 0.15 A^-3)",
+  "losses_at": "no loss drawn",
+  "shared": "the same equivariant score network box is drawn twice in panel b, plain for pre-training and with a green adapter module attached for fine-tuning",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "ai4science-molecule",
+  "paradigm": "DDPM",
+  "architecture": [
+   "adapter-conditioning",
+   "plug-in-module"
+  ],
+  "training": [
+   "denoising-diffusion",
+   "multi-stage-training"
+  ],
+  "modality": [
+   "molecule"
+  ],
+  "depicts": [
+   "3d-render",
+   "boxes-only",
+   "icons"
+  ],
+  "task": "diffusion generation of crystal structures (atom types, coordinates, lattice), fine-tuned by adapters to chemistry, symmetry or property targets",
+  "paradigm_source": false
+ },
+ "insights": {
+  "structure": "Three panels: the diffusion process across the top-left, a pre-train vs fine-tune network comparison below it, and the three conditioning examples in a tall column on the right.",
+  "data": "Crystal states are real 3D renders (green/yellow polyhedra, coloured atoms) going from scattered grey atoms to an ordered lattice; tuples (A, X, L) label each step.",
+  "emphasis": "The adapter module is the only green block in the network panels and reappears as green condition chips in panel c.",
+  "flow": "Forward corruption left to right on a top arrow, reverse denoising right to left on a bottom arrow; panel c rows read left to right from a shared noisy start down a vertical spine with plus-circles.",
+  "avoid": "The purple dashed box linking panel a's step to panel b is tiny and the three result rows in c repeat the same three-step pattern without showing what differs between conditions."
+ },
+ "structure": {
+  "core": {
+   "relation": "iteration",
+   "what": "one crystal drawn at five points of a corrupt/denoise loop, forward arrow on top and reverse arrow below, ending in grey random atoms on the right"
+  },
+  "relations": [
+   {
+    "type": "iteration",
+    "form": "five crystal renders joined by curved arrows with ellipses, forward arrow above, reverse arrow below"
+   },
+   {
+    "type": "alternatives",
+    "form": "pre-training network and fine-tuned network with adapter shown as two dashed boxes side by side"
+   },
+   {
+    "type": "fusion",
+    "form": "each green condition chip enters the denoising row through a plus-circle on a vertical spine"
+   }
+  ],
+  "channels": {
+   "colour": "green = adapter / condition, grey = base network and random atoms, yellow and green polyhedra and atoms = chemical species",
+   "shape": "rounded rectangle = module or condition, 3D render = structure",
+   "line": "curved arrows = corruption/denoising steps, straight arrows = tensor flow",
+   "frame": "purple dashed box = network panel, none for the crystal rows"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The loop is geometry: the same crystal repeated with forward and reverse arrows; conditioning is shown as parallel rows with real outcomes; one colour marks the contribution.",
+   "weaknesses": "Panel b is plain boxes far from the renders it refers to; the callout from a to b is a tiny dashed square; the three output rows are visually similar."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2312.03687",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#c7c6c6",
+    "share": 0.356,
+    "neutral": true
+   },
+   {
+    "hex": "#b5e4c1",
+    "share": 0.278,
+    "neutral": false
+   },
+   {
+    "hex": "#676565",
+    "share": 0.179,
+    "neutral": true
+   },
+   {
+    "hex": "#e7e6e8",
+    "share": 0.117,
+    "neutral": true
+   },
+   {
+    "hex": "#7668b7",
+    "share": 0.028,
+    "neutral": false
+   },
+   {
+    "hex": "#c5bee0",
+    "share": 0.02,
+    "neutral": false
+   },
+   {
+    "hex": "#99b8a5",
+    "share": 0.013,
+    "neutral": false
+   },
+   {
+    "hex": "#7a9480",
+    "share": 0.009,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.836,
+  "ink_ratio": 0.164,
+  "photo_share": 0.354,
+  "aspect": 2.489,
+  "size_px": [
+   1018,
+   409
+  ]
+ }
+}

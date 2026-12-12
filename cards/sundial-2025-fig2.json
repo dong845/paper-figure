@@ -1,0 +1,156 @@
+{
+ "id": "sundial-2025-fig2",
+ "title": "Sundial: A Family of Highly Capable Time Series Foundation Models",
+ "paper_url": "https://arxiv.org/abs/2502.00816",
+ "venue": "arXiv",
+ "year": 2025,
+ "domains": [
+  "time-series"
+ ],
+ "figure": 2,
+ "figure_type": "composite",
+ "layout_pattern": "linear-pipeline",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "token-sequence",
+  "equation",
+  "operator-glyph",
+  "arrow-labels",
+  "text-box",
+  "callout"
+ ],
+ "lesson": "Place the training/inference loss as its own large framed panel at the right of a left-to-right stack (re-norm, patch embedding, transformer) and tie it to one selected token with a condition arrow, so the generative head is a zoom of a single token rather than a separate pipeline.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2502.00816",
+  "figure": 2,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue unverified (ICML 2025 recalled, nothing read confirms it), recorded as arXiv; year = arXiv preprint year.",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "four columns: Tokenization (two tall white and pink pill-shaped blocks), Transformer (grey rounded panel with N x), a column of numbered token boxes, TimeFlow Loss (large grey panel with a blue frame for the inference chain)",
+  "inputs_at": "left",
+  "inputs_as": "a thick black input line entering tall pill blocks; numbered rounded token boxes 1..N",
+  "losses_at": "right, in its own largest grey panel with a blue-framed inference sub-panel above the Flow-Matching Network",
+  "shared": "the same Flow-Matching Network is shared by training (time and noise in, ground truth out) and inference (blue velocity arrow up into the chain)",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "time-series",
+  "paradigm": "Transformer",
+  "architecture": [
+   "transformer-stack",
+   "tokenizer-latent"
+  ],
+  "training": [
+   "matching-loss",
+   "autoregressive"
+  ],
+  "modality": [
+   "time-series"
+  ],
+  "depicts": [
+   "token-rows",
+   "equations",
+   "boxes-only"
+  ],
+  "task": "patch-token transformer foundation model that produces forecast patches by flow matching conditioned on each token's representation",
+  "paradigm_source": false
+ },
+ "insights": {
+  "structure": "Four left-to-right columns; a numbered token column links the transformer to the loss panel, with a thick arrow from token i into the flow-matching network.",
+  "data": "Tokens are numbered boxes and the inference chain y(0) ... y(k dt) ... y(1) is drawn as three grey boxes growing darker from noise to patch.",
+  "emphasis": "Pale green, pink and blue fills for Pre-LN, PatchEmbed and FFN are the only colours in the transformer; the loss panel uses a dark blue frame and blue arrows to flag the contribution.",
+  "flow": "Left to right with straight black arrows; residual bypass loops under each sublayer; a blue velocity arrow rises into the inference frame.",
+  "avoid": "The loss panel packs training and inference in one frame with several overlapping labels (Condition, Velocity, Time & Noise, GoundTruth)."
+ },
+ "structure": {
+  "core": {
+   "relation": "zoom",
+   "what": "one selected token h_i leaves the transformer's token column and conditions a flow-matching network whose training inputs and inference chain are opened in a large right-hand panel"
+  },
+  "relations": [
+   {
+    "type": "sequence",
+    "form": "Re-Norm, PatchEmbed, a transformer panel with two residual sublayers repeated N x, token column"
+   },
+   {
+    "type": "zoom",
+    "form": "token i of the numbered column highlighted with a blue border and linked by an arrow into the TimeFlow Loss panel"
+   },
+   {
+    "type": "iteration",
+    "form": "y(0) ... y(k dt) ... y(1) boxes joined by dashed arrows with a blue velocity arrow from below"
+   }
+  ],
+  "channels": {
+   "colour": "green = Pre-LN, blue = FFN, pink = PatchEmbed, yellow-white = attention, blue frame = inference",
+   "shape": "rounded box = layer or token, circle with plus = residual add, tall pill = tokenization step",
+   "line": "black = data flow, blue = velocity, grey curves = attention links",
+   "frame": "grey rounded panel = transformer and loss panels"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Transformer internals are small and left, and the new loss gets the largest panel; the single token that conditions the head is highlighted.",
+   "weaknesses": "Overlapping labels in the loss panel and a typo in 'GoundTruth'."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2502.00816",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e5e6e7",
+    "share": 0.314,
+    "neutral": true
+   },
+   {
+    "hex": "#232323",
+    "share": 0.209,
+    "neutral": true
+   },
+   {
+    "hex": "#909090",
+    "share": 0.186,
+    "neutral": true
+   },
+   {
+    "hex": "#5b9bd5",
+    "share": 0.109,
+    "neutral": false
+   },
+   {
+    "hex": "#a5c8e8",
+    "share": 0.068,
+    "neutral": false
+   },
+   {
+    "hex": "#d1e3f3",
+    "share": 0.045,
+    "neutral": false
+   },
+   {
+    "hex": "#85b5e0",
+    "share": 0.037,
+    "neutral": false
+   },
+   {
+    "hex": "#70a8da",
+    "share": 0.031,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.652,
+  "ink_ratio": 0.348,
+  "photo_share": 0.932,
+  "aspect": 3.505,
+  "size_px": [
+   1360,
+   388
+  ]
+ }
+}

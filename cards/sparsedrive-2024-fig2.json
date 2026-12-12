@@ -1,0 +1,177 @@
+{
+ "id": "sparsedrive-2024-fig2",
+ "title": "SparseDrive: End-to-End Autonomous Driving via Sparse Scene Representation",
+ "paper_url": "https://arxiv.org/abs/2405.19620",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "autonomous-driving"
+ ],
+ "figure": 2,
+ "figure_type": "overview",
+ "layout_pattern": "loop",
+ "flow_direction": "mixed",
+ "elements": [
+  "thumbnail",
+  "icon",
+  "feature-map-3d",
+  "legend",
+  "callout",
+  "arrow-labels",
+  "text-box"
+ ],
+ "lesson": "A FIFO instance memory queue drawn as three rows of the same coloured feature-block and wireframe-box glyphs, faded for T-1 and T-2, connects two big rounded task boxes with Temporal Fusion and Update arrows, and a bottom-left key defines the glyphs once.",
+ "notes": "Venue ICRA 2025 remembered, not confirmed by anything read (venue_source: unverified); year = arXiv preprint year. The six-camera ring around a top-view car is an embedded image strip; the small road-scene illustrations are flat drawings.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2405.19620",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "taxonomy": {
+  "family": "driving-planning",
+  "architecture": [
+   "multi-stage",
+   "memory-bank",
+   "query-decoder"
+  ],
+  "training": [
+   "supervised",
+   "multi-objective"
+  ],
+  "modality": [
+   "image",
+   "video"
+  ],
+  "depicts": [
+   "real-photos",
+   "feature-maps-3d",
+   "icons"
+  ],
+  "paradigm": "UniAD",
+  "task": "end-to-end driving with sparse instance representation for perception, prediction and planning",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "stages",
+   "what": "an image encoder feeds a Symmetric Sparse Perception box and then a Parallel Motion Planner box on the right, both linked by Temporal Fusion and Update arrows to an Instance Memory Queue at left whose rows (T, T-1, T-2) are drawn with the same instance glyphs"
+  },
+  "relations": [
+   {
+    "type": "stages",
+    "form": "two large rounded boxes stacked on the right (blue perception, green planner), each with a small road illustration below naming its outputs"
+   },
+   {
+    "type": "iteration",
+    "form": "bidirectional Temporal Fusion and Update arrows between each box and the dashed rounded Instance Memory Queue with a FIFO downward arrow"
+   },
+   {
+    "type": "sequence",
+    "form": "six camera images in a ring around a top-view car, backbone-and-neck mini-diagram, then an arrow into perception"
+   },
+   {
+    "type": "shared",
+    "form": "a legend at lower left maps the faded versus bright glyphs to Temporal versus Current and names instance feature and anchor box / polyline"
+   }
+  ],
+  "channels": {
+   "colour": "blue = detection instance features and anchor boxes, teal = ego instance feature, orange = map instance and polyline, faded = temporal, pink = image-encoder region, blue and green large boxes = the two tasks",
+   "shape": "tall rounded rectangle = feature, wireframe cube = anchor box, dotted polyline = map element",
+   "line": "solid thin = flow, curved labelled arrows = temporal fusion and update",
+   "frame": "pink rounded rectangle = image encoder, dashed rounded rectangle = memory queue, dashed small boxes = current instances"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "one glyph set (feature block + anchor) is reused in the queue, the key and the boxes so the sparse representation is learned once; the three FIFO rows fade with age; each task box has a result illustration",
+   "weaknesses": "the long thin Temporal Fusion/Update arrows between the queue and the boxes cross the middle of the canvas; the glyphs are small in the queue"
+  }
+ },
+ "insights": {
+  "structure": "Left half: a pink Image Encoder region over a dashed Instance Memory Queue and a legend; right half: two large rounded task boxes stacked with their small result illustrations.",
+  "data": "Inputs are camera images in a surround ring with a top-view car; instance data are coloured block-and-wireframe glyphs; outputs are two flat road-scene drawings showing detection/tracking and planned trajectories.",
+  "emphasis": "The two task boxes are the biggest and most saturated shapes, and the memory queue is the only dashed, glyph-filled panel.",
+  "flow": "Image encoder at upper left goes right into perception, which feeds the planner downward; the queue at left is connected to both by bidirectional arrows.",
+  "avoid": "Four arrows of similar weight cross between the queue and the boxes, so the main data path is not clearly dominant."
+ },
+ "arrangement": {
+  "partition": "single",
+  "units": "one canvas with a pink encoder region, a dashed memory queue, and two stacked rounded task boxes; small captioned road illustrations below each box",
+  "inputs_at": "top",
+  "inputs_as": "surround camera images in a ring around a top-view car at the top-left",
+  "losses_at": "none",
+  "shared": "the instance glyph set is used in the queue, the boxes and the key",
+  "legend_at": "bottom"
+ },
+ "fetch": {
+  "arxiv_id": "2405.19620",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#8b8989",
+    "share": 0.239,
+    "neutral": true
+   },
+   {
+    "hex": "#faf3f3",
+    "share": 0.213,
+    "neutral": true
+   },
+   {
+    "hex": "#e1e7e0",
+    "share": 0.176,
+    "neutral": false
+   },
+   {
+    "hex": "#deeafb",
+    "share": 0.117,
+    "neutral": false
+   },
+   {
+    "hex": "#54aed1",
+    "share": 0.05,
+    "neutral": false
+   },
+   {
+    "hex": "#c0dfec",
+    "share": 0.043,
+    "neutral": false
+   },
+   {
+    "hex": "#d9bc89",
+    "share": 0.041,
+    "neutral": false
+   },
+   {
+    "hex": "#eee2c4",
+    "share": 0.032,
+    "neutral": false
+   },
+   {
+    "hex": "#fdfd04",
+    "share": 0.031,
+    "neutral": false
+   },
+   {
+    "hex": "#485754",
+    "share": 0.029,
+    "neutral": false
+   },
+   {
+    "hex": "#8eb1d7",
+    "share": 0.029,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.56,
+  "ink_ratio": 0.44,
+  "photo_share": 0.126,
+  "aspect": 1.461,
+  "size_px": [
+   827,
+   566
+  ]
+ }
+}

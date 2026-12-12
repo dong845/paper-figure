@@ -1,0 +1,161 @@
+{
+ "id": "diamond-2024-fig3",
+ "title": "Diffusion for World Modeling: DDPM vs EDM imagined trajectories",
+ "paper_url": "https://arxiv.org/abs/2405.12399",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "rl",
+  "diffusion"
+ ],
+ "figure": 3,
+ "figure_type": "teaser",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "image-grid",
+  "arrow-labels"
+ ],
+ "lesson": "Compare two methods as twin grids of real frames with identical axes (denoising steps by time), so a failure shows as a colour collapse down one grid and not in the other.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2405.12399",
+  "figure": 3,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "year = arXiv preprint year; the NeurIPS 2024 status is remembered, not read from the PDF (unverified).",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "two equal frame grids side by side, each 4 rows of denoising steps by 7 time columns, captions (a) and (b) below",
+  "inputs_at": "left",
+  "inputs_as": "real Atari Breakout frames",
+  "losses_at": "none",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "world-model",
+  "paradigm": "EDM",
+  "paradigm_source": false,
+  "architecture": [
+   "other"
+  ],
+  "training": [
+   "denoising-diffusion"
+  ],
+  "modality": [
+   "image"
+  ],
+  "depicts": [
+   "real-photos",
+   "data-thumbnails"
+  ],
+  "task": "stability of autoregressive imagination with few denoising steps",
+  "note": "architecture other: comparison figure, no network drawn"
+ },
+ "insights": {
+  "structure": "Two identical grids side by side: rows n = 10, 5, 3, 1 denoising steps, columns time t = 0 to 1000.",
+  "data": "Every cell is a real game frame, so drift (cyan collapse, noise) is seen directly.",
+  "emphasis": "The left grid turns into saturated cyan and noise while the right stays on the game, with no extra annotation.",
+  "flow": "Left to right in time, top to bottom in fewer steps.",
+  "avoid": "Frames are tiny and the time labels are crowded."
+ },
+ "structure": {
+  "core": {
+   "relation": "alternatives",
+   "what": "DDPM and EDM trajectories are drawn as two equal grids with the same row and column labels"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "two grids side by side with shared axes"
+   },
+   {
+    "type": "sequence",
+    "form": "columns are time steps t=0 to 1000"
+   },
+   {
+    "type": "iteration",
+    "form": "rows are decreasing number of denoising steps"
+   }
+  ],
+  "channels": {
+   "colour": "colour is data: saturated cyan or noise marks collapse",
+   "shape": "square cell = frame",
+   "line": "none",
+   "frame": "thin grey borders = frames"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The comparison is visual: failure is a colour field in one grid and absent in the other.",
+   "weaknesses": "Small cells; row and column labels are tiny."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2405.12399",
+  "figure": 3
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#979797",
+    "share": 0.367,
+    "neutral": true
+   },
+   {
+    "hex": "#d6d6d6",
+    "share": 0.293,
+    "neutral": true
+   },
+   {
+    "hex": "#292929",
+    "share": 0.238,
+    "neutral": true
+   },
+   {
+    "hex": "#30f6f7",
+    "share": 0.028,
+    "neutral": false
+   },
+   {
+    "hex": "#b0adf3",
+    "share": 0.02,
+    "neutral": false
+   },
+   {
+    "hex": "#acfaa9",
+    "share": 0.014,
+    "neutral": false
+   },
+   {
+    "hex": "#b2f5fc",
+    "share": 0.014,
+    "neutral": false
+   },
+   {
+    "hex": "#053c79",
+    "share": 0.011,
+    "neutral": false
+   },
+   {
+    "hex": "#5780fe",
+    "share": 0.008,
+    "neutral": false
+   },
+   {
+    "hex": "#aef6ce",
+    "share": 0.007,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.235,
+  "ink_ratio": 0.765,
+  "photo_share": 0.968,
+  "aspect": 3.103,
+  "size_px": [
+   1111,
+   358
+  ]
+ }
+}

@@ -1,0 +1,167 @@
+{
+ "id": "mimi-2024-fig2",
+ "title": "Moshi: Mimi neural audio codec with split residual vector quantization",
+ "paper_url": "https://arxiv.org/abs/2410.00037",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "speech"
+ ],
+ "figure": 2,
+ "figure_type": "module-detail",
+ "layout_pattern": "linear-pipeline",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "feature-map-3d",
+  "token-sequence",
+  "operator-glyph",
+  "callout",
+  "arrow-labels"
+ ],
+ "lesson": "Put the training-only distillation branch in a tinted panel above the codec and in a different colour (blue) from the grey runtime blocks, so what is dropped at inference is visible at a glance.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2410.00037",
+  "figure": 2,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "year = arXiv preprint year; no venue is stated in the crop (remembered: arXiv preprint only, unverified).",
+ "arrangement": {
+  "partition": "single",
+  "units": "grey rounded groups for neural encoder, split RVQ and neural decoder in one row; a blue-tinted panel above holds the WavLM distillation",
+  "inputs_at": "left",
+  "inputs_as": "a drawn 24 kHz waveform",
+  "losses_at": "top: adversarial losses box wired by curved arrows from waveform input and output; cosine similarity inside the distillation panel",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "speech-generation",
+  "paradigm": "VQ-VAE",
+  "paradigm_source": false,
+  "architecture": [
+   "encoder-decoder",
+   "tokenizer-latent",
+   "teacher-student"
+  ],
+  "training": [
+   "distillation",
+   "adversarial",
+   "reconstruction"
+  ],
+  "modality": [
+   "audio"
+  ],
+  "depicts": [
+   "data-thumbnails",
+   "token-rows",
+   "boxes-only"
+  ],
+  "task": "streaming neural audio codec with semantic-distilled first codebook"
+ },
+ "insights": {
+  "structure": "Encoder, quantiser and decoder form one left-to-right row of grey groups, with the training-only losses in blue above.",
+  "data": "Waveforms bookend the row; latent frames are columns of orange squares with dots for the omitted ones.",
+  "emphasis": "The split quantiser fan (one VQ branch, one RVQ branch merging by a plus) is the largest grey group and the blue distillation panel is the only coloured region.",
+  "flow": "Left to right through the codec; blue arrows and curved loss wires go over the top.",
+  "avoid": "Two long curved wires to the Adversarial losses box span the whole width."
+ },
+ "structure": {
+  "core": {
+   "relation": "stages",
+   "what": "waveform passes encoder, split quantiser and decoder back to a waveform, with the training losses drawn above"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "the quantiser splits into a single VQ branch and an RVQ branch whose codebook outputs are summed"
+   },
+   {
+    "type": "streams",
+    "form": "orange latent frames drawn as columns of squares at 12.5 Hz"
+   },
+   {
+    "type": "pairing",
+    "form": "blue panel pairs WavLM embeddings with the first-codebook output by a cosine similarity box"
+   }
+  ],
+  "channels": {
+   "colour": "blue = training-only distillation and losses, orange gradient = quantiser levels, grey = network blocks",
+   "shape": "rounded square = latent frame, circle with plus = sum",
+   "line": "black = forward path, blue = training-only path",
+   "frame": "grey groups = network modules, blue panel = distillation"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Training-only parts are separated by colour and position; the orange fade of the RVQ levels shows residual depth.",
+   "weaknesses": "Small text in the quantiser and the long loss arcs."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2410.00037",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#ebecee",
+    "share": 0.624,
+    "neutral": true
+   },
+   {
+    "hex": "#c6c6c6",
+    "share": 0.193,
+    "neutral": true
+   },
+   {
+    "hex": "#575757",
+    "share": 0.074,
+    "neutral": true
+   },
+   {
+    "hex": "#fa8d38",
+    "share": 0.032,
+    "neutral": false
+   },
+   {
+    "hex": "#bdceef",
+    "share": 0.024,
+    "neutral": false
+   },
+   {
+    "hex": "#4c74cb",
+    "share": 0.018,
+    "neutral": false
+   },
+   {
+    "hex": "#829edc",
+    "share": 0.015,
+    "neutral": false
+   },
+   {
+    "hex": "#dce3f4",
+    "share": 0.01,
+    "neutral": false
+   },
+   {
+    "hex": "#b26426",
+    "share": 0.005,
+    "neutral": false
+   },
+   {
+    "hex": "#593920",
+    "share": 0.005,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.481,
+  "ink_ratio": 0.519,
+  "photo_share": null,
+  "aspect": 2.97,
+  "size_px": [
+   1191,
+   401
+  ]
+ }
+}

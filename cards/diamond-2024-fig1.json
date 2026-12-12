@@ -1,0 +1,171 @@
+{
+ "id": "diamond-2024-fig1",
+ "title": "Diffusion for World Modeling: Visual Details Matter in Atari (DIAMOND)",
+ "paper_url": "https://arxiv.org/abs/2405.12399",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "rl"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "token-sequence",
+  "arrow-labels",
+  "operator-glyph",
+  "equation"
+ ],
+ "lesson": "Make time a two-axis grid: environment time across, denoising time up, so each column is one frame being denoised and the policy arrow sits only at the top.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2405.12399",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "year = arXiv preprint year; the NeurIPS 2024 status is remembered, not read from the PDF (unverified); no venue stated in the crop.",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "three columns for steps t, t+1 and T, unframed, joined by a horizontal Environment time arrow and a vertical Denoising time arrow",
+  "inputs_at": "bottom",
+  "inputs_as": "noise squares as real coloured noise images and stacked conditioning frames and action circles",
+  "losses_at": "none",
+  "shared": "the same D_theta arrow repeated in every column",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "world-model",
+  "paradigm": "EDM",
+  "paradigm_source": false,
+  "architecture": [
+   "agent-loop",
+   "recurrent"
+  ],
+  "training": [
+   "denoising-diffusion",
+   "rl-online"
+  ],
+  "modality": [
+   "image",
+   "action"
+  ],
+  "depicts": [
+   "data-thumbnails",
+   "equations",
+   "boxes-only"
+  ],
+  "task": "imagination rollout of a diffusion world model with a policy acting on denoised frames"
+ },
+ "insights": {
+  "structure": "Columns are time steps, the vertical axis inside each column is the denoising chain, and the history stack sits below.",
+  "data": "Noise levels are small coloured-noise squares with ellipses between them; conditioning frames are stacked cards with action circles.",
+  "emphasis": "The top row (clean frame to action) is drawn on the same grid, so the agent loop appears as the only horizontal arrow.",
+  "flow": "Bottom to top within each column, left to right across columns.",
+  "avoid": "Real game frames are absent; every cell is symbolic."
+ },
+ "structure": {
+  "core": {
+   "relation": "iteration",
+   "what": "two orthogonal time axes: denoising steps upward within a column, environment steps across columns"
+  },
+  "relations": [
+   {
+    "type": "iteration",
+    "form": "vertical D_theta arrows between noise squares of decreasing noise"
+   },
+   {
+    "type": "sequence",
+    "form": "columns at t, t+1, T joined by a long axis arrow"
+   },
+   {
+    "type": "pairing",
+    "form": "stacked previous frames and actions below each column condition the denoiser"
+   }
+  ],
+  "channels": {
+   "colour": "almost monochrome; the coloured noise squares are data",
+   "shape": "square = frame, circle = action",
+   "line": "arrow = denoise step or policy",
+   "frame": "none"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The two time axes make the two loops visible as geometry; very little text.",
+   "weaknesses": "No actual images of the game and the conditioning cards are small."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2405.12399",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#060606",
+    "share": 0.475,
+    "neutral": true
+   },
+   {
+    "hex": "#cecece",
+    "share": 0.239,
+    "neutral": true
+   },
+   {
+    "hex": "#6c6c6c",
+    "share": 0.184,
+    "neutral": true
+   },
+   {
+    "hex": "#8450a8",
+    "share": 0.016,
+    "neutral": false
+   },
+   {
+    "hex": "#c7d1d1",
+    "share": 0.015,
+    "neutral": false
+   },
+   {
+    "hex": "#5abe6e",
+    "share": 0.013,
+    "neutral": false
+   },
+   {
+    "hex": "#ceb976",
+    "share": 0.013,
+    "neutral": false
+   },
+   {
+    "hex": "#9f8837",
+    "share": 0.013,
+    "neutral": false
+   },
+   {
+    "hex": "#2e9fb7",
+    "share": 0.011,
+    "neutral": false
+   },
+   {
+    "hex": "#b62d39",
+    "share": 0.01,
+    "neutral": false
+   },
+   {
+    "hex": "#394939",
+    "share": 0.01,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.909,
+  "ink_ratio": 0.091,
+  "photo_share": 0.477,
+  "aspect": 0.929,
+  "size_px": [
+   549,
+   591
+  ]
+ }
+}

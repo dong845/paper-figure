@@ -1,0 +1,163 @@
+{
+ "id": "kivi-2024-fig3",
+ "title": "KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache",
+ "paper_url": "https://arxiv.org/abs/2402.02750",
+ "venue": "ICML",
+ "year": 2024,
+ "domains": [
+  "efficient-ml",
+  "llm"
+ ],
+ "figure": 3,
+ "figure_type": "overview",
+ "layout_pattern": "two-stage-stacked",
+ "flow_direction": "left-to-right",
+ "grouping": "Cache parts are grouped inside one green rounded box; group vs residual split by dashed vs solid border.",
+ "elements": [
+  "matrix",
+  "shape-labels",
+  "arrow-labels",
+  "callout",
+  "operator-glyph"
+ ],
+ "proposed_highlight": "Dashed green boxes mark the quantised cache.",
+ "lesson": "Split an inference-time algorithm into Prefill and Decoding halves, and draw full-precision tensors as solid boxes and quantised ones as dashed green boxes, so which cache part is low-bit reads without a legend.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2402.02750",
+  "figure": 3,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue and year from the PDF footer ('Proceedings of the 41st International Conference on Machine Learning').",
+ "taxonomy": {
+  "family": "llm-efficiency",
+  "paradigm": "H2O",
+  "architecture": [
+   "plug-in-module"
+  ],
+  "training": [
+   "training-free"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "boxes-only"
+  ],
+  "task": "2-bit asymmetric KV cache quantization: keys quantized per channel, values per token, a full-precision residual window",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "stages",
+   "what": "two titled halves, Prefill Phase and Decoding Phase, show the cache split into a dashed low-precision group part and a solid full-precision residual part, then how the decoding step queries both"
+  },
+  "relations": [
+   {
+    "type": "stages",
+    "form": "Prefill: X_K, X_Q, X_V into an attention box A, then X_O, with the KVCache box at the right"
+   },
+   {
+    "type": "pairing",
+    "form": "two dotted lines labelled 'Quantization by Channel' (keys) and 'Quantization by Token' (values) land on the KVCache"
+   },
+   {
+    "type": "fusion",
+    "form": "Decoding: t_Q multiplies the residual keys (MatMul) and the quantised keys (Q_MatMul), giving A_r and A_g that Concat into A"
+   }
+  ],
+  "channels": {
+   "colour": "green = KV cache, yellow and red = the two attention score parts",
+   "shape": "solid rounded box = full precision tensor, dashed rounded box = low precision",
+   "line": "dotted arrow = quantisation path, solid = data",
+   "frame": "legend chips Full Precision Tensor and Low Precision Tensor in the middle top"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "solid vs dashed borders make precision a geometric attribute; dotted callout lines name the per-channel and per-token axes right where they land",
+   "weaknesses": "the legend floats between the two phases; a footnote has to say the value cache is omitted from decoding"
+  }
+ },
+ "insights": {
+  "structure": "Two halves side by side under bold titles Prefill Phase and Decoding Phase, with a small legend between them at top.",
+  "data": "Tensors are labelled boxes (X_K, X_Q, X_V, A) and the cache as a green box split into dashed (group) and solid (residual); scores are 1 x r and 1 x (l - r) bars.",
+  "emphasis": "The green cache boxes are the only large coloured items; the two score bars are yellow and red.",
+  "flow": "Prefill left to right ending in KVCache; Decoding right half rises through MatMul and Q_MatMul into Concat on the right.",
+  "avoid": "A rotated label 'if len(X_Kr) == G_k' and an asterisk note add condition text that is hard to read."
+ },
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "two titled halves, Prefill Phase and Decoding Phase, each a left-to-right flow of rounded boxes",
+  "inputs_at": "left",
+  "inputs_as": "grey rounded boxes labelled X_K, X_Q, X_V",
+  "losses_at": "none drawn",
+  "shared": "the KVCache box produced in Prefill is re-drawn as the cache part in Decoding",
+  "legend_at": "top"
+ },
+ "fetch": {
+  "arxiv_id": "2402.02750",
+  "figure": 3
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#d7e3d6",
+    "share": 0.475,
+    "neutral": false
+   },
+   {
+    "hex": "#353535",
+    "share": 0.178,
+    "neutral": true
+   },
+   {
+    "hex": "#939593",
+    "share": 0.168,
+    "neutral": true
+   },
+   {
+    "hex": "#f0b4b0",
+    "share": 0.043,
+    "neutral": false
+   },
+   {
+    "hex": "#d3e6ce",
+    "share": 0.037,
+    "neutral": false
+   },
+   {
+    "hex": "#eb8480",
+    "share": 0.033,
+    "neutral": false
+   },
+   {
+    "hex": "#fdebb3",
+    "share": 0.018,
+    "neutral": false
+   },
+   {
+    "hex": "#fcde84",
+    "share": 0.018,
+    "neutral": false
+   },
+   {
+    "hex": "#a7c994",
+    "share": 0.016,
+    "neutral": false
+   },
+   {
+    "hex": "#8eb773",
+    "share": 0.011,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.84,
+  "ink_ratio": 0.16,
+  "photo_share": 0.0,
+  "aspect": 3.117,
+  "size_px": [
+   1225,
+   393
+  ]
+ }
+}

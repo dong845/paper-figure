@@ -1,0 +1,153 @@
+{
+ "id": "qserve-2025-fig5",
+ "title": "QServe: W4A8KV4 Quantization and System Co-design for Efficient LLM Serving",
+ "paper_url": "https://arxiv.org/abs/2405.04532",
+ "venue": "MLSys",
+ "year": 2025,
+ "domains": [
+  "efficient-ml",
+  "llm"
+ ],
+ "figure": 5,
+ "figure_type": "module-detail",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "matrix",
+  "operator-glyph",
+  "shape-labels",
+  "callout",
+  "arrow-labels"
+ ],
+ "proposed_highlight": "Panel (d) differs only by tint (yellow INT8 core, green INT4 prologue) and by an INT4-to-INT8 step; no frame.",
+ "lesson": "Draw four GEMM kernels in a 2x2 grid with identical stacked-sheet iterations, tinting by precision (yellow int8, green int4, red fp16) and splitting each sheet into a TensorCore and a CUDACore half, so the cost of dequantisation inside the main loop shows as red boxes in the wrong half.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2405.04532",
+  "figure": 5,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue and year from the PDF footer ('Proceedings of the 8th MLSys Conference'). The paper's own figure label reads 'Ours' for QServe's W4A8 GEMM.",
+ "taxonomy": {
+  "family": "llm-efficiency",
+  "paradigm": "other",
+  "architecture": [
+   "multi-stage",
+   "plug-in-module"
+  ],
+  "training": [
+   "training-free"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "boxes-only"
+  ],
+  "task": "GPU quantized matrix-multiplication dataflows for W8A8, W4A16, W4A4 and W4A8",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "alternatives",
+   "what": "a 2x2 grid compares the GEMM main loop of TensorRT-LLM W8A8, TensorRT-LLM W4A16, Atom W4A4 and the paper's W4A8, each as three stacked iteration sheets Iter 0 to Iter K-1 with TensorCore and CUDACore halves"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "four panels of identical structure and different tints, titled (a)-(d) underneath"
+   },
+   {
+    "type": "stages",
+    "form": "inside each sheet, matrices Q_W and Q_X feed a multiply, then a convert and scale in the CUDACore half, then an accumulate plus"
+   },
+   {
+    "type": "iteration",
+    "form": "three offset stacked sheets with 'Iter K-1' on the back one show the loop"
+   }
+  ],
+  "channels": {
+   "colour": "yellow = INT8, green = INT4, red = FP16/FP32, dark red = conversion/dequantisation",
+   "shape": "grid squares = matrices, circle with symbol = operator, dark red box = dequant op",
+   "line": "orange or red arrows follow the precision of the data",
+   "frame": "stacked rounded sheets = loop iterations; dashed divider = TensorCore vs CUDACore"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "a shared grammar across four panels means differences are the tint and the position of the dark red conversion boxes; precision labels sit on the arrows",
+   "weaknesses": "dense small labels with subscripts and scale vectors; the four panels need close reading to compare"
+  }
+ },
+ "insights": {
+  "structure": "Two rows of two sibling panels, each a stack of three offset sheets with a dashed internal divider and a caption (a)-(d) beneath.",
+  "data": "Matrices are small grids with quantised-colour fills, scale factors are thin vertical strips, precision names sit on the arrows.",
+  "emphasis": "Panel (d) is the only one whose first, TensorCore half is mostly yellow INT8 with green INT4 at the CUDACore start; dequantisation boxes are saturated dark red.",
+  "flow": "Left to right within a sheet, from weights and activations through multiply and accumulate, then out to Y at the right.",
+  "avoid": "The proposed panel is placed last in the bottom right with no frame or label other than '(d) Ours'."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "four panels in a 2x2 grid, each a stack of offset loop-iteration sheets split into TensorCore and CUDACore halves",
+  "inputs_at": "left",
+  "inputs_as": "weight and activation matrices as small grids",
+  "losses_at": "none drawn",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2405.04532",
+  "figure": 5
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e4c2c8",
+    "share": 0.272,
+    "neutral": false
+   },
+   {
+    "hex": "#e6e6e6",
+    "share": 0.243,
+    "neutral": true
+   },
+   {
+    "hex": "#5e5e5e",
+    "share": 0.17,
+    "neutral": true
+   },
+   {
+    "hex": "#ababab",
+    "share": 0.162,
+    "neutral": true
+   },
+   {
+    "hex": "#daabb4",
+    "share": 0.059,
+    "neutral": false
+   },
+   {
+    "hex": "#d398a3",
+    "share": 0.033,
+    "neutral": false
+   },
+   {
+    "hex": "#c77885",
+    "share": 0.032,
+    "neutral": false
+   },
+   {
+    "hex": "#ad374b",
+    "share": 0.029,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.674,
+  "ink_ratio": 0.326,
+  "photo_share": 0.862,
+  "aspect": 2.869,
+  "size_px": [
+   1360,
+   474
+  ]
+ }
+}

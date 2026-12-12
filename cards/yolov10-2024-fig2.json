@@ -1,0 +1,165 @@
+{
+ "id": "yolov10-2024-fig2",
+ "title": "YOLOv10: Real-Time End-to-End Object Detection",
+ "paper_url": "https://arxiv.org/abs/2405.14458",
+ "venue": "NeurIPS",
+ "year": 2024,
+ "domains": [
+  "detection-segmentation"
+ ],
+ "figure": 2,
+ "figure_type": "composite",
+ "layout_pattern": "two-stage-stacked",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "icon",
+  "equation",
+  "plot",
+  "legend",
+  "arrow-labels"
+ ],
+ "lesson": "Two parallel head branches (peach one-to-many above, green one-to-one below) share one backbone-PAN trunk and both feed a blue \"Consistent Match. Metric\" panel whose dog thumbnails show 6 numbered positives versus a single ringed one, so the label-assignment idea is seen on a real image rather than described.",
+ "notes": "Venue NeurIPS 2024 from Semantic Scholar title match (venue_source: semantic-scholar). Panel (b) is a plain two-series bar chart (frequency of one-to-one assignments in Top-1/5/10) set apart from the diagram by a vertical dashed rule; the dog thumbnails are embedded images.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2405.14458",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "taxonomy": {
+  "family": "detection-transformer",
+  "paradigm": "YOLO",
+  "architecture": [
+   "multi-stream",
+   "plug-in-module"
+  ],
+  "training": [
+   "supervised",
+   "multi-objective"
+  ],
+  "modality": [
+   "image"
+  ],
+  "depicts": [
+   "real-photos",
+   "plots",
+   "icons",
+   "equations"
+  ],
+  "task": "real-time NMS-free object detection with dual label assignment",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "streams",
+   "what": "one backbone and PAN feed two stacked head branches (one-to-many on top, one-to-one below) that meet at a shared metric panel, each branch ending in a grid over the same dog photo showing which cells are positives"
+  },
+  "relations": [
+   {
+    "type": "streams",
+    "form": "peach one-to-many head above and green one-to-one head below, each split into Regression and Classification rounded boxes, fed by arrows from a shared PAN box"
+   },
+   {
+    "type": "pairing",
+    "form": "dashed double-headed vertical arrow between the two grids plus a dashed return arrow into the top grid, all around the metric m = s.p^a.IoU^b"
+   },
+   {
+    "type": "on-structure",
+    "form": "a 3x3 patch grid over the dog photo with circled ranks 1-6 on the one-to-many side and one ringed cell on the one-to-one side"
+   },
+   {
+    "type": "sequence",
+    "form": "Input arrow at the bottom of a trapezoid Backbone, then PAN, then the two heads, left to right"
+   }
+  ],
+  "channels": {
+   "colour": "peach = one-to-many branch, green = one-to-one branch, grey = shared trunk, blue panel = consistent matching metric; blue/orange in the bar chart = inconsistent/consistent",
+   "shape": "trapezoid = backbone, rectangles = modules, circled numbers = assignment rank",
+   "line": "solid = forward data flow, dashed = matching/consistency relation",
+   "frame": "three tinted regions (grey, blue, and the separate bar-chart panel)"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "the one-to-many versus one-to-one contrast is drawn as two colour-coded stacked branches sharing one trunk; the matching idea is shown on a real photo grid with ranks; chart is separated by a dashed rule",
+   "weaknesses": "the bar chart in (b) is plot evidence not diagram and is small; the dashed return arrow loops far around the right edge"
+  }
+ },
+ "insights": {
+  "structure": "Panel (a) is a grey trunk (Backbone, PAN) fanning into a peach branch above and a green branch below, both pointing right into a blue rounded panel; panel (b) is a separate bar chart at right behind a dashed vertical rule.",
+  "data": "Two dog photos under translucent 3x3 grids carry the assignment: numbered circles 1-6 on the one-to-many photo and one ringed cell on the one-to-one photo; the metric is a typeset equation between them.",
+  "emphasis": "The new consistent-matching metric sits in its own blue panel with the equation centred between the two photo grids, and the two heads get saturated tints against the grey trunk.",
+  "flow": "Left to right from Input through the trunk into the branches, then right into the metric panel; dashed arrows run vertically and back left to mark the consistency constraint.",
+  "avoid": "Two panels of different kinds (diagram and bar chart) share one caption and the chart text is tiny."
+ },
+ "arrangement": {
+  "partition": "lanes",
+  "units": "two stacked lanes (peach one-to-many, green one-to-one) inside a grey rounded region, joined to a blue rounded metric region on the right",
+  "inputs_at": "left",
+  "inputs_as": "labelled arrow into a trapezoid Backbone; photos appear only in the metric panel",
+  "losses_at": "each head ends in a Regression and Classification pair; the metric panel sits to the right of both",
+  "shared": "Backbone and PAN are drawn once and feed both lanes",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2405.14458",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#eceded",
+    "share": 0.388,
+    "neutral": true
+   },
+   {
+    "hex": "#deebf7",
+    "share": 0.208,
+    "neutral": false
+   },
+   {
+    "hex": "#e2f0d9",
+    "share": 0.073,
+    "neutral": false
+   },
+   {
+    "hex": "#fbe6d7",
+    "share": 0.072,
+    "neutral": false
+   },
+   {
+    "hex": "#2272ab",
+    "share": 0.072,
+    "neutral": false
+   },
+   {
+    "hex": "#fe7f0f",
+    "share": 0.069,
+    "neutral": false
+   },
+   {
+    "hex": "#212120",
+    "share": 0.051,
+    "neutral": true
+   },
+   {
+    "hex": "#818381",
+    "share": 0.046,
+    "neutral": true
+   },
+   {
+    "hex": "#d7c5b3",
+    "share": 0.012,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.293,
+  "ink_ratio": 0.707,
+  "photo_share": 0.098,
+  "aspect": 3.075,
+  "size_px": [
+   1104,
+   359
+  ]
+ }
+}

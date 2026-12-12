@@ -1,0 +1,139 @@
+{
+ "id": "aurora-2024-fig1",
+ "title": "Aurora: A Foundation Model of the Atmosphere",
+ "paper_url": "https://arxiv.org/abs/2405.13063",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "ai4science"
+ ],
+ "figure": 1,
+ "figure_type": "composite",
+ "layout_pattern": "linear-pipeline",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "icon",
+  "thumbnail",
+  "shape-labels",
+  "feature-map-3d",
+  "legend",
+  "arrow-labels"
+ ],
+ "lesson": "Put a foundation-model banner under a row of four icon cards (one per downstream task) to state the 'one model, many tasks' claim in panel a, then show the architecture as a thin left-to-right chain of globes, grey 3D latent grids and rounded boxes in panel b.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2405.13063",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Nature 2025 version not verified from anything read; venue recorded as arXiv, year = arXiv preprint year.",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "panel a: four rounded outline cards with a flat icon each, resting on one wide grey banner; panel b: a single unframed row of encoder, latent grid, backbone, latent grid, decoder between two globe renders",
+  "inputs_at": "left",
+  "inputs_as": "a globe render of a weather field (two time steps T-1, T) on the left and the predicted globe at T+1 on the right",
+  "losses_at": "no loss drawn",
+  "shared": "the latent grid is drawn twice (input and output) in the same style",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "pde-weather",
+  "paradigm": "Swin",
+  "architecture": [
+   "encoder-decoder",
+   "transformer-stack",
+   "adapter-conditioning",
+   "tokenizer-latent"
+  ],
+  "training": [
+   "supervised",
+   "multi-stage-training"
+  ],
+  "modality": [
+   "multi"
+  ],
+  "depicts": [
+   "icons",
+   "3d-render",
+   "data-thumbnails",
+   "boxes-only"
+  ],
+  "task": "pretrained atmospheric foundation model with 3D Perceiver encoder/decoder and 3D Swin U-Net backbone, adapted to downstream forecasting tasks with LoRA",
+  "paradigm_source": false
+ },
+ "insights": {
+  "structure": "Two stacked panels: the downstream tasks as cards on a foundation-model banner above, the architecture as a one-row pipeline below.",
+  "data": "Globes show real fields at both ends; latents are 3D grey cell grids with shape captions below each block.",
+  "emphasis": "Only the LoRA box is orange, attached by a plus sign under the backbone; the Aurora banner is grey and tasks are flat icons.",
+  "flow": "Panel b runs left to right with thin black arrows of equal length; panel a is a static stack.",
+  "avoid": "Block labels are small uppercase text, and panel a's icons carry no information about the tasks' data."
+ },
+ "structure": {
+  "core": {
+   "relation": "sequence",
+   "what": "a one-row chain from input globe through encoder, latent grid, backbone with LoRA, latent grid and decoder to output globe, under a banner that fans the same model to four tasks"
+  },
+  "relations": [
+   {
+    "type": "sequence",
+    "form": "globe, encoder box, grid, backbone box, grid, decoder box, globe on one baseline"
+   },
+   {
+    "type": "shared",
+    "form": "four task cards rest on a single grey Aurora banner"
+   },
+   {
+    "type": "fusion",
+    "form": "orange LoRA box attached under the backbone with a plus sign"
+   }
+  ],
+  "channels": {
+   "colour": "orange = LoRA adaptation (one use); grey = banner and latent grids; teal/blue/pink in icons only",
+   "shape": "rounded outline box = module, 3D grid = latent, round globe = field",
+   "line": "thin arrows = flow",
+   "frame": "outline cards = tasks"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Both ends of the chain are drawn as data; shapes of tensors are shown as 3D grids with captions; the one orange block marks the adaptation.",
+   "weaknesses": "Small caps text; icons in panel a are decorative; the banner and the pipeline are not visually linked."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2405.13063",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#bebdbd",
+    "share": 0.441,
+    "neutral": true
+   },
+   {
+    "hex": "#3c393a",
+    "share": 0.438,
+    "neutral": true
+   },
+   {
+    "hex": "#989796",
+    "share": 0.12,
+    "neutral": true
+   },
+   {
+    "hex": "#cdbcd4",
+    "share": 0.001,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.713,
+  "ink_ratio": 0.287,
+  "photo_share": 0.977,
+  "aspect": 2.505,
+  "size_px": [
+   1305,
+   521
+  ]
+ }
+}

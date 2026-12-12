@@ -1,0 +1,168 @@
+{
+ "id": "mambair-2024-fig2",
+ "title": "MambaIR: A Simple Baseline for Image Restoration with State-Space Model",
+ "paper_url": "https://arxiv.org/abs/2402.15648",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "image-restoration"
+ ],
+ "figure": 2,
+ "figure_type": "composite",
+ "layout_pattern": "linear-pipeline",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "legend",
+  "operator-glyph",
+  "equation",
+  "arrow-labels",
+  "brackets"
+ ],
+ "lesson": "A one-row pipeline with a long skip arc over the top is followed by three tinted dashed detail panels (blue block, green module, orange scan) in a row below, each opening the box of the same hue above, with a colour key at right naming the three stages by fill.",
+ "notes": "Venue ECCV 2024 remembered, not confirmed by anything read (venue_source: unverified); year = arXiv preprint year. Input and output are a small cartoon picture, embedded images.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2402.15648",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "taxonomy": {
+  "family": "image-restoration",
+  "architecture": [
+   "hierarchical",
+   "plug-in-module"
+  ],
+  "training": [
+   "supervised"
+  ],
+  "modality": [
+   "image"
+  ],
+  "depicts": [
+   "real-photos",
+   "equations",
+   "boxes-only"
+  ],
+  "paradigm": "Mamba",
+  "task": "image restoration backbone with a vision state-space module",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "zoom",
+   "what": "a top-row network (Extraction, stacked RSSG groups, Conv, Reconstruct) is opened level by level: the RSSG into its RSSB stack, then three dashed detail panels below for the Residue State Space Block, Vision State Space Module and 2D-Selective Scan Module"
+  },
+  "relations": [
+   {
+    "type": "sequence",
+    "form": "input picture, yellow Extraction, grey RSSG boxes joined by dots, lavender Conv, plus circle, pink Reconstruct, output picture along one row"
+   },
+   {
+    "type": "zoom",
+    "form": "one grey RSSG box is expanded in place into a framed region holding RSSB-dots-Conv with its own residual arc, and three tinted dashed panels in a row beneath it"
+   },
+   {
+    "type": "iteration",
+    "form": "a long skip arc runs from after Extraction over the whole row to the plus circle before Reconstruct"
+   },
+   {
+    "type": "shared",
+    "form": "a dashed legend box at right maps yellow, grey and pink to the three stages"
+   }
+  ],
+  "channels": {
+   "colour": "fill = stage (yellow shallow extraction, grey deep extraction, pink reconstruction); panel tint = which level is zoomed (blue block, green module, orange scan); lavender = Conv; light blue = RSSB",
+   "shape": "rounded rectangles = layers, circled plus/cross = add and multiply, tiny numbered squares = scan order",
+   "line": "solid = data flow, arcs = skip connections",
+   "frame": "dashed rounded panels = zoomed detail, grey rounded region = RSSG expanded"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "each zoom level is a separate tinted panel in a bottom row tied by hue to the block above; operators are the standard glyphs; legend in a dashed box on the right edge",
+   "weaknesses": "the panels are not tied to their source by lines, only by tint, so the zoom must be inferred; (c) is small text with equations"
+  }
+ },
+ "insights": {
+  "structure": "A top network row occupies the upper half; below, three equal dashed panels (a), (b), (c) of increasing depth in blue, green and orange; the legend sits at the right of the top row.",
+  "data": "A small input and output picture frame the row; internal data is block names and a numbered-square unfolding in (c) with the selective-scan equations as typeset math.",
+  "emphasis": "The state-space parts are the novel ones and carry saturated green (VSSM) and orange (2D-SSM) fills within an otherwise pale lavender, pink and grey network.",
+  "flow": "Left to right along the top row; each detail panel also reads left to right; the skip arc runs over the top.",
+  "avoid": "No connectors link the top boxes to the panels, so the zoom relation relies on matching hue and the reader's guess."
+ },
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "top row of the network plus an expanded RSSG region, and a lower row of three tinted dashed detail panels",
+  "inputs_at": "left",
+  "inputs_as": "small cartoon picture at the left end, output picture at the right end",
+  "losses_at": "none",
+  "shared": "RSSB and Conv boxes recur inside the expanded RSSG and the panels",
+  "legend_at": "right"
+ },
+ "fetch": {
+  "arxiv_id": "2402.15648",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#fee6cd",
+    "share": 0.208,
+    "neutral": false
+   },
+   {
+    "hex": "#ececeb",
+    "share": 0.175,
+    "neutral": true
+   },
+   {
+    "hex": "#e0f3fc",
+    "share": 0.171,
+    "neutral": false
+   },
+   {
+    "hex": "#e3f4dd",
+    "share": 0.151,
+    "neutral": false
+   },
+   {
+    "hex": "#3a3a3a",
+    "share": 0.078,
+    "neutral": true
+   },
+   {
+    "hex": "#8c8f8f",
+    "share": 0.076,
+    "neutral": true
+   },
+   {
+    "hex": "#d8d3eb",
+    "share": 0.055,
+    "neutral": false
+   },
+   {
+    "hex": "#c3cbb8",
+    "share": 0.028,
+    "neutral": false
+   },
+   {
+    "hex": "#877764",
+    "share": 0.028,
+    "neutral": false
+   },
+   {
+    "hex": "#caebfa",
+    "share": 0.019,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.438,
+  "ink_ratio": 0.562,
+  "photo_share": 0.053,
+  "aspect": 2.601,
+  "size_px": [
+   965,
+   371
+  ]
+ }
+}

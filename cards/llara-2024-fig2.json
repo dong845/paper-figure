@@ -1,0 +1,162 @@
+{
+ "id": "llara-2024-fig2",
+ "title": "LLaRA: Large Language-Recommendation Assistant",
+ "paper_url": "https://arxiv.org/abs/2312.02445",
+ "venue": "SIGIR",
+ "year": 2024,
+ "domains": [
+  "recsys",
+  "llm"
+ ],
+ "figure": 2,
+ "figure_type": "composite",
+ "layout_pattern": "nested-zoom",
+ "flow_direction": "top-to-bottom",
+ "elements": [
+  "token-sequence",
+  "icon",
+  "text-box",
+  "callout",
+  "arrow-labels"
+ ],
+ "proposed_highlight": "SR2LLM is in an orange frame with flame and snowflake icons.",
+ "lesson": "Pair a prompt-level panel (a) whose key item token is magnified in a rounded callout with a vertical module panel (b), using a left-to-right gradient from cool to warm to say that tuning moves from easier to harder tasks.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2312.02445",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue and year from the PDF footer ('SIGIR '24, July 14-18, 2024').",
+ "taxonomy": {
+  "family": "recommender",
+  "paradigm": "P5",
+  "architecture": [
+   "bridge-to-llm",
+   "plug-in-module"
+  ],
+  "training": [
+   "instruction-tuning",
+   "multi-stage-training"
+  ],
+  "modality": [
+   "text",
+   "tabular"
+  ],
+  "depicts": [
+   "quoted-text",
+   "icons",
+   "token-rows"
+  ],
+  "task": "LLM sequential recommendation with hybrid text and behaviour item tokens",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "zoom",
+   "what": "panel (a) lays a prompt sentence with item slots over a row of token boxes into a frozen LLM with LoRA, and zooms one [item] slot into a callout showing text-only versus text plus SR2LLM token; panel (b) opens SR2LLM"
+  },
+  "relations": [
+   {
+    "type": "sequence",
+    "form": "the prompt text 'This user has watched [item1], [item2], ... [item_n]' sits above one down-arrow per word into token boxes, then a wide LLM bar, then [item_n+1]"
+   },
+   {
+    "type": "zoom",
+    "form": "a rounded callout on the item1 slot expands to 'Titanic <PH>' vs 'Titanic 14' with LLM tokenizer and SR2LLM tokens, along an arrow labelled training time"
+   },
+   {
+    "type": "stages",
+    "form": "panel (b) stacks ID, SR-EMB, Sequential Recommender Space, Projector, LLM Space down a column"
+   }
+  ],
+  "channels": {
+   "colour": "blue = frozen sequential-recommender side, green = projector and LLM space, orange = hard/trainable items and tuning",
+   "shape": "rounded rectangle = module, hatched bar = embedding token",
+   "line": "thin arrow = token flow, thick arrow = vector transfer",
+   "frame": "rounded zoom frames; coloured band behind 'Easier Task' to 'Harder Task'"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "the zoom callout turns a prompt slot into a concrete token mix and links to an interpolated cool-to-warm bar for curriculum; snowflake and flame icons mark frozen vs trained",
+   "weaknesses": "mixed zoom directions (callout up, column at right) and a faded prompt row make panel (a) busy"
+  }
+ },
+ "insights": {
+  "structure": "Panel (a) on the left with a magnified item-token callout above and a wide LLM and LoRA bar below; panel (b) on the right is a vertical column showing SR2LLM's SR-EMB and Projector in two tinted bands.",
+  "data": "Prompt text and item names are drawn as real words, item embeddings as hatched or dotted token bars.",
+  "emphasis": "The fire and snow icons and the orange outline on SR2LLM mark what is new and trainable; the callout frame is dark red.",
+  "flow": "(a) down into the LLM then out to the next item; (b) top to bottom from ID to the LLM-space token.",
+  "avoid": "The faded greyed-out tokens in panel (a) read as inactive though they are inputs."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "two panels: (a) a prompt row into an LLM bar with a zoom callout, (b) a vertical SR2LLM module drawn in two tinted bands",
+  "inputs_at": "top",
+  "inputs_as": "quoted prompt text with item slots and an ID chip",
+  "losses_at": "none drawn",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2312.02445",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#eff3f5",
+    "share": 0.476,
+    "neutral": true
+   },
+   {
+    "hex": "#fce3d7",
+    "share": 0.169,
+    "neutral": false
+   },
+   {
+    "hex": "#dbeef6",
+    "share": 0.165,
+    "neutral": false
+   },
+   {
+    "hex": "#e6b2a7",
+    "share": 0.047,
+    "neutral": false
+   },
+   {
+    "hex": "#acabac",
+    "share": 0.03,
+    "neutral": true
+   },
+   {
+    "hex": "#b05871",
+    "share": 0.024,
+    "neutral": false
+   },
+   {
+    "hex": "#e57750",
+    "share": 0.024,
+    "neutral": false
+   },
+   {
+    "hex": "#8bc7d4",
+    "share": 0.021,
+    "neutral": false
+   },
+   {
+    "hex": "#b6d4db",
+    "share": 0.012,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.565,
+  "ink_ratio": 0.435,
+  "photo_share": 0.202,
+  "aspect": 2.521,
+  "size_px": [
+   1273,
+   505
+  ]
+ }
+}

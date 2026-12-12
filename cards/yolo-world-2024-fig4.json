@@ -1,0 +1,164 @@
+{
+ "id": "yolo-world-2024-fig4",
+ "title": "YOLO-World: Real-Time Open-Vocabulary Object Detection",
+ "paper_url": "https://arxiv.org/abs/2401.17270",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "detection-segmentation"
+ ],
+ "figure": 4,
+ "figure_type": "module-detail",
+ "layout_pattern": "nested-zoom",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "text-box",
+  "legend",
+  "operator-glyph",
+  "arrow-labels",
+  "callout",
+  "shape-labels"
+ ],
+ "lesson": "The main neck is drawn as three horizontal feature rows C3-C5 to P3-P5, and two orange-ringed building blocks are zoomed in a dashed strip underneath; arrow colour (orange text-to-image, dashed black image-to-text) names the two-way flow without extra boxes.",
+ "notes": "Venue CVPR 2024 remembered, not confirmed by anything read (venue_source: unverified); year = arXiv preprint year. Text embeddings are three coloured dots (green, blue, orange) in a grey rounded box at the top.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2401.17270",
+  "figure": 4,
+  "read": "figure crop and caption"
+ },
+ "taxonomy": {
+  "family": "open-vocabulary-detection",
+  "architecture": [
+   "multi-stream",
+   "plug-in-module"
+  ],
+  "training": [
+   "supervised"
+  ],
+  "modality": [
+   "image",
+   "text"
+  ],
+  "depicts": [
+   "boxes-only",
+   "icons"
+  ],
+  "paradigm": "YOLO",
+  "task": "vision-language path aggregation neck for open-vocabulary detection",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "fusion",
+   "what": "image feature rows C3-C5 and text embedding dots exchange information through T-CSPLayers (text to image, orange arrows) and I-Pooling Attention bars (image to text, dashed arrows)"
+  },
+  "relations": [
+   {
+    "type": "fusion",
+    "form": "orange thick arrows from the text-embedding box down into green T-CSPLayer boxes, dashed arrows from yellow tall I-Pooling Attention bars back up to the embedding row"
+   },
+   {
+    "type": "stages",
+    "form": "top-down pass on the left (C5 to C3) and bottom-up pass in the middle (x1/2 downsampling) between two vertical attention bars, ending in P3-P5 at right"
+   },
+   {
+    "type": "zoom",
+    "form": "a dashed lower strip opens T-CSPLayer (Split, Dark Bottleneck, Max-Sigmoid, Concat) and I-Pooling Attention (3x3 maps, Concat, MHCA) beside a green and a yellow frame matching the blocks above"
+   }
+  ],
+  "channels": {
+   "colour": "green = T-CSPLayer, yellow = I-Pooling Attention, orange arrow = text to image, dot colours = text embedding items",
+   "shape": "rounded boxes = layers, tall rounded bars = attention, S and C circles = split and concat",
+   "line": "solid black = feature flow, thick orange = text guidance, dashed = image-to-text update",
+   "frame": "dashed green and dashed yellow frames in the lower strip match the block colours above"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "the two block colours recur in the lower detail frames so zoom targets are found by colour; the two-way flow is told by arrow style alone; embeddings are drawn as colour-coded dots",
+   "weaknesses": "the long skip lines from C5 and C3 cross the vertical attention bars; the x2 and x1/2 labels are tiny"
+  }
+ },
+ "insights": {
+  "structure": "A top region holds the three-row neck with two tall yellow attention bars, and a dashed strip below splits into two framed detail boxes for the two custom blocks.",
+  "data": "Feature maps are the labelled rows C3 C4 C5 and P3 P4 P5 rather than 3D slabs; text embeddings are three coloured dots in grey rounded boxes before and after the update.",
+  "emphasis": "The two proposed blocks are the only coloured boxes (green and yellow) in an otherwise black-and-white neck, and orange arrows mark the text path.",
+  "flow": "Left to right, with C5 to C3 downward then back up through a second pass; embedding boxes along the top get updated by dashed arrows.",
+  "avoid": "The two passes share rows so the skip lines overlap the attention bars."
+ },
+ "arrangement": {
+  "partition": "single",
+  "units": "one overview region with three feature rows and two attention bars, plus a dashed strip below holding two framed detail boxes",
+  "inputs_at": "left",
+  "inputs_as": "labelled C3 C4 C5 nodes and a grey box of three coloured dots (text embeddings) at the top",
+  "losses_at": "none",
+  "shared": "the same T-CSPLayer box is used at three rows and expanded once below",
+  "legend_at": "bottom"
+ },
+ "fetch": {
+  "arxiv_id": "2401.17270",
+  "figure": 4
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e1efd8",
+    "share": 0.215,
+    "neutral": false
+   },
+   {
+    "hex": "#ececeb",
+    "share": 0.21,
+    "neutral": true
+   },
+   {
+    "hex": "#fff2cc",
+    "share": 0.2,
+    "neutral": false
+   },
+   {
+    "hex": "#0d0d0c",
+    "share": 0.128,
+    "neutral": true
+   },
+   {
+    "hex": "#7f7f7e",
+    "share": 0.085,
+    "neutral": true
+   },
+   {
+    "hex": "#f7a613",
+    "share": 0.045,
+    "neutral": false
+   },
+   {
+    "hex": "#6b9d46",
+    "share": 0.041,
+    "neutral": false
+   },
+   {
+    "hex": "#98bba7",
+    "share": 0.029,
+    "neutral": false
+   },
+   {
+    "hex": "#f6bc7d",
+    "share": 0.026,
+    "neutral": false
+   },
+   {
+    "hex": "#f4ddb0",
+    "share": 0.013,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.736,
+  "ink_ratio": 0.264,
+  "photo_share": 0.0,
+  "aspect": 1.198,
+  "size_px": [
+   659,
+   550
+  ]
+ }
+}

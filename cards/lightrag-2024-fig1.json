@@ -1,0 +1,172 @@
+{
+ "id": "lightrag-2024-fig1",
+ "title": "LightRAG: simple and fast retrieval-augmented generation",
+ "paper_url": "https://arxiv.org/abs/2410.05779",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "retrieval-nlp",
+  "graph-learning"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "linear-pipeline",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "text-box",
+  "graph",
+  "callout",
+  "icon",
+  "arrow-labels",
+  "operator-glyph"
+ ],
+ "lesson": "Draw the document with coloured boxes around entities, then fan the extraction into small graphs and keyed boxes, so indexing reads as one left-to-right chain from text to graph to retrieval.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2410.05779",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "year = arXiv preprint year; the venue is not stated in the crop (remembered: EMNLP Findings 2025, unverified).",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "two underlined regions, graph-based text indexing and dual-level retrieval, separated by a big white arrow",
+  "inputs_at": "left",
+  "inputs_as": "a real paragraph with entities boxed in red and green",
+  "losses_at": "none",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "retrieval-augmented",
+  "paradigm": "RAG",
+  "paradigm_source": false,
+  "architecture": [
+   "retrieval-augmented",
+   "graph-message-passing",
+   "multi-stage"
+  ],
+  "training": [
+   "training-free"
+  ],
+  "modality": [
+   "text",
+   "graph"
+  ],
+  "depicts": [
+   "quoted-text",
+   "graph-glyphs",
+   "icons"
+  ],
+  "task": "graph-indexed retrieval with low-level entity keys and high-level topic keys"
+ },
+ "insights": {
+  "structure": "Text, three extraction operators, index graph, then the query box with two key levels and the retrieved content.",
+  "data": "Real paragraph, entity profile cards and a coloured node-link graph.",
+  "emphasis": "The index graph and the two key rows are the only graph drawing.",
+  "flow": "Left to right with three parallel arrows from text to operators.",
+  "avoid": "Small text in the profile cards."
+ },
+ "structure": {
+  "core": {
+   "relation": "retrieval",
+   "what": "text is indexed into a graph and a query matches low-level and high-level keys over it"
+  },
+  "relations": [
+   {
+    "type": "stages",
+    "form": "big white arrows from text to graph to retrieval"
+   },
+   {
+    "type": "alternatives",
+    "form": "low-level keys versus high-level keys feeding the query"
+   },
+   {
+    "type": "on-structure",
+    "form": "edge and node attribute cards pinned to the graph"
+   }
+  ],
+  "channels": {
+   "colour": "orange = entity cards, blue = relation cards, green = extracted keys",
+   "shape": "circle = node, rounded box = key",
+   "line": "arrows = process",
+   "frame": "underlined labels = stage"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "One line of reading from raw text to retrieved context, with real text and a real graph.",
+   "weaknesses": "Dense annotations in the right third."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2410.05779",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e9e9e9",
+    "share": 0.203,
+    "neutral": true
+   },
+   {
+    "hex": "#d5f4f1",
+    "share": 0.148,
+    "neutral": false
+   },
+   {
+    "hex": "#a9aaaa",
+    "share": 0.119,
+    "neutral": true
+   },
+   {
+    "hex": "#f8d5ba",
+    "share": 0.108,
+    "neutral": false
+   },
+   {
+    "hex": "#686b6b",
+    "share": 0.104,
+    "neutral": true
+   },
+   {
+    "hex": "#8fa8db",
+    "share": 0.082,
+    "neutral": false
+   },
+   {
+    "hex": "#586ca3",
+    "share": 0.07,
+    "neutral": false
+   },
+   {
+    "hex": "#8f5628",
+    "share": 0.066,
+    "neutral": false
+   },
+   {
+    "hex": "#b79472",
+    "share": 0.039,
+    "neutral": false
+   },
+   {
+    "hex": "#bacfd1",
+    "share": 0.035,
+    "neutral": false
+   },
+   {
+    "hex": "#9daea6",
+    "share": 0.027,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.485,
+  "ink_ratio": 0.515,
+  "photo_share": 0.006,
+  "aspect": 5.059,
+  "size_px": [
+   1108,
+   219
+  ]
+ }
+}

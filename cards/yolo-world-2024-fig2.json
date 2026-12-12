@@ -1,0 +1,138 @@
+{
+ "id": "yolo-world-2024-fig2",
+ "title": "YOLO-World: Real-Time Open-Vocabulary Object Detection",
+ "paper_url": "https://arxiv.org/abs/2401.17270",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "detection-segmentation"
+ ],
+ "figure": 2,
+ "figure_type": "teaser",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "icon",
+  "text-box",
+  "arrow-labels",
+  "callout",
+  "brackets"
+ ],
+ "lesson": "Three minimal block diagrams with identical skeleton (User icon, vocabulary, detector, image icon) side by side so only the vocabulary path changes: blocked by a red cross, online through a text encoder, then folded offline into the detector by a blue \"Re-parameterize\" arrow in a grey zone.",
+ "notes": "Venue CVPR 2024 remembered, not confirmed by anything read (venue_source: unverified); year = arXiv preprint year. Pure flat icon-and-box teaser, no photos or feature maps; the image inputs are line icons.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2401.17270",
+  "figure": 2,
+  "read": "figure crop and caption"
+ },
+ "taxonomy": {
+  "family": "open-vocabulary-detection",
+  "architecture": [
+   "two-tower",
+   "plug-in-module"
+  ],
+  "training": [
+   "supervised"
+  ],
+  "modality": [
+   "image",
+   "text"
+  ],
+  "depicts": [
+   "icons",
+   "boxes-only"
+  ],
+  "paradigm": "YOLO",
+  "task": "real-time open-vocabulary object detection",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "alternatives",
+   "what": "three detector paradigms drawn as the same four-part skeleton in three columns, differing only in how the user vocabulary reaches the detector"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "columns (a) fixed vocabulary with a red X on the user arrow, (b) online vocabulary through a blue Text Encoder, (c) offline vocabulary re-parameterized into a lightweight detector"
+   },
+   {
+    "type": "pairing",
+    "form": "image icon on the left of each green detector box, user icon above-left feeding the vocabulary path"
+   },
+   {
+    "type": "stages",
+    "form": "in (c) a grey backdrop groups User, Text Encoder and Offline Vocabulary as a one-time step before the detector"
+   }
+  ],
+  "channels": {
+   "colour": "green = detector, light blue = text encoder, grey backdrop = offline step, red cross = blocked, dark blue italic arrow = proposed mechanism",
+   "shape": "cloud = vocabulary, rounded rectangle = module, person/image glyphs = user and input",
+   "line": "solid arrows = data flow; only (c) has a coloured arrow",
+   "frame": "grey rectangle in (c) only"
+  },
+  "quality": {
+   "score": 5,
+   "strengths": "one repeated skeleton makes the difference visible as geometry; the proposed route is the only one with a coloured labelled arrow and a grey frame; very short straight lines",
+   "weaknesses": "the detector sizes differ without meaning (large vs lightweight is carried only by the word); column titles contain a typo"
+  }
+ },
+ "insights": {
+  "structure": "Three equal columns, each captioned (a)(b)(c) below; every column stacks a User icon and vocabulary on top with an image icon and a green detector box below.",
+  "data": "Inputs are line icons (a person, a landscape image), not photos; the vocabulary is a cloud shape with its label inside.",
+  "emphasis": "Only the proposed column gets a grey frame and a dark-blue italic \"Re-parameterize\" arrow; the other two columns are plain black.",
+  "flow": "Left to right within each column and downward from vocabulary to detector; arrows are short and straight.",
+  "avoid": "Nothing in the figure says what changes inside the detector, so the benefit (speed) is not visible."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "three uncaged columns, each captioned below; the third has a grey backdrop around its vocabulary steps",
+  "inputs_at": "top",
+  "inputs_as": "User person icon at top left and an image icon at left of the detector",
+  "losses_at": "none",
+  "shared": "the same icon set and detector box are repeated per column",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2401.17270",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e2f0d9",
+    "share": 0.453,
+    "neutral": false
+   },
+   {
+    "hex": "#eeefed",
+    "share": 0.247,
+    "neutral": true
+   },
+   {
+    "hex": "#deebf7",
+    "share": 0.112,
+    "neutral": false
+   },
+   {
+    "hex": "#909390",
+    "share": 0.093,
+    "neutral": true
+   },
+   {
+    "hex": "#282928",
+    "share": 0.077,
+    "neutral": true
+   }
+  ],
+  "whitespace_ratio": 0.592,
+  "ink_ratio": 0.408,
+  "photo_share": 0.096,
+  "aspect": 5.437,
+  "size_px": [
+   1381,
+   254
+  ]
+ }
+}

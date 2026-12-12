@@ -1,0 +1,172 @@
+{
+ "id": "diffusiondrive-2024-fig4",
+ "title": "DiffusionDrive: Truncated Diffusion Model for End-to-End Autonomous Driving",
+ "paper_url": "https://arxiv.org/abs/2411.15139",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "autonomous-driving"
+ ],
+ "figure": 4,
+ "figure_type": "composite",
+ "layout_pattern": "linear-pipeline",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "icon",
+  "image-grid",
+  "callout",
+  "legend",
+  "arrow-labels",
+  "shape-labels",
+  "text-box"
+ ],
+ "lesson": "A pipeline panel with real driving renders (camera photo over a LiDAR-style sensor view, an anchored-Gaussian trajectory fan, and a result view with scored trajectories) is paired with a zoomed decoder-layer panel whose tall yellow attention blocks show where conditioning enters and a cyan loop shows the N-step denoising.",
+ "notes": "Venue CVPR 2025 remembered, not confirmed by anything read (venue_source: unverified); year = arXiv preprint year 2024 (the id 2411 gives 2024). Sensor and result thumbnails and the car glyphs are embedded images/icons.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2411.15139",
+  "figure": 4,
+  "read": "figure crop and caption"
+ },
+ "taxonomy": {
+  "family": "driving-planning",
+  "architecture": [
+   "query-decoder",
+   "unrolled-iterative"
+  ],
+  "training": [
+   "denoising-diffusion",
+   "supervised"
+  ],
+  "modality": [
+   "image",
+   "point-cloud"
+  ],
+  "depicts": [
+   "real-photos",
+   "icons",
+   "plots"
+  ],
+  "paradigm": "Diffusion-Policy",
+  "task": "end-to-end multi-mode trajectory planning with a truncated diffusion decoder",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "iteration",
+   "what": "a diffusion decoder takes noisy trajectories sampled from an anchored Gaussian fan, is conditioned by perception/agent/map, and loops N times; the zoom opens one decoder layer with its cross-attentions and a cyan return arrow"
+  },
+  "relations": [
+   {
+    "type": "sequence",
+    "form": "(a) reads left to right: on-board sensor data, grey Perception box, green Diffusion Decoder, then a result view with Top-1 and Top-10 scored trajectories"
+   },
+   {
+    "type": "zoom",
+    "form": "(b) opens the decoder as a light-green rounded layer with Spatial Cross-Attn, Agent/Map Cross-Attn, FFN, Timestep Modulation, MLP in a row"
+   },
+   {
+    "type": "iteration",
+    "form": "a cyan arrow from the layer output back to the noisy-trajectory car icons with an \"N x\" circle, labelled Iterative Diffusion Denoising"
+   },
+   {
+    "type": "fusion",
+    "form": "conditioning icons (taxi for agent, map pin, BEV grid) feed Agent/Map and Spatial attention from above"
+   }
+  ],
+  "channels": {
+   "colour": "yellow = attention blocks, blue-grey = FFN/MLP/modulation, pink = ego car, coloured trajectories = individual noisy samples, green = decoder; cyan = denoising loop",
+   "shape": "rounded tall blocks = layers, car glyph = ego trajectory sample, icons = conditions",
+   "line": "black = data flow, cyan = iteration, curved lines = trajectories",
+   "frame": "dashed vertical rule separates (a) from (b); light-green rounded rectangle = decoder layer"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "the trajectory fan and the diffusion samples are drawn as the data itself on a car glyph, and the loop is a coloured return arrow with an N x badge; (b) puts the contribution inside a single framed layer",
+   "weaknesses": "(a) packs the Perception box, condition icons and results view in tight space; the result view legend is tiny"
+  }
+ },
+ "insights": {
+  "structure": "Panel (a) at left holds the sensor-to-decoder-to-trajectories pipeline with an anchored-Gaussian fan above; panel (b) at right zooms a single decoder layer as a row of coloured blocks under a green frame.",
+  "data": "Inputs are real camera and sensor renders in thumbnails; noisy trajectories are coloured splines next to pink car glyphs, and the anchored distribution is a fan of coloured curves.",
+  "emphasis": "The decoder is the only saturated green box in (a) and is zoomed into (b) where the yellow attention blocks are the bright elements; a cyan arrow marks the denoising loop.",
+  "flow": "Left to right in both panels, with the cyan feedback running below the layer from right to left.",
+  "avoid": "The Perception box and the condition icons are small and crowded in the lower middle of (a)."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "left pipeline panel (a) and right zoom panel (b) separated by a vertical dashed rule; (b) has a light-green rounded frame around one layer",
+  "inputs_at": "left",
+  "inputs_as": "sensor thumbnails and an anchored Gaussian trajectory fan at the top",
+  "losses_at": "none; scores appear as a colour bar in the result view",
+  "shared": "the noisy-trajectory car icons appear at both ends of the loop in (b)",
+  "legend_at": "inside"
+ },
+ "fetch": {
+  "arxiv_id": "2411.15139",
+  "figure": 4
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#f2fef5",
+    "share": 0.455,
+    "neutral": false
+   },
+   {
+    "hex": "#dadada",
+    "share": 0.183,
+    "neutral": true
+   },
+   {
+    "hex": "#dbe6f4",
+    "share": 0.098,
+    "neutral": false
+   },
+   {
+    "hex": "#fde599",
+    "share": 0.095,
+    "neutral": false
+   },
+   {
+    "hex": "#606161",
+    "share": 0.093,
+    "neutral": true
+   },
+   {
+    "hex": "#d4eacf",
+    "share": 0.035,
+    "neutral": false
+   },
+   {
+    "hex": "#90c9c4",
+    "share": 0.012,
+    "neutral": false
+   },
+   {
+    "hex": "#2fcccd",
+    "share": 0.011,
+    "neutral": false
+   },
+   {
+    "hex": "#897b4f",
+    "share": 0.01,
+    "neutral": false
+   },
+   {
+    "hex": "#fae5c4",
+    "share": 0.007,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.544,
+  "ink_ratio": 0.456,
+  "photo_share": 0.268,
+  "aspect": 3.593,
+  "size_px": [
+   1387,
+   386
+  ]
+ }
+}

@@ -1,0 +1,169 @@
+{
+ "id": "alphaflow-2024-fig1",
+ "title": "AlphaFold Meets Flow Matching for Generating Protein Ensembles",
+ "paper_url": "https://arxiv.org/abs/2402.04845",
+ "venue": "ICML",
+ "year": 2024,
+ "domains": [
+  "protein-structure",
+  "ai4science"
+ ],
+ "figure": 1,
+ "figure_type": "teaser",
+ "layout_pattern": "other",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "icon",
+  "plot",
+  "callout",
+  "legend"
+ ],
+ "lesson": "Draw a generative flow as a vector field in a blue-gradient strip with the learned trajectory as dots and the one-step prediction as a straight purple line, and hang the corresponding structures below the dots so each point on the path is a protein.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2402.04845",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue ICML 2024 from the search result (OpenAlex).",
+ "arrangement": {
+  "partition": "single",
+  "units": "one wide framed strip (vector field with a black dotted trajectory and a purple straight line) with a pale green rounded box for the fold network, and rows of protein renders outside it labelled A to D",
+  "inputs_at": "left",
+  "inputs_as": "rainbow-coloured protein backbone renders: crumpled prior samples at far left, denoised structures hanging below the trajectory, final fold at the right",
+  "losses_at": "no loss drawn",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "protein-structure",
+  "paradigm": "Flow-Matching",
+  "architecture": [
+   "plug-in-module"
+  ],
+  "training": [
+   "matching-loss"
+  ],
+  "modality": [
+   "protein"
+  ],
+  "depicts": [
+   "3d-render",
+   "plots",
+   "boxes-only"
+  ],
+  "task": "fine-tune a structure predictor (AlphaFold2 / ESMFold) as a flow-matching generator of protein conformational ensembles",
+  "paradigm_source": false
+ },
+ "insights": {
+  "structure": "One horizontal strip holds the vector field; labelled protein renders A (prior), B (trajectory states) and C/D (prediction vs final sample) sit on its outside edges.",
+  "data": "Proteins are rainbow N-to-C coloured backbone renders; the flow is a blue density gradient with grey arrows and a purple line.",
+  "emphasis": "The pale-green AlphaFold2 / ESMFold box with a thick looping arrow is the only block, bent over the field so the network's one-step prediction is visibly a shortcut to the endpoint.",
+  "flow": "Left to right from noisy prior to folded structure; the fat green arrow leaps from the start of the trajectory over the box to the endpoint.",
+  "avoid": "Letters A to D are placed far from their objects and the vector-field strip has no axes or legend."
+ },
+ "structure": {
+  "core": {
+   "relation": "iteration",
+   "what": "a trajectory of points through a vector field from a harmonic prior to a folded structure, each point tied by a vertical line to the protein it represents"
+  },
+  "relations": [
+   {
+    "type": "iteration",
+    "form": "black dots along a nearly horizontal path, each with a vertical line to a protein render"
+   },
+   {
+    "type": "alternatives",
+    "form": "purple straight line (direct prediction) versus black trajectory (flow) ending at C and D"
+   },
+   {
+    "type": "zoom",
+    "form": "diagonal lines from the strip's ends to the large renders at far left and right"
+   }
+  ],
+  "channels": {
+   "colour": "rainbow along the chain = residue order; blue gradient = probability density; green = network; purple = prediction path",
+   "shape": "dot = sample along the path, rounded box = network",
+   "line": "grey arrows = vector field, black = trajectory, purple = one-step prediction, thick green = network call",
+   "frame": "black rectangle = flow field"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The flow idea is shown as geometry and each sample is a real structure; one block only.",
+   "weaknesses": "Panels are lettered inconsistently and the left prior samples are small and floating."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2402.04845",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#070707",
+    "share": 0.491,
+    "neutral": true
+   },
+   {
+    "hex": "#c8c8c8",
+    "share": 0.256,
+    "neutral": true
+   },
+   {
+    "hex": "#5e5e5e",
+    "share": 0.223,
+    "neutral": true
+   },
+   {
+    "hex": "#dff1d9",
+    "share": 0.006,
+    "neutral": false
+   },
+   {
+    "hex": "#afcdbc",
+    "share": 0.006,
+    "neutral": false
+   },
+   {
+    "hex": "#3f9b6c",
+    "share": 0.004,
+    "neutral": false
+   },
+   {
+    "hex": "#179054",
+    "share": 0.004,
+    "neutral": false
+   },
+   {
+    "hex": "#b9e2cd",
+    "share": 0.003,
+    "neutral": false
+   },
+   {
+    "hex": "#11c464",
+    "share": 0.003,
+    "neutral": false
+   },
+   {
+    "hex": "#b8f1d2",
+    "share": 0.002,
+    "neutral": false
+   },
+   {
+    "hex": "#7ec29d",
+    "share": 0.001,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.525,
+  "ink_ratio": 0.475,
+  "photo_share": 0.991,
+  "aspect": 3.014,
+  "size_px": [
+   1305,
+   433
+  ]
+ }
+}

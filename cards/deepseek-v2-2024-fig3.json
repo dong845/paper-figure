@@ -1,0 +1,166 @@
+{
+ "id": "deepseek-v2-2024-fig3",
+ "title": "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model",
+ "paper_url": "https://arxiv.org/abs/2405.04434",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "efficient-ml",
+  "llm"
+ ],
+ "figure": 3,
+ "figure_type": "teaser",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "matrix",
+  "legend",
+  "callout",
+  "arrow-labels"
+ ],
+ "proposed_highlight": "MLA column uses blue-tinted bars and a thick projection arrow, while the other three columns are white.",
+ "lesson": "Compare attention variants as four dashed-divided columns of identical vertical bars (values, keys, queries), where hatching marks only what is cached, so the shrinking KV cache is read by counting hatched bars.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2405.04434",
+  "figure": 3,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue unverified: arXiv preprint only; year = arXiv preprint year (2024).",
+ "taxonomy": {
+  "family": "llm-efficiency",
+  "paradigm": "Transformer",
+  "architecture": [
+   "transformer-stack"
+  ],
+  "training": [
+   "autoregressive"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "boxes-only"
+  ],
+  "task": "attention variants compared by the size of the cached keys and values: MHA, GQA, MQA and multi-head latent attention",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "alternatives",
+   "what": "four columns MHA, GQA, MQA, MLA each draw rows of tall bars for values, keys and queries, with hatching on the cached ones: eight, four, one, and a single compressed latent bar"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "vertical dashed dividers separate the four variants, each with identical row labels Values, Keys, Queries on the left"
+   },
+   {
+    "type": "shared",
+    "form": "dotted lines fan queries into shared keys (two per key in GQA, all eight into one in MQA)"
+   },
+   {
+    "type": "fusion",
+    "form": "in MLA a thick arrow labelled projection leads from one hatched 'Compressed Latent KV' bar back to the full-size key and value bars"
+   }
+  ],
+  "channels": {
+   "colour": "white bars = computed, hatched bars = cached during inference, light blue = MLA's derived bars",
+   "shape": "tall rounded bars = per-head vectors",
+   "line": "dotted = sharing between heads, thick arrow = projection",
+   "frame": "dashed vertical divider = variant"
+  },
+  "quality": {
+   "score": 5,
+   "strengths": "the cached quantity is a hatching pattern repeated across all four columns, so the comparison is the count of hatched bars, with no numbers needed",
+   "weaknesses": "the MLA column's latent bar sits off to the right edge and its labels are small"
+  }
+ },
+ "insights": {
+  "structure": "Four equal columns across one row, MHA to MLA left to right, with shared row labels at the left edge and a hatched legend chip at the top right.",
+  "data": "Each head's key, value or query is a small tall bar; counts of bars encode head sharing, hatching encodes cache.",
+  "emphasis": "MLA is the last column with its blue-tinted bars and a heavy black projection arrow from one hatched latent bar.",
+  "flow": "Read columns left to right as steadily fewer hatched bars; inside MLA the arrow runs right to left from latent to full-size bars.",
+  "avoid": "No caption-level text states the cache size, so the reader must count bars."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "four columns divided by vertical dashed lines, each holding three rows of bars",
+  "inputs_at": "bottom",
+  "inputs_as": "unfilled tall bars labelled Queries",
+  "losses_at": "none drawn",
+  "shared": "fan lines of dots from several queries to one key bar",
+  "legend_at": "top"
+ },
+ "fetch": {
+  "arxiv_id": "2405.04434",
+  "figure": 3
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e0e1e3",
+    "share": 0.341,
+    "neutral": true
+   },
+   {
+    "hex": "#1f1f1f",
+    "share": 0.133,
+    "neutral": true
+   },
+   {
+    "hex": "#828384",
+    "share": 0.101,
+    "neutral": true
+   },
+   {
+    "hex": "#e0edf8",
+    "share": 0.089,
+    "neutral": false
+   },
+   {
+    "hex": "#354767",
+    "share": 0.061,
+    "neutral": false
+   },
+   {
+    "hex": "#768399",
+    "share": 0.053,
+    "neutral": false
+   },
+   {
+    "hex": "#1d3155",
+    "share": 0.052,
+    "neutral": false
+   },
+   {
+    "hex": "#99a4b5",
+    "share": 0.052,
+    "neutral": false
+   },
+   {
+    "hex": "#0f2346",
+    "share": 0.051,
+    "neutral": false
+   },
+   {
+    "hex": "#53637f",
+    "share": 0.045,
+    "neutral": false
+   },
+   {
+    "hex": "#c5d3e2",
+    "share": 0.02,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.773,
+  "ink_ratio": 0.227,
+  "photo_share": 0.206,
+  "aspect": 3.6,
+  "size_px": [
+   1260,
+   350
+  ]
+ }
+}

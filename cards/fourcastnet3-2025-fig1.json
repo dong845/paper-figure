@@ -1,0 +1,171 @@
+{
+ "id": "fourcastnet3-2025-fig1",
+ "title": "FourCastNet 3: A geometric approach to probabilistic machine-learning weather forecasting at scale",
+ "paper_url": "https://arxiv.org/abs/2507.12144",
+ "venue": "arXiv",
+ "year": 2025,
+ "domains": [
+  "ai4science"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "multi-branch",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "icon",
+  "callout",
+  "text-box",
+  "arrow-labels",
+  "legend"
+ ],
+ "lesson": "Give each variable group a tinted rounded card with a stack of globe renders on both sides of the network, so inputs and outputs of the same variable sit in mirrored positions at t_n and t_n+1, and hang tiny kernel globes above the blocks they explain.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2507.12144",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue unverified; recorded as arXiv, year = arXiv preprint year.",
+ "arrangement": {
+  "partition": "lanes",
+  "units": "four horizontal lanes, one per variable group (atmospheric blue, surface yellow, auxiliary orange, noise purple); the top three lanes feed a large grey FourCastNet 3 panel (encoders, SNO blocks, decoders), the bottom two bypass through boxes (analytical expressions, diffusion process)",
+  "inputs_at": "left",
+  "inputs_as": "stacks of overlapping globe renders in tinted rounded cards labelled by variable group",
+  "losses_at": "none",
+  "shared": "the same four cards reappear at the right for t_n+1; the green encoder/decoder boxes mirror each other across the model panel",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "pde-weather",
+  "paradigm": "FNO",
+  "architecture": [
+   "encoder-decoder",
+   "transformer-stack",
+   "multi-stream"
+  ],
+  "training": [
+   "supervised"
+  ],
+  "modality": [
+   "multi"
+  ],
+  "depicts": [
+   "data-thumbnails",
+   "icons",
+   "boxes-only"
+  ],
+  "task": "autoregressive probabilistic weather model with spherical neural operator blocks and a diffusion-style noise variable, advancing a multi-variable state by one step",
+  "paradigm_source": false
+ },
+ "insights": {
+  "structure": "Lanes per variable group run left to right; the model panel sits in the middle of the top lanes and detail globes float above it.",
+  "data": "Each variable group is a fan of globes in its own colormap on a tinted card; kernel globes above the blocks show convolution footprints.",
+  "emphasis": "The grey FourCastNet 3 panel with a logo is the only large container; the green boxes (encoder, convolutions, decoder, MLP) are the model's own parts.",
+  "flow": "Left to right with grey arrows; bypass lanes below run straight under the model; a time arrow with t_n and t_n+1 ticks runs along the bottom.",
+  "avoid": "Detail globes with dotted leaders are small and the SNO block 2 is an empty box."
+ },
+ "structure": {
+  "core": {
+   "relation": "streams",
+   "what": "four colour-coded variable lanes enter at t_n; atmospheric and surface lanes pass through the model panel, auxiliary and noise lanes bypass it, and all four reappear at t_n+1"
+  },
+  "relations": [
+   {
+    "type": "streams",
+    "form": "four tinted cards on the left, four mirrored cards on the right, lanes between"
+   },
+   {
+    "type": "zoom",
+    "form": "dotted leaders from three tiny kernel globes above the panel to the convolution, activation and decoder blocks"
+   },
+   {
+    "type": "sequence",
+    "form": "encoder, spherical neural operator block 1, block 2, decoder inside the grey panel"
+   }
+  ],
+  "channels": {
+   "colour": "card tint = variable group (blue atmospheric, yellow surface, orange auxiliary, purple noise); green = trainable blocks; magma/coolwarm = field values",
+   "shape": "rounded card = variable group, rounded box = module, globe = field",
+   "line": "grey arrows = flow, dotted = leader to explanatory globe",
+   "frame": "grey rounded panel = the model; coloured outline = group card"
+  },
+  "quality": {
+   "score": 5,
+   "strengths": "The lanes carry the data (mirrored cards at both ends), colour means one thing (variable group), and kernel pictures explain blocks without text.",
+   "weaknesses": "Some labels are tiny and the large lower half is mostly white bypass lanes."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2507.12144",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#f3f3f3",
+    "share": 0.398,
+    "neutral": true
+   },
+   {
+    "hex": "#d2d1d4",
+    "share": 0.166,
+    "neutral": true
+   },
+   {
+    "hex": "#d5e4f7",
+    "share": 0.083,
+    "neutral": false
+   },
+   {
+    "hex": "#717171",
+    "share": 0.08,
+    "neutral": true
+   },
+   {
+    "hex": "#fbe3ca",
+    "share": 0.079,
+    "neutral": false
+   },
+   {
+    "hex": "#fef1cc",
+    "share": 0.069,
+    "neutral": false
+   },
+   {
+    "hex": "#a9b1b6",
+    "share": 0.038,
+    "neutral": false
+   },
+   {
+    "hex": "#e6c69b",
+    "share": 0.031,
+    "neutral": false
+   },
+   {
+    "hex": "#e7a24d",
+    "share": 0.022,
+    "neutral": false
+   },
+   {
+    "hex": "#b15b40",
+    "share": 0.018,
+    "neutral": false
+   },
+   {
+    "hex": "#693680",
+    "share": 0.016,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.658,
+  "ink_ratio": 0.342,
+  "photo_share": null,
+  "aspect": 1.659,
+  "size_px": [
+   1254,
+   756
+  ]
+ }
+}

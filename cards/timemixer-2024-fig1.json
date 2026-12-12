@@ -1,0 +1,129 @@
+{
+ "id": "timemixer-2024-fig1",
+ "title": "TimeMixer: Decomposable Multiscale Mixing for Time Series Forecasting",
+ "paper_url": "https://arxiv.org/abs/2405.14616",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "time-series"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "multi-branch",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "plot",
+  "thumbnail",
+  "arrow-labels",
+  "operator-glyph",
+  "brackets",
+  "text-box"
+ ],
+ "lesson": "Draw each scale of a multiscale series as a skewed dashed parallelogram holding the actual curve, stacked by resolution, so the mixing becomes visible as arrows between stacked planes: bottom-up for seasonal, top-down for trend.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2405.14616",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue unverified (ICLR 2024 recalled, nothing read confirms it), recorded as arXiv; year = arXiv preprint year.",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "three titled panels (a) multiscale series, (b) past decomposable mixing in a large black frame with an 'L x' mark, (c) future multipredictor mixing in a smaller frame; stacks of four skewed planes in each",
+  "inputs_at": "left",
+  "inputs_as": "four skewed dashed parallelograms with black line plots at progressively coarser scale, the finest at the bottom",
+  "losses_at": "none; the output is a Prediction label on the right",
+  "shared": "the four-plane stack repeats as decomposed planes (green dashed frames, blue seasonal and red trend curves) and as predictor outputs (brown curves)",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "time-series",
+  "paradigm": "N-BEATS",
+  "architecture": [
+   "multi-stream",
+   "hierarchical"
+  ],
+  "training": [
+   "supervised"
+  ],
+  "modality": [
+   "time-series"
+  ],
+  "depicts": [
+   "plots",
+   "boxes-only"
+  ],
+  "task": "multiscale forecasting: decompose each scale into seasonal and trend parts, mix them bottom-up and top-down, then ensemble multi-scale predictors",
+  "paradigm_source": false
+ },
+ "insights": {
+  "structure": "Three framed panels in a row; the same four-level stack of planes recurs in each and is transformed from left to right.",
+  "data": "Every plane carries a real-looking curve: black for the raw series, blue and red for seasonal and trend, brown for forecasts, so the colour of the curve tells the role.",
+  "emphasis": "The seasonal and trend mixing blocks are coloured frames (blue, red) with big directional arrows labelled Bottom-up and Top-down, placed at the centre of panel b.",
+  "flow": "Left to right across panels; inside the mixing blocks diagonal arrows give the direction of information across scales; thin elbow lines gather onto plus circles.",
+  "avoid": "Many thin crossing lines from the mixing blocks to the plus circles and Feed Forward bar are hard to trace."
+ },
+ "structure": {
+  "core": {
+   "relation": "streams",
+   "what": "four parallel scale planes carried across three panels and mixed in two opposite directions (bottom-up seasonal, top-down trend) before being summed by a plus-circle"
+  },
+  "relations": [
+   {
+    "type": "streams",
+    "form": "four skewed planes at descending resolution in each panel"
+   },
+   {
+    "type": "fusion",
+    "form": "seasonal mixing (blue frame) and trend mixing (red frame) overlap and feed plus circles on a Feed Forward bar"
+   },
+   {
+    "type": "stages",
+    "form": "(a) to (b) to (c) titled panels in one row"
+   }
+  ],
+  "channels": {
+   "colour": "blue = seasonal, red = trend, green = decomposition, brown = predictors and forecast, black = raw series",
+   "shape": "skewed parallelogram = one scale, white bar = block",
+   "line": "thin black elbow = flow, thick coloured arrows = mixing direction",
+   "frame": "dashed = a series plane, solid black = panel"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The mixing directions are drawn as arrows across stacked scales; data are curves in meaningful colours; colour channels are consistent.",
+   "weaknesses": "The crossing thin lines at the right of panel b and the two overlapping mixing frames make the fusion hard to read."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2405.14616",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#dfdfdf",
+    "share": 0.413,
+    "neutral": true
+   },
+   {
+    "hex": "#292929",
+    "share": 0.306,
+    "neutral": true
+   },
+   {
+    "hex": "#898989",
+    "share": 0.281,
+    "neutral": true
+   }
+  ],
+  "whitespace_ratio": 0.802,
+  "ink_ratio": 0.198,
+  "photo_share": 0.765,
+  "aspect": 3.498,
+  "size_px": [
+   1109,
+   317
+  ]
+ }
+}

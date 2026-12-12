@@ -1,0 +1,171 @@
+{
+ "id": "cosyvoice-2-2024-fig1",
+ "title": "CosyVoice 2: scalable streaming speech synthesis with LLMs",
+ "paper_url": "https://arxiv.org/abs/2412.10117",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "speech"
+ ],
+ "figure": 1,
+ "figure_type": "composite",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "bottom-to-top",
+ "elements": [
+  "thumbnail",
+  "token-sequence",
+  "legend",
+  "arrow-labels",
+  "callout"
+ ],
+ "lesson": "Put three modules in three bottom-up columns and let the mel spectrogram appear as a real image only at the top of the flow-matching column.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2412.10117",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "year = arXiv preprint year; the venue is not stated in the crop (remembered: arXiv preprint only, unverified).",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "three unframed columns (a) tokenizer, (b) text-speech language model, (c) chunk-aware flow matching, lettered below; the middle column has a token legend box at the top",
+  "inputs_at": "bottom",
+  "inputs_as": "Speech X and Text Y labels, reference and input token boxes",
+  "losses_at": "top of column (a): P(Y|X) ASR output",
+  "legend_at": "top"
+ },
+ "taxonomy": {
+  "family": "speech-generation",
+  "paradigm": "Flow-Matching",
+  "paradigm_source": false,
+  "architecture": [
+   "transformer-stack",
+   "tokenizer-latent",
+   "multi-stage"
+  ],
+  "training": [
+   "autoregressive",
+   "supervised"
+  ],
+  "modality": [
+   "audio",
+   "text"
+  ],
+  "depicts": [
+   "data-thumbnails",
+   "token-rows",
+   "boxes-only"
+  ],
+  "task": "streaming text-to-speech with a text-speech LM and flow matching"
+ },
+ "insights": {
+  "structure": "Three bottom-up columns each with one stack; the middle column is the widest.",
+  "data": "Tokens are coloured circles by type (text pink, speech green, ignore grey); outputs are two real mel spectrograms.",
+  "emphasis": "Colour by modality across columns; the speech tokenizer box in (b) reuses the green of column (a).",
+  "flow": "Bottom to top in each column.",
+  "avoid": "Dashed modules inside (a) mean training-only and are small."
+ },
+ "structure": {
+  "core": {
+   "relation": "stages",
+   "what": "tokenizer, text-speech language model and flow-matching decoder as three columns"
+  },
+  "relations": [
+   {
+    "type": "shared",
+    "form": "speech tokenizer from (a) reused as a green box inside (b)"
+   },
+   {
+    "type": "sequence",
+    "form": "token row with start, turn and end glyphs in (b)"
+   },
+   {
+    "type": "fusion",
+    "form": "reference and input tokens merged before upsampling in (c)"
+   }
+  ],
+  "channels": {
+   "colour": "pink = text, green = speech tokens, purple = transformer, orange = U-Net",
+   "shape": "circle = token, rounded box = module",
+   "line": "dashed = training only or loop-back",
+   "frame": "dashed grey box = upsampled tokens"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Token types are encoded by colour and shown in sequence, and real spectrograms show what is generated.",
+   "weaknesses": "Three columns of different widths and small text in column (c)."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2412.10117",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e0dfe3",
+    "share": 0.482,
+    "neutral": true
+   },
+   {
+    "hex": "#9e9e9f",
+    "share": 0.116,
+    "neutral": true
+   },
+   {
+    "hex": "#484748",
+    "share": 0.099,
+    "neutral": true
+   },
+   {
+    "hex": "#dae8fb",
+    "share": 0.088,
+    "neutral": false
+   },
+   {
+    "hex": "#fcdfcc",
+    "share": 0.071,
+    "neutral": false
+   },
+   {
+    "hex": "#c2c4dd",
+    "share": 0.031,
+    "neutral": false
+   },
+   {
+    "hex": "#b4a3c4",
+    "share": 0.029,
+    "neutral": false
+   },
+   {
+    "hex": "#a7bf94",
+    "share": 0.027,
+    "neutral": false
+   },
+   {
+    "hex": "#cbdfc2",
+    "share": 0.023,
+    "neutral": false
+   },
+   {
+    "hex": "#e7b78a",
+    "share": 0.021,
+    "neutral": false
+   },
+   {
+    "hex": "#b03f2e",
+    "share": 0.01,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.617,
+  "ink_ratio": 0.383,
+  "photo_share": 0.098,
+  "aspect": 2.673,
+  "size_px": [
+   1096,
+   410
+  ]
+ }
+}

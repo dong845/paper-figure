@@ -1,0 +1,139 @@
+{
+ "id": "gencast-2024-fig1",
+ "title": "GenCast: Probabilistic weather forecasting with machine learning",
+ "paper_url": "https://arxiv.org/abs/2312.15796",
+ "venue": "Nature",
+ "year": 2024,
+ "domains": [
+  "ai4science"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "top-to-bottom",
+ "elements": [
+  "thumbnail",
+  "icon",
+  "arrow-labels",
+  "equation",
+  "callout"
+ ],
+ "lesson": "Make the data the diagram: a grid of identical globes where each column is a forecast step and each row a denoising step, so the model box r_theta is the only non-data element and the globes visibly sharpen from noise to a field.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2312.15796",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue Nature 2024 as given by the search result (OpenAlex).",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "one blue rounded panel around the first column (GenCast, one forecast step); two further columns drawn the same without a frame and a far-right column for step T",
+  "inputs_at": "bottom",
+  "inputs_as": "globe renders with a coastline overlay in a magma colormap; noise globes at the top of each column, previous states X^0, X^1 at the bottom left",
+  "losses_at": "no loss drawn",
+  "shared": "the same r_theta box repeats down every column; the previous state feeds each r_theta box through a long elbow arrow from the bottom",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "pde-weather",
+  "paradigm": "EDM",
+  "architecture": [
+   "recurrent",
+   "unrolled-iterative"
+  ],
+  "training": [
+   "denoising-diffusion"
+  ],
+  "modality": [
+   "multi"
+  ],
+  "depicts": [
+   "data-thumbnails",
+   "3d-render",
+   "equations"
+  ],
+  "task": "diffusion-based ensemble weather forecasting, autoregressive over forecast steps, iterative denoising within each step",
+  "paradigm_source": false
+ },
+ "insights": {
+  "structure": "Columns are forecast times and rows are diffusion solver steps; one column is framed in blue as the model, the rest are repeats.",
+  "data": "Every state is a globe in the same colormap, from speckled noise Z_0 to a smooth temperature field Z_N, so denoising can be read directly from the pictures.",
+  "emphasis": "The first column sits on a pale blue panel labelled GenCast; the mint r_theta boxes are the only coloured shapes besides the globes.",
+  "flow": "Top to bottom inside each column with short vertical arrows; the conditioning state rises from the bottom as an elbow line into every r_theta box, and a time arrow runs left to right underneath.",
+  "avoid": "The long elbow lines carry the same state into every box of a column and crowd the left gutter; the axis labels (Diffusion solver steps, Time) are small."
+ },
+ "structure": {
+  "core": {
+   "relation": "iteration",
+   "what": "a grid of globes: columns advance the forecast in time, each column runs a stack of r_theta denoising steps from noise to a field, then adds to the previous state"
+  },
+  "relations": [
+   {
+    "type": "iteration",
+    "form": "vertical chain of globe, r_theta box, globe repeated N times per column, with dots in the middle"
+   },
+   {
+    "type": "sequence",
+    "form": "columns X^1 ... X^T joined along the bottom by arrows through plus-circles, with a Time arrow below"
+   },
+   {
+    "type": "zoom",
+    "form": "a blue panel around the first column marks one forecast step as the model"
+   }
+  ],
+  "channels": {
+   "colour": "magma colormap = field value on the globes; mint = model box; blue panel = the GenCast model",
+   "shape": "round globe = state, rounded box = network, circle with plus = residual addition",
+   "line": "arrows = flow of state, elbow arrows = conditioning input",
+   "frame": "blue rounded panel = one GenCast forecast step"
+  },
+  "quality": {
+   "score": 5,
+   "strengths": "The core relation (iterative denoising nested inside autoregressive steps) is a two-axis grid; every intermediate is drawn as data; one box type; short straight arrows.",
+   "weaknesses": "Columns 2 and T repeat the first with no new information; conditioning elbows are long."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2312.15796",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#deeaff",
+    "share": 0.659,
+    "neutral": false
+   },
+   {
+    "hex": "#c2f8da",
+    "share": 0.14,
+    "neutral": false
+   },
+   {
+    "hex": "#101111",
+    "share": 0.078,
+    "neutral": true
+   },
+   {
+    "hex": "#696c6f",
+    "share": 0.052,
+    "neutral": true
+   },
+   {
+    "hex": "#d6d7d7",
+    "share": 0.043,
+    "neutral": true
+   }
+  ],
+  "whitespace_ratio": 0.557,
+  "ink_ratio": 0.443,
+  "photo_share": 0.357,
+  "aspect": 0.654,
+  "size_px": [
+   924,
+   1412
+  ]
+ }
+}

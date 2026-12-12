@@ -1,0 +1,157 @@
+{
+ "id": "instructir-2024-fig1",
+ "title": "InstructIR: High-Quality Image Restoration Following Human Instructions",
+ "paper_url": "https://arxiv.org/abs/2401.16468",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "image-restoration"
+ ],
+ "figure": 1,
+ "figure_type": "teaser",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "top-to-bottom",
+ "elements": [
+  "thumbnail",
+  "image-grid",
+  "text-box"
+ ],
+ "lesson": "Five photos in a row, each degraded on the first row and restored on the second, with a tinted caption strip between them holding the user prompt (peach, blue, red, green, grey), so the instruction is literally the join between before and after.",
+ "notes": "Venue ECCV 2024 remembered, not confirmed by anything read (venue_source: unverified); year = arXiv preprint year. The crop starts with the author block and URL line above the image strip, which are not part of the figure; the palette includes the author-block text colours (magenta link).",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2401.16468",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "taxonomy": {
+  "family": "image-restoration",
+  "architecture": [
+   "prompt-conditioned"
+  ],
+  "training": [
+   "supervised",
+   "instruction-tuning"
+  ],
+  "modality": [
+   "image",
+   "text"
+  ],
+  "depicts": [
+   "real-photos",
+   "quoted-text"
+  ],
+  "paradigm": "Restormer",
+  "task": "all-in-one restoration controlled by natural-language instructions",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "pairing",
+   "what": "a degraded photo above and its restored result below, bound by one tinted caption strip carrying the user instruction in quotes"
+  },
+  "relations": [
+   {
+    "type": "pairing",
+    "form": "five columns, each a degraded photo, a coloured instruction strip, and the restored photo directly beneath it"
+   },
+   {
+    "type": "alternatives",
+    "form": "five tasks (motion blur, noise, low light, retouching, haze) across columns, one tint per column"
+   }
+  ],
+  "channels": {
+   "colour": "tint of the caption strip = one task per column (grey blur, peach noise, blue dark, red retouch, green haze)",
+   "shape": "all photos are equal tiles",
+   "line": "none",
+   "frame": "none; white gutters between tiles"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "the prompt text sits between before and after so the method's interface is the figure's centre; five different degradations in one glance; no boxes needed",
+   "weaknesses": "nothing shows the method (no model block); the crop carries an author header; the tint meaning is unexplained"
+  }
+ },
+ "insights": {
+  "structure": "A 2x5 grid: degraded photos on top, restored photos on the bottom, with a one-line tinted caption row in the middle.",
+  "data": "Real photographs for input and output; the instruction is quoted text in sans-serif inside the coloured strip.",
+  "emphasis": "The coloured caption strips are the only non-photo elements, so the instruction is what stands out.",
+  "flow": "Top to bottom in each column, with the instruction between degraded and restored.",
+  "avoid": "Pure results strip: no pipeline, so it gives composition for a teaser but nothing about the model."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "five columns each with three stacked cells (degraded photo, caption strip, restored photo)",
+  "inputs_at": "top",
+  "inputs_as": "real degraded photographs with quoted instruction text",
+  "losses_at": "none",
+  "shared": "none",
+  "legend_at": "none"
+ },
+ "fetch": {
+  "arxiv_id": "2401.16468",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#dddedd",
+    "share": 0.365,
+    "neutral": true
+   },
+   {
+    "hex": "#8d8d8d",
+    "share": 0.254,
+    "neutral": true
+   },
+   {
+    "hex": "#272727",
+    "share": 0.212,
+    "neutral": true
+   },
+   {
+    "hex": "#ee1695",
+    "share": 0.045,
+    "neutral": false
+   },
+   {
+    "hex": "#fadcec",
+    "share": 0.032,
+    "neutral": false
+   },
+   {
+    "hex": "#f9aad9",
+    "share": 0.025,
+    "neutral": false
+   },
+   {
+    "hex": "#f576c1",
+    "share": 0.023,
+    "neutral": false
+   },
+   {
+    "hex": "#f149ad",
+    "share": 0.02,
+    "neutral": false
+   },
+   {
+    "hex": "#a7ce3b",
+    "share": 0.017,
+    "neutral": false
+   },
+   {
+    "hex": "#cbe38c",
+    "share": 0.007,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.323,
+  "ink_ratio": 0.677,
+  "photo_share": 0.944,
+  "aspect": 1.553,
+  "size_px": [
+   961,
+   619
+  ]
+ }
+}

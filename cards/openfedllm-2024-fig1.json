@@ -1,0 +1,148 @@
+{
+ "id": "openfedllm-2024-fig1",
+ "title": "OpenFedLLM: Training Large Language Models on Decentralized Private Data via Federated Learning",
+ "paper_url": "https://arxiv.org/abs/2402.06954",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "federated",
+  "llm"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "hub-and-spoke",
+ "flow_direction": "mixed",
+ "elements": [
+  "icon",
+  "plot",
+  "text-box",
+  "legend"
+ ],
+ "proposed_highlight": "Radar chart gives the proposed federated runs the outermost, red outline.",
+ "lesson": "Open a framework paper with a split banner: a client-server hub with three building icons on the left, a three-tint bullet stack for contributions, and one radar chart of results on the right.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2402.06954",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "notes": "Venue (KDD) not confirmed by anything read here; year = arXiv preprint year (2024). The logo and the radar chart are raster images.",
+ "taxonomy": {
+  "family": "federated-learning",
+  "paradigm": "FedAvg",
+  "architecture": [
+   "client-server"
+  ],
+  "training": [
+   "federated-aggregation",
+   "instruction-tuning"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "icons",
+   "plots"
+  ],
+  "task": "federated instruction tuning and value alignment of LLMs across clients",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "pairing",
+   "what": "a cloud Server on the left exchanges two-way arrows with three client icons (home, office, hospital), each with a loop arrow for local training; a radar chart of six metrics sits beside it"
+  },
+  "relations": [
+   {
+    "type": "shared",
+    "form": "one cloud labelled Server and double-headed arrows to three building icons"
+   },
+   {
+    "type": "stages",
+    "form": "three horizontally tinted bullet blocks, blue Federated Learning, green LLM Training, yellow Empirical Study, list contributions in one column"
+   },
+   {
+    "type": "alternatives",
+    "form": "radar chart overlays GPT-4, GPT-3.5, Local, FedAvg and SCAFFOLD polygons over six axes"
+   }
+  ],
+  "channels": {
+   "colour": "tint = contribution block; line colour in the radar = method",
+   "shape": "cloud = server, building glyphs = clients",
+   "line": "double-headed arrow = upload and download, loop arrow = local update",
+   "frame": "heavy black frame with a vertical divider between framework and results"
+  },
+  "quality": {
+   "score": 3,
+   "strengths": "icon buildings carry the cross-silo idea in a glance, and the tinted blocks name three contributions in a one-glance list; the right-hand radar shows a headline result",
+   "weaknesses": "a banner of text and a chart rather than a pipeline; no data flow or training stages are drawn"
+  }
+ },
+ "insights": {
+  "structure": "One wide frame split by a vertical rule: left holds the title banner, the hub drawing and the stacked tint blocks; right holds a legend and a radar chart.",
+  "data": "Clients are three distinct building icons, results a radar chart with six metric axes and a legend row.",
+  "emphasis": "The red SCAFFOLD polygon is the outermost on the radar; the title uses large bold type.",
+  "flow": "Top to bottom on the left; the radar is read separately.",
+  "avoid": "The hub drawing and the bullet lists are not linked: arrows point to icons, not to the algorithms listed."
+ },
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "two sides in one heavy frame: framework (title, hub, tinted bullet list) and results (radar chart)",
+  "inputs_at": "left",
+  "inputs_as": "building icons for clients",
+  "losses_at": "none drawn",
+  "shared": "none",
+  "legend_at": "top"
+ },
+ "fetch": {
+  "arxiv_id": "2402.06954",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#eeefee",
+    "share": 0.268,
+    "neutral": true
+   },
+   {
+    "hex": "#e3f0d9",
+    "share": 0.193,
+    "neutral": false
+   },
+   {
+    "hex": "#fef7e2",
+    "share": 0.181,
+    "neutral": false
+   },
+   {
+    "hex": "#e2f1fd",
+    "share": 0.125,
+    "neutral": false
+   },
+   {
+    "hex": "#747673",
+    "share": 0.112,
+    "neutral": true
+   },
+   {
+    "hex": "#0e0e0d",
+    "share": 0.104,
+    "neutral": true
+   },
+   {
+    "hex": "#c7cabe",
+    "share": 0.012,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.413,
+  "ink_ratio": 0.587,
+  "photo_share": 0.434,
+  "aspect": 2.931,
+  "size_px": [
+   1108,
+   378
+  ]
+ }
+}

@@ -1,0 +1,168 @@
+{
+ "id": "llaga-2024-fig1",
+ "title": "LLaGA: Large Language and Graph Assistant",
+ "paper_url": "https://arxiv.org/abs/2402.08170",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "graph-learning",
+  "llm"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "multi-branch",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "graph",
+  "text-box",
+  "token-sequence",
+  "icon",
+  "callout",
+  "arrow-labels"
+ ],
+ "lesson": "Draw the input graph at the far left and show two alternative serialisations (a neighbour tree and hop-by-hop rings) as real small graphs, each ending in its node sequence string.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2402.08170",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "year = arXiv preprint year; the venue is not stated in the crop (remembered: ICML 2024, unverified).",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "four zones separated by dashed vertical lines: graph, step 1 templates, step 2 LLM stack with prompt box, training-task chat bubbles",
+  "inputs_at": "left",
+  "inputs_as": "a coloured node-link graph with letter-labelled nodes",
+  "losses_at": "none",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "graph-neural-network",
+  "paradigm": "Transformer",
+  "paradigm_source": false,
+  "architecture": [
+   "bridge-to-llm",
+   "adapter-conditioning",
+   "transformer-stack"
+  ],
+  "training": [
+   "instruction-tuning"
+  ],
+  "modality": [
+   "graph",
+   "text"
+  ],
+  "depicts": [
+   "graph-glyphs",
+   "quoted-text",
+   "token-rows",
+   "icons"
+  ],
+  "task": "graph tasks (node classification, link prediction, description) as LLM instructions"
+ },
+ "insights": {
+  "structure": "Left-to-right zones of graph, node sequence, embedding sequence in LLM, and tasks, each headed by a bold title.",
+  "data": "The graph is drawn as nodes with letters; the tree template pads empty slots with pad nodes; prompts are real text in chat bubbles.",
+  "emphasis": "The Projector box is pink with a Tuned flame; the LLM bar is labelled Frozen.",
+  "flow": "Left to right with a diagonal fork into the two templates.",
+  "avoid": "The prompt-design box is dense monospace text."
+ },
+ "structure": {
+  "core": {
+   "relation": "stages",
+   "what": "graph to node sequence to token embeddings to LLM output, split by dashed vertical lines"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "two templates, a neighbourhood tree and hop-field rings, in the same zone joined by 'or'"
+   },
+   {
+    "type": "on-structure",
+    "form": "hop rings tint nodes by hop"
+   },
+   {
+    "type": "fusion",
+    "form": "projected graph tokens join text prompt tokens under one frozen LLM"
+   }
+  ],
+  "channels": {
+   "colour": "pink = graph nodes and projector, orange = token embeddings, yellow = LLM",
+   "shape": "circle = node, folded card = token",
+   "line": "arrows = data flow, dashed vertical = stage boundary",
+   "frame": "boxes = prompts, bubbles = chat"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The structure-to-sequence conversion is drawn as concrete example graphs with sequences underneath.",
+   "weaknesses": "Zone four is a wall of text and the prompt box is small print."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2402.08170",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#cac9c9",
+    "share": 0.293,
+    "neutral": true
+   },
+   {
+    "hex": "#fbe2d0",
+    "share": 0.248,
+    "neutral": false
+   },
+   {
+    "hex": "#606060",
+    "share": 0.134,
+    "neutral": true
+   },
+   {
+    "hex": "#eae9e7",
+    "share": 0.126,
+    "neutral": true
+   },
+   {
+    "hex": "#d3c5b7",
+    "share": 0.048,
+    "neutral": false
+   },
+   {
+    "hex": "#fff4ce",
+    "share": 0.047,
+    "neutral": false
+   },
+   {
+    "hex": "#b69d82",
+    "share": 0.038,
+    "neutral": false
+   },
+   {
+    "hex": "#8d7546",
+    "share": 0.029,
+    "neutral": false
+   },
+   {
+    "hex": "#f6cba0",
+    "share": 0.025,
+    "neutral": false
+   },
+   {
+    "hex": "#fdefe0",
+    "share": 0.011,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.712,
+  "ink_ratio": 0.288,
+  "photo_share": 0.02,
+  "aspect": 2.55,
+  "size_px": [
+   1339,
+   525
+  ]
+ }
+}

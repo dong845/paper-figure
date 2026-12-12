@@ -1,0 +1,160 @@
+{
+ "id": "crag-2024-fig1",
+ "title": "Corrective Retrieval Augmented Generation: failure of low-quality retrieval",
+ "paper_url": "https://arxiv.org/abs/2401.15884",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "retrieval-nlp"
+ ],
+ "figure": 1,
+ "figure_type": "teaser",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "top-to-bottom",
+ "elements": [
+  "icon",
+  "text-box",
+  "arrow-labels"
+ ],
+ "lesson": "Show a failure case as two mirrored columns that run the same pipeline, with green and red used only on the evidence words that decide the answer.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2401.15884",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "year = arXiv preprint year; the venue is not stated in the crop (remembered: arXiv preprint, unverified).",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "two columns sharing one wide Retriever bar; each column holds question, document card, generator icon with speech bubble",
+  "inputs_at": "top",
+  "inputs_as": "grey rounded quoted questions",
+  "losses_at": "none",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "retrieval-augmented",
+  "paradigm": "RAG",
+  "paradigm_source": false,
+  "architecture": [
+   "retrieval-augmented"
+  ],
+  "training": [
+   "training-free"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "quoted-text",
+   "icons",
+   "boxes-only"
+  ],
+  "task": "motivating failure of generators when the retriever returns inaccurate documents"
+ },
+ "insights": {
+  "structure": "Two columns converge on one Retriever bar and then split into accurate (green) and inaccurate (red) documents.",
+  "data": "Real quoted question and document text with the decisive word coloured green or red.",
+  "emphasis": "Green and red heading words, thick coloured arrows and the tick and cross on the answer bubbles.",
+  "flow": "Top to bottom, mirrored.",
+  "avoid": "Large empty space and no mention of the proposed fix."
+ },
+ "structure": {
+  "core": {
+   "relation": "alternatives",
+   "what": "one pipeline, two outcomes: the same question flow splits into accurate (green) and inaccurate (red) documents"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "left and right columns identical in structure"
+   },
+   {
+    "type": "pairing",
+    "form": "coloured keyword in the document matches the coloured answer"
+   },
+   {
+    "type": "sequence",
+    "form": "question, retriever, documents, generator, answer"
+   }
+  ],
+  "channels": {
+   "colour": "green = accurate, red = inaccurate",
+   "shape": "rounded rectangle = text, robot icon = generator",
+   "line": "hollow arrows = flow, thick coloured arrows = document quality",
+   "frame": "grey = question, white outlined = document"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Colour is used only on the decisive evidence, so the cause of the wrong answer is visible.",
+   "weaknesses": "Purely a motivating example with no method component."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2401.15884",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#d2d2d2",
+    "share": 0.629,
+    "neutral": true
+   },
+   {
+    "hex": "#1b1b1b",
+    "share": 0.274,
+    "neutral": true
+   },
+   {
+    "hex": "#03b152",
+    "share": 0.022,
+    "neutral": false
+   },
+   {
+    "hex": "#c00202",
+    "share": 0.02,
+    "neutral": false
+   },
+   {
+    "hex": "#4cc783",
+    "share": 0.005,
+    "neutral": false
+   },
+   {
+    "hex": "#8dd9ab",
+    "share": 0.005,
+    "neutral": false
+   },
+   {
+    "hex": "#c8edd7",
+    "share": 0.005,
+    "neutral": false
+   },
+   {
+    "hex": "#d24c4c",
+    "share": 0.004,
+    "neutral": false
+   },
+   {
+    "hex": "#e28b8b",
+    "share": 0.003,
+    "neutral": false
+   },
+   {
+    "hex": "#f1c9c9",
+    "share": 0.003,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.785,
+  "ink_ratio": 0.215,
+  "photo_share": 0.088,
+  "aspect": 0.892,
+  "size_px": [
+   603,
+   676
+  ]
+ }
+}

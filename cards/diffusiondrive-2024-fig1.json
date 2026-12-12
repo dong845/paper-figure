@@ -1,0 +1,164 @@
+{
+ "id": "diffusiondrive-2024-fig1",
+ "title": "DiffusionDrive: Truncated Diffusion Model for End-to-End Autonomous Driving",
+ "paper_url": "https://arxiv.org/abs/2411.15139",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "autonomous-driving"
+ ],
+ "figure": 1,
+ "figure_type": "teaser",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "thumbnail",
+  "icon",
+  "plot",
+  "shape-labels",
+  "arrow-labels",
+  "callout"
+ ],
+ "lesson": "Four rows share one skeleton (camera photo, Encode, scene plot, an operation, output), so each added row shows its change as the single differing cell: a regression MLP, an anchor-score histogram, a Gaussian-noise scatter, and the proposed row that overlays a coloured anchor fan.",
+ "notes": "Venue CVPR 2025 remembered, not confirmed by anything read (venue_source: unverified); year = arXiv preprint year 2024. Camera photos at left are embedded images, the scene plots are line-drawn BEV maps with the scatter of trajectories drawn on top.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2411.15139",
+  "figure": 1,
+  "read": "figure crop and caption"
+ },
+ "taxonomy": {
+  "family": "driving-planning",
+  "architecture": [
+   "multi-stage"
+  ],
+  "training": [
+   "supervised",
+   "denoising-diffusion"
+  ],
+  "modality": [
+   "image"
+  ],
+  "depicts": [
+   "real-photos",
+   "plots",
+   "icons"
+  ],
+  "paradigm": "Diffusion-Policy",
+  "task": "comparing single-mode, vocabulary-scoring, vanilla diffusion and truncated diffusion planners",
+  "paradigm_source": false
+ },
+ "structure": {
+  "core": {
+   "relation": "alternatives",
+   "what": "four stacked paradigm rows (single-mode regression, anchor vocabulary scoring, vanilla diffusion, truncated diffusion) share one left-to-right skeleton from camera photo to trajectory output"
+  },
+  "relations": [
+   {
+    "type": "alternatives",
+    "form": "rows (a)-(d), each with the same camera photo and Encode arrow then a different middle representation"
+   },
+   {
+    "type": "sequence",
+    "form": "photo, Encode, scene representation plot, operation (Interacting / Scoring / Denoise), output, ending in a pale-orange Multi-mode Trajectories box"
+   },
+   {
+    "type": "stages",
+    "form": "rows (c) and (d) draw before and after trajectory clouds across a Denoise arrow, with a confidence colour key in (d)"
+   }
+  ],
+  "channels": {
+   "colour": "pale blue box = single-mode output, pale orange = multi-mode outputs, orange to yellow scatter = noisy samples, rainbow fan = anchors",
+   "shape": "scatter cloud vs coloured line fan vs histogram bars shows the trajectory representation",
+   "line": "black arrows with a verb above (Encode, Scoring, Denoise)",
+   "frame": "none; rows separated by space only"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "the shared skeleton makes each paradigm differ only in its middle cell; trajectory representations are drawn as real data (scatter, fan, histogram) next to the same scene plot; output boxes use consistent tint",
+   "weaknesses": "the photo column and scene plots repeat in all four rows so the useful differences occupy a small part of the width; small captions under each cell"
+  }
+ },
+ "insights": {
+  "structure": "Four rows labelled (a)-(d) at the left margin; each repeats a camera photo, a scene-representation plot with a trajectory depiction, and an output box on the right.",
+  "data": "Camera photos on the left, then BEV line plots; trajectory options are a regression MLP icon, a fan of rainbow anchors with a score histogram, a dense Gaussian scatter, or the anchored Gaussian fan.",
+  "emphasis": "The last row is the proposed paradigm and combines the coloured anchored fan with a denoise arrow and a confidence colour key, which no other row has.",
+  "flow": "Left to right in each row; rows are read top to bottom from oldest to proposed.",
+  "avoid": "Nothing but position marks the last row as the paper's own, and four near-identical photos use width."
+ },
+ "arrangement": {
+  "partition": "lane-grid",
+  "units": "four unframed rows (a)-(d), each a lane with the same three cells",
+  "inputs_at": "left",
+  "inputs_as": "real front-camera photos stacked slightly offset",
+  "losses_at": "none",
+  "shared": "the same photo, scene plot style and output box are repeated per row",
+  "legend_at": "inside"
+ },
+ "fetch": {
+  "arxiv_id": "2411.15139",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#fbe4d5",
+    "share": 0.285,
+    "neutral": false
+   },
+   {
+    "hex": "#2e2f2e",
+    "share": 0.156,
+    "neutral": true
+   },
+   {
+    "hex": "#8e8e8e",
+    "share": 0.11,
+    "neutral": true
+   },
+   {
+    "hex": "#dddddd",
+    "share": 0.105,
+    "neutral": true
+   },
+   {
+    "hex": "#d6e1f2",
+    "share": 0.104,
+    "neutral": false
+   },
+   {
+    "hex": "#edc6a1",
+    "share": 0.056,
+    "neutral": false
+   },
+   {
+    "hex": "#8db3d7",
+    "share": 0.052,
+    "neutral": false
+   },
+   {
+    "hex": "#347aa6",
+    "share": 0.052,
+    "neutral": false
+   },
+   {
+    "hex": "#e1efd8",
+    "share": 0.05,
+    "neutral": false
+   },
+   {
+    "hex": "#f09453",
+    "share": 0.03,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.639,
+  "ink_ratio": 0.361,
+  "photo_share": 0.695,
+  "aspect": 1.687,
+  "size_px": [
+   668,
+   396
+  ]
+ }
+}

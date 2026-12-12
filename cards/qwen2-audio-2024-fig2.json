@@ -1,0 +1,164 @@
+{
+ "id": "qwen2-audio-2024-fig2",
+ "title": "Qwen2-Audio technical report: three-stage training",
+ "paper_url": "https://arxiv.org/abs/2407.10759",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "speech"
+ ],
+ "figure": 2,
+ "figure_type": "overview",
+ "layout_pattern": "loop",
+ "flow_direction": "mixed",
+ "elements": [
+  "thumbnail",
+  "icon",
+  "text-box",
+  "token-sequence",
+  "arrow-labels",
+  "callout"
+ ],
+ "lesson": "Put the model in the centre and the three training stages as stacked cards on the left with curved coloured arrows in, and outputs on the right in the same tint, so each stage reads as a loop to the model.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2407.10759",
+  "figure": 2,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "year = arXiv preprint year; the venue is not stated in the crop (remembered: arXiv preprint only, unverified).",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "left column of three stacked training stage cards (pre-training, SFT, DPO), a central model panel, right column of output cards in matching tints, a preference-scores card bottom right",
+  "inputs_at": "left",
+  "inputs_as": "waveform glyphs with small prompt icons and quoted example prompts",
+  "losses_at": "DPO feedback: a purple arrow from the preference-scores card back to the model",
+  "shared": "one central model panel serves all three stages",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "multimodal-llm",
+  "paradigm": "Whisper",
+  "paradigm_source": false,
+  "architecture": [
+   "bridge-to-llm",
+   "transformer-stack"
+  ],
+  "training": [
+   "multi-stage-training",
+   "instruction-tuning",
+   "preference-optimization"
+  ],
+  "modality": [
+   "audio",
+   "text"
+  ],
+  "depicts": [
+   "data-thumbnails",
+   "quoted-text",
+   "token-rows",
+   "icons"
+  ],
+  "task": "audio language model trained by pre-training, SFT and DPO"
+ },
+ "insights": {
+  "structure": "Left column of stage cards, centre model, right column of outputs, with colour linking each card to its arrow and output.",
+  "data": "Waveform glyphs and a spectrogram swatch, quoted prompts and answers.",
+  "emphasis": "Coloured curved arrows (blue, red, purple) tie each stage to the centre model.",
+  "flow": "Left to right for blue and red; DPO returns by a feedback arrow.",
+  "avoid": "Arrows are long and the feedback loop runs around the model."
+ },
+ "structure": {
+  "core": {
+   "relation": "stages",
+   "what": "pre-training, SFT and DPO cards each connect by one coloured arrow to the same central model"
+  },
+  "relations": [
+   {
+    "type": "shared",
+    "form": "one central audio-encoder plus language-model panel serves all stages"
+   },
+   {
+    "type": "iteration",
+    "form": "purple feedback arrow from preference scores to the model"
+   },
+   {
+    "type": "pairing",
+    "form": "each stage card has an output card in the same tint"
+   }
+  ],
+  "channels": {
+   "colour": "blue/green = pre-training, red/yellow = SFT, purple/teal = DPO",
+   "shape": "rounded card = stage, robot icon = response",
+   "line": "curved arrow = stage hand-off",
+   "frame": "grey cards = stages, white model panel"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Colour carries the stage identity through the arrow, input card and output card.",
+   "weaknesses": "Long curved arrows and small text."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2407.10759",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#d2d2d2",
+    "share": 0.248,
+    "neutral": true
+   },
+   {
+    "hex": "#ecebed",
+    "share": 0.237,
+    "neutral": true
+   },
+   {
+    "hex": "#b5b5b5",
+    "share": 0.233,
+    "neutral": true
+   },
+   {
+    "hex": "#9780b2",
+    "share": 0.09,
+    "neutral": false
+   },
+   {
+    "hex": "#7b93ff",
+    "share": 0.077,
+    "neutral": false
+   },
+   {
+    "hex": "#d4d8f9",
+    "share": 0.031,
+    "neutral": false
+   },
+   {
+    "hex": "#c9afc9",
+    "share": 0.031,
+    "neutral": false
+   },
+   {
+    "hex": "#a1b3ff",
+    "share": 0.025,
+    "neutral": false
+   },
+   {
+    "hex": "#d37180",
+    "share": 0.023,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.59,
+  "ink_ratio": 0.41,
+  "photo_share": 0.942,
+  "aspect": 1.635,
+  "size_px": [
+   1189,
+   727
+  ]
+ }
+}

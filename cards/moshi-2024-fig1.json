@@ -1,0 +1,163 @@
+{
+ "id": "moshi-2024-fig1",
+ "title": "Moshi: a speech-text foundation model for real-time dialogue",
+ "paper_url": "https://arxiv.org/abs/2410.00037",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "speech"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "multi-branch",
+ "flow_direction": "bottom-to-top",
+ "elements": [
+  "thumbnail",
+  "icon",
+  "token-sequence",
+  "arrow-labels",
+  "brackets",
+  "callout"
+ ],
+ "lesson": "Draw each audio and text stream as its own horizontal lane of token cells, and let the bracketed column at step s feed one temporal transformer sitting above all lanes.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2410.00037",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "year = arXiv preprint year; the venue is not stated in the crop (remembered: arXiv preprint only, unverified).",
+ "arrangement": {
+  "partition": "lanes",
+  "units": "three horizontal lanes (user audio, Moshi audio, inner monologue text) as rounded bars in lilac and orange tints, with the RQ-Transformer as a grey region above them",
+  "inputs_at": "left",
+  "inputs_as": "a person icon with a drawn waveform entering a Mimi codec box",
+  "losses_at": "none",
+  "shared": "the Mimi box is drawn twice, at the input and at the output, with the same grey fill",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "speech-generation",
+  "paradigm": "Transformer",
+  "paradigm_source": false,
+  "architecture": [
+   "transformer-stack",
+   "multi-stream",
+   "tokenizer-latent"
+  ],
+  "training": [
+   "autoregressive"
+  ],
+  "modality": [
+   "audio",
+   "text"
+  ],
+  "depicts": [
+   "data-thumbnails",
+   "token-rows",
+   "icons",
+   "boxes-only"
+  ],
+  "task": "full-duplex spoken dialogue with parallel audio and text token streams"
+ },
+ "insights": {
+  "structure": "Stream lanes run left to right at the bottom and a two-level transformer sits above the latest step, linked by bracketed arrows.",
+  "data": "Waveforms are drawn as grey amplitude shapes at both ends; tokens are small rounded squares coloured by stream.",
+  "emphasis": "The lanes and the Inner Monologue label carry the novelty; the transformer boxes stay grey.",
+  "flow": "Audio enters left, tokens go up into the temporal transformer then the depth transformer, and text and audio tokens leave to the right.",
+  "avoid": "Section references sit inside every box and the frame-rate note floats in the top-left corner away from what it describes."
+ },
+ "structure": {
+  "core": {
+   "relation": "streams",
+   "what": "user audio, Moshi audio and text inner monologue are three parallel token lanes that share the time axis step s, s+1"
+  },
+  "relations": [
+   {
+    "type": "streams",
+    "form": "three stacked horizontal bars with token cells at steps s and s+1"
+   },
+   {
+    "type": "fusion",
+    "form": "a circled plus joins the lane tokens before the temporal transformer"
+   },
+   {
+    "type": "stages",
+    "form": "temporal transformer then depth transformer stacked above, the second drawn smaller"
+   }
+  ],
+  "channels": {
+   "colour": "purple = user stream, orange = Moshi stream, lighter orange = text, grey = backbone",
+   "shape": "rounded square = token, rounded bar = lane, waveform = raw audio",
+   "line": "arrows = data flow; brackets group tokens of one step",
+   "frame": "grey region = RQ-Transformer"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Time is the horizontal axis and the parallel streams are literally parallel rows, so the full-duplex idea is visible as geometry.",
+   "weaknesses": "Section numbers clutter box labels and the output side crowds the top right."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2410.00037",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#f0eef2",
+    "share": 0.384,
+    "neutral": true
+   },
+   {
+    "hex": "#c7c7c7",
+    "share": 0.247,
+    "neutral": true
+   },
+   {
+    "hex": "#fde7d6",
+    "share": 0.19,
+    "neutral": false
+   },
+   {
+    "hex": "#424141",
+    "share": 0.097,
+    "neutral": true
+   },
+   {
+    "hex": "#f68a38",
+    "share": 0.027,
+    "neutral": false
+   },
+   {
+    "hex": "#fbb47d",
+    "share": 0.022,
+    "neutral": false
+   },
+   {
+    "hex": "#ae96f0",
+    "share": 0.019,
+    "neutral": false
+   },
+   {
+    "hex": "#b5a59e",
+    "share": 0.007,
+    "neutral": false
+   },
+   {
+    "hex": "#5e4636",
+    "share": 0.006,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.537,
+  "ink_ratio": 0.463,
+  "photo_share": null,
+  "aspect": 2.304,
+  "size_px": [
+   1023,
+   444
+  ]
+ }
+}

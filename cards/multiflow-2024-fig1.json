@@ -1,0 +1,170 @@
+{
+ "id": "multiflow-2024-fig1",
+ "title": "Generative Flows on Discrete State-Spaces: Enabling Multimodal Flows with Applications to Protein Co-Design",
+ "paper_url": "https://arxiv.org/abs/2402.04997",
+ "venue": "ICML",
+ "year": 2024,
+ "domains": [
+  "protein-structure",
+  "ai4science"
+ ],
+ "figure": 1,
+ "figure_type": "teaser",
+ "layout_pattern": "side-by-side-comparison",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "plot",
+  "text-box",
+  "thumbnail",
+  "legend",
+  "arrow-labels"
+ ],
+ "lesson": "Draw a multimodal generative model as a commutative square of modalities: noise at one corner, structure and sequence at the others, and one arrow per task (sequence, structure, folding, inverse folding), with the diagonal as the proposed co-generation.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2402.04997",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue ICML 2024 from the search result (OpenAlex).",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "three panels A, B, C separated by thin vertical rules, each with a bold title: a trajectory plot and heatmap, two stochasticity step plots, and a square diagram of protein tasks",
+  "inputs_at": "left",
+  "inputs_as": "letter tokens (M, G, Y, K) in coloured cells; small protein renders and sequence text at the square's corners",
+  "losses_at": "none",
+  "shared": "none",
+  "legend_at": "inside"
+ },
+ "taxonomy": {
+  "family": "protein-structure",
+  "paradigm": "Flow-Matching",
+  "architecture": [
+   "multi-stream"
+  ],
+  "training": [
+   "matching-loss"
+  ],
+  "modality": [
+   "protein",
+   "text"
+  ],
+  "depicts": [
+   "plots",
+   "token-rows",
+   "3d-render"
+  ],
+  "task": "discrete flow matching over sequence states with a continuous SE(3) flow over structure, co-generating protein sequence and structure",
+  "paradigm_source": false
+ },
+ "insights": {
+  "structure": "Left: the discrete flow concept; middle: stochasticity ablation; right: the multimodal task square, titled for the contribution.",
+  "data": "A masked-token trajectory with M cells turning into amino-acid letters in orange, red and green; step plots of CTMC jumps; heatmap of probability mass.",
+  "emphasis": "The thick green diagonal Co-generation arrow is drawn largest in the right square, with the other tasks in thinner arrows of other colours.",
+  "flow": "Panels read left to right; inside panel C arrows run bottom-left to top-right.",
+  "avoid": "Panels A and B are method background of equal size, so the contribution gets the right third only."
+ },
+ "structure": {
+  "core": {
+   "relation": "alternatives",
+   "what": "a square with noise at the bottom-left corner, sequence and structure at the other corners, one coloured arrow per task and a thick diagonal for co-generation"
+  },
+  "relations": [
+   {
+    "type": "iteration",
+    "form": "discrete trajectory: rows of tokens going from M to letters across time t, with a probability heatmap below"
+   },
+   {
+    "type": "alternatives",
+    "form": "high versus low stochasticity step plots stacked"
+   },
+   {
+    "type": "pairing",
+    "form": "four tasks drawn as four edges of one square"
+   }
+  ],
+  "channels": {
+   "colour": "orange/red/green cells = amino acid tokens; arrow colours in C = task (blue structure, red sequence, purple inverse folding, orange forward folding, green co-generation)",
+   "shape": "cell = token, dot = state in a CTMC plot",
+   "line": "arrows = tasks in C, step lines in B",
+   "frame": "vertical rules between panels"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The task relation is a geometry (square with diagonal) and the discrete trajectory is drawn as data with tokens; text titles are short.",
+   "weaknesses": "The three panels differ in scale and style; the contribution panel carries tiny renders at its corners."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2402.04997",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e1e1e2",
+    "share": 0.282,
+    "neutral": true
+   },
+   {
+    "hex": "#1d1d1d",
+    "share": 0.141,
+    "neutral": true
+   },
+   {
+    "hex": "#858585",
+    "share": 0.129,
+    "neutral": true
+   },
+   {
+    "hex": "#9dc3df",
+    "share": 0.1,
+    "neutral": false
+   },
+   {
+    "hex": "#ef636a",
+    "share": 0.076,
+    "neutral": false
+   },
+   {
+    "hex": "#66a3cf",
+    "share": 0.076,
+    "neutral": false
+   },
+   {
+    "hex": "#d3e2ed",
+    "share": 0.075,
+    "neutral": false
+   },
+   {
+    "hex": "#ddb240",
+    "share": 0.042,
+    "neutral": false
+   },
+   {
+    "hex": "#4e4771",
+    "share": 0.03,
+    "neutral": false
+   },
+   {
+    "hex": "#f2b8ad",
+    "share": 0.024,
+    "neutral": false
+   },
+   {
+    "hex": "#289e65",
+    "share": 0.024,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.777,
+  "ink_ratio": 0.223,
+  "photo_share": null,
+  "aspect": 3.116,
+  "size_px": [
+   1262,
+   405
+  ]
+ }
+}

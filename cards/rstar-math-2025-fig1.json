@@ -1,0 +1,160 @@
+{
+ "id": "rstar-math-2025-fig1",
+ "title": "rStar-Math: small LLMs master math reasoning with self-evolved deep thinking",
+ "paper_url": "https://arxiv.org/abs/2501.04519",
+ "venue": "arXiv",
+ "year": 2025,
+ "domains": [
+  "llm"
+ ],
+ "figure": 1,
+ "figure_type": "overview",
+ "layout_pattern": "grid-of-panels",
+ "flow_direction": "left-to-right",
+ "elements": [
+  "icon",
+  "graph",
+  "legend",
+  "arrow-labels",
+  "operator-glyph",
+  "callout"
+ ],
+ "lesson": "Show search as real tree drawings: filled green and red leaves for correct and wrong answers, with value numbers on edges, then the same tree pruned into pairs in the next panel.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2501.04519",
+  "figure": 1,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "year = arXiv preprint year; the venue is not stated in the crop; remembered ICML 2025 oral/spotlight is unverified.",
+ "arrangement": {
+  "partition": "stage-panels",
+  "units": "three panels: a dashed-border tree panel on the left, a green panel top right for preference-pair construction, a blue panel bottom right for four self-evolution rounds",
+  "inputs_at": "top",
+  "inputs_as": "a purple question root node flanked by two llama mascots (SLM, PPM)",
+  "losses_at": "none",
+  "legend_at": "inside"
+ },
+ "taxonomy": {
+  "family": "llm-agent",
+  "paradigm": "Tree-of-Thoughts",
+  "paradigm_source": false,
+  "architecture": [
+   "tree-search",
+   "multi-stage"
+  ],
+  "training": [
+   "multi-stage-training",
+   "preference-optimization"
+  ],
+  "modality": [
+   "text"
+  ],
+  "depicts": [
+   "graph-glyphs",
+   "icons",
+   "boxes-only"
+  ],
+  "task": "MCTS with a process preference model for step-verified math reasoning"
+ },
+ "insights": {
+  "structure": "(a) tree on the left, (b) tree-to-pairs transformation top right, (c) round chain bottom right, each titled in its own caption.",
+  "data": "Reasoning steps are circles; answer leaves are filled green or red; dashed purple boxes mark verified values.",
+  "emphasis": "Colour-coded leaves and the verifier boxes carry the idea; the mascots mark which model acts.",
+  "flow": "Tree grows top to bottom; the right panels run left to right.",
+  "avoid": "Cartoon mascots and many small labels compete with the tree."
+ },
+ "structure": {
+  "core": {
+   "relation": "on-structure",
+   "what": "search tree whose nodes carry verifier values and whose leaves are coloured correct or wrong"
+  },
+  "relations": [
+   {
+    "type": "on-structure",
+    "form": "Q-values written in dashed boxes next to each step circle"
+   },
+   {
+    "type": "stages",
+    "form": "filter tree into per-step pairs, then four rounds of self-evolution chained by arrows"
+   },
+   {
+    "type": "alternatives",
+    "form": "green versus red answer leaves"
+   }
+  ],
+  "channels": {
+   "colour": "green = correct, red = wrong, purple = verifier/PPM, orange = SLM",
+   "shape": "circle = step, filled circle = answer",
+   "line": "arrows = rounds; dashed boxes = verifier applied",
+   "frame": "dashed outer frame = deep thinking; tinted panels = training stages"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "The search tree is drawn as a tree with values, and the pairing step reuses the same glyphs.",
+   "weaknesses": "Mascots add little; the three panels are unequal in size."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2501.04519",
+  "figure": 1
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#d4eae9",
+    "share": 0.472,
+    "neutral": false
+   },
+   {
+    "hex": "#eaf2f6",
+    "share": 0.267,
+    "neutral": false
+   },
+   {
+    "hex": "#454747",
+    "share": 0.061,
+    "neutral": true
+   },
+   {
+    "hex": "#9ca1a2",
+    "share": 0.061,
+    "neutral": true
+   },
+   {
+    "hex": "#568783",
+    "share": 0.041,
+    "neutral": false
+   },
+   {
+    "hex": "#8f9ebe",
+    "share": 0.04,
+    "neutral": false
+   },
+   {
+    "hex": "#dc6a65",
+    "share": 0.029,
+    "neutral": false
+   },
+   {
+    "hex": "#c0cbd5",
+    "share": 0.016,
+    "neutral": false
+   },
+   {
+    "hex": "#c9a1b6",
+    "share": 0.013,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.381,
+  "ink_ratio": 0.619,
+  "photo_share": 0.03,
+  "aspect": 3.265,
+  "size_px": [
+   1110,
+   340
+  ]
+ }
+}

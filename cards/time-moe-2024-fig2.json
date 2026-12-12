@@ -1,0 +1,162 @@
+{
+ "id": "time-moe-2024-fig2",
+ "title": "Time-MoE: Billion-Scale Time Series Foundation Models with Mixture of Experts",
+ "paper_url": "https://arxiv.org/abs/2409.16040",
+ "venue": "arXiv",
+ "year": 2024,
+ "domains": [
+  "time-series"
+ ],
+ "figure": 2,
+ "figure_type": "composite",
+ "layout_pattern": "nested-zoom",
+ "flow_direction": "bottom-to-top",
+ "elements": [
+  "plot",
+  "callout",
+  "icon",
+  "legend",
+  "text-box",
+  "arrow-labels",
+  "token-sequence"
+ ],
+ "lesson": "Number the five stages 1-5 in red circles on the main stack and open each as a dashed detail panel around it (tokenization, input layer, MoE, multi-task loss, multi-resolution head), tied by dashed leader lines.",
+ "source": {
+  "paper_url": "https://arxiv.org/abs/2409.16040",
+  "figure": 2,
+  "read": "figure crop and caption",
+  "date": "2026-12-12"
+ },
+ "notes": "Venue unverified (ICLR 2025 recalled, nothing read confirms it), recorded as arXiv; year = arXiv preprint year.",
+ "arrangement": {
+  "partition": "parallel-panels",
+  "units": "a central decoder stack drawn twice (inference in black, training in grey) and four dashed-frame detail panels at the corners plus one on the lower right",
+  "inputs_at": "bottom",
+  "inputs_as": "a black line plot of the time series with dashed box for the context window; yellow squares for point tokens in the detail panel",
+  "losses_at": "above the stack at top right: ground-truth labels GT1-GT3 above the multi-task FFN heads",
+  "shared": "the same decoder block is repeated under 'x N' on a grey rounded background",
+  "legend_at": "none"
+ },
+ "taxonomy": {
+  "family": "time-series",
+  "paradigm": "MoE",
+  "architecture": [
+   "mixture-of-experts",
+   "transformer-stack"
+  ],
+  "training": [
+   "autoregressive",
+   "multi-objective"
+  ],
+  "modality": [
+   "time-series"
+  ],
+  "depicts": [
+   "plots",
+   "boxes-only",
+   "token-rows"
+  ],
+  "task": "decoder-only forecasting foundation model with sparse mixture-of-experts layers and multi-resolution forecasting heads",
+  "paradigm_source": false
+ },
+ "insights": {
+  "structure": "A central bottom-to-top stack in two copies (inference, training); numbered detail panels in the four corners open tokenization, input layer, the MoE router and the multi-task head.",
+  "data": "Input and output are drawn as real line plots; the series are dashed-boxed; the router shows a small bar histogram with k=1.",
+  "emphasis": "Red circled numbers 1-5 and dashed leader lines link blocks to panels; pale blue marks MoE, yellow the attention, red-pink norm and add blocks.",
+  "flow": "Bottom to top along one axis with thick black arrows; leader lines run diagonally outward.",
+  "avoid": "Inference and training copies repeat the same stack and double the density; several leader lines cross long diagonals."
+ },
+ "structure": {
+  "core": {
+   "relation": "zoom",
+   "what": "one decoder-only stack opened by five numbered dashed panels (tokenization, input layer, MoE, multi-task loss, multi-resolution head) tied to their blocks by leader lines"
+  },
+  "relations": [
+   {
+    "type": "sequence",
+    "form": "input series, input layer, N repeated blocks, head and forecast plot along one vertical axis"
+   },
+   {
+    "type": "zoom",
+    "form": "five dashed panels with red numbers and dashed leaders"
+   },
+   {
+    "type": "alternatives",
+    "form": "inference copy in black beside training copy in grey"
+   }
+  ],
+  "channels": {
+   "colour": "red-pink = norm and add; yellow = attention; blue = MoE and detail boxes; grey = training copy",
+   "shape": "rounded rectangle = layer, plot = series",
+   "line": "black arrows = flow, curved arrows = residual, dashed = zoom links",
+   "frame": "dashed rectangles = detail panels; grey rounded block = repeated N times"
+  },
+  "quality": {
+   "score": 4,
+   "strengths": "Each contribution has its own numbered panel placed at the corner near its block; inputs and outputs are drawn as series.",
+   "weaknesses": "Two stacks double the density; one colour (red) is used for both numbers and norm blocks; leader lines are long."
+  }
+ },
+ "fetch": {
+  "arxiv_id": "2409.16040",
+  "figure": 2
+ },
+ "measured": {
+  "source": "computed: paperfig kb measure (non-white pixels of a <= 800 px thumbnail, white = min(R,G,B) >= 245, minus the embedded images recorded by `refs crop` (images_px; their share is photo_share, null without a record); chromatic (RGB spread > 20) and neutral pixels clustered separately by PIL median-cut + k-means (k=8 / 3); clusters within dE00 4 merged; kept if >= 0.02 of chromatic pixels / neutral ones if >= 0.03 of all non-white pixels; share = fraction of the non-photo non-white pixels)",
+  "palette": [
+   {
+    "hex": "#e1ecf9",
+    "share": 0.273,
+    "neutral": false
+   },
+   {
+    "hex": "#dfdfe0",
+    "share": 0.175,
+    "neutral": true
+   },
+   {
+    "hex": "#171717",
+    "share": 0.156,
+    "neutral": true
+   },
+   {
+    "hex": "#7c7d7f",
+    "share": 0.121,
+    "neutral": true
+   },
+   {
+    "hex": "#f8c5c8",
+    "share": 0.109,
+    "neutral": false
+   },
+   {
+    "hex": "#fdebb7",
+    "share": 0.069,
+    "neutral": false
+   },
+   {
+    "hex": "#c58d69",
+    "share": 0.041,
+    "neutral": false
+   },
+   {
+    "hex": "#cfe3d1",
+    "share": 0.038,
+    "neutral": false
+   },
+   {
+    "hex": "#b81a19",
+    "share": 0.019,
+    "neutral": false
+   }
+  ],
+  "whitespace_ratio": 0.691,
+  "ink_ratio": 0.309,
+  "photo_share": 0.281,
+  "aspect": 1.553,
+  "size_px": [
+   988,
+   636
+  ]
+ }
+}
