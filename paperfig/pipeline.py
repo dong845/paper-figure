@@ -49,8 +49,11 @@ def _blank_page(page) -> bool:
 def scale_pdf_to_width(path: Path, width_pt: float) -> None:
     """draw.io writes the page at canvas size; scale it (vector, fonts stay embedded) so the PDF is the print width
     the lint judged — 7 pt in the PDF is then 7 pt in the paper."""
+    import logging
+
     from pypdf import PdfWriter
 
+    logging.getLogger("pypdf").setLevel(logging.ERROR)  # draw.io's PDFs trip a harmless trailer-size warning
     w = PdfWriter(clone_from=str(path))
     while len(w.pages) > 1 and _blank_page(w.pages[-1]):  # the page height rounded short: background spill
         w.remove_page(len(w.pages) - 1)

@@ -1,0 +1,15 @@
+{
+ "paper": "ct-navigator",
+ "title": "CT-Navigator: Towards Interpretable and Generalizable CT Understanding through Agentic Perception and Tool-Invocation",
+ "arxiv_id": "2611.29305",
+ "venue": "cvpr",
+ "width": "double",
+ "figure": 2,
+ "figure_type": "overview",
+ "focus": null,
+ "domain": "medical-imaging",
+ "blind": true,
+ "path": "render",
+ "draft_only": true,
+ "note": "README showcase (2026-12-12): unseen paper (Nov 2026, after both models' training data); the repository holds only a README and the paper's figure, so draft only"
+}

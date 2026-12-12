@@ -266,7 +266,10 @@ def check_facts(bp: Blueprint, facts: list[dict], annotations: dict | None = Non
             out.append(Finding("fact-reversed", "error", [fid, a, b], f"the paper says {a} -> {b}, but the figure draws "
                                f"the opposite arrow {b} -> {a}; {a} reaches {b} only around a loop "
                                f"({' → '.join(path)}), which a reader does not read as this flow — draw it, or leave it "
-                               f"out through the plan ({cite})"))
+                               f"out through the plan; when the paper itself routes it through "
+                               f"{' / '.join(path[1:-1])} (an agent's observation reaching the policy through its "
+                               f"history, Eq.-stated), add \"via\": {json.dumps(path[1:-1])} to the fact and cite "
+                               f"that equation in its ref ({cite})"))
             continue
         if path is not None:
             out.append(Finding("fact-covered", "info", [fid], f"{what}: {' → '.join(path)}"))

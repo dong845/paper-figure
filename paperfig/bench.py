@@ -23,13 +23,14 @@ def load_config(path) -> dict:
         c = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         raise PaperFigError(f"benchmark config {path}: {e}") from e
-    miss = [k for k in REQUIRED if k not in c]
+    # a paper without released code is run from its method text alone ("draft_only": true)
+    miss = [k for k in REQUIRED if k not in c and not (k == "code" and c.get("draft_only"))]
     if miss:
         raise PaperFigError(f"benchmark config {path}: missing {', '.join(miss)}")
     if c["figure_type"] not in ("overview", "teaser", "module-detail"):
         raise PaperFigError(f"benchmark config {path}: figure_type must be overview, teaser or module-detail")
-    code = c["code"]
-    if not isinstance(code, dict) or not code.get("repo") or "/" not in code["repo"]:
+    code = c.get("code")
+    if code is not None and (not isinstance(code, dict) or not code.get("repo") or "/" not in code["repo"]):
         raise PaperFigError(f"benchmark config {path}: code.repo must be 'owner/name'")
     return c
 
@@ -107,11 +108,18 @@ def guidance_citing(arxiv_id: str, root=None, name: str | None = None) -> list[s
     bare = re.sub(r"v\d+$", "", str(arxiv_id).split("/")[-1])  # guidance written after seeing the original names the id
     pat = re.compile(r"\b(" + "|".join(re.escape(i) for i in sorted(ids | {bare})) + r")\b")
     key_name = re.sub(r"[^a-z0-9]", "", (name or "").lower())  # "rememsplat" finds "ReMemSplat's", "istanet" "ISTA-Net"
+
+    def names(line):  # whole words only: "eado" must not match "instead of" or "readout"
+        for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9'’-]*", line):
+            nw = re.sub(r"[^a-z0-9]", "", w.lower())
+            if nw == key_name or nw == key_name + "s" and w.lower().endswith(("'s", "’s")):
+                return True
+        return False
     out = []
     for g in GUIDANCE:
         for f in sorted([root / g] if (root / g).is_file() else (root / g).rglob("*.md")):
             for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-                if pat.search(line) or (len(key_name) >= 4 and key_name in re.sub(r"[^a-z0-9]", "", line.lower())):
+                if pat.search(line) or (len(key_name) >= 4 and names(line)):
                     out.append(f"{f.relative_to(root)}:{n}: {line.strip()[:120]}")
     return out
 
@@ -130,10 +138,11 @@ def prepare(config_path) -> dict:
     method = method_section(draft)
     (d / "method.txt").write_text(method, encoding="utf-8")
     crop = crop_figures(pdf, d / "original", numbers={int(c["figure"])})[0]
-    sha, files = _fetch_code(c["code"], d / "code")
+    sha, files = _fetch_code(c["code"], d / "code") if c.get("code") else (None, [])
     rec = {"paper": c["paper"], "pdf": str(pdf), "method": str(d / "method.txt"), "method_words": len(method.split()),
            "warnings": draft.warnings, "original": str(crop.png), "original_page": crop.page,
-           "code_dir": str(d / "code"), "repo": c["code"]["repo"], "commit": sha, "code_files": len(files),
+           "code_dir": str(d / "code") if c.get("code") else None, "repo": (c.get("code") or {}).get("repo"),
+           "commit": sha, "code_files": len(files),
            "prepared": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
            "guidance_leaks": guidance_citing(c["arxiv_id"], name=c["paper"])}
     (d / "prepared.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")

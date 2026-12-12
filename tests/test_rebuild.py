@@ -316,6 +316,10 @@ def test_the_leak_check_finds_a_paper_by_its_name(tmp_path):
     (tmp_path / "SKILL.md").write_text("one token shape, coloured by source (ToyNet's authors: grey, blue)\n")
     assert guidance_citing("2699.00001", root=tmp_path, name="toynet")
     assert not guidance_citing("2699.00001", root=tmp_path, name="othernet")
+    # whole words only (2026-12-12: "eado" matched "instead of" and "readout", "ct-navigator" matched across words)
+    (tmp_path / "SKILL.md").write_text("draw it instead of a readout; CT-Navigator's tool calls\n")
+    assert not guidance_citing("2699.00001", root=tmp_path, name="eado")
+    assert guidance_citing("2699.00001", root=tmp_path, name="ct-navigator")
 
 
 # ---- space and loops (user, 2026-12-12: "处理空间分配，消除面板空白、缩短回环长线") ----
@@ -553,3 +557,80 @@ def test_a_stack_of_frames_shows_a_frame_on_every_sheet(tmp_path):
     assert frames == ["clip_stack.frame1", "clip_stack.frame2", "clip_stack.frame3"]  # the front is the picture
     order = list(cells)  # each frame right after its own sheet: nearer sheets cover farther frames
     assert order.index("clip_stack.frame3") < order.index("clip_stack.sheet2") < order.index("clip_stack.frame2")
+
+
+def test_a_quoted_label_is_not_a_position(tmp_path):
+    """CT-Navigator run, 2026-12-12: the label "top-3 annotated slices" was read as a placement word."""
+    good = ["STYLE: salmon panels #e48967, red rules #c22120, serif type.",
+            "STYLE: blue boxes #5b8def with orange #f3a66a highlights, sans.",
+            "STYLE: olive #536c39 frames and #c22120 accents, neuron glyphs."]
+    m, s = _manifest(tmp_path, good, [1, 2, 1], content='CONTENT: the retrieval card reads "top-3 annotated slices".')
+    assert RB.check_concepts(m, s) == []
+
+
+def test_a_bend_on_the_targets_edge_enters_that_side_and_the_last_leg_stays_straight(tmp_path):
+    """EADO run, 2026-12-12: a bend exactly on a box's top edge sent the line to the far side, through the box; pulling
+    the last bend onto the target's axis left the leg before it slanted."""
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "icon"
+    bx, by, bw, bh = 480, 160, 181, 81  # box b, kept exactly where it is given
+    s["elements"][2]["snap"] = False
+    s["edges"] = [{"id": "top", "from": "a", "to": "b", "via": [[170, 120], [560, 120], [560, by]]},
+                  {"id": "near", "from": "a", "to": "b", "via": [[170, 100], [565, 100]]}]
+    p = tmp_path / "scene.json"
+    p.write_text(json.dumps(s))
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "out", formats=())
+    lines = {lid: pts for lid, pts, _ in rb.lines}
+    end, top = lines["top"][-1], rb.els["b"].box[1]
+    assert end[1] == pytest.approx(top, abs=0.5)  # entered from the top, not through the box from below
+    for lid in ("top", "near"):
+        pts = lines[lid]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            assert abs(x0 - x1) < 0.5 or abs(y0 - y1) < 0.5, (lid, pts)  # every leg axis-aligned
+
+
+def test_an_svg_picture_is_embedded_as_svg(tmp_path):
+    from paperfig.rebuild import _data_uri
+    f = tmp_path / "g.svg"
+    f.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>')
+    assert _data_uri(f).startswith("data:image/svg+xml,")
+
+
+def test_panel_subtitle_moved_colours_and_readable_tags(tmp_path):
+    """EADO run, 2026-12-12: a <br><small> subtitle overlapped the title, a moved panel sampled white, port tags printed
+    below the 7 pt goal."""
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "icon"
+    s["elements"][0].update(subtitle="(parameter-free, built once)", band=30)
+    s["elements"] += [{"id": "p1", "kind": "port", "box": [600, 300, 120, 30], "in": "panel", "text": "→ next",
+                       "joins": "p2", "snap": False},
+                      {"id": "p2", "kind": "port", "box": [40, 300, 120, 30], "in": "panel", "text": "next →",
+                       "joins": "p1", "snap": False}]
+    codes = _codes(tmp_path, s)
+    assert "band-short" in codes
+    cells = _cells(tmp_path / "out" / "fig.drawio")
+    assert "parameter-free, built once" in cells["panel"].get("value")
+    s["elements"][1].update(box=[80, 290, 181, 60], snap=False)  # moved down onto white
+    plain = RB.Rebuild(_write(tmp_path, s)).els["a"].fill
+    s["elements"][1]["sample_at"] = [80, 160, 181, 81]
+    kept = RB.Rebuild(_write(tmp_path, s)).els["a"].fill
+    assert kept != plain
+
+
+def _write(tmp_path, s):
+    p = tmp_path / "scene.json"
+    p.write_text(json.dumps(s))
+    return p
+
+
+def test_port_tags_default_to_the_reading_size(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "icon"
+    s["elements"] += [{"id": "p1", "kind": "port", "box": [600, 300, 160, 40], "in": "panel", "text": "→ next",
+                       "joins": "p2", "snap": False},
+                      {"id": "p2", "kind": "port", "box": [40, 300, 160, 40], "in": "panel", "text": "next →",
+                       "joins": "p1", "snap": False}]
+    rb = RB.Rebuild(_write(tmp_path, s))
+    rb.build(tmp_path / "out", formats=())
+    assert all(pt >= RB.GOAL_PT - 0.01 for pt, who in rb.min_pt if who in ("p1", "p2"))

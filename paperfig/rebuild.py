@@ -28,7 +28,8 @@ Scene (JSON; coordinates in render pixels, [x, y, w, h]):
                   solid: "depth", "grid" [c, r, l], "grid_alpha", "marks"; stack: "n", "offset", "toward",
                   "frames" (one file per sheet; else its picture repeats on every sheet)}, ...],
    "edges": [ {"from": id or [x, y], "to": id or [x, y], "via": [[x, y], ...], "line": solid|dash|dashdot|dot,
-               "color", "width", "arrow": end|both|none, "label", "label_at": [x, y],
+               "color", "width", "arrow": end|both|none, "label", "label_at": [x, y], "size" / "role": "small"
+               (the label's type), "label_fill",
                "of": [from id, to id] (the logical ends when an end is a junction point)}, ...],
    "facts": {"omitted": {fact id: {"reason", "where"}}, "drawn_as": [{"ids": [...], "into": element id}]}}
 
@@ -228,8 +229,12 @@ def _crop(render_img: Image.Image, box, out_path: Path, clear_bg: bool = True, t
 
 def _data_uri(path: Path) -> str:
     raw = Path(path).read_bytes()
-    mime = "image/png" if str(path).lower().endswith(".png") else "image/jpeg"
-    return f"data:{mime}," + base64.b64encode(raw).decode("ascii")
+    ext = str(path).lower().rsplit(".", 1)[-1]
+    mime = {"png": "image/png", "svg": "image/svg+xml", "jpg": "image/jpeg", "jpeg": "image/jpeg",
+            "gif": "image/gif", "webp": "image/webp"}.get(ext)
+    if mime is None:
+        raise PaperFigError(f"{path}: a picture is PNG, JPEG, SVG, GIF or WebP")
+    return f"data:{mime}," + base64.b64encode(raw).decode("ascii")  # an SVG labelled JPEG drew blank (EADO run)
 
 
 # ---------------------------------------------------------------- scene → draw.io
@@ -310,10 +315,13 @@ class Rebuild:
                     tw, th = th, tw
                 al = e.get("align", "center")
                 nx = box[0] if al == "left" else (box[0] + box[2] - tw if al == "right" else box[0] + (box[2] - tw) / 2)
-                box = [nx, box[1] + (box[3] - th) / 2, tw, th]
+                va = e.get("valign", "middle")  # one- and two-line titles of a row of cards share their top
+                ny = box[1] if va == "top" else (box[1] + box[3] - th if va == "bottom" else box[1] + (box[3] - th) / 2)
+                box = [nx, ny, tw, th]
             el = El(e["id"], e.get("kind", "box"), box, e, parent=e.get("in"))
+            at = list(map(float, e["sample_at"])) if e.get("sample_at") else box  # moved: its colours stay where drawn
             if el.kind in ("panel", "lane", "box", "chip", "op", "port", "solid", "stack"):
-                f, s = _colors(self.a, box)
+                f, s = _colors(self.a, at)
                 if el.kind == "lane":  # content covers a lane's middle: its tint is in the margin
                     f = self._margin_color(box, 0)
                 el.fill, el.stroke = e.get("fill", f), e.get("stroke", s)
@@ -324,7 +332,7 @@ class Rebuild:
                     raise PaperFigError(f"'{el.id}' is in unknown '{el.parent}'")
                 self.els[el.parent].children.append(el.id)
         for el in self.els.values():
-            el.src = list(el.box)
+            el.src = list(map(float, el.spec["sample_at"])) if el.spec.get("sample_at") else list(el.box)
         for el in self.els.values():  # a container's middle is its content: its tint is in the margin
             if el.children and el.kind in ("box", "chip") and "fill" not in el.spec:
                 el.fill = self._margin_color(el.box, 0)
@@ -341,6 +349,7 @@ class Rebuild:
         self.cells: list[str] = []
         self.min_pt: list[tuple[float, str]] = []
         self.badge_misses: list[str] = []  # boxes too small for their state icons
+        self.band_short: list[str] = []  # panel bands too short for title + subtitle
         self.lines: list[tuple[str, list, tuple]] = []  # (edge id, points, (from id, to id)) for the line checks
 
     # -- helpers
@@ -442,7 +451,16 @@ class Rebuild:
                             "strokeColor": el.stroke, "strokeWidth": sp.get("stroke_width", 1.4), "container": 1,
                             "html": 1, "align": "left", "verticalAlign": "top", "spacingLeft": 12, "spacingTop": 4})
         fk = _font_keys(fam, size, sp.get("bold", True), sp.get("color", TEXT_COLOR))
-        self._cell(el.id, self._text_html(sp.get("text", "")), style + _style(fk), el)
+        value = self._text_html(sp.get("text", ""))
+        if sp.get("subtitle"):  # a second, lighter line under the title, in the header band
+            sub = float(sp.get("subtitle_size", self.t["small"]))
+            self.min_pt.append((sub * self.k, el.id + " subtitle"))
+            value += (f'<br><span style="font-size:{sub:.1f}px;font-weight:normal;color:{sp.get("subtitle_color", "#374151")}">'
+                      f'{self._text_html(sp["subtitle"])}</span>')
+            need = measure(sp.get("text", ""), size, sp.get("bold", True), fam)[1] + measure(sp["subtitle"], sub, False, fam)[1]
+            if band and band < need + 6:
+                self.band_short.append(f"'{el.id}': its title and subtitle need a {need + 6:.0f} px band, it has {band:.0f}")
+        self._cell(el.id, value, style + _style(fk), el)
 
     def _box(self, el: El):
         sp = el.spec
@@ -623,7 +641,8 @@ class Rebuild:
         """One end of a connection drawn as a pair of matching tags (`joins`: the other end) instead of a line across
         the figure — a loop back to the start, a hand-over to a distant panel."""
         sp = el.spec
-        size = self._fit(el, sp.get("text", ""), self._size("small", sp), False, self.t["family"], 6, 2)
+        want = float(sp["size"]) if "size" in sp else max(self.t["small"], GOAL_PT / self.k)  # a tag is read: 7 pt
+        size = self._fit(el, sp.get("text", ""), want, False, self.t["family"], 6, 2)
         st = {"rounded": 1, "arcSize": 50, "whiteSpace": "wrap", "html": 1, "fillColor": sp.get("fill", "#ffffff"),
               "strokeColor": sp.get("stroke", LINE_COLOR), "strokeWidth": 1.2, "dashed": 1, "dashPattern": "4 3"}
         st.update(_font_keys(self.t["family"], size, False, sp.get("color", TEXT_COLOR)))
@@ -682,12 +701,14 @@ class Rebuild:
                 return el.id, (x if ox < cx else x + w, cy), (0 if ox < cx else 1, 0.5)
             return el.id, (cx, y if oy < cy else y + h), (0.5, 0 if oy < cy else 1)
         # the side facing the neighbour point; stay on the shared span when the point lies beside the box
+        # (compared with the middle, not the edge: a bend placed exactly on the top edge enters from the top — a
+        # strict `oy < y` sent such lines to the far side, through the box; EADO run, 2026-12-12)
         if x <= ox <= x + w:
-            py = y if oy < y else y + h
-            return el.id, (ox, py), ((ox - x) / w, 0 if oy < y else 1)
+            top = oy < y + h / 2
+            return el.id, (ox, y if top else y + h), ((ox - x) / w, 0 if top else 1)
         if y <= oy <= y + h:
-            px = x if ox < x else x + w
-            return el.id, (px, oy), (0 if ox < x else 1, (oy - y) / h)
+            left = ox < x + w / 2
+            return el.id, (x if left else x + w, oy), (0 if left else 1, (oy - y) / h)
         cx, cy = x + w / 2, y + h / 2
         if abs(ox - cx) / max(w, 1) >= abs(oy - cy) / max(h, 1):
             px = x if ox < cx else x + w
@@ -730,13 +751,23 @@ class Rebuild:
             elif abs(p[1] - q[1]) < 10:
                 p = (p[0], q[1])
             fixed.append(p)
-        # the end point is on the target: pull the last via onto its axis instead
+        # the end point is on the target: slide it along the target's side to the last bend when the bend faces
+        # that side; otherwise move the bend (and the bend before it, so that segment stays straight too)
         if len(fixed) >= 3:
-            a2, b2 = fixed[-2], tp
-            if abs(a2[0] - b2[0]) < 10:
-                fixed[-2] = (b2[0], a2[1])
-            elif abs(a2[1] - b2[1]) < 10:
-                fixed[-2] = (a2[0], b2[1])
+            a2, b2 = fixed[-2], fixed[-1]
+            tb = self.els[tid].box if tid else None
+            for ax in (0, 1):
+                if 0 < abs(a2[ax] - b2[ax]) < 10:
+                    if tb and tb[ax] <= a2[ax] <= tb[ax] + tb[ax + 2] and tc is not None and tc[1 - ax] in (0, 1):
+                        fixed[-1] = tuple(a2[k] if k == ax else b2[k] for k in (0, 1))
+                        tc = tuple((a2[ax] - tb[ax]) / tb[ax + 2] if k == ax else tc[k] for k in (0, 1))
+                    else:
+                        moved = tuple(b2[k] if k == ax else a2[k] for k in (0, 1))
+                        if len(fixed) >= 4 and fixed[-3][ax] == a2[ax]:
+                            fixed[-3] = tuple(b2[k] if k == ax else fixed[-3][k] for k in (0, 1))
+                        fixed[-2] = moved
+                    break
+            tp = fixed[-1]
         inner = fixed[1:-1]
         ends = tuple(x if isinstance(x, str) else None for x in (e["from"], e["to"]))
         self.lines.append((e.get("id", f"e{i}"), fixed, tuple(e.get("of") or ends)))
@@ -1088,6 +1119,8 @@ class Rebuild:
             found.append(("warn", "text-shrunk", n + " — more than 15 % smaller than the type scale: widen the box"))
         for n in self.snapped:
             found.append(("info", "snapped", n))
+        for b in self.band_short:
+            found.append(("warn", "band-short", b + " — raise `band`"))
         for b in self.badge_misses:
             found.append(("warn", "state-room", f"'{b}' is too small for its {self.els[b].spec.get('state')} icons — "
                           "widen or heighten the box (they are not drawn)"))
@@ -1383,11 +1416,12 @@ def check_concepts(manifest, style=None) -> list[str]:
     if len(prompts) >= 2:
         paras = [{" ".join(x.split()) for x in pr.split("\n\n") if x.strip()} for pr in prompts]
         shared = set.intersection(*paras) - set(styles)
-        where = re.compile(r"\b(left|right|top|bottom|above|below|cent(?:re|er)(?:ed)?|corner|far (?:left|right))\b", re.I)
+        where = re.compile(r"\b(left|right|top|bottom|above|below|corner|far (?:left|right))\b", re.I)
         for para in sorted(shared):
             if para.startswith(("STYLE:", "A method figure")):
                 continue
-            hits = sorted({m.group(0).lower() for m in where.finditer(para)})
+            bare = re.sub(r"\"[^\"]*\"|“[^”]*”", " ", para)  # a quoted label ("top-3 slices") is not a position
+            hits = sorted({m.group(0).lower() for m in where.finditer(bare)})
             if hits:
                 probs.append(f"the content shared by every prompt places things ({', '.join(hits)}: “{para[:70]}…”) — "
                              "keep the shared content free of positions; only each COMPOSITION paragraph arranges")

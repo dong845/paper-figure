@@ -129,7 +129,8 @@ the look each render takes. Neither supplies the design.
    `picked` (arXiv ids, or titles for papers without one) and the
    style picks (their numbers) into
    `style.json` `picked`, validate again, `run decide --point references`. **auto:** content = the user's targets,
-   else the paradigm figure and the scout's best neighbour; style = the user's figures, else the first two
+   else the scout's `paradigm` figure and its first `method` entry (the method route's best hit; the first
+   `neighbour` when there is none); style = the user's figures, else the first two
    candidates; the message as analysed.
 4. Open the picked crops yourself (`RUN/refs/crops/`, `RUN/refs/style/crops/`): the image tool cannot see files, so
    ④ describes each look in words.
@@ -212,13 +213,13 @@ mechanism · Against the "AI look" now, then:
    crop: its measured colours as hex (from `style.json`) and what each is used for, the panel and box shapes, how
    networks, data and tokens are drawn, the typeface (serif or sans, weight), line and arrow style, density — and
    then the limits: *"A method figure for <venue>, white background, wide (aspect about <w:h>). Spell every label
-   exactly as given; the smallest text at least 1/<N> of the image width tall (few words, large type); no equations inside blocks; every connector is straight — horizontal and vertical runs with
+   exactly as given; the smallest text at least 1/<N> of the image width tall, about <P> px on a 1,800 px wide image (few words, large type); no equations inside blocks; every connector is straight — horizontal and vertical runs with
    right-angle elbows, no diagonal lines, no line crossing a block or a label; each panel just large enough for its parts and no empty
    areas; a loop is a short return arrow beside its row or a pair of matching small tags, never a line around the figure; an opened block is matched to its
    detail panel by the same tint and title, never by slanted zoom lines; add no other text, no numbers, no charts,
    no results, no title above the figure, no logos."* Each render takes a different picked reference (fewer picks than renders: reuse one with a
    different composition); record it as the item's `"style_ref": <number>`. `<N>` = 70 for a double-column figure,
-   33 for a single column (7 pt in print; the MARS renders came back at 4.5–5.8 pt and every label had to be
+   33 for a single column (`<P>` = 26 px or 55 px) (7 pt in print; the MARS renders came back at 4.5–5.8 pt and every label had to be
    re-fitted). *Why concrete words:* tested on one content
    prompt, a reference's look carried over when described this way and barely at all when the reference image was
    attached; a generic style line gave every paper the same look. A strong style also pulls in content of its own
@@ -244,7 +245,8 @@ mechanism · Against the "AI look" now, then:
 Go through the chosen render element by element and line by line against `content.md` and `RUN/facts.json`, and
 write one line per difference: what the render shows, what the paper says (quote or fact id), and how the rebuild
 corrects it. Remove whatever the render adds beyond the spec — extra blocks, symbols, losses, legend rows: the
-level was decided at ③. Look hardest at the mechanism: image models draw the familiar pattern, not this paper's (the pilot's
+level was decided at ③. Trace every arrow to the element it really leaves — renders often run a branch out of the
+wrong source (CT-Navigator's montage arrow left the CT volume's trunk). Look hardest at the mechanism: image models draw the familiar pattern, not this paper's (the pilot's
 render wired each branch's linear layer into its own sum where the paper crosses them, and merged the two branches'
 losses the paper scores separately). Also list every data picture: the render's are generated (⑥), and every
 structure the render draws as a picture (feature blocks, tensors, slabs, stacks of frames, bars) —
@@ -267,7 +269,10 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    Data pictures, in this order: **the files the user gave (`RUN/inputs/data/`)** > a demo image in the repository
    (README figures excluded — they may be the paper's own figure) > **one sample of the public dataset the paper
    uses**, if its licence allows reuse (CC0, CC BY, CC BY-SA, public domain, MIT/Apache; record url + licence in the
-   report) > **asking the author** (interactive) > a stand-in: the render's picture, or — when it is missing, too
+   report; from a dataset shipped as a large archive, fetch the one file with an HTTP range request rather than the
+   archive; pictures computed from that real sample — its k-space, a simulated undersampling mask, the zero-filled
+   image, a point-spread function — are real data, and the caption says how they were made) > **asking the
+   author** (interactive) > a stand-in: the render's picture, or — when it is missing, too
    small or unusable — one generated with the image script showing only that data (*"one frame of a talking-head
    video, photographic, no text"*), marked `"illustrative": true` (the caption says schematic). Never leave an
    input, output or intermediate blank or as an empty box. A generated picture never poses as data; the build

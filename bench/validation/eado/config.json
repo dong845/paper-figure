@@ -1,0 +1,15 @@
+{
+ "paper": "eado",
+ "title": "Don't Guess Pixels. Learn Relations! Complex Operators for MRI Reconstruction",
+ "arxiv_id": "2611.35147",
+ "venue": "cvpr",
+ "width": "double",
+ "figure": 2,
+ "figure_type": "overview",
+ "focus": null,
+ "domain": "mri-reconstruction",
+ "blind": true,
+ "path": "render",
+ "draft_only": true,
+ "note": "README showcase (2026-12-12): unseen paper (Nov 2026, after both models' training data); no code released"
+}

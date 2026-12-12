@@ -113,7 +113,8 @@ teaser; the blueprint must draw what it says):
   depth — encoders are not merged, method-defining losses not collapsed, inputs not dropped.
 
 ## From contribution to composition (how published figures express each kind of idea)
-First derive the structure (`references/derive.md`: relations → forms); this table is the evidence of how published
+First derive the structure (on the engine path: `references/derive.md`, relations → forms; on the render path, ③'s
+tiers and representations do this); this table is the evidence of how published
 figures drew particular relations, for calibrating a derived design — not where a design starts. Pick the technique
 for what the paper contributes — the Brief's `contributions[].shown_by` names it. Each row cites knowledge-base cards
 that do it (`kb query` shows their full `lesson`); combine techniques when a paper has several contributions, and

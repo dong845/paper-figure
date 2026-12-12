@@ -30,9 +30,16 @@ overrides them.
   **`box` / `chip`**: `region` or `box`, `text`, `role` (title / label / small), `size`, `bold`, `align`, `valign`,
   `indent` (room for an icon), `radius`, `vertical: true` (the label runs upward — for tall narrow bars, where a
   horizontal label would print below the floor). A box with children is a container (its tint from its margin).
-  `shape: "trapezoid"` with `taper` (`in` narrows along a left-to-right flow — an encoder; `out` widens — a decoder;
-  `down` / `up` for vertical flows) keeps the render's encoder and decoder shapes; lines attach on the facing side.
-  A panel's header colour is sampled from its band; `band_fill` sets it. **`"fit": true`** on a panel, lane or
+  `shape: "trapezoid"` with `taper` keeps the render's encoder and decoder shapes; lines attach on the facing side.
+  `in`: the left edge is full height, the right edge shorter (an encoder in a left-to-right flow); `out`: the
+  reverse (a decoder); `down`: the top edge is full width, the bottom narrower (an encoder in a top-down flow);
+  `up`: the bottom edge full width, the top narrower. `stroke_width` (px, default 1.4) on a box, chip, panel or
+  op — give the render's weight where its outlines are strong (a toolkit frame, the policy block).
+  A panel's header colour is sampled from its band; `band_fill` sets it. `subtitle` puts a second, lighter line
+  under the title in the band (`subtitle_size`, default the small size); the build warns `band-short` when the band
+  cannot hold both — raise `band`, never write `<br><small>` into the title. **Moved an element** (a panel, box or
+  block placed elsewhere than the render drew it)? Give `sample_at`: its box in the render — colours are sampled
+  where it is drawn there, not at its new place (a moved panel sampled white background and lost its band). **`"fit": true`** on a panel, lane or
   container makes its box its parts' extent plus `pad` (default 16 px) and the header band — the render sized its
   panels before the level dropped details, so they hold empty space; colours are still sampled where the panel sits
   in the render. After fitting, move neighbours to close the gap the panel leaves (`figure-empty` names it).
@@ -72,7 +79,8 @@ overrides them.
   the group. A picture that depicts a `glyph` must be a vector file (`.svg`); one cut from the render fails
   (`glyph-raster`). An icon cut from the render warns (`icon-raster`).
   **`text`**: free text; its box shrinks to the measured text, so
-  lines attach at the words; `vertical: true` for a label in a narrow gap.
+  lines attach at the words; `valign` (`top` / `middle` / `bottom`) places it in the given box — `top` for card titles
+  of one and two lines that must start on one line; `vertical: true` for a label in a narrow gap.
 - **Colours** come from the render. Override `fill` / `stroke` only when the paper needs a different meaning than
   the render gave (lines and blocks coloured by the branch they come from, a loss in the loss colour).
 - **Markup** in `text`: `<b> <i> <sub> <sup> <br> <small>` and `$…$` TeX (MathJax): `$F(S \odot \cdot)$`. Short
@@ -120,7 +128,8 @@ overrides them.
   starts at a bare point on no drawn line and away from its `of` source is a stub and fails (`line-stub`): an input
   with no drawn source is an element of its own (a text or picture with the input's id), not a line pretending to
   come from elsewhere.
-- `line`: solid / dash / dashdot / dot; `color`, `width`, `arrow` (end / both / none), `label` + `label_at`.
+- `line`: solid / dash / dashdot / dot; `color`, `width`, `arrow` (end / both / none), `label` + `label_at`, the
+  label's type with `"role": "small"` or `"size"` (px), `label_fill` to mask a line behind it.
   Crossings get a line jump (`"jump": false` on an edge, or `"jumps": false` for the scene, for decorative lines
   such as zoom guides). When the mechanism *is* the lines (two branches exchanging information), colour each line
   by the branch it comes from.
@@ -141,6 +150,9 @@ overrides them.
   paper states directly (`direct: true`): make it a copy of the component that produces it —
   `{"ids": ["kmeans"], "into": ["kmeans", "z_k"]}` — so the direct fact still reads as one step. One element may be
   a copy of two components (a head that also merges).
+- **An agent loop** (action → tool → observation appended to the history → policy): a fact *tool → policy* is drawn through the history; the gate reads it as reversed (the action arrow points the other way) until the fact says
+  so — add `"via": ["history"]` to it in `facts.json`, its `ref` citing the equation that appends the observation.
+  Never omit a fact the figure draws.
 - **A loop** (this chunk's output becomes the next chunk's memory): the gate reads `G(k) → G(k−1)` around the loop
   as reversed unless the element that starts the next pass is a copy of the memory component as well.
 - **Containers:** a line into an element inside a panel also reaches the panel. A panel that carries a component's

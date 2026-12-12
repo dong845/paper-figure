@@ -114,7 +114,7 @@ invented connection becomes a wrong arrow. You do not design the figure.
             "scope": "stage1", "via": ["proj"], "direct": false}]}
 ```
 Required: `id`, `from`, `to`, `quote`, `ref`. Optional: `scope` (a stage or component the path must stay inside),
-`via` (ids the path must pass through, in order, when the same sentence names them), `direct: true` (only when the
+`via` (ids the path must pass through, in order, when the same sentence names them — or when another sentence or equation routes it, e.g. a tool's output reaches the policy through the history it is appended to; then cite both in `ref`, `"Sec. 4.2; Eq. (2)"`), `direct: true` (only when the
 text puts nothing between the two: *"followed by"*, *"applied to the output of"*), `kinds` — required when the
 connection is not plain data flow: copy its `data_flow` kind (`["loss"]`, `["control"]`, `["grad"]`) so the gate
 follows that edge kind (the validator flags a missing one). Schema: `schemas/facts.schema.json`. One fact per connection the text states. Write the facts by **re-reading the text**,

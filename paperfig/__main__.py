@@ -572,8 +572,8 @@ def main(argv=None) -> int:
                 for cfgp in a.configs:
                     try:
                         r = B.prepare(cfgp)
-                        print(f"{r['paper']}: {r['method_words']} method words, commit {r['commit'][:7]}, "
-                              f"{r['code_files']} code files, original p{r['original_page']}")
+                        code = f"commit {r['commit'][:7]}, {r['code_files']} code files" if r["commit"] else "no code (draft only)"
+                        print(f"{r['paper']}: {r['method_words']} method words, {code}, original p{r['original_page']}")
                         for w in r["warnings"]:
                             print(f"  warning: {w}")
                         for w in r.get("guidance_leaks", []):
