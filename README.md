@@ -58,7 +58,7 @@ shows real draw.io exports of edited copies of the MARS figure.
     flow and loss with a verified quote. A code analyst joins when the code has to carry the architecture.
 
 2. **References.** Content references are figures of the most similar methods, found by method rather than topic, from
-    a knowledge base of **478 annotated figures from top venues across 24 research areas** plus a live search. Style
+    a knowledge base of **518 annotated figures from top venues across 24 research areas** plus a live search. Style
     references are the field's best-designed figures, with measured palettes. **You pick both.**
 
 3. **Level & budget.** The skill decides what the figure leaves out before anything is drawn:
