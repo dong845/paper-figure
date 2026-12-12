@@ -987,6 +987,24 @@ class Rebuild:
                     cvd.append(f"{i1} {c1} / {i2} {c2} ({', '.join(bad)})")
                 if "line" in (k1, k2) and color.de2000(color.simulate(c1, "gray"), color.simulate(c2, "gray")) < TONE_DE:
                     gray.append(f"{i1} {c1} / {i2} {c2}")
+        # how many colours the figure uses, against published figures of its kind (kb conventions)
+        import colorsys
+        chroma = []
+        for el in self.els.values():
+            f = str(el.fill)
+            if el.kind in ("panel", "lane", "box", "chip", "solid") and f.startswith("#") and len(f) == 7:
+                r, g, b = (int(f[i:i + 2], 16) / 255 for i in (1, 3, 5))
+                h, l, sat = colorsys.rgb_to_hls(r, g, b)
+                if sat > 0.25 and 0.12 < l < 0.97 and all(color.de2000(f, c) >= TONE_DE for c in chroma):
+                    chroma.append(f)
+        try:
+            from .kb import conventions
+            p75 = conventions(None, self.s.get("figure_type", "overview"))["colours"]["p75"]
+        except Exception:  # noqa: BLE001 — no knowledge base: no comparison
+            p75 = None
+        if p75 and len(chroma) > p75:
+            out.append(("warn", "palette-busy", f"{len(chroma)} distinct colours; published figures of this kind use at most "
+                        f"{p75:.0f} (p75) — merge colours that mean the same thing (one colour, one meaning)"))
         if cvd:
             out.append(("warn", "cvd-confusable", "colours that code a difference merge for colour-blind readers: "
                         + "; ".join(cvd[:6]) + " — pick colours apart in lightness too, or add a second cue (pattern, label)"))
@@ -1709,6 +1727,14 @@ def check_concepts(manifest, style=None) -> list[str]:
             if hits:
                 probs.append(f"the content shared by every prompt places things ({', '.join(hits)}: “{para[:70]}…”) — "
                              "keep the shared content free of positions; only each COMPOSITION paragraph arranges")
+    arr = Path(style).resolve().parent.parent / "arrangements.json" if style else None
+    if arr is not None and arr.is_file():  # compositions taken from published arrangements: three different ones
+        refs_ = [it.get("composition_ref") for it in items if isinstance(it, dict)]
+        if any(not r for r in refs_):
+            probs.append("name the published arrangement each composition follows (`composition_ref`: a card id from "
+                         "refs/arrangements.json)")
+        elif len(set(refs_)) < len(refs_):
+            probs.append("two renders follow the same arrangement — give each a different composition_ref")
     if style:  # the renders follow the references point: content references shape composition A
         refs = Path(style).resolve().parent.parent / "refs.json"
         try:

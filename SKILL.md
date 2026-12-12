@@ -157,7 +157,11 @@ mechanism · Against the "AI look" now, then:
    At most one mechanism opens in an inset, and only when the 2-minute reader cannot get it from the unit's steps.
    A method with many parts (the analysis has more than ~15 components or ~30 facts) gets a clean overview by
    default; its detail belongs in a module figure of its own, not squeezed into this one.
-2. **Budget.** `$PAPERFIG kb density --type FIGURE_TYPE --width COLUMN` prints how many lines of text published
+2. **Budget and the field's practice.** `$PAPERFIG kb conventions --domain DOMAIN --type FIGURE_TYPE` prints how published
+   figures of this field and kind are drawn — how often inputs are real pictures, losses are drawn, a legend is used;
+   their aspect and number of colours. Follow it unless the paper gives a reason (a loss is drawn when it is new and
+   the field draws losses; the render's aspect is the field's median when no page share is given).
+   `$PAPERFIG kb density --type FIGURE_TYPE --width COLUMN` prints how many lines of text published
    figures of this kind carry: aim at the median, never past the p75 (the build warns there). Count as you write —
    if the tiers overflow, move units from contribution to detail, not into smaller type.
 3. **How to say more with less** (the moves published figures use):
@@ -172,6 +176,9 @@ mechanism · Against the "AI look" now, then:
    - **loops and far hand-overs stay short**: a return arrow right beside the row, or a pair of matching tags
      (*→ next chunk* … *next chunk →*), never a line around the figure.
 4. **Write the spec** — only what is drawn:
+   - **Core relation** — what the reader must see first, in the knowledge base's words (`fusion`, `iteration`,
+     `pairing`, `streams`, `stages`, `sequence`, `retrieval`, `shared`, `zoom`, `alternatives`, `on-structure`): ④ takes
+     the compositions from published figures built on it.
    - **Takeaway** (one sentence, ~5 s), **contribution** (the paper's names, what it solves, ~30 s), **mechanism**
      (what the 2-minute reader needs, if anything beyond the contribution steps).
    - **Components** (main line and contribution tiers only): analysis id · label exactly as drawn (the paper's name
@@ -202,7 +209,14 @@ mechanism · Against the "AI look" now, then:
    recorded in the `concept` decision (④).
 
 ## ④ Concept renders → **confirmation point `concept`**
-1. After the `references` point is recorded (the validator checks), write `RUN/concepts/manifest.json` — three
+1. **Compositions from published figures.** `$PAPERFIG kb arrangements --relation CORE_RELATION --analysis
+   RUN/analysis.draft.json --type FIGURE_TYPE --exclude-paper "ARXIV_ID or TITLE" --out RUN/refs/arrangements.json`
+   lists published figures built on the same relation. Take three with **different partitions** (a picked content
+   reference first when it is among them); read each card (`<this skill's directory>/cards/<id>.json`): its
+   `arrangement` and `layout_note` become that render's COMPOSITION paragraph (described, never named), its
+   `insights` tell what to keep, its `insights.avoid` joins that prompt's limits. Record `"composition_ref": <id>`
+   per item — the validator then requires three different ones, so the three drafts differ by construction.
+   After the `references` point is recorded (the validator checks), write `RUN/concepts/manifest.json` — three
    items, `{"slide": k, "filename": "concept-a.png", "prompt": "…"}` (b, c).
    Each prompt (≤ 6000 characters) **opens with its `COMPOSITION:` paragraph**, then carries **the content spec in
    prose — and nothing beyond it** ("draw only these parts") — every label in quotes exactly as drawn, every flow,
@@ -308,7 +322,8 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
 ## ⑦ One review, one fix build
 1. Dispatch **figure-reviewer** (`agents/figure-reviewer.md`) with `PNG=RUN/build/r1/fig.png`,
    `RENDER=RUN/concepts/<chosen>.png`, `METHOD_TEXT`, `FACTS=RUN/facts.json`, `LINT=RUN/build/r1/fig.lint.md`,
-   `PRINT_WIDTH_IN`, `OUT=RUN/critic/r1.json`. It works in a fresh context: pass paths, never your reasoning. Then
+   `PRINT_WIDTH_IN`, `REFS` = the chosen render's arrangement card and its style card (`cards/<id>.json`),
+   `OUT=RUN/critic/r1.json`. It works in a fresh context: pass paths, never your reasoning. Then
    `$PAPERFIG run round RUN --n 1 --lint RUN/build/r1/fig.lint.json --critic RUN/critic/r1.json --note "…"`.
 2. When it reports `high` / `medium` issues: a faithfulness issue backed by a quote is a correction (fix the scene;
    a component the analysis lacks goes into `analysis.draft.json` with its quote, re-validated). A look issue is

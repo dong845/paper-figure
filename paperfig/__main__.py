@@ -124,6 +124,13 @@ def _kb(a) -> int:
         print(f"{a.out}: format {'yes' if brief['format'] else 'no'}, {len(brief['palettes'])} palettes, "
               f"{len(brief['typography'])} rules, domain {'yes' if brief['domain'] else 'no'}, {len(brief['cards'])} cards")
         return 0
+    if a.kb_cmd == "conventions":
+        from .kb import conventions
+        c = conventions(a.domain, a.type)
+        print(f"{c['scope']} (n={c['n']}): inputs as real pictures {c['real_pictures']:.0%}, losses drawn {c['losses_drawn']:.0%}, "
+              f"a legend {c['legend']:.0%}; aspect {c['aspect']['p25']}–{c['aspect']['p75']} (median {c['aspect']['p50']}); "
+              f"chromatic colours median {c['colours']['p50']}, p75 {c['colours']['p75']}; ink median {c['ink']['p50']}, p75 {c['ink']['p75']}")
+        return 0
     if a.kb_cmd == "arrangements":
         hits = kb.arrangements(a.partition, a.relation, kb.facets_of(a.analysis) if a.analysis else None, a.type,
                                a.n, a.exclude_paper)
@@ -327,6 +334,9 @@ def main(argv=None) -> int:
     kq.add_argument("--run-cards", help="this run's card directory (RUN/refs/cards): included and ranked first")
     kq.add_argument("--analysis", help="the draft (or code) analysis: its taxonomy ranks the domain's cards by method")
     kq.add_argument("--type", choices=("overview", "teaser", "module-detail"), help="the figure being drawn")
+    kco = ksub.add_parser("conventions", help="how published figures of a field and kind are drawn (data pictures, losses, legend, aspect, colours)")
+    kco.add_argument("--domain")
+    kco.add_argument("--type", choices=["overview", "teaser", "module-detail", "composite"])
     ka = ksub.add_parser("arrangements", help="published arrangements for layout.skeleton_from, any domain — after "
                          "structure is derived: same partition, then core relation, method, quality")
     ka.add_argument("--partition", choices=("single", "lanes", "stage-panels", "parallel-panels", "lane-grid"))

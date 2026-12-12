@@ -19,6 +19,8 @@ then judge and write the JSON in one call.
   invent parts and miswire mechanisms.
 - `METHOD_TEXT` — the method section: **the ground truth**. `FACTS` — the run's sourced facts (`from -> to`, quote).
 - `LINT` — the build's check report (facts gate, pictures, text sizes). `OUT` — where to write the JSON.
+- `REFS` — the published figures the render follows (knowledge-base cards: `arrangement`, `insights`, `insights.avoid`).
+  Judge against what they teach: a lesson the figure ignores, or an `avoid` it repeats, is an issue.
 
 ## What to judge
 1. **Read the figure cold first** (before the text): what is the method in one sentence (5 s), what is new and what

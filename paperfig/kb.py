@@ -298,7 +298,7 @@ def match(paradigm=None, family=None, architecture=(), training=(), partition=No
 def style_refs(domain: str | None = None, figure_type: str | None = None, venue: str | None = None, n: int = 6,
                exclude_paper=None, min_quality: int = 4, kb_dir=None, data=None) -> list[dict]:
     """Figures to take a LOOK from (render path, SKILL ②): the best designed (structure.quality ≥ min_quality) method
-    figures, ranked by quality ×1.5, same domain +3, same figure type +2, same venue +1, recency (2018 = 0, +0.2 a
+    figures, ranked by quality ×1.5, same domain +4, same figure type +2, same venue +1, recency (2018 = 0, +0.2 a
     year); photo walls (measured photo_share ≥ 0.5) are no style models. One figure per paper. Each hit carries its
     measured palette, so a concept's prompt can name real colours (user, 2026-12-11: a style described in concrete
     words carried over; the same render with the reference image attached barely changed)."""
@@ -312,7 +312,8 @@ def style_refs(domain: str | None = None, figure_type: str | None = None, venue:
             continue
         score, why = 1.5 * q, [f"quality {q}"]
         if domain and domain in (c.get("domains") or []):
-            score += 3; why.append(f"domain {domain}")
+            score += 4; why.append(f"domain {domain}")  # +3 let a recent CVPR figure of another field lead
+            # once 2025–2026 cards arrived (2026-12-12); the field's own well-made figure comes first
         if figure_type and c.get("figure_type") == figure_type:
             score += 2; why.append(figure_type)
         if venue and str(c.get("venue", "")).lower() == venue.lower():
@@ -907,3 +908,36 @@ def coverage(kb_dir=None, data=None) -> dict:
     # a card none of whose domains has a volume never reaches a brief (`kb match` / `kb arrangements` still find it)
     orphans = sorted(cid for cid, c in k.cards.items() if not any(d in k.domains for d in c.get("domains") or []))
     return {"domains": dict(sorted(doms.items())), "cards": len(k.cards), "no_volume": orphans}
+
+
+def conventions(domain: str | None = None, figure_type: str | None = None, kb_dir=None, data=None) -> dict:
+    """How published figures of this field and kind are drawn, measured on the cards: how often inputs are real
+    pictures, losses are drawn, a legend is used; aspect, chromatic colours and ink. Guides what to draw (SKILL ③) and
+    the build's palette check — a field's practice, not a rule."""
+    import statistics as st
+    k = load_kb(kb_dir, data)
+    cards = [c for c in k.cards.values() if (c.get("structure") or {}).get("quality", {}).get("score", 0) >= 3]
+    sel = [c for c in cards if (not domain or domain in (c.get("domains") or []))
+           and (not figure_type or c.get("figure_type") == figure_type)]
+    scope = f"{domain or 'all areas'} / {figure_type or 'all types'}"
+    if len(sel) < 8 and figure_type:  # too few of this kind in the field: the field across kinds
+        sel = [c for c in cards if not domain or domain in (c.get("domains") or [])]
+        scope = f"{domain or 'all areas'} / all types (fewer than 8 {figure_type} figures)"
+    def q(vals, p):
+        vals = sorted(v for v in vals if isinstance(v, (int, float)))
+        return round(vals[min(len(vals) - 1, int(p * (len(vals) - 1) + 0.5))], 2) if vals else None
+    def share(pred):
+        return round(sum(1 for c in sel if pred(c)) / len(sel), 2) if sel else None
+    arr = lambda c: c.get("arrangement") or {}  # noqa: E731
+    meas = lambda c: c.get("measured") or {}  # noqa: E731
+    colours = [sum(1 for p in meas(c).get("palette") or [] if not p.get("neutral") and p.get("share", 0) >= 0.02) for c in sel]
+    return {"scope": scope, "n": len(sel),
+            "real_pictures": share(lambda c: (meas(c).get("photo_share") or 0) > 0.05
+                                   or "real" in str(arr(c).get("inputs_as", "")).lower()),
+            "losses_drawn": share(lambda c: arr(c).get("losses_at") and not str(arr(c)["losses_at"]).lower().startswith(("none", "no ", "not"))),
+            "legend": share(lambda c: arr(c).get("legend_at") not in (None, "none")),
+            "aspect": {"p25": q([meas(c).get("aspect") for c in sel], .25), "p50": q([meas(c).get("aspect") for c in sel], .5),
+                       "p75": q([meas(c).get("aspect") for c in sel], .75)},
+            "colours": {"p50": q(colours, .5), "p75": q(colours, .75)},
+            "ink": {"p50": q([meas(c).get("ink_ratio") for c in sel], .5), "p75": q([meas(c).get("ink_ratio") for c in sel], .75)},
+            "mean": st.mean(colours) if colours else None}

@@ -758,3 +758,34 @@ def test_blind_pairs_are_scored_against_the_authors_and_a_baseline(tmp_path):
     r2 = bench.score(tmp_path, base)
     assert any("WORSE p1: win → loss" in w for w in r2["vs_baseline"]["worse"])
     assert any("WORSE p1: faithfulness errors 0 → 1" in w for w in r2["vs_baseline"]["worse"])
+
+
+def test_field_conventions_and_compositions_from_published_arrangements(tmp_path):
+    from paperfig.kb import conventions
+    c = conventions(None, "overview")
+    assert c["n"] > 100 and 0 < c["losses_drawn"] < 1 and c["aspect"]["p25"] < c["aspect"]["p75"]
+    assert conventions("no-such-field", "overview")["n"] == 0
+    good = ["STYLE: salmon panels #e48967, red rules #c22120, serif type.",
+            "STYLE: blue boxes #5b8def with orange #f3a66a highlights, sans.",
+            "STYLE: olive #536c39 frames and #c22120 accents, neuron glyphs."]
+    m, s = _manifest(tmp_path, good, [1, 2, 1])
+    (tmp_path / "arrangements.json").write_text("[]")  # the run asked kb arrangements: compositions must cite it
+    assert any("composition_ref" in p for p in RB.check_concepts(m, s))
+    items = json.loads(m.read_text())
+    for it, ref in zip(items, ("a-fig1", "b-fig2", "a-fig1")):
+        it["composition_ref"] = ref
+    m.write_text(json.dumps(items))
+    assert any("same arrangement" in p for p in RB.check_concepts(m, s))
+    items[2]["composition_ref"] = "c-fig3"
+    m.write_text(json.dumps(items))
+    assert RB.check_concepts(m, s) == []
+
+
+def test_too_many_colours_against_published_figures(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "icon"
+    hues = ["#e6194b", "#3cb44b", "#ffe119", "#4363d8", "#f58231", "#911eb4", "#46f0f0", "#f032e6", "#bcf60c", "#008080"]
+    for k, h in enumerate(hues):
+        s["elements"].append({"id": f"c{k}", "kind": "box", "box": [40 + 70 * k, 300, 60, 40], "in": "panel", "fill": h,
+                              "snap": False})
+    assert "palette-busy" in _codes(tmp_path, s)
