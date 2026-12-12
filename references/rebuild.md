@@ -43,24 +43,32 @@ overrides them.
   quoted from the method text (the build fails without it). Draw what the equation says: which inputs it adds,
   concatenates or multiplies, and what weights them (*w·a + (1 − w)·b* is a mix whose two inputs carry *w* and
   *1 − w* on their lines, not a ⊕ with *w* as a third input). A minus between two pictures of a difference is an
-  `op` too (symbol `−`, grounded in its equation). **`state`** on a box or chip: `frozen` / `tuned` /
-  `trainable` / `none` — its parameters, from the analysis' `params`. Unmarked reads as trained (the field's
-  convention), so only `frozen` (a snowflake) and `tuned` (a snowflake and a flame: frozen weights, some tuned)
-  draw icons, natively, inside the block: above the label when the box is tall enough, else left of it (the label
-  keeps clear). With `--analysis`, a frozen or tuned part left unmarked warns once the drawn parts mix trained
-  and untrained ones; icons the analysis contradicts are an error. Each icon drawn needs a legend entry: an
-  element of kind **`badge`** with that `state` (frozen → the snowflake, tuned → the flame) beside a `text` with
-  the word.
+  `op` too (symbol `−`, grounded in its equation). **`state`** on a box or chip: `frozen` /
+  `tuned` / `trainable` / `none` — its parameters, from the analysis' `params`. Unmarked reads as trained (the
+  field's convention), so `frozen` draws a snowflake, `tuned` a snowflake and a flame (frozen weights, some tuned),
+  natively inside the block (above the label when the box is tall enough, else left of it; the label keeps
+  clear), and `none` a dashed border — a parameter-free part left unmarked would read as trained. With
+  `--analysis`, a frozen, tuned or parameter-free part left unmarked warns once the drawn parts mix trained and
+  untrained ones; a mark the analysis contradicts is an error.
+- **The legend explains every code the figure uses** (user, 2026-12-12: "the ⊖ and Σ belong in the legend, not
+  only the snowflake"): each operator symbol, each line style other than solid (dashed = stop-gradient, …), each
+  state mark. An entry is an element of kind **`key`** — `state` (its icon, or a dashed box for `none`),
+  `symbol` (an op circle), or `line` (a short line in that style) — beside a `text` with the word; the build
+  warns `legend-missing` for each code without one. One meaning per code: a style that means two things (dashed
+  for an input and for a skip) cannot be explained by one entry — give one of them another style. Space the
+  entries by their measured words (`paperfig.measure.measure`), not by guess.
 - **Structures are drawn, never cut from the render** (user, 2026-12-12: the MARS figure's pasted DoG blocks did
-  not line up, and every component must be editable). **`solid`**: a block, tensor, feature volume, slab or bar —
-  `depth` (px the top and side recede; 0 = a flat bar), `grid` [columns, rows, layers] (cell lines), `grid_alpha`
-  (low = a smoothed volume), `marks` (fraction of front cells shaded: a sparse response), `fill` / `stroke`,
-  optional `gradient`. **`stack`**: `n` sheets shifted by `offset` px (a clip of frames, a stack of maps),
-  `toward: "left"` puts the front sheet on the right so lines leave it freely; a picture placed on the front sheet
-  (`in` the stack) sits in it. A row of slabs or bars is a group: a `box` with `fill`/`stroke` `none` and the
-  solids inside it, so lines attach to the group. A picture that depicts a `glyph` must be a vector file
-  (`.svg`); one cut from the render fails (`glyph-raster`). An icon cut from the render warns (`icon-raster`):
-  prefer a native shape or a vector file.
+  not line up, and every component must be editable, down to each small cell). **`solid`**: a block, tensor,
+  feature volume, slab or bar, drawn as a group of cells — one per front, top and side grid cell, each
+  selectable and recolourable — `depth` (px the top and side recede; 0 = a flat bar), `grid` [columns, rows,
+  layers], `grid_alpha` (low = a smoothed volume), `marks` (fraction of front cells shaded: a sparse response),
+  `fill` / `stroke`. **`stack`**: `n` sheets shifted by `offset` px (a clip of frames, a stack of maps), one cell
+  each; `toward: "left"` puts the front sheet on the right so lines leave it freely; a picture `in` the stack
+  placed on its front sheet sits in it. **`dots`**: an ellipsis (more of the same frames or blocks). Draw a
+  sequence as a sequence: frames over time as separate blocks with `dots` between them, not one long block. A row
+  of slabs or bars is a group: a `box` with `fill`/`stroke` `none` and the solids inside it, so lines attach to
+  the group. A picture that depicts a `glyph` must be a vector file (`.svg`); one cut from the render fails
+  (`glyph-raster`). An icon cut from the render warns (`icon-raster`).
   **`text`**: free text; its box shrinks to the measured text, so
   lines attach at the words; `vertical: true` for a label in a narrow gap.
 - **Colours** come from the render. Override `fill` / `stroke` only when the paper needs a different meaning than

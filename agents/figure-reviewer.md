@@ -28,9 +28,13 @@ then judge and write the JSON in one call.
    concrete change. Space: a panel with an empty half, a gap between parts, a loop drawn around the whole figure or
    two long lines running side by side are issues (fix: fit the panel, move parts together, a short return arrow or
    a pair of matching tags).
-4. **Design**: is the contribution the most salient thing; is the mechanism drawn as its lines, not a box with words;
+4. **Codes and parts**: does the legend explain every code the figure uses (each operator symbol, each dashed or
+   dotted line, each state mark) with one meaning each; are trained, frozen, tuned and parameter-free parts told
+   apart (unmarked reads as trained); is any structure (a block, tensor, stack of frames) a pasted picture rather
+   than drawn shapes whose lines line up? Each miss is an issue.
+5. **Design**: is the contribution the most salient thing; is the mechanism drawn as its lines, not a box with words;
    is data drawn as data; are peers alike; would a published figure at this venue do this?
-5. **Density — what would you take out?** Name first what the figure could lose without the reader losing the
+6. **Density — what would you take out?** Name first what the figure could lose without the reader losing the
    method (operators inside a unit, symbols the text does not need, losses that are not new, lines that colour could
    replace). `LINT` reports the text lines against published figures of the same kind; above their p75 the figure is
    too dense. An issue that adds something must say what it removes to pay for it (`"removes": "..."`), unless a

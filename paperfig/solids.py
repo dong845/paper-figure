@@ -1,9 +1,10 @@
 """Native draw.io shapes for what a concept render draws as a picture of a structure: 3D feature blocks, stacks of
 sheets, and the snowflake / flame that mark frozen and tuned parts.
 
-Each is one draw.io shape (an inline stencil): vector in the PDF, resized and recoloured like any box (its colours
-come from the cell's fillColor / strokeColor). The user, 2026-12-12, on the MARS figure: blocks cut from the render
-"looked out of place — their lines did not line up"; every component must be editable.
+Blocks and stacks are groups of ordinary draw.io cells — every grid cell, face and sheet its own shape, selectable,
+movable and recoloured like any box; the icons are single native shapes (inline stencils). All are vector in the PDF.
+The user, 2026-12-12, on the MARS figure: blocks cut from the render "looked out of place — their lines did not line
+up"; every component, down to each small cell, must be editable.
 
 Coordinates are the shape's own (its width × height); draw.io scales them to the cell.
 """
@@ -34,74 +35,102 @@ def _shape(name: str, w: float, h: float, body: str, aspect: str = "variable") -
             f"<foreground>{body}</foreground></shape>")
 
 
-def solid_xml(w: float, h: float, depth: float, grid=(0, 0, 0), *, grid_alpha: float = 0.55, marks: float = 0.0,
-              seed: str = "") -> str:
-    """A block seen from the front, its top and right side receding by `depth` (a tensor, a feature volume, a slab).
-    `grid` = (columns, rows, layers): cell lines on the front (columns × rows), top (columns × layers) and side
-    (layers × rows); `grid_alpha` how strongly they show (low = a smoothed volume). `marks` = the fraction of front
-    cells shaded darker (a sparse response, such as a difference of two smoothings), placed by `seed`."""
+def _hex(c: str) -> tuple:
+    c = c.lstrip("#")
+    return tuple(int(c[k:k + 2], 16) for k in (0, 2, 4))
+
+
+def mix(a: str, b: str, t: float) -> str:
+    """Colour `a` moved a fraction `t` toward `b` (hex)."""
+    if not (str(a).startswith("#") and str(b).startswith("#")):
+        return a
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(_hex(a), _hex(b)))
+
+
+def _parallelogram(name: str, pts) -> str:
+    """A cell of a receding face: a stencil in unit coordinates (0–100), so every cell of one face shares it."""
+    return stencil_style(_shape(name, 100, 100, _poly(pts) + "<fillstroke/>"))
+
+
+def solid_cells(w: float, h: float, depth: float, grid=(0, 0, 0), *, fill: str, stroke: str, grid_alpha: float = 0.55,
+                marks: float = 0.0, seed: str = "", stroke_width: float = 1.2) -> list[dict]:
+    """A block seen from the front, its top and right side receding by `depth` (a tensor, a feature volume, a slab,
+    a bar), as separate draw.io cells — one per grid cell, so every cell can be selected, moved and recoloured
+    (user, 2026-12-12). `grid` = (columns, rows, layers): front columns × rows, top columns × layers, side layers ×
+    rows (0 = one cell). `grid_alpha` = how strongly the cell lines show (low = a smoothed volume); `marks` = the
+    fraction of front cells shaded (a sparse response, such as a difference of two smoothings), placed by `seed`.
+    Returns {"id", "geo": [x, y, w, h] relative to the block, "style"}; three outline cells keep the edges crisp."""
     d = max(0.0, min(depth, w * 0.6, h * 0.6))
     fw, fh = w - d, h - d
-    front = [(0, d), (fw, d), (fw, h), (0, h)]
-    top = [(0, d), (d, 0), (w, 0), (fw, d)]
-    side = [(fw, d), (w, 0), (w, fh), (fw, h)]
-    b = _poly(front) + "<fillstroke/>"
-    if d > 0.5:
-        b += _poly(top) + "<fillstroke/>" + _poly(side) + "<fillstroke/>"
-        b += ('<fillcolor color="#ffffff"/><alpha alpha="0.45"/>' + _poly(top) + "<fill/>"
-              '<fillcolor color="#000000"/><alpha alpha="0.16"/>' + _poly(side) + "<fill/>")
-    cols, rows, layers = (int(x) for x in grid)
-    if marks > 0 and cols and rows:
+    cols, rows, layers = (max(1, int(x)) for x in grid)
+    line = mix(stroke, fill, 1 - grid_alpha)
+    top_fill, side_fill = mix(fill, "#ffffff", 0.45), mix(fill, "#000000", 0.16)
+    base = f"strokeColor={line};strokeWidth={stroke_width * 0.6:.2f};"
+    out = []
+    marked = set()
+    if marks > 0:
         rng = random.Random(f"{seed}:{cols}x{rows}")
         cells = [(i, j) for i in range(cols) for j in range(rows)]
-        pick = rng.sample(cells, max(1, round(marks * len(cells))))
-        b += '<fillcolor color="#000000"/><alpha alpha="0.28"/>'
-        for i, j in pick:
-            x0, y0 = fw * i / cols, d + fh * j / rows
-            b += _poly([(x0, y0), (x0 + fw / cols, y0), (x0 + fw / cols, y0 + fh / rows), (x0, y0 + fh / rows)]) + "<fill/>"
-    if cols or rows or layers:
-        g = f'<alpha alpha="{grid_alpha:.2f}"/><path>'
-        for i in range(1, cols):
-            x = fw * i / cols
-            g += f'<move x="{x:.2f}" y="{d:.2f}"/><line x="{x:.2f}" y="{h:.2f}"/>'
-            if d > 0.5:
-                g += f'<move x="{x:.2f}" y="{d:.2f}"/><line x="{x + d:.2f}" y="0"/>'
-        for j in range(1, rows):
-            y = d + fh * j / rows
-            g += f'<move x="0" y="{y:.2f}"/><line x="{fw:.2f}" y="{y:.2f}"/>'
-            if d > 0.5:
-                g += f'<move x="{fw:.2f}" y="{y:.2f}"/><line x="{w:.2f}" y="{y - d:.2f}"/>'
-        for k in range(1, layers if d > 0.5 else 0):
-            t = k / layers
-            g += f'<move x="{d * t:.2f}" y="{d - d * t:.2f}"/><line x="{fw + d * t:.2f}" y="{d - d * t:.2f}"/>'
-            g += f'<move x="{fw + d * t:.2f}" y="{d - d * t:.2f}"/><line x="{fw + d * t:.2f}" y="{h - d * t:.2f}"/>'
-        b += g + "</path><stroke/>"
-    b += '<alpha alpha="1"/>'
-    return _shape("solid", w, h, b)
+        marked = set(rng.sample(cells, max(1, round(marks * len(cells)))))
+    cw, ch = fw / cols, fh / rows
+    for i in range(cols):
+        for j in range(rows):
+            f = mix(fill, stroke, 0.45) if (i, j) in marked else fill
+            out.append({"id": f"f{i}_{j}", "geo": [cw * i, d + ch * j, cw, ch], "style": f"rounded=0;fillColor={f};" + base})
+    if d > 0.5:
+        dx = dy = d / layers
+        top = _parallelogram("top", [(dx / (cw + dx) * 100, 0), (100, 0), (cw / (cw + dx) * 100, 100), (0, 100)])
+        for i in range(cols):
+            for k in range(layers):
+                out.append({"id": f"t{i}_{k}", "geo": [cw * i + dx * k, d - dy * (k + 1), cw + dx, dy],
+                            "style": f"{top};fillColor={top_fill};" + base})
+        side = _parallelogram("side", [(0, dy / (ch + dy) * 100), (100, 0), (100, ch / (ch + dy) * 100), (0, 100)])
+        for k in range(layers):
+            for j in range(rows):
+                out.append({"id": f"s{k}_{j}", "geo": [fw + dx * k, d + ch * j - dy * (k + 1), dx, ch + dy],
+                            "style": f"{side};fillColor={side_fill};" + base})
+    edge = f"fillColor=none;strokeColor={stroke};strokeWidth={stroke_width};"
+    out.append({"id": "front", "geo": [0, d, fw, fh], "style": "rounded=0;" + edge})
+    if d > 0.5:
+        out.append({"id": "top", "geo": [0, 0, w, d], "style": _parallelogram("top", [(d / w * 100, 0), (100, 0),
+                    (fw / w * 100, 100), (0, 100)]) + ";" + edge})
+        out.append({"id": "side", "geo": [fw, 0, d, h], "style": _parallelogram("side", [(0, d / h * 100), (100, 0),
+                    (100, fh / h * 100), (0, 100)]) + ";" + edge})
+    return out
 
 
-def stack_xml(w: float, h: float, n: int = 4, offset: float = 8.0, toward: str = "right") -> str:
-    """`n` sheets, each shifted up by `offset` and toward `toward` (a clip of frames, a stack of feature maps). The
-    front sheet is the lowest one (`stack_front`), where a picture can sit; with `toward="left"` it is on the right,
-    so lines leave it to the right without crossing the sheets behind."""
+def stack_cells(w: float, h: float, n: int = 4, offset: float = 8.0, toward: str = "right", *, fill: str = "#ffffff",
+                stroke: str = "#374151", stroke_width: float = 1.2) -> list[dict]:
+    """`n` sheets, each shifted up by `offset` and toward `toward` (a clip of frames, a stack of feature maps), one
+    cell each, back to front. The front sheet is the lowest (`stack_front`), where a picture can sit; with
+    `toward="left"` it is on the right, so lines leave it without crossing the sheets behind."""
     n = max(1, int(n))
     o = max(0.0, min(offset, w / (n + 1), h / (n + 1)))
     sw, sh = w - o * (n - 1), h - o * (n - 1)
-    b = ""
+    out = []
     for k in range(n - 1, -1, -1):
         x, y = o * k, o * (n - 1 - k)
         if toward == "left":
             x = w - sw - x
-        b += _poly([(x, y), (x + sw, y), (x + sw, y + sh), (x, y + sh)]) + "<fillstroke/>"
-    return _shape("stack", w, h, b)
+        out.append({"id": f"sheet{k}", "geo": [x, y, sw, sh],
+                    "style": f"rounded=0;fillColor={fill};strokeColor={stroke};strokeWidth={stroke_width};"})
+    return out
 
 
 def stack_front(box, n: int = 4, offset: float = 8.0, toward: str = "right"):
-    """The front sheet of a `stack_xml` drawn into `box` = [x, y, w, h] (where its picture goes)."""
+    """The front sheet of `stack_cells` drawn into `box` = [x, y, w, h] (where its picture goes)."""
     x, y, w, h = box
     n = max(1, int(n))
     o = max(0.0, min(offset, w / (n + 1), h / (n + 1)))
     return [x + (o * (n - 1) if toward == "left" else 0), y + o * (n - 1), w - o * (n - 1), h - o * (n - 1)]
+
+
+def dots_cells(w: float, h: float, *, color: str = "#374151", n: int = 3) -> list[dict]:
+    """An ellipsis (more of the same: frames, blocks) as `n` native dots across the box."""
+    r = min(h, w / (2 * n))
+    gap = (w - n * r) / max(1, n - 1) if n > 1 else 0
+    return [{"id": f"dot{k}", "geo": [k * (r + gap), (h - r) / 2, r, r],
+             "style": f"ellipse;fillColor={color};strokeColor=none;"} for k in range(n)]
 
 
 def _bar(cx, cy, ang, r0, r1, half):

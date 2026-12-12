@@ -403,22 +403,46 @@ def test_an_operator_quotes_the_equation_that_defines_it(tmp_path):
     assert not any(c == "op-grounds" for _, c, _ in RB.check_scene(s, None, text))
 
 
-def test_parameter_states_follow_the_analysis_and_carry_a_legend(tmp_path):
-    """Unmarked means trained (user, 2026-12-12); frozen and tuned parts carry their icons once the parts mix."""
+def test_parameter_states_follow_the_analysis(tmp_path):
+    """Unmarked means trained (user, 2026-12-12): frozen, tuned and parameter-free parts are marked once the parts mix."""
     s = json.loads(_scene(tmp_path).read_text())
     s["elements"][-1]["depicts"] = "icon"
-    s["elements"][-1]["src"] = "pic.svg"
     ana = tmp_path / "analysis.json"
     ana.write_text(json.dumps({"components": [{"id": "a", "params": "frozen"}, {"id": "b", "params": "trainable"}]}))
     codes = lambda: [(sev, c) for sev, c, _ in RB.check_scene(s, None, None, ana) if c.startswith("state")]  # noqa: E731
     assert codes() == [("warn", "state-unmarked")]  # only the frozen part: a trained one stays unmarked
     s["elements"][1]["state"] = "frozen"
     s["elements"][2]["state"] = "tuned"
-    assert ("error", "state-wrong") in codes() and ("warn", "state-legend") in codes()
+    assert codes() == [("error", "state-wrong")]
     s["elements"][2]["state"] = "trainable"  # draws nothing, contradicts nothing
-    assert codes() == [("warn", "state-legend")]
-    s["elements"].append({"id": "lg1", "kind": "badge", "state": "frozen", "box": [30, 330, 24, 24]})
     assert codes() == []
+    ana.write_text(json.dumps({"components": [{"id": "a", "params": "none"}, {"id": "b", "params": "trainable"}]}))
+    s["elements"][1].pop("state")
+    assert codes() == [("warn", "state-unmarked")]  # a parameter-free part unmarked would read as trained
+
+
+def test_every_code_in_the_figure_has_a_legend_entry(tmp_path):
+    """User, 2026-12-12: the circled − and Σ belong in the legend, not only the snowflake and the flame."""
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "icon"
+    s["elements"][1]["state"] = "frozen"
+    s["elements"][2]["state"] = "none"
+    s["elements"].append({"id": "d", "kind": "op", "box": [400, 300, 30, 30], "in": "panel", "symbol": "−"})
+    s["edges"].append({"from": "a", "to": "b", "line": "dash"})
+    msgs = [m for _, c, m in RB.check_scene(s) if c == "legend-missing"]
+    assert len(msgs) == 4 and any("'−'" in m for m in msgs) and any("dash lines" in m for m in msgs)
+    assert any("snowflake" in m for m in msgs) and any("dashed border" in m for m in msgs)
+    s["elements"] += [{"id": "k1", "kind": "key", "symbol": "−", "box": [30, 330, 24, 24]},
+                      {"id": "k2", "kind": "key", "line": "dash", "box": [60, 330, 40, 24]},
+                      {"id": "k3", "kind": "key", "state": "frozen", "box": [110, 330, 24, 24]},
+                      {"id": "k4", "kind": "key", "state": "none", "box": [140, 330, 30, 24]}]
+    assert not any(c == "legend-missing" for _, c, _ in RB.check_scene(s))
+    p = tmp_path / "scene.json"
+    p.write_text(json.dumps(s))
+    RB.Rebuild(p).build(tmp_path / "out", formats=())
+    cells = _cells(tmp_path / "out" / "fig.drawio")
+    assert "dashed=1" in cells["b"].get("style")  # parameter-free: a dashed border
+    assert cells["k1.op"].get("value") == "−" and cells["k2.line"].get("edge") == "1" and "k3.state0" in cells
 
 
 def _cells(path):
@@ -435,12 +459,11 @@ def test_state_icons_sit_inside_their_block_as_native_shapes(tmp_path):
     s["elements"][-1]["depicts"] = "icon"
     s["elements"][1].update(state="tuned", box=[80, 120, 181, 160], snap=False)  # tall: icons above the label
     s["elements"][2].update(state="frozen", box=[480, 180, 181, 44], snap=False)  # short: left of the label
-    s["elements"].append({"id": "lg", "kind": "badge", "state": "tuned", "box": [30, 330, 24, 24]})
+    s["elements"].append({"id": "lg", "kind": "key", "state": "tuned", "box": [30, 330, 24, 24]})
     p = tmp_path / "scene.json"
     p.write_text(json.dumps(s))
     RB.Rebuild(p).build(tmp_path / "out", formats=())
     cells = _cells(tmp_path / "out" / "fig.drawio")
-    px, py = 20, 20  # the boxes sit in the panel; geometry is relative to it
     for box_id, n in (("a", 2), ("b", 1)):
         bx, by, bw, bh = _geo(cells[box_id])
         for k in range(n):
@@ -452,8 +475,9 @@ def test_state_icons_sit_inside_their_block_as_native_shapes(tmp_path):
     assert "lg.state0" in cells and "lg.state1" not in cells  # a legend entry shows the state's one icon
 
 
-def test_structures_are_drawn_natively_and_render_crops_of_them_are_refused(tmp_path):
-    """User, 2026-12-12: the DoG blocks cut from the render did not line up; every component must be editable."""
+def test_structures_are_drawn_natively_cell_by_cell_and_render_crops_of_them_are_refused(tmp_path):
+    """User, 2026-12-12: the DoG blocks cut from the render did not line up; every component, down to each small
+    cell of a block, must be editable."""
     s = json.loads(_scene(tmp_path).read_text())
     s["elements"][-1]["depicts"] = "glyph"
     assert any(c == "glyph-raster" for _, c, _ in RB.check_scene(s))
@@ -461,27 +485,27 @@ def test_structures_are_drawn_natively_and_render_crops_of_them_are_refused(tmp_
     assert any(c == "glyph-raster" for _, c, _ in RB.check_scene(s))
     s["elements"][-1] = {"id": "pic", "kind": "solid", "box": [300, 140, 120, 100], "in": "panel", "depth": 20,
                          "grid": [5, 4, 3], "marks": 0.3, "fill": "#7fb2ea", "stroke": "#1f3a5f"}
-    s["elements"].append({"id": "frames", "kind": "stack", "box": [90, 280, 120, 80], "in": "panel", "n": 4,
-                          "toward": "left"})
+    s["elements"] += [{"id": "frames", "kind": "stack", "box": [90, 280, 120, 80], "in": "panel", "n": 4,
+                       "toward": "left"},
+                      {"id": "more", "kind": "dots", "box": [230, 310, 30, 6], "in": "panel"}]
     assert not any(c == "glyph-raster" for _, c, _ in RB.check_scene(s))
     p = tmp_path / "scene.json"
     p.write_text(json.dumps(s))
     RB.Rebuild(p).build(tmp_path / "out", formats=())
     cells = _cells(tmp_path / "out" / "fig.drawio")
-    for cid in ("pic", "frames"):
-        st = cells[cid].get("style")
-        assert st.startswith("shape=stencil(") and "shape=image" not in st
-    assert "fillColor=#7fb2ea" in cells["pic"].get("style")  # recoloured like any box
+    kids = lambda pid: [c for c in cells.values() if c.get("parent") == pid]  # noqa: E731
+    assert len(kids("pic")) == 5 * 4 + 5 * 3 + 3 * 4 + 3  # every front, top and side cell + three outlines
+    assert len(kids("frames")) == 4 and len(kids("more")) == 3
+    assert not any("shape=image" in (c.get("style") or "") for c in cells.values())
+    assert sum("fillColor=#7fb2ea" in c.get("style") for c in kids("pic")) >= 5 * 4 * 0.6  # recolourable cells
 
 
-def test_stencils_decode_to_the_shapes_they_draw():
-    import base64
-    import urllib.parse
-    import zlib
-    from paperfig.solids import solid_xml, stack_front, stencil_style
-    xml = solid_xml(100, 80, 20, (4, 3, 2), marks=0.25, seed="x")
-    data = stencil_style(xml)[len("shape=stencil("):-1]
-    assert urllib.parse.unquote(zlib.decompress(base64.b64decode(data), -15).decode()) == xml
+def test_a_blocks_cells_tile_its_faces_exactly():
+    from paperfig.solids import solid_cells, stack_front
+    cells = solid_cells(120, 100, 20, (4, 5, 2), fill="#7fb2ea", stroke="#1f3a5f")
+    front = [c for c in cells if c["id"].startswith("f") and "_" in c["id"]]
+    assert len(front) == 20 and abs(sum(c["geo"][2] * c["geo"][3] for c in front) - 100 * 80) < 1e-6
+    assert max(c["geo"][0] + c["geo"][2] for c in cells) <= 120 + 1e-6 and min(c["geo"][1] for c in cells) >= -1e-6
     assert stack_front([0, 0, 100, 80], 3, 10, "left") == [20, 20, 80, 60]
     assert stack_front([0, 0, 100, 80], 3, 10) == [0, 20, 80, 60]
 
@@ -497,3 +521,15 @@ def test_a_run_with_a_draft_does_not_need_a_code_analysis(tmp_path):
     c = run.init(tmp_path / "c", mode="auto", figure_type="overview", venue="cvpr", code=str(tmp_path / "repo"),
                  path="render")
     assert any("missing analysis.code.json" in p for p in run.check(c))
+
+
+def test_a_box_too_small_for_its_state_icons_says_so_instead_of_squashing_its_label(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "icon"
+    s["elements"][1].update(state="tuned", box=[80, 180, 70, 30], snap=False, text="encoder")
+    s["elements"].append({"id": "lg", "kind": "key", "state": "tuned", "box": [30, 330, 24, 24]})
+    s["elements"].append({"id": "lg2", "kind": "key", "state": "frozen", "box": [60, 330, 24, 24]})
+    codes = _codes(tmp_path, s)
+    assert "state-room" in codes
+    cells = _cells(tmp_path / "out" / "fig.drawio")
+    assert "a.state0" not in cells and "spacingLeft=0" in cells["a"].get("style")

@@ -824,7 +824,7 @@
   },
   {
    "id": "lg_frozen",
-   "kind": "badge",
+   "kind": "key",
    "state": "frozen",
    "box": [
     26,
@@ -845,6 +845,110 @@
    ],
    "in": "inf",
    "text": "frozen",
+   "align": "left",
+   "size": 22
+  },
+  {
+   "id": "lg_add",
+   "kind": "key",
+   "symbol": "+",
+   "box": [
+    150,
+    884,
+    28,
+    28
+   ],
+   "in": "inf"
+  },
+  {
+   "id": "lg_add_l",
+   "kind": "text",
+   "box": [
+    184,
+    884,
+    120,
+    28
+   ],
+   "in": "inf",
+   "text": "add",
+   "align": "left",
+   "size": 22
+  },
+  {
+   "id": "lg_cat",
+   "kind": "key",
+   "symbol": "C",
+   "box": [
+    252,
+    884,
+    28,
+    28
+   ],
+   "in": "inf"
+  },
+  {
+   "id": "lg_cat_l",
+   "kind": "text",
+   "box": [
+    286,
+    884,
+    120,
+    28
+   ],
+   "in": "inf",
+   "text": "concatenate",
+   "align": "left",
+   "size": 22
+  },
+  {
+   "id": "lg_dash",
+   "kind": "key",
+   "line": "dash",
+   "box": [
+    410,
+    884,
+    44,
+    28
+   ],
+   "in": "inf"
+  },
+  {
+   "id": "lg_dash_l",
+   "kind": "text",
+   "box": [
+    460,
+    884,
+    120,
+    28
+   ],
+   "in": "inf",
+   "text": "input / skip",
+   "align": "left",
+   "size": 22
+  },
+  {
+   "id": "lg_dd",
+   "kind": "key",
+   "line": "dashdot",
+   "box": [
+    576,
+    884,
+    44,
+    28
+   ],
+   "in": "inf"
+  },
+  {
+   "id": "lg_dd_l",
+   "kind": "text",
+   "box": [
+    626,
+    884,
+    120,
+    28
+   ],
+   "in": "inf",
+   "text": "refine",
    "align": "left",
    "size": 22
   }

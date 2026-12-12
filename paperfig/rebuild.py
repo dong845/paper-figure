@@ -17,13 +17,14 @@ Text never comes from the render: the image model misspells and invents; every s
 Scene (JSON; coordinates in render pixels, [x, y, w, h]):
   {"render": "concept.png", "print_width_in": 7.16,
    "type": {"family": "Helvetica", "title_family": "Nunito", "title": 30, "label": 24, "small": 20},
-   "elements": [ {"id", "kind": panel|lane|box|chip|op|picture|text|port|badge|solid|stack, "box": [..] or "region": n, "in": parent id,
+   "elements": [ {"id", "kind": panel|lane|box|chip|op|picture|text|port|key|solid|stack|dots, "box": [..] or "region": n, "in": parent id,
                   "crop": [..] (picture: its place in the render when it moves), "vertical" (text runs upward),
                   picture: "depicts": icon|glyph|illustration|data, "src" (a real file), "illustrative",
                   "grounds": {"ref", "quote"} (illustration),
                   "text", "role": title|label|small, "bold", "align", "band": px (panel header), "fill"/"stroke"/
                   "color" overrides, "src": file (picture), "snap": false, "symbol" + "grounds": {ref, quote} (op),
-                  "state": frozen|tuned|trainable|none (box, chip, op; kind "badge" = its legend icon),
+                  "state": frozen|tuned|trainable|none (box, chip, op); key: "state" | "symbol" | "line" (a legend
+                  sample beside its word); dots: "n", "color";
                   solid: "depth", "grid" [c, r, l], "grid_alpha", "marks"; stack: "n", "offset", "toward"}, ...],
    "edges": [ {"from": id or [x, y], "to": id or [x, y], "via": [[x, y], ...], "line": solid|dash|dashdot|dot,
                "color", "width", "arrow": end|both|none, "label", "label_at": [x, y],
@@ -338,6 +339,7 @@ class Rebuild:
         self.k = self.pw * 72.0 / self.W  # pt per render px
         self.cells: list[str] = []
         self.min_pt: list[tuple[float, str]] = []
+        self.badge_misses: list[str] = []  # boxes too small for their state icons
         self.lines: list[tuple[str, list, tuple]] = []  # (edge id, points, (from id, to id)) for the line checks
 
     # -- helpers
@@ -468,6 +470,8 @@ class Rebuild:
               "spacingLeft": sp.get("indent", 0)}
         if room:
             st[room["spacing"][0]] = st.get(room["spacing"][0], 0) + room["spacing"][1]
+        if sp.get("state") == "none" and el.kind in ("box", "chip"):  # parameter-free: unmarked would read as trained
+            st["dashed"], st["dashPattern"] = 1, "6 4"
         if sp.get("dashed"):
             st["dashed"] = 1
         if vertical:
@@ -499,11 +503,16 @@ class Rebuild:
         x0 = x + 8
         boxes = [[x0 + k * s, y + (h - s) / 2, s, s] for k in range(n)]
         dx = 8 + n * s + 4
+        need = measure(text, size * 0.85, bold, fam)[0] + 12 if text else 0.0  # the label at its smallest quiet fit
+        if w - dx < max(need, 12.0) or h < s + 4:  # no room beside the label either: say so, never squash it
+            if el.id not in self.badge_misses:
+                self.badge_misses.append(el.id)
+            return None
         return {"fit": [x + dx, y, w - dx, h], "spacing": ("spacingLeft", dx), "icons": boxes}
 
     def _badges(self, el: El, legend=False):
         """The part's parameter state as native icons (a snowflake: frozen; a snowflake and a flame: tuned) inside it,
-        or a `badge` legend entry's one icon filling its box. Separate cells in the part's container, so they move
+        or a `key` legend entry's one icon filling its box. Separate cells in the part's container, so they move
         with it and can be recoloured or deleted."""
         from .solids import icon_style
         st = el.spec.get("state")
@@ -524,29 +533,71 @@ class Rebuild:
             self._cell(f"{el.id}.state{k}", "", icon_style(name), geo=(b[0] - px, b[1] - py, b[2], b[3]),
                        parent=el.parent or "1")
 
+    def _group(self, el: El, cells):
+        """A container cell (the element: lines attach to it, dragging it moves its parts) holding native cells."""
+        self._cell(el.id, "", "fillColor=none;strokeColor=none;container=1;collapsible=0;recursiveResize=1;", el)
+        for c in cells:
+            self._cell(f"{el.id}.{c['id']}", "", c["style"], geo=c["geo"], parent=el.id)
+
     def _solid(self, el: El):
-        """A block, tensor or slab drawn natively (paperfig/solids.py): `depth` (render px the top and side recede),
-        `grid` [columns, rows, layers], `grid_alpha` (low = a smoothed volume), `marks` (fraction of front cells
-        shaded: a sparse response)."""
-        from .solids import solid_xml, stencil_style
+        """A block, tensor, slab or bar, every grid cell its own shape (paperfig/solids.py): `depth` (render px the top
+        and side recede; 0 = flat), `grid` [columns, rows, layers], `grid_alpha` (low = a smoothed volume), `marks`
+        (fraction of front cells shaded: a sparse response)."""
+        from .solids import solid_cells
         sp = el.spec
         x, y, w, h = el.box
-        xml = solid_xml(w, h, float(sp.get("depth", min(w, h) * 0.25)), sp.get("grid", (0, 0, 0)),
-                        grid_alpha=float(sp.get("grid_alpha", 0.55)), marks=float(sp.get("marks", 0)), seed=el.id)
-        st = {"fillColor": el.fill, "strokeColor": el.stroke, "strokeWidth": sp.get("stroke_width", 1.2)}
-        if sp.get("gradient"):
-            st["gradientColor"] = sp["gradient"]
-        self._cell(el.id, "", stencil_style(xml) + ";" + _style(st), el)
+        self._group(el, solid_cells(w, h, float(sp.get("depth", min(w, h) * 0.25)), sp.get("grid", (0, 0, 0)),
+                                    fill=el.fill, stroke=el.stroke, grid_alpha=float(sp.get("grid_alpha", 0.55)),
+                                    marks=float(sp.get("marks", 0)), seed=el.id,
+                                    stroke_width=float(sp.get("stroke_width", 1.2))))
 
     def _stack(self, el: El):
-        """`n` sheets shifted by `offset` px (a clip of frames, a stack of maps), drawn natively; a picture placed on
-        the front sheet (`solids.stack_front`) sits in it."""
-        from .solids import stack_xml, stencil_style
+        """`n` sheets shifted by `offset` px (a clip of frames, a stack of maps), one cell each; a picture `in` the
+        stack placed on the front sheet (`solids.stack_front`) sits in it."""
+        from .solids import stack_cells
         sp = el.spec
         x, y, w, h = el.box
-        xml = stack_xml(w, h, int(sp.get("n", 4)), float(sp.get("offset", 8)), sp.get("toward", "right"))
-        st = {"fillColor": sp.get("fill", "#ffffff"), "strokeColor": el.stroke, "strokeWidth": sp.get("stroke_width", 1.2)}
-        self._cell(el.id, "", stencil_style(xml) + ";" + _style(st), el)
+        self._group(el, stack_cells(w, h, int(sp.get("n", 4)), float(sp.get("offset", 8)), sp.get("toward", "right"),
+                                    fill=sp.get("fill", "#ffffff"), stroke=el.stroke,
+                                    stroke_width=float(sp.get("stroke_width", 1.2))))
+
+    def _dots(self, el: El):
+        """An ellipsis — more of the same frames or blocks — as native dots."""
+        from .solids import dots_cells
+        x, y, w, h = el.box
+        self._group(el, dots_cells(w, h, color=el.spec.get("color", LINE_COLOR), n=int(el.spec.get("n", 3))))
+
+    def _key(self, el: El):
+        """A legend sample: a parameter state (`state`), an operator (`symbol`) or a line style (`line`). Its word is a
+        `text` beside it."""
+        sp = el.spec
+        x, y, w, h = self._rel(el)
+        par = el.parent or "1"
+        if sp.get("state") in LEGEND_ICON:
+            self._badges(el, legend=True)
+        elif sp.get("state") == "none":
+            st = {"rounded": 1, "arcSize": 6, "absoluteArcSize": 1, "fillColor": "#ffffff", "strokeColor": LINE_COLOR,
+                  "strokeWidth": 1.4, "dashed": 1, "dashPattern": "6 4"}
+            self._cell(f"{el.id}.box", "", _style(st), geo=(x, y + h * 0.15, w, h * 0.7), parent=par)
+        elif sp.get("symbol"):
+            size = float(sp.get("size", self.t["label"]))
+            st = {"whiteSpace": "wrap", "html": 1, "fillColor": "#ffffff", "strokeColor": LINE_COLOR, "strokeWidth": 1.6,
+                  "aspect": "fixed"}
+            st.update(_font_keys(self.t["family"], size, True, TEXT_COLOR))
+            d = min(w, h)
+            self.min_pt.append((size * self.k, el.id))
+            self._cell(f"{el.id}.op", sp["symbol"], "ellipse;" + _style(st), geo=(x + (w - d) / 2, y + (h - d) / 2, d, d),
+                       parent=par)
+        elif sp.get("line"):
+            dash = {"dash": "dashed=1;dashPattern=6 4;", "dot": "dashed=1;dashPattern=1 3;",
+                    "dashdot": "dashed=1;dashPattern=6 3 1 3;"}.get(sp["line"], "")
+            st = (f"endArrow=block;endFill=1;endSize=5;html=1;strokeColor={sp.get('color', LINE_COLOR)};strokeWidth=1.4;"
+                  + dash)
+            ym = y + h / 2
+            self.cells.append(f'<mxCell id="{el.id}.line" value="" style="{html.escape(st, quote=True)}" edge="1" '
+                              f'parent="{par}"><mxGeometry relative="1" as="geometry"><mxPoint x="{x:.2f}" y="{ym:.2f}" '
+                              f'as="sourcePoint"/><mxPoint x="{x + w:.2f}" y="{ym:.2f}" as="targetPoint"/></mxGeometry>'
+                              "</mxCell>")
 
     def _port(self, el: El):
         """One end of a connection drawn as a pair of matching tags (`joins`: the other end) instead of a line across
@@ -949,8 +1000,8 @@ class Rebuild:
         for eid in order:
             el = self.els[eid]
             {"panel": self._panel, "lane": self._box, "box": self._box, "chip": self._box, "port": self._port,
-             "op": self._op, "text": self._text, "badge": lambda x: self._badges(x, legend=True),
-             "solid": self._solid, "stack": self._stack
+             "op": self._op, "text": self._text, "key": self._key, "solid": self._solid, "stack": self._stack,
+             "dots": self._dots
              }.get(el.kind, lambda x: self._picture(x, assets))(el)
         for i, e in enumerate(self.s.get("edges", [])):
             self._edge(i, e)
@@ -1014,6 +1065,9 @@ class Rebuild:
             found.append(("warn", "text-shrunk", n + " — more than 15 % smaller than the type scale: widen the box"))
         for n in self.snapped:
             found.append(("info", "snapped", n))
+        for b in self.badge_misses:
+            found.append(("warn", "state-room", f"'{b}' is too small for its {self.els[b].spec.get('state')} icons — "
+                          "widen or heighten the box (they are not drawn)"))
         counts = {k: sum(1 for f in found if f[0] == k) for k in ("error", "warn", "info")}
         lint = {"ok": counts["error"] == 0, "counts": counts,
                 "findings": [{"severity": a, "code": b, "message": c} for a, b, c in found],
@@ -1124,6 +1178,7 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
             elif text is not None and _norm(q) not in text:
                 out.append(("error", "illustration-grounds", f"'{e['id']}': the quote is not in the method text: “{q[:80]}”"))
     out.extend(_state_problems(scene, analysis_path))
+    out.extend(_legend_problems(scene))
     if facts_path:
         from .facts import check_facts, load_facts
         facts = load_facts(facts_path)
@@ -1182,14 +1237,18 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
     return out
 
 
+def _marks(state) -> tuple:
+    """What a state draws on a box: icons for frozen / tuned, a dashed border for parameter-free, nothing for trained."""
+    return STATE_ICONS.get(state, ()) + (("dashed",) if state == "none" else ())
+
+
 def _state_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str]]:
-    """Parameter states. Unmarked means trained (the field's convention); a part whose analysis component is frozen or
-    tuned carries that `state` (its icons) once the drawn parts mix trained and untrained ones, and a part never shows
-    icons the analysis contradicts. Every icon drawn has a `badge` legend entry. Only the element that carries the
-    component's id is checked (copies are outputs, not modules)."""
+    """Parameter states. Unmarked means trained (the field's convention), so once the drawn parts mix trained and
+    untrained ones, a frozen or tuned part carries its icons and a parameter-free one its dashed border (`state`);
+    a part never shows a mark the analysis contradicts. Only the element that carries the component's id is checked
+    (copies are outputs, not modules)."""
     out = []
     els = scene.get("elements", [])
-    icons = lambda st: STATE_ICONS.get(st, ())  # noqa: E731
     params = {}
     if analysis_path and Path(analysis_path).is_file():
         try:
@@ -1197,23 +1256,40 @@ def _state_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str
         except ValueError as ex:
             return [("error", "state", f"cannot read {analysis_path}: {ex}")]
         params = {c["id"]: c["params"] for c in a.get("components", []) if isinstance(c, dict) and c.get("params") in STATES}
-    drawn = [e for e in els if e["id"] in params and e.get("kind") in ("box", "chip", "op", "panel", "lane")]
+    drawn = [e for e in els if e["id"] in params and e.get("kind") in ("box", "chip")]  # what draws a mark
     kinds = {params[e["id"]] for e in drawn}
-    mixed = bool(kinds & set(STATE_ICONS)) and bool(kinds - set(STATE_ICONS))
+    mixed = "trainable" in kinds and len(kinds) > 1
     for e in drawn:
         want, got = params[e["id"]], e.get("state")
-        if icons(got) != icons(want) and (got is not None or mixed):
+        if _marks(got) != _marks(want) and (got is not None or mixed):
             if got is None:
                 out.append(("warn", "state-unmarked", f"'{e['id']}' is {want} in the analysis — set \"state\": \"{want}\" "
                             "(unmarked parts read as trained)"))
             else:
                 out.append(("error", "state-wrong", f"'{e['id']}' is drawn {got} but the analysis says {want}"))
-    shown = {i for e in els if e.get("kind") != "badge" for i in icons(e.get("state"))}
-    legend = {i for e in els if e.get("kind") == "badge" for i in LEGEND_ICON.get(e.get("state"), ())}
-    for name in sorted(shown - legend):
-        st = next(k for k, v in LEGEND_ICON.items() if name in v)
-        out.append(("warn", "state-legend", f"the {name} icon is drawn but no legend entry explains it (an element of "
-                    f"kind \"badge\" with state \"{st}\" beside its word)"))
+    return out
+
+
+def _legend_problems(scene: dict) -> list[tuple[str, str, str]]:
+    """Every code the figure uses has a legend entry (`key`): each operator symbol, each line style other than solid,
+    each parameter-state mark (user, 2026-12-12: the ⊖ and Σ circles belong in the legend, not only the snowflake)."""
+    els = scene.get("elements", [])
+    keys = [e for e in els if e.get("kind") == "key"]
+    out = []
+    used_sym = {str(e.get("symbol", "+")) for e in els if e.get("kind") == "op"}
+    for sym in sorted(used_sym - {str(k.get("symbol")) for k in keys if k.get("symbol")}):
+        out.append(("warn", "legend-missing", f"the operator '{sym}' is drawn but the legend does not say what it does "
+                    f"(a key with \"symbol\": \"{sym}\" beside its word)"))
+    used_line = {e.get("line") for e in scene.get("edges", []) if e.get("line") not in (None, "solid")}
+    for ln in sorted(used_line - {k.get("line") for k in keys if k.get("line")}):
+        out.append(("warn", "legend-missing", f"{ln} lines are drawn but the legend does not say what they mean "
+                    f"(a key with \"line\": \"{ln}\")"))
+    shown = {m for e in els if e.get("kind") in ("box", "chip") for m in _marks(e.get("state"))}
+    have = {m for k in keys for m in (LEGEND_ICON.get(k.get("state"), ()) + (("dashed",) if k.get("state") == "none" else ()))}
+    for m in sorted(shown - have):
+        st = "none" if m == "dashed" else next(k for k, v in LEGEND_ICON.items() if m in v)
+        out.append(("warn", "legend-missing", f"the {'dashed border' if m == 'dashed' else m + ' icon'} is drawn but the "
+                    f"legend does not explain it (a key with \"state\": \"{st}\")"))
     return out
 
 

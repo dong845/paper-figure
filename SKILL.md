@@ -180,10 +180,12 @@ mechanism · Against the "AI look" now, then:
      skip, loss marked.
    - **Groups**, **colour semantics** (one meaning per colour), **data pictures** (each, and where its real image
      comes from — ⑥).
-   - **Parameter states**, when the method mixes frozen or partly tuned parts with trained ones (the analysis'
-     `params`): the frozen and tuned units, marked with a snowflake (and a flame) inside the block plus a legend (⑥
-     `state`); unmarked reads as trained. The MARS authors marked their blocks and we marked only the encoders; the
-     reader learns from it what the method trains.
+   - **Parameter states**, when the method mixes frozen, partly tuned or parameter-free parts with trained ones
+     (the analysis' `params`): frozen and tuned units carry a snowflake (and a flame) inside the block,
+     parameter-free ones a dashed border; unmarked reads as trained (⑥ `state`). The MARS authors marked their
+     blocks and we marked only the encoders; the reader learns from it what the method trains.
+   - **Legend**: every code the figure uses — each operator symbol, each line style other than solid, each state
+     mark — with one meaning per code (⑥ `key`; the build warns on a code without an entry).
    - **Left out**: the detail tier, as a list (these need no reason — the text has them), and any fact left out for
      another reason (id, reason, where the reader finds it).
    - Keeping a part keeps its lines: a fact between two drawn parts must be drawn (the gate checks it) — leave the
@@ -272,7 +274,12 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    checks connections, not what an operator does: every `op` quotes its equation (`grounds`), and you draw what the
    equation says — the MARS blind run drew *w·δ̃<sub>sem</sub> + (1 − w)·δ̃<sub>res</sub>* as a ⊕ fed by *w*, and
    only the reviewer caught it.
-5. Open `fig.png` and `fig.compare.png` and look as a designer (`line-slanted`, `line-through`, `line-detour`,
+5. **Audit before you look at the design**: go element by element and line by line through the build against the
+   method text and write one line each into `render_check.md` — the equation or sentence it draws; counts (four
+   scales give three differences: ×3, not "3 scales"); which inputs are detached (a stop-gradient on a
+   representation *and* on a margin is two dashed lines); which tensor feeds which operator; the exact symbol (a
+   normalized ẑ is not z); which parts are frozen, tuned, parameter-free. The MARS run's first audit found four
+   such errors after the gate had passed. Then open `fig.png` and `fig.compare.png` and look as a designer (`line-slanted`, `line-through`, `line-detour`,
    `line-parallel`, `panel-empty` and `figure-empty` warnings are fixed, never kept): is anything worse than the render (hierarchy, type,
    fills, spacing)? *peers* — everything at one level drawn alike? *redundancy* — does an element repeat what another
    says? *precedent* — would a published figure do this? *necessity* — does each element help the reader? Edit the
