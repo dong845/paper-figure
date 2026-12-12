@@ -147,23 +147,116 @@
    "size": 21
   },
   {
-   "id": "unet_glyph",
-   "kind": "picture",
+   "id": "unet_bar0",
+   "kind": "solid",
    "box": [
-    372,
-    412,
-    148,
-    62
+    376.0,
+    414.0,
+    13,
+    58.0
    ],
    "in": "cunet",
-   "snap": false,
-   "crop": [
-    358,
-    410,
-    176,
-    74
+   "depth": 0,
+   "fill": "#6e9be8",
+   "stroke": "#2b4f9a"
+  },
+  {
+   "id": "unet_bar1",
+   "kind": "solid",
+   "box": [
+    394.2,
+    420.4,
+    13,
+    45.2
    ],
-   "depicts": "glyph"
+   "in": "cunet",
+   "depth": 0,
+   "fill": "#6e9be8",
+   "stroke": "#2b4f9a"
+  },
+  {
+   "id": "unet_bar2",
+   "kind": "solid",
+   "box": [
+    412.4,
+    427.1,
+    13,
+    31.9
+   ],
+   "in": "cunet",
+   "depth": 0,
+   "fill": "#6e9be8",
+   "stroke": "#2b4f9a"
+  },
+  {
+   "id": "unet_bar3",
+   "kind": "solid",
+   "box": [
+    430.6,
+    433.7,
+    13,
+    18.6
+   ],
+   "in": "cunet",
+   "depth": 0,
+   "fill": "#6e9be8",
+   "stroke": "#2b4f9a"
+  },
+  {
+   "id": "unet_bar4",
+   "kind": "solid",
+   "box": [
+    448.8,
+    433.7,
+    13,
+    18.6
+   ],
+   "in": "cunet",
+   "depth": 0,
+   "fill": "#6e9be8",
+   "stroke": "#2b4f9a"
+  },
+  {
+   "id": "unet_bar5",
+   "kind": "solid",
+   "box": [
+    467.0,
+    427.1,
+    13,
+    31.9
+   ],
+   "in": "cunet",
+   "depth": 0,
+   "fill": "#6e9be8",
+   "stroke": "#2b4f9a"
+  },
+  {
+   "id": "unet_bar6",
+   "kind": "solid",
+   "box": [
+    485.2,
+    420.4,
+    13,
+    45.2
+   ],
+   "in": "cunet",
+   "depth": 0,
+   "fill": "#6e9be8",
+   "stroke": "#2b4f9a"
+  },
+  {
+   "id": "unet_bar7",
+   "kind": "solid",
+   "box": [
+    503.4,
+    414.0,
+    13,
+    58.0
+   ],
+   "in": "cunet",
+   "depth": 0,
+   "fill": "#6e9be8",
+   "stroke": "#2b4f9a"
   },
   {
    "id": "mlp_f",
@@ -359,20 +452,7 @@
    "text": "I-P-INR",
    "bold": true,
    "align": "center",
-   "indent": 44
-  },
-  {
-   "id": "fz_p_ic",
-   "kind": "picture",
-   "box": [
-    36,
-    740,
-    36,
-    36
-   ],
-   "in": "fz_p",
-   "snap": false,
-   "depicts": "icon"
+   "state": "frozen"
   },
   {
    "id": "fz_f",
@@ -382,20 +462,7 @@
    "text": "I-F-INR",
    "bold": true,
    "align": "center",
-   "indent": 44
-  },
-  {
-   "id": "fz_f_ic",
-   "kind": "picture",
-   "box": [
-    36,
-    826,
-    36,
-    36
-   ],
-   "in": "fz_f",
-   "snap": false,
-   "depicts": "icon"
+   "state": "frozen"
   },
   {
    "id": "average",
@@ -754,6 +821,32 @@
    ],
    "in": "inf",
    "text": "<i>x</i>"
+  },
+  {
+   "id": "lg_frozen",
+   "kind": "badge",
+   "state": "frozen",
+   "box": [
+    26,
+    884,
+    28,
+    28
+   ],
+   "in": "inf"
+  },
+  {
+   "id": "lg_frozen_l",
+   "kind": "text",
+   "box": [
+    58,
+    884,
+    90,
+    28
+   ],
+   "in": "inf",
+   "text": "frozen",
+   "align": "left",
+   "size": 22
   }
  ],
  "edges": [

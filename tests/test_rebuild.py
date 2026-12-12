@@ -130,7 +130,7 @@ def test_check_reruns_the_scene_gate_on_the_last_build(tmp_path):
     assert any("picture-depicts" in p for p in probs), probs
     assert any("missing content.md" in p for p in probs) and any("concepts/*.png" in p for p in probs)
     assert not any("blueprint" in p or "figure_plan" in p or "samples" in p for p in probs), probs
-    s["elements"][-1]["depicts"] = "glyph"
+    s["elements"][-1]["depicts"] = "icon"
     (d / "scene.json").write_text(json.dumps(s))
     probs = run.check(d, final=True)
     assert any("scene.json changed after the last build" in p for p in probs), probs
@@ -275,7 +275,7 @@ def test_a_stub_is_not_a_drawn_fact(tmp_path):
 def _fact_scene(tmp_path, must):
     p = _scene(tmp_path)
     s = json.loads(p.read_text())
-    s["elements"][-1]["depicts"] = "glyph"
+    s["elements"][-1]["depicts"] = "icon"
     s["facts"] = {"must_draw": must}
     p.write_text(json.dumps(s))
     (tmp_path / "facts.json").write_text(json.dumps({"facts": [
@@ -341,7 +341,7 @@ def test_an_empty_panel_is_flagged_and_fit_closes_it(tmp_path):
 
 def test_a_loop_around_the_figure_is_flagged_and_a_port_pair_is_a_connection(tmp_path):
     s = json.loads(_scene(tmp_path).read_text())
-    s["elements"][-1]["depicts"] = "glyph"
+    s["elements"][-1]["depicts"] = "icon"
     s["edges"].append({"id": "loop", "from": "b", "to": "a", "via": [[570, 370], [170, 370]]})
     s["edges"].append({"id": "loop2", "from": "b", "to": "a", "via": [[570, 140], [170, 140]], "line": "dash"})
     codes = _codes(tmp_path, s)
@@ -391,7 +391,7 @@ def test_concept_prompts_put_the_composition_first_size_the_type_and_wait_for_th
 
 def test_an_operator_quotes_the_equation_that_defines_it(tmp_path):
     s = json.loads(_scene(tmp_path).read_text())
-    s["elements"][-1]["depicts"] = "glyph"
+    s["elements"][-1]["depicts"] = "icon"
     s["elements"].append({"id": "mix", "kind": "op", "box": [400, 280, 36, 36], "in": "panel", "symbol": "+"})
     text = tmp_path / "method.txt"
     text.write_text("The fused margin is δ = w sg( δ̃ sem ) + (1 − w) sg( δ̃ res ) where sg stops gradients.")
@@ -404,25 +404,86 @@ def test_an_operator_quotes_the_equation_that_defines_it(tmp_path):
 
 
 def test_parameter_states_follow_the_analysis_and_carry_a_legend(tmp_path):
+    """Unmarked means trained (user, 2026-12-12); frozen and tuned parts carry their icons once the parts mix."""
     s = json.loads(_scene(tmp_path).read_text())
-    s["elements"][-1]["depicts"] = "glyph"
+    s["elements"][-1]["depicts"] = "icon"
+    s["elements"][-1]["src"] = "pic.svg"
     ana = tmp_path / "analysis.json"
     ana.write_text(json.dumps({"components": [{"id": "a", "params": "frozen"}, {"id": "b", "params": "trainable"}]}))
     codes = lambda: [(sev, c) for sev, c, _ in RB.check_scene(s, None, None, ana) if c.startswith("state")]  # noqa: E731
-    assert codes() == [("warn", "state-unmarked")] * 2  # the parts mix frozen and trained: mark them
+    assert codes() == [("warn", "state-unmarked")]  # only the frozen part: a trained one stays unmarked
     s["elements"][1]["state"] = "frozen"
-    s["elements"][2]["state"] = "frozen"
+    s["elements"][2]["state"] = "tuned"
     assert ("error", "state-wrong") in codes() and ("warn", "state-legend") in codes()
-    s["elements"][2]["state"] = "trainable"
-    s["elements"] += [{"id": "lg1", "kind": "badge", "state": "frozen", "box": [30, 330, 24, 24]},
-                      {"id": "lg2", "kind": "badge", "state": "trainable", "box": [60, 330, 24, 24]}]
+    s["elements"][2]["state"] = "trainable"  # draws nothing, contradicts nothing
+    assert codes() == [("warn", "state-legend")]
+    s["elements"].append({"id": "lg1", "kind": "badge", "state": "frozen", "box": [30, 330, 24, 24]})
     assert codes() == []
+
+
+def _cells(path):
+    return {c.get("id"): c for c in ET.parse(path).getroot().iter("mxCell")}
+
+
+def _geo(c):
+    g = c.find("mxGeometry")
+    return [float(g.get(k)) for k in ("x", "y", "width", "height")]
+
+
+def test_state_icons_sit_inside_their_block_as_native_shapes(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "icon"
+    s["elements"][1].update(state="tuned", box=[80, 120, 181, 160], snap=False)  # tall: icons above the label
+    s["elements"][2].update(state="frozen", box=[480, 180, 181, 44], snap=False)  # short: left of the label
+    s["elements"].append({"id": "lg", "kind": "badge", "state": "tuned", "box": [30, 330, 24, 24]})
     p = tmp_path / "scene.json"
     p.write_text(json.dumps(s))
-    RB.Rebuild(p).build(tmp_path / "out", formats=(), analysis=ana)
-    cells = ET.parse(tmp_path / "out" / "fig.drawio").getroot().iter("mxCell")
-    badges = [c.get("id") for c in cells if ".state" in (c.get("id") or "")]
-    assert sorted(badges) == ["a.state0", "b.state0", "lg1.state0", "lg2.state0"]  # editable icon cells
+    RB.Rebuild(p).build(tmp_path / "out", formats=())
+    cells = _cells(tmp_path / "out" / "fig.drawio")
+    px, py = 20, 20  # the boxes sit in the panel; geometry is relative to it
+    for box_id, n in (("a", 2), ("b", 1)):
+        bx, by, bw, bh = _geo(cells[box_id])
+        for k in range(n):
+            c = cells[f"{box_id}.state{k}"]
+            assert "shape=stencil(" in c.get("style") and "shape=image" not in c.get("style")
+            x, y, w, h = _geo(c)
+            assert bx <= x and x + w <= bx + bw and by <= y and y + h <= by + bh, (box_id, k)
+    assert "spacingTop" in cells["a"].get("style") and "spacingLeft" in cells["b"].get("style")
+    assert "lg.state0" in cells and "lg.state1" not in cells  # a legend entry shows the state's one icon
+
+
+def test_structures_are_drawn_natively_and_render_crops_of_them_are_refused(tmp_path):
+    """User, 2026-12-12: the DoG blocks cut from the render did not line up; every component must be editable."""
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "glyph"
+    assert any(c == "glyph-raster" for _, c, _ in RB.check_scene(s))
+    s["elements"][-1]["src"] = "cube.png"  # a crop saved as a file is still a raster
+    assert any(c == "glyph-raster" for _, c, _ in RB.check_scene(s))
+    s["elements"][-1] = {"id": "pic", "kind": "solid", "box": [300, 140, 120, 100], "in": "panel", "depth": 20,
+                         "grid": [5, 4, 3], "marks": 0.3, "fill": "#7fb2ea", "stroke": "#1f3a5f"}
+    s["elements"].append({"id": "frames", "kind": "stack", "box": [90, 280, 120, 80], "in": "panel", "n": 4,
+                          "toward": "left"})
+    assert not any(c == "glyph-raster" for _, c, _ in RB.check_scene(s))
+    p = tmp_path / "scene.json"
+    p.write_text(json.dumps(s))
+    RB.Rebuild(p).build(tmp_path / "out", formats=())
+    cells = _cells(tmp_path / "out" / "fig.drawio")
+    for cid in ("pic", "frames"):
+        st = cells[cid].get("style")
+        assert st.startswith("shape=stencil(") and "shape=image" not in st
+    assert "fillColor=#7fb2ea" in cells["pic"].get("style")  # recoloured like any box
+
+
+def test_stencils_decode_to_the_shapes_they_draw():
+    import base64
+    import urllib.parse
+    import zlib
+    from paperfig.solids import solid_xml, stack_front, stencil_style
+    xml = solid_xml(100, 80, 20, (4, 3, 2), marks=0.25, seed="x")
+    data = stencil_style(xml)[len("shape=stencil("):-1]
+    assert urllib.parse.unquote(zlib.decompress(base64.b64decode(data), -15).decode()) == xml
+    assert stack_front([0, 0, 100, 80], 3, 10, "left") == [20, 20, 80, 60]
+    assert stack_front([0, 0, 100, 80], 3, 10) == [0, 20, 80, 60]
 
 
 def test_a_run_with_a_draft_does_not_need_a_code_analysis(tmp_path):

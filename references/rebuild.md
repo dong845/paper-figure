@@ -42,12 +42,26 @@ overrides them.
   **`op`**: a circle with `symbol` (`+`, `C`, `×`) and `grounds: {ref, quote}` — the equation that defines it,
   quoted from the method text (the build fails without it). Draw what the equation says: which inputs it adds,
   concatenates or multiplies, and what weights them (*w·a + (1 − w)·b* is a mix whose two inputs carry *w* and
-  *1 − w* on their lines, not a ⊕ with *w* as a third input). **`state`** on a box, chip or op: `frozen` /
-  `tuned` / `trainable` / `none` — its parameters, from the analysis' `params`; the build draws a snowflake, a
-  snowflake and a flame, or a flame on its top-right corner (`none` draws nothing but says so). With
-  `--analysis`, a part drawn with another state than the analysis is an error, an unmarked one a warning, once the
-  figure marks states or its parts mix them. Each state drawn needs a legend entry: an element of kind
-  **`badge`** with that `state` (its icons fill the box) beside a `text` with the word. **`text`**: free text; its box shrinks to the measured text, so
+  *1 − w* on their lines, not a ⊕ with *w* as a third input). A minus between two pictures of a difference is an
+  `op` too (symbol `−`, grounded in its equation). **`state`** on a box or chip: `frozen` / `tuned` /
+  `trainable` / `none` — its parameters, from the analysis' `params`. Unmarked reads as trained (the field's
+  convention), so only `frozen` (a snowflake) and `tuned` (a snowflake and a flame: frozen weights, some tuned)
+  draw icons, natively, inside the block: above the label when the box is tall enough, else left of it (the label
+  keeps clear). With `--analysis`, a frozen or tuned part left unmarked warns once the drawn parts mix trained
+  and untrained ones; icons the analysis contradicts are an error. Each icon drawn needs a legend entry: an
+  element of kind **`badge`** with that `state` (frozen → the snowflake, tuned → the flame) beside a `text` with
+  the word.
+- **Structures are drawn, never cut from the render** (user, 2026-12-12: the MARS figure's pasted DoG blocks did
+  not line up, and every component must be editable). **`solid`**: a block, tensor, feature volume, slab or bar —
+  `depth` (px the top and side recede; 0 = a flat bar), `grid` [columns, rows, layers] (cell lines), `grid_alpha`
+  (low = a smoothed volume), `marks` (fraction of front cells shaded: a sparse response), `fill` / `stroke`,
+  optional `gradient`. **`stack`**: `n` sheets shifted by `offset` px (a clip of frames, a stack of maps),
+  `toward: "left"` puts the front sheet on the right so lines leave it freely; a picture placed on the front sheet
+  (`in` the stack) sits in it. A row of slabs or bars is a group: a `box` with `fill`/`stroke` `none` and the
+  solids inside it, so lines attach to the group. A picture that depicts a `glyph` must be a vector file
+  (`.svg`); one cut from the render fails (`glyph-raster`). An icon cut from the render warns (`icon-raster`):
+  prefer a native shape or a vector file.
+  **`text`**: free text; its box shrinks to the measured text, so
   lines attach at the words; `vertical: true` for a label in a narrow gap.
 - **Colours** come from the render. Override `fill` / `stroke` only when the paper needs a different meaning than
   the render gave (lines and blocks coloured by the branch they come from, a loss in the loss colour).

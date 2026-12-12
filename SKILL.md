@@ -180,9 +180,10 @@ mechanism · Against the "AI look" now, then:
      skip, loss marked.
    - **Groups**, **colour semantics** (one meaning per colour), **data pictures** (each, and where its real image
      comes from — ⑥).
-   - **Parameter states**, when the method mixes frozen, partly tuned, trained and parameter-free parts (the
-     analysis' `params`): each drawn unit's state, shown as a badge with a legend (⑥ `state`). The MARS authors
-     marked every block this way and we marked only the encoders; the reader learns from it what the method trains.
+   - **Parameter states**, when the method mixes frozen or partly tuned parts with trained ones (the analysis'
+     `params`): the frozen and tuned units, marked with a snowflake (and a flame) inside the block plus a legend (⑥
+     `state`); unmarked reads as trained. The MARS authors marked their blocks and we marked only the encoders; the
+     reader learns from it what the method trains.
    - **Left out**: the detail tier, as a list (these need no reason — the text has them), and any fact left out for
      another reason (id, reason, where the reader finds it).
    - Keeping a part keeps its lines: a fact between two drawn parts must be drawn (the gate checks it) — leave the
@@ -244,7 +245,8 @@ corrects it. Remove whatever the render adds beyond the spec — extra blocks, s
 level was decided at ③. Look hardest at the mechanism: image models draw the familiar pattern, not this paper's (the pilot's
 render wired each branch's linear layer into its own sum where the paper crosses them, and merged the two branches'
 losses the paper scores separately). Also list every data picture: the render's are generated (⑥), and every
-line that is slanted or runs through a block or label — the rebuild draws it straight and around (the user reads
+structure the render draws as a picture (feature blocks, tensors, slabs, stacks of frames, bars) —
+the rebuild draws each natively (`solid`, `stack`), never as a crop — and every line that is slanted or runs through a block or label — the rebuild draws it straight and around (the user reads
 a slanted zoom line across the figure as a defect) — and every empty area and every line around the figure: the
 rebuild closes the space (`fit`) and shortens the loop (a short return or a `port` pair).
 

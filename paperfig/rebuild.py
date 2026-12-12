@@ -6,7 +6,8 @@ every element with its place in render pixels and its text from the facts; the b
 
   * snaps each box to the edges actually drawn in the render (the agent's estimate is only a start),
   * samples fill, stroke and band colours from the render's pixels (the palette is the render's, exactly),
-  * crops pictures out of the render with their background made transparent (or embeds a real file),
+  * draws structures (blocks, tensors, slabs, stacks) natively and crops only data pictures and icons out of the
+    render, with their background made transparent (or embeds a real file),
   * writes native draw.io: header-band panels (containers), boxes, op circles, text, connectors attached to the
     elements they join — so a box dragged in draw.io keeps its lines,
   * exports PNG / PDF at print width and a side-by-side + difference sheet against the render.
@@ -16,13 +17,14 @@ Text never comes from the render: the image model misspells and invents; every s
 Scene (JSON; coordinates in render pixels, [x, y, w, h]):
   {"render": "concept.png", "print_width_in": 7.16,
    "type": {"family": "Helvetica", "title_family": "Nunito", "title": 30, "label": 24, "small": 20},
-   "elements": [ {"id", "kind": panel|lane|box|chip|op|picture|text|port|badge, "box": [..] or "region": n, "in": parent id,
+   "elements": [ {"id", "kind": panel|lane|box|chip|op|picture|text|port|badge|solid|stack, "box": [..] or "region": n, "in": parent id,
                   "crop": [..] (picture: its place in the render when it moves), "vertical" (text runs upward),
                   picture: "depicts": icon|glyph|illustration|data, "src" (a real file), "illustrative",
                   "grounds": {"ref", "quote"} (illustration),
                   "text", "role": title|label|small, "bold", "align", "band": px (panel header), "fill"/"stroke"/
                   "color" overrides, "src": file (picture), "snap": false, "symbol" + "grounds": {ref, quote} (op),
-                  "state": frozen|tuned|trainable|none (box, chip, op; kind "badge" = its legend icon)}, ...],
+                  "state": frozen|tuned|trainable|none (box, chip, op; kind "badge" = its legend icon),
+                  solid: "depth", "grid" [c, r, l], "grid_alpha", "marks"; stack: "n", "offset", "toward"}, ...],
    "edges": [ {"from": id or [x, y], "to": id or [x, y], "via": [[x, y], ...], "line": solid|dash|dashdot|dot,
                "color", "width", "arrow": end|both|none, "label", "label_at": [x, y],
                "of": [from id, to id] (the logical ends when an end is a junction point)}, ...],
@@ -308,7 +310,7 @@ class Rebuild:
                 nx = box[0] if al == "left" else (box[0] + box[2] - tw if al == "right" else box[0] + (box[2] - tw) / 2)
                 box = [nx, box[1] + (box[3] - th) / 2, tw, th]
             el = El(e["id"], e.get("kind", "box"), box, e, parent=e.get("in"))
-            if el.kind in ("panel", "lane", "box", "chip", "op", "port"):
+            if el.kind in ("panel", "lane", "box", "chip", "op", "port", "solid", "stack"):
                 f, s = _colors(self.a, box)
                 if el.kind == "lane":  # content covers a lane's middle: its tint is in the margin
                     f = self._margin_color(box, 0)
@@ -447,7 +449,12 @@ class Rebuild:
         vertical = sp.get("vertical", False)
         if vertical:  # fit against the swapped box: the text runs bottom-to-top
             el.box = [el.box[0], el.box[1], el.box[3], el.box[2]]
+        icons = () if el.kind == "lane" or vertical else STATE_ICONS.get(sp.get("state"), ())
+        room, full = self._badge_room(el, icons, sp.get("text", ""), self._size(role, sp), bold, fam), el.box
+        if room:
+            el.box = room["fit"]
         size = self._fit(el, sp.get("text", ""), self._size(role, sp), bold, fam, 6 + sp.get("indent", 0) / 2, 3)
+        el.box = full
         if vertical:
             el.box = [el.box[0], el.box[1], el.box[3], el.box[2]]
         shape = {}
@@ -459,6 +466,8 @@ class Rebuild:
               "fillColor": el.fill, "strokeColor": el.stroke, "strokeWidth": sp.get("stroke_width", 1.4),
               "align": sp.get("align", "center"), "verticalAlign": sp.get("valign", "middle"),
               "spacingLeft": sp.get("indent", 0)}
+        if room:
+            st[room["spacing"][0]] = st.get(room["spacing"][0], 0) + room["spacing"][1]
         if sp.get("dashed"):
             st["dashed"] = 1
         if vertical:
@@ -467,26 +476,77 @@ class Rebuild:
             st["container"] = 1
         st.update(_font_keys(fam, size, bold, sp.get("color", TEXT_COLOR)))
         self._cell(el.id, self._text_html(sp.get("text", ""), sp.get("color")), _style(st), el)
-        self._badges(el)
+        if icons:
+            self._badges(el)
+
+    def _badge_room(self, el: El, icons, text, size, bold, fam):
+        """Where a part's state icons go inside it: centred above the label when the box is tall enough, else left
+        of it. Returns the box the label is fitted into, the spacing that keeps it clear, and the icons' boxes."""
+        if not icons:
+            return None
+        x, y, w, h = el.box
+        n = len(icons)
+        s = max(14.0, min(self.t["label"] * 1.15, h * 0.34, (w - 12) / n * 0.8))
+        th = measure(text, size, bold, fam)[1] if text else 0.0
+        top_inset = 0.0
+        if el.spec.get("shape") == "trapezoid":  # the slanted top edge sits lower towards the narrow side
+            top_inset = round(min(w, h) * 0.22, 1) * (0.5 + n * s / (2 * w))
+        if h - th - 10 >= s + 8 + top_inset:
+            y0 = y + 6 + top_inset
+            boxes = [[x + (w - n * s) / 2 + k * s, y0, s, s] for k in range(n)]
+            dy = y0 + s + 2 - y
+            return {"fit": [x, y + dy, w, h - dy], "spacing": ("spacingTop", dy), "icons": boxes}
+        x0 = x + 8
+        boxes = [[x0 + k * s, y + (h - s) / 2, s, s] for k in range(n)]
+        dx = 8 + n * s + 4
+        return {"fit": [x + dx, y, w - dx, h], "spacing": ("spacingLeft", dx), "icons": boxes}
 
     def _badges(self, el: El, legend=False):
-        """The part's parameter state (`state`) as small icons on its top-right corner — or, for a `badge` legend
-        entry, filling its box. Separate cells in the part's container, so they move with it and can be deleted."""
-        icons = STATE_ICONS.get(el.spec.get("state"), ())
-        if not icons:
-            return
-        from .drawio import icon_data_uri
-        x, y, w, h = self._rel(el)
-        s = min(h, w / len(icons)) if legend else max(16.0, self.t["label"] * 1.05)
-        x0 = x if legend else x + w - s * (len(icons) - 0.3)
-        if not legend and el.spec.get("shape") == "trapezoid" and el.spec.get("taper", "in") == "in":
-            x0 = x - s * 0.3  # an encoder narrows to the right: its full-height corner is on the left
-        y0 = y + (h - s) / 2 if legend else y - s * 0.35
-        for i, (name, color) in enumerate(icons):
-            st = {"shape": "image", "image": icon_data_uri(name, color, max(1.6, s * 0.1), s), "imageAspect": "0",
-                  "editable": "1"}
-            self._cell(f"{el.id}.state{i}", "", _style(st), geo=(x0 + i * s, y0, s, s),
+        """The part's parameter state as native icons (a snowflake: frozen; a snowflake and a flame: tuned) inside it,
+        or a `badge` legend entry's one icon filling its box. Separate cells in the part's container, so they move
+        with it and can be recoloured or deleted."""
+        from .solids import icon_style
+        st = el.spec.get("state")
+        if legend:
+            icons = LEGEND_ICON.get(st, ())
+            x, y, w, h = el.box
+            sz = min(h, w / max(1, len(icons)))
+            boxes = [[x + k * sz, y + (h - sz) / 2, sz, sz] for k in range(len(icons))]
+        else:  # a box or chip: the same room its label was fitted around
+            role = el.spec.get("role", "label")
+            fam = self.t["title_family"] if role == "title" else self.t["family"]
+            icons = STATE_ICONS.get(st, ())
+            room = self._badge_room(el, icons, el.spec.get("text", ""), self._size(role, el.spec),
+                                    el.spec.get("bold", role == "title"), fam)
+            boxes = room["icons"] if room else []
+        px, py = (self.els[el.parent].box[:2] if el.parent else (0.0, 0.0))
+        for k, (name, b) in enumerate(zip(icons, boxes)):
+            self._cell(f"{el.id}.state{k}", "", icon_style(name), geo=(b[0] - px, b[1] - py, b[2], b[3]),
                        parent=el.parent or "1")
+
+    def _solid(self, el: El):
+        """A block, tensor or slab drawn natively (paperfig/solids.py): `depth` (render px the top and side recede),
+        `grid` [columns, rows, layers], `grid_alpha` (low = a smoothed volume), `marks` (fraction of front cells
+        shaded: a sparse response)."""
+        from .solids import solid_xml, stencil_style
+        sp = el.spec
+        x, y, w, h = el.box
+        xml = solid_xml(w, h, float(sp.get("depth", min(w, h) * 0.25)), sp.get("grid", (0, 0, 0)),
+                        grid_alpha=float(sp.get("grid_alpha", 0.55)), marks=float(sp.get("marks", 0)), seed=el.id)
+        st = {"fillColor": el.fill, "strokeColor": el.stroke, "strokeWidth": sp.get("stroke_width", 1.2)}
+        if sp.get("gradient"):
+            st["gradientColor"] = sp["gradient"]
+        self._cell(el.id, "", stencil_style(xml) + ";" + _style(st), el)
+
+    def _stack(self, el: El):
+        """`n` sheets shifted by `offset` px (a clip of frames, a stack of maps), drawn natively; a picture placed on
+        the front sheet (`solids.stack_front`) sits in it."""
+        from .solids import stack_xml, stencil_style
+        sp = el.spec
+        x, y, w, h = el.box
+        xml = stack_xml(w, h, int(sp.get("n", 4)), float(sp.get("offset", 8)), sp.get("toward", "right"))
+        st = {"fillColor": sp.get("fill", "#ffffff"), "strokeColor": el.stroke, "strokeWidth": sp.get("stroke_width", 1.2)}
+        self._cell(el.id, "", stencil_style(xml) + ";" + _style(st), el)
 
     def _port(self, el: El):
         """One end of a connection drawn as a pair of matching tags (`joins`: the other end) instead of a line across
@@ -507,7 +567,6 @@ class Rebuild:
         st.update(_font_keys(self.t["family"], size, True, sp.get("color", TEXT_COLOR)))
         self.min_pt.append((size * self.k, el.id))
         self._cell(el.id, sp.get("symbol", "+"), "ellipse;" + _style({k: v for k, v in st.items() if k != "ellipse"}), el)
-        self._badges(el)
 
     def _picture(self, el: El, assets: Path):
         sp = el.spec
@@ -890,7 +949,8 @@ class Rebuild:
         for eid in order:
             el = self.els[eid]
             {"panel": self._panel, "lane": self._box, "box": self._box, "chip": self._box, "port": self._port,
-             "op": self._op, "text": self._text, "badge": lambda x: self._badges(x, legend=True)
+             "op": self._op, "text": self._text, "badge": lambda x: self._badges(x, legend=True),
+             "solid": self._solid, "stack": self._stack
              }.get(el.kind, lambda x: self._picture(x, assets))(el)
         for i, e in enumerate(self.s.get("edges", [])):
             self._edge(i, e)
@@ -974,8 +1034,10 @@ DEPICTS = ("icon", "glyph", "illustration", "data")
 # (arXiv 2611.12508) marked only its two encoders; the authors' figure marked every block, and that is what tells a
 # reader which parts the method learns.
 STATES = ("frozen", "tuned", "trainable", "none")
-STATE_ICONS = {"frozen": (("snowflake", "#2563eb"),), "trainable": (("flame", "#ea580c"),),
-               "tuned": (("snowflake", "#2563eb"), ("flame", "#ea580c"))}
+# Only what is not trained is marked (user, 2026-12-12: "trainable 这种不用表达，一般没有就是默认 trainable"), inside the
+# block (the render's look), as native shapes (paperfig/solids.py). A legend entry shows one icon per state.
+STATE_ICONS = {"frozen": ("snowflake",), "tuned": ("snowflake", "flame")}
+LEGEND_ICON = {"frozen": ("snowflake",), "tuned": ("flame",)}
 
 
 def _norm(t: str) -> str:
@@ -1047,6 +1109,13 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
                         "give the real file (src) or mark it illustrative (the caption then says schematic)"))
         elif d == "data" and not e.get("src"):
             out.append(("warn", "picture-schematic", f"'{e['id']}': schematic stand-in — the caption must say so"))
+        elif d == "glyph" and not str(e.get("src", "")).lower().endswith(".svg"):
+            out.append(("error", "glyph-raster", f"'{e['id']}': a structure cut from the render (blocks, tensors, sheets, "
+                        "bars) is a picture whose lines do not line up and cannot be edited — draw it natively: kind "
+                        "\"solid\" (a block, tensor or slab, with its grid), \"stack\" (sheets), boxes and ops"))
+        elif d == "icon" and not e.get("src"):
+            out.append(("warn", "icon-raster", f"'{e['id']}': an icon cut from the render is a raster in the figure — "
+                        "use a native shape or a vector file (src) where one draws it; parameter states are `state`"))
         elif d == "illustration" and not e.get("src"):
             q = (e.get("grounds") or {}).get("quote", "")
             if not q or not (e.get("grounds") or {}).get("ref"):
@@ -1114,12 +1183,13 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
 
 
 def _state_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str]]:
-    """Parameter states: a part whose analysis component says frozen / tuned / trainable / none is drawn with that
-    `state`, once the figure marks states at all or the drawn parts mix them; every state drawn has a `badge` legend
-    entry. Only the element that carries the component's id is checked (copies are outputs, not modules)."""
+    """Parameter states. Unmarked means trained (the field's convention); a part whose analysis component is frozen or
+    tuned carries that `state` (its icons) once the drawn parts mix trained and untrained ones, and a part never shows
+    icons the analysis contradicts. Every icon drawn has a `badge` legend entry. Only the element that carries the
+    component's id is checked (copies are outputs, not modules)."""
     out = []
     els = scene.get("elements", [])
-    used = {e.get("state") for e in els if e.get("kind") != "badge" and e.get("state") in STATE_ICONS}
+    icons = lambda st: STATE_ICONS.get(st, ())  # noqa: E731
     params = {}
     if analysis_path and Path(analysis_path).is_file():
         try:
@@ -1128,28 +1198,23 @@ def _state_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str
             return [("error", "state", f"cannot read {analysis_path}: {ex}")]
         params = {c["id"]: c["params"] for c in a.get("components", []) if isinstance(c, dict) and c.get("params") in STATES}
     drawn = [e for e in els if e["id"] in params and e.get("kind") in ("box", "chip", "op", "panel", "lane")]
-    mixed = len({params[e["id"]] for e in drawn} - {"none"}) >= 2 or len({params[e["id"]] for e in drawn}) >= 3
-    if used or mixed:
-        for e in drawn:
-            want, got = params[e["id"]], e.get("state")
+    kinds = {params[e["id"]] for e in drawn}
+    mixed = bool(kinds & set(STATE_ICONS)) and bool(kinds - set(STATE_ICONS))
+    for e in drawn:
+        want, got = params[e["id"]], e.get("state")
+        if icons(got) != icons(want) and (got is not None or mixed):
             if got is None:
                 out.append(("warn", "state-unmarked", f"'{e['id']}' is {want} in the analysis — set \"state\": \"{want}\" "
-                            "(the reader learns from the badges which parts the method trains)"))
-            elif got != want:
+                            "(unmarked parts read as trained)"))
+            else:
                 out.append(("error", "state-wrong", f"'{e['id']}' is drawn {got} but the analysis says {want}"))
-        if not params and used:  # no analysis: at least mark the drawn modules alike
-            for e in els:
-                if e.get("kind") in ("box", "op") and e.get("state") is None and e["id"] in _fact_ends(scene):
-                    out.append(("warn", "state-unmarked", f"'{e['id']}': other parts carry a state, this one none"))
-    legends = {e.get("state") for e in els if e.get("kind") == "badge"}
-    for st in sorted(used - legends):
-        out.append(("warn", "state-legend", f"'{st}' badges are drawn but no legend entry explains them "
-                    f"(an element of kind \"badge\" with state \"{st}\" beside its word)"))
+    shown = {i for e in els if e.get("kind") != "badge" for i in icons(e.get("state"))}
+    legend = {i for e in els if e.get("kind") == "badge" for i in LEGEND_ICON.get(e.get("state"), ())}
+    for name in sorted(shown - legend):
+        st = next(k for k, v in LEGEND_ICON.items() if name in v)
+        out.append(("warn", "state-legend", f"the {name} icon is drawn but no legend entry explains it (an element of "
+                    f"kind \"badge\" with state \"{st}\" beside its word)"))
     return out
-
-
-def _fact_ends(scene: dict) -> set:
-    return {x for e in scene.get("edges", []) for x in (e.get("from"), e.get("to")) if isinstance(x, str)}
 
 
 def check_concepts(manifest, style=None) -> list[str]:
