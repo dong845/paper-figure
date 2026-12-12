@@ -539,7 +539,11 @@
    ],
    "in": "da",
    "symbol": "+",
-   "size": 26
+   "size": 26,
+   "grounds": {
+    "ref": "Sec. III-A, Eq. (10)",
+    "quote": "φ ′ p = φ p + linear(φ f )"
+   }
   },
   {
    "id": "add_f",
@@ -552,7 +556,11 @@
    ],
    "in": "da",
    "symbol": "+",
-   "size": 26
+   "size": 26,
+   "grounds": {
+    "ref": "Sec. III-A, Eq. (9)",
+    "quote": "φ ′ f = φ f + linear(φ p ),"
+   }
   },
   {
    "id": "d1_op",
@@ -657,7 +665,11 @@
    ],
    "in": "db",
    "symbol": "C",
-   "size": 22
+   "size": 22,
+   "grounds": {
+    "ref": "Sec. III-A, Eq. (11)",
+    "quote": "φ fuse = concat(MLP θ f (φ ′ f ), MLP θ p (φ ′ p )),"
+   }
   },
   {
    "id": "skip_concat_p",
@@ -670,7 +682,11 @@
    ],
    "in": "db",
    "symbol": "C",
-   "size": 22
+   "size": 22,
+   "grounds": {
+    "ref": "Sec. III-A, Eq. (13)",
+    "quote": "φ ′ p = concat(φ ′ p , φ fuse )."
+   }
   },
   {
    "id": "skip_concat_f",
@@ -683,7 +699,11 @@
    ],
    "in": "db",
    "symbol": "C",
-   "size": 22
+   "size": 22,
+   "grounds": {
+    "ref": "Sec. III-A, Eq. (12)",
+    "quote": "φ ′ f = concat(φ ′ f , φ fuse ),"
+   }
   },
   {
    "id": "d2_op",

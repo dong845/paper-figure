@@ -126,6 +126,15 @@
                 }
               }
             }
+          },
+          "params": {
+            "enum": [
+              "frozen",
+              "tuned",
+              "trainable",
+              "none"
+            ],
+            "description": "What happens to the component's parameters, when the text says: frozen (pretrained, not updated), tuned (only some of them, e.g. the LayerNorms or adapters), trainable (learned), none (parameter-free: a fixed filter, an average, a normalisation without affine). Omit when the text does not say."
           }
         }
       }

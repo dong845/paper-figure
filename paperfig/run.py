@@ -345,7 +345,9 @@ def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
         scene_built = json.loads(built.read_text(encoding="utf-8"))
         facts = d / "facts.json"
         text = d / "inputs" / "method.txt"
-        for sev, code, msg in check_scene(scene_built, facts if facts.is_file() else None, text if text.is_file() else None):
+        ana = d / "analysis.draft.json"
+        for sev, code, msg in check_scene(scene_built, facts if facts.is_file() else None, text if text.is_file() else None,
+                                          ana if ana.is_file() else None):
             if sev == "error":
                 out.append(f"{built.name}: {code}: {msg}")
     except (OSError, ValueError, PaperFigError) as e:
@@ -402,7 +404,9 @@ def check(run_dir, final: bool = False) -> list[str]:
             val("facts", "facts.json", text=d / "inputs" / "method.txt",
                 analysis=[d / n for n in ("analysis.draft.json", "analysis.code.json") if (d / n).is_file()],
                 repo=rec["inputs"].get("code") or None)  # a mixed run: a fact cites the paper or a file:line
-    if rec["inputs"].get("code"):
+    # The code analysis is needed without a draft, or when the run made one (SKILL ① step 2 says when): the MARS
+    # blind run spent 126k tokens on one whose only finding the figure did not use.
+    if rec["inputs"].get("code") and (not rec["inputs"].get("draft") or (d / "analysis.code.json").is_file()):
         val("code-analysis", "analysis.code.json", repo=rec["inputs"]["code"])
         if not rec["inputs"].get("draft"):  # code-only: facts cite file:line and were never re-checked here
             val("facts", "facts.json", analysis=[d / "analysis.code.json"], repo=rec["inputs"]["code"])

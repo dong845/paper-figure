@@ -80,10 +80,13 @@ review instead of looping.
    .docx; add `--blind` only when the config says `blind: true`). Under ~300 words usually means the method chapter was
    not found: extract without `--method-only` and cut the method part yourself. Code → `$PAPERFIG codemap REPO --out
    RUN/inputs/code_map.json`.
-2. Dispatch **draft-analyst** (`METHOD_TEXT`, `FIGURE_TYPE`, `FOCUS`, `BLIND`, `TAXONOMY=<this skill's directory>/kb/taxonomy.json`, `OUT_DIR=RUN`). When its output validates
-   (step 3), dispatch **code-analyst** with `DRAFT_ANALYSIS=RUN/analysis.draft.json` (`REPO`, `CODE_MAP`, `FIGURE_TYPE`,
-   `FOCUS`, `OUT=RUN/analysis.code.json`) so both use the same ids. With only one input, dispatch only that analyst
-   (code only: add `TAXONOMY=<this skill's directory>/kb/taxonomy.json`).
+2. Dispatch **draft-analyst** (`METHOD_TEXT`, `FIGURE_TYPE`, `FOCUS`, `BLIND`, `TAXONOMY=<this skill's directory>/kb/taxonomy.json`, `OUT_DIR=RUN`). Dispatch
+   **code-analyst** (`REPO`, `CODE_MAP`, `FIGURE_TYPE`, `FOCUS`, `OUT=RUN/analysis.code.json`; with a draft, after it
+   validates, `DRAFT_ANALYSIS=RUN/analysis.draft.json` so both use the same ids) only when the code has to carry the
+   architecture: no draft (then add `TAXONOMY=<this skill's directory>/kb/taxonomy.json`), a method text under ~800 words or table-heavy
+   (`extract` warns), or a module-detail figure. Otherwise the code map stands, and you read the code yourself only to
+   settle a question the text leaves open. *Why:* with a 2,200-word method text, the MARS blind run's code analysis
+   cost 126k tokens and changed nothing in the figure.
 3. Validate yourself — never trust an artifact you did not check:
    ```
    $PAPERFIG validate draft-analysis RUN/analysis.draft.json --text RUN/inputs/method.txt
@@ -108,7 +111,7 @@ draws this kind of mechanism. **Style references** are the field's best-designed
 the look each render takes. Neither supplies the design.
 1. As soon as the draft analysis validates (in parallel with the code analyst — the scout needs only the draft
    analysis), dispatch **reference-scout** (`ANALYSIS`, `PAPER` = title + arXiv id or `null`,
-   `FIGURE_TYPE`, `DOMAIN`, `VENUE`, `N=6`, `WORK=RUN/refs`, `TARGETS` = the user's figures to follow or `none`).
+   `FIGURE_TYPE`, `DOMAIN`, `VENUE`, `N=4`, `WORK=RUN/refs`, `TARGETS` = the user's figures to follow or `none`).
    It selects the paradigm's source figure (`role: "paradigm"`) and neighbours ranked by method-structure similarity,
    rejects figures that redraw this paper, and writes (or reuses) one card per figure in `RUN/refs/cards/`
    (following `agents/figure-card-writer.md`).
@@ -177,6 +180,9 @@ mechanism · Against the "AI look" now, then:
      skip, loss marked.
    - **Groups**, **colour semantics** (one meaning per colour), **data pictures** (each, and where its real image
      comes from — ⑥).
+   - **Parameter states**, when the method mixes frozen, partly tuned, trained and parameter-free parts (the
+     analysis' `params`): each drawn unit's state, shown as a badge with a legend (⑥ `state`). The MARS authors
+     marked every block this way and we marked only the encoders; the reader learns from it what the method trains.
    - **Left out**: the detail tier, as a list (these need no reason — the text has them), and any fact left out for
      another reason (id, reason, where the reader finds it).
    - Keeping a part keeps its lines: a fact between two drawn parts must be drawn (the gate checks it) — leave the
@@ -190,22 +196,27 @@ mechanism · Against the "AI look" now, then:
    recorded in the `concept` decision (④).
 
 ## ④ Concept renders → **confirmation point `concept`**
-1. Write `RUN/concepts/manifest.json` — three items, `{"slide": k, "filename": "concept-a.png", "prompt": "…"}` (b, c).
-   Each prompt (≤ 6000 characters) carries **the content spec in prose — and nothing beyond it** ("draw only these
-parts") — every label in quotes exactly as
-   drawn, every flow, the groups and the colour semantics — plus **one composition**; the three are genuinely
+1. After the `references` point is recorded (the validator checks), write `RUN/concepts/manifest.json` — three
+   items, `{"slide": k, "filename": "concept-a.png", "prompt": "…"}` (b, c).
+   Each prompt (≤ 6000 characters) **opens with its `COMPOSITION:` paragraph**, then carries **the content spec in
+   prose — and nothing beyond it** ("draw only these parts") — every label in quotes exactly as drawn, every flow,
+   the groups and the colour semantics, **with no positions** (no left / right / top / below / largest: the content
+   block is the same in all three prompts, and when it placed things, two MARS renders came back in one layout
+   although their compositions differed). The three compositions are genuinely
    different arrangements (e.g. A: the first picked reference's arrangement, described in words; B: stages or lanes
    in reading order with the mechanism in an inset; C: built on the data, the input and output as large pictures).
    Close every prompt with **`STYLE:`** — the look of one picked style reference, written while looking at its
    crop: its measured colours as hex (from `style.json`) and what each is used for, the panel and box shapes, how
    networks, data and tokens are drawn, the typeface (serif or sans, weight), line and arrow style, density — and
    then the limits: *"A method figure for <venue>, white background, wide (aspect about <w:h>). Spell every label
-   exactly as given; no equations inside blocks; every connector is straight — horizontal and vertical runs with
+   exactly as given; the smallest text at least 1/<N> of the image width tall (few words, large type); no equations inside blocks; every connector is straight — horizontal and vertical runs with
    right-angle elbows, no diagonal lines, no line crossing a block or a label; each panel just large enough for its parts and no empty
    areas; a loop is a short return arrow beside its row or a pair of matching small tags, never a line around the figure; an opened block is matched to its
    detail panel by the same tint and title, never by slanted zoom lines; add no other text, no numbers, no charts,
    no results, no title above the figure, no logos."* Each render takes a different picked reference (fewer picks than renders: reuse one with a
-   different composition); record it as the item's `"style_ref": <number>`. *Why concrete words:* tested on one content
+   different composition); record it as the item's `"style_ref": <number>`. `<N>` = 70 for a double-column figure,
+   33 for a single column (7 pt in print; the MARS renders came back at 4.5–5.8 pt and every label had to be
+   re-fitted). *Why concrete words:* tested on one content
    prompt, a reference's look carried over when described this way and barely at all when the reference image was
    attached; a generic style line gave every paper the same look. A strong style also pulls in content of its own
    (glyphs on blocks, legend entries) — ⑤ removes it. Aspect: the page share and column width give it; without a
@@ -251,9 +262,14 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    uses**, if its licence allows reuse (CC0, CC BY, CC BY-SA, public domain, MIT/Apache; record url + licence in the
    report) > **asking the author** (interactive) > the render's picture marked `"illustrative": true` (the caption
    says schematic). A generated picture never poses as data; the build refuses an unmarked one.
-4. `$PAPERFIG rebuild build RUN/scene.json --facts RUN/facts.json --text RUN/inputs/method.txt --out RUN/build/r1`
+4. `$PAPERFIG rebuild build RUN/scene.json --facts RUN/facts.json --text RUN/inputs/method.txt --analysis
+   RUN/analysis.draft.json --out RUN/build/r1`
    → `fig.drawio`, `fig.png` (300 dpi at the print width), `fig.pdf` (vector, print width), `fig.lint.md`,
-   `fig.compare.png`. Errors (a fact not drawn, a picture without provenance, text below 5.5 pt) block delivery.
+   `fig.compare.png`. Errors (a fact not drawn, a picture without provenance, text below 5.5 pt, an operator
+   without the equation that defines it, a part drawn with the wrong parameter state) block delivery. The facts gate
+   checks connections, not what an operator does: every `op` quotes its equation (`grounds`), and you draw what the
+   equation says — the MARS blind run drew *w·δ̃<sub>sem</sub> + (1 − w)·δ̃<sub>res</sub>* as a ⊕ fed by *w*, and
+   only the reviewer caught it.
 5. Open `fig.png` and `fig.compare.png` and look as a designer (`line-slanted`, `line-through`, `line-detour`,
    `line-parallel`, `panel-empty` and `figure-empty` warnings are fixed, never kept): is anything worse than the render (hierarchy, type,
    fills, spacing)? *peers* — everything at one level drawn alike? *redundancy* — does an element repeat what another

@@ -12,7 +12,7 @@ figures a reader would find clear, not merely papers on the topic.
 - `ANALYSIS` — `analysis.draft.json` and/or `analysis.code.json` of the paper being drawn.
 - `PAPER` — its title and arXiv id (or `null`). **This paper and any version of it must not be selected.**
 - `FIGURE_TYPE` (`overview` | `teaser` | `module-detail`), `DOMAIN` (e.g. `image-restoration`), `VENUE`.
-- `N` — how many to select (default 6, at most 10). `WORK` — a scratch directory for search results and crops
+- `N` — how many to select (default 4, at most 6). `WORK` — a scratch directory for search results and crops
   (under `~/.cache/paper-figure/`).
 
 - `TARGETS` — figures the user asked to follow (arXiv ids, titles, links, or screenshot paths), or `none`.
@@ -50,7 +50,7 @@ figures a reader would find clear, not merely papers on the topic.
    *Why:* papers found by topic often draw a different architecture. A figure of the same paradigm or architecture
    shows how that network is usually drawn. Both routes are references, not templates:
    when neither fits, the plan says so and designs its own (`adapts: "none"`).
-1. From `ANALYSIS`, write 3–5 search queries aimed at papers **most similar to this method** — same task **and**
+1. From `ANALYSIS`, write 2–3 search queries aimed at papers **most similar to this method** — same task **and**
    a similar structure or mechanism. Combine them: *transformer U-Net medical segmentation*, *sequence model
    offline reinforcement learning*, not the task alone (*medical image segmentation*, *reinforcement learning*) —
    a topic-only query returns papers whose figures share nothing with this method. Keep each 2–6 words.
@@ -132,5 +132,7 @@ $PAPERFIG validate refs WORK/refs.json
 - Use paid services (paid Monid runs, keyed APIs that cost money). Free search is enough.
 - Describe a rejected figure that redraws `PAPER` beyond the one-line reason you reject it (blind runs must not
   learn the paper's own figure through you); a predecessor's figure may be selected only if it is not such a redraw.
-- Run more than ~30 `refs search` / `refs search --title` / `refs fetch` commands in total (each may make
-  several HTTP requests; the tool spaces them itself).
+- Run more than ~12 `refs search` / `refs search --title` / `refs fetch` commands in total, or fetch more than 4
+  papers (each may make several HTTP requests; the tool spaces them itself). A figure that already has a
+  knowledge-base card costs no fetch — prefer those (step 0b). *Why:* the MARS blind run's scout spent 127k tokens
+  on 6 searches, 5 fetches and 4 new cards; the renders used none of its picks.

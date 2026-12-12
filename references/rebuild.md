@@ -14,7 +14,7 @@ overrides them.
    other boxes, textured pictures and free text are not found — estimate those boxes by eye; panel, lane, box and
    chip estimates snap to the drawn edges within 12 px (`"snap": false` for a box you moved on purpose).
 2. Write the scene top-down: panels → lanes and cards → boxes → pictures → text → edges → `facts`.
-3. `$PAPERFIG rebuild build RUN/scene.json --facts RUN/facts.json --text RUN/inputs/method.txt --out RUN/build/rN`.
+3. `$PAPERFIG rebuild build RUN/scene.json --facts RUN/facts.json --text RUN/inputs/method.txt --analysis RUN/analysis.draft.json --out RUN/build/rN`.
    Exit 1 = an error in `fig.lint.md` (fix it); the JSON printed names the smallest text.
 4. Open `fig.png` **and** `fig.compare.png` (render / rebuild / difference). The difference panel shows geometry drift
    as doubled outlines; anything that looks worse than the render is a bug in the scene, not a style choice.
@@ -39,7 +39,15 @@ overrides them.
   **`port`**: one end of a connection drawn as a small dashed tag instead of a line across the figure; `joins` names
   its twin (*→ next chunk* on the output, *next chunk →* at the start). The facts gate follows the pair as one
   connection; a port without its twin fails (`port-unpaired`).
-  **`op`**: a circle with `symbol` (`+`, `C`, `×`). **`text`**: free text; its box shrinks to the measured text, so
+  **`op`**: a circle with `symbol` (`+`, `C`, `×`) and `grounds: {ref, quote}` — the equation that defines it,
+  quoted from the method text (the build fails without it). Draw what the equation says: which inputs it adds,
+  concatenates or multiplies, and what weights them (*w·a + (1 − w)·b* is a mix whose two inputs carry *w* and
+  *1 − w* on their lines, not a ⊕ with *w* as a third input). **`state`** on a box, chip or op: `frozen` /
+  `tuned` / `trainable` / `none` — its parameters, from the analysis' `params`; the build draws a snowflake, a
+  snowflake and a flame, or a flame on its top-right corner (`none` draws nothing but says so). With
+  `--analysis`, a part drawn with another state than the analysis is an error, an unmarked one a warning, once the
+  figure marks states or its parts mix them. Each state drawn needs a legend entry: an element of kind
+  **`badge`** with that `state` (its icons fill the box) beside a `text` with the word. **`text`**: free text; its box shrinks to the measured text, so
   lines attach at the words; `vertical: true` for a label in a narrow gap.
 - **Colours** come from the render. Override `fill` / `stroke` only when the paper needs a different meaning than
   the render gave (lines and blocks coloured by the branch they come from, a loss in the loss colour).

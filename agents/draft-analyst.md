@@ -64,6 +64,7 @@ invented connection becomes a wrong arrow. You do not design the figure.
   Anything the text lists among its contributions is `proposed` (keep `contributions` and roles consistent);
   anything neither claimed nor standard is `reused`. When novelty is genuinely ambiguous, choose the weaker role
   and say why in `unclear`.
+- **params** — what happens to its parameters, only where the text says so: `frozen` (pretrained, not updated — *"frozen encoder"*), `tuned` (only part of them: *"we tune only the LN scale and shift"*, adapters), `trainable` (learned: *"learned projections"*, a new head), `none` (parameter-free: *"none of which contains learnable parameters"*, an average, a normalisation without affine). Omit it when the text is silent. The figure marks these states, and a reader learns from them which parts the method trains.
 - **parent** — the component this one is drawn inside (containment, not data flow). A container is connected through
   its parts: a flow into a block goes to its first inner component, or to the block itself when the text only speaks
   of the block. Likewise a flow out of a block leaves from its last inner component, or from the block itself.

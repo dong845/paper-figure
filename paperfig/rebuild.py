@@ -16,12 +16,13 @@ Text never comes from the render: the image model misspells and invents; every s
 Scene (JSON; coordinates in render pixels, [x, y, w, h]):
   {"render": "concept.png", "print_width_in": 7.16,
    "type": {"family": "Helvetica", "title_family": "Nunito", "title": 30, "label": 24, "small": 20},
-   "elements": [ {"id", "kind": panel|lane|box|chip|op|picture|text, "box": [..] or "region": n, "in": parent id,
+   "elements": [ {"id", "kind": panel|lane|box|chip|op|picture|text|port|badge, "box": [..] or "region": n, "in": parent id,
                   "crop": [..] (picture: its place in the render when it moves), "vertical" (text runs upward),
                   picture: "depicts": icon|glyph|illustration|data, "src" (a real file), "illustrative",
                   "grounds": {"ref", "quote"} (illustration),
                   "text", "role": title|label|small, "bold", "align", "band": px (panel header), "fill"/"stroke"/
-                  "color" overrides, "src": file (picture), "snap": false, "symbol" (op)}, ...],
+                  "color" overrides, "src": file (picture), "snap": false, "symbol" + "grounds": {ref, quote} (op),
+                  "state": frozen|tuned|trainable|none (box, chip, op; kind "badge" = its legend icon)}, ...],
    "edges": [ {"from": id or [x, y], "to": id or [x, y], "via": [[x, y], ...], "line": solid|dash|dashdot|dot,
                "color", "width", "arrow": end|both|none, "label", "label_at": [x, y],
                "of": [from id, to id] (the logical ends when an end is a junction point)}, ...],
@@ -466,6 +467,26 @@ class Rebuild:
             st["container"] = 1
         st.update(_font_keys(fam, size, bold, sp.get("color", TEXT_COLOR)))
         self._cell(el.id, self._text_html(sp.get("text", ""), sp.get("color")), _style(st), el)
+        self._badges(el)
+
+    def _badges(self, el: El, legend=False):
+        """The part's parameter state (`state`) as small icons on its top-right corner — or, for a `badge` legend
+        entry, filling its box. Separate cells in the part's container, so they move with it and can be deleted."""
+        icons = STATE_ICONS.get(el.spec.get("state"), ())
+        if not icons:
+            return
+        from .drawio import icon_data_uri
+        x, y, w, h = self._rel(el)
+        s = min(h, w / len(icons)) if legend else max(16.0, self.t["label"] * 1.05)
+        x0 = x if legend else x + w - s * (len(icons) - 0.3)
+        if not legend and el.spec.get("shape") == "trapezoid" and el.spec.get("taper", "in") == "in":
+            x0 = x - s * 0.3  # an encoder narrows to the right: its full-height corner is on the left
+        y0 = y + (h - s) / 2 if legend else y - s * 0.35
+        for i, (name, color) in enumerate(icons):
+            st = {"shape": "image", "image": icon_data_uri(name, color, max(1.6, s * 0.1), s), "imageAspect": "0",
+                  "editable": "1"}
+            self._cell(f"{el.id}.state{i}", "", _style(st), geo=(x0 + i * s, y0, s, s),
+                       parent=el.parent or "1")
 
     def _port(self, el: El):
         """One end of a connection drawn as a pair of matching tags (`joins`: the other end) instead of a line across
@@ -486,6 +507,7 @@ class Rebuild:
         st.update(_font_keys(self.t["family"], size, True, sp.get("color", TEXT_COLOR)))
         self.min_pt.append((size * self.k, el.id))
         self._cell(el.id, sp.get("symbol", "+"), "ellipse;" + _style({k: v for k, v in st.items() if k != "ellipse"}), el)
+        self._badges(el)
 
     def _picture(self, el: El, assets: Path):
         sp = el.spec
@@ -846,7 +868,7 @@ class Rebuild:
                         out.append(("warn", "line-through", f"line {eid} runs through '{el.id}' — route it around"))
         return out
 
-    def build(self, out_dir, name="fig", formats=("png", "pdf"), facts=None, text=None) -> dict:
+    def build(self, out_dir, name="fig", formats=("png", "pdf"), facts=None, text=None, analysis=None) -> dict:
         out = Path(out_dir)
         out.mkdir(parents=True, exist_ok=True)
         assets = out / "assets"
@@ -868,7 +890,8 @@ class Rebuild:
         for eid in order:
             el = self.els[eid]
             {"panel": self._panel, "lane": self._box, "box": self._box, "chip": self._box, "port": self._port,
-             "op": self._op, "text": self._text}.get(el.kind, lambda x: self._picture(x, assets))(el)
+             "op": self._op, "text": self._text, "badge": lambda x: self._badges(x, legend=True)
+             }.get(el.kind, lambda x: self._picture(x, assets))(el)
         for i, e in enumerate(self.s.get("edges", [])):
             self._edge(i, e)
         def doc(cells):
@@ -897,7 +920,7 @@ class Rebuild:
             pt, who = min(self.min_pt)
             res["min_text_pt"] = round(pt, 2)
             res["min_text_at"] = who
-        found = check_scene(self.s, facts, text)
+        found = check_scene(self.s, facts, text, analysis)
         if self.min_pt:
             pt, who = min(self.min_pt)
             if pt < FLOOR_PT:
@@ -947,6 +970,12 @@ class Rebuild:
 
 FLOOR_PT, GOAL_PT = 5.5, 7.0
 DEPICTS = ("icon", "glyph", "illustration", "data")
+# A part's parameters (the analysis' `params`): what is trained, what is frozen, what has none. The MARS blind run
+# (arXiv 2611.12508) marked only its two encoders; the authors' figure marked every block, and that is what tells a
+# reader which parts the method learns.
+STATES = ("frozen", "tuned", "trainable", "none")
+STATE_ICONS = {"frozen": (("snowflake", "#2563eb"),), "trainable": (("flame", "#ea580c"),),
+               "tuned": (("snowflake", "#2563eb"), ("flame", "#ea580c"))}
 
 
 def _norm(t: str) -> str:
@@ -986,7 +1015,7 @@ def as_blueprint(scene: dict):
                  "root": root, "edges": edges})
 
 
-def check_scene(scene: dict, facts_path=None, text_path=None) -> list[tuple[str, str, str]]:
+def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None) -> list[tuple[str, str, str]]:
     """(severity, code, message). Errors block delivery: a fact neither drawn nor omitted, a data picture that is not a
     real file nor marked schematic, an illustration without a quote the paper contains."""
     out = []
@@ -997,6 +1026,17 @@ def check_scene(scene: dict, facts_path=None, text_path=None) -> list[tuple[str,
             out.append(("error", "port-unpaired", f"port '{pid}': `joins` must name its twin port (a matching tag) — "
                         "a lone port is a stub"))
     for e in scene.get("elements", []):
+        if e.get("kind") == "op":  # the operator is drawn from the paper's equation, not from the render's symbol
+            g = e.get("grounds") or {}
+            q = str(g.get("quote", ""))
+            if not q.strip() or not str(g.get("ref", "")).strip():
+                out.append(("error", "op-grounds", f"op '{e['id']}' ({e.get('symbol', '+')}): give grounds {{ref, quote}} — "
+                            "the equation that defines it; draw what it says (a weighted mix is not a sum with a "
+                            "third input: the MARS blind run drew w·a + (1 − w)·b as '+' fed by w)"))
+            elif text is not None and _norm(q) not in text:
+                out.append(("error", "op-grounds", f"op '{e['id']}': the quote is not in the method text: “{q[:80]}”"))
+        if e.get("state") is not None and e.get("state") not in STATES:
+            out.append(("error", "state", f"'{e['id']}': state is one of {' | '.join(STATES)}"))
         if e.get("kind") != "picture":
             continue
         d = e.get("depicts")
@@ -1014,6 +1054,7 @@ def check_scene(scene: dict, facts_path=None, text_path=None) -> list[tuple[str,
                             "where the paper describes the scene"))
             elif text is not None and _norm(q) not in text:
                 out.append(("error", "illustration-grounds", f"'{e['id']}': the quote is not in the method text: “{q[:80]}”"))
+    out.extend(_state_problems(scene, analysis_path))
     if facts_path:
         from .facts import check_facts, load_facts
         facts = load_facts(facts_path)
@@ -1072,6 +1113,45 @@ def check_scene(scene: dict, facts_path=None, text_path=None) -> list[tuple[str,
     return out
 
 
+def _state_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str]]:
+    """Parameter states: a part whose analysis component says frozen / tuned / trainable / none is drawn with that
+    `state`, once the figure marks states at all or the drawn parts mix them; every state drawn has a `badge` legend
+    entry. Only the element that carries the component's id is checked (copies are outputs, not modules)."""
+    out = []
+    els = scene.get("elements", [])
+    used = {e.get("state") for e in els if e.get("kind") != "badge" and e.get("state") in STATE_ICONS}
+    params = {}
+    if analysis_path and Path(analysis_path).is_file():
+        try:
+            a = json.loads(Path(analysis_path).read_text(encoding="utf-8"))
+        except ValueError as ex:
+            return [("error", "state", f"cannot read {analysis_path}: {ex}")]
+        params = {c["id"]: c["params"] for c in a.get("components", []) if isinstance(c, dict) and c.get("params") in STATES}
+    drawn = [e for e in els if e["id"] in params and e.get("kind") in ("box", "chip", "op", "panel", "lane")]
+    mixed = len({params[e["id"]] for e in drawn} - {"none"}) >= 2 or len({params[e["id"]] for e in drawn}) >= 3
+    if used or mixed:
+        for e in drawn:
+            want, got = params[e["id"]], e.get("state")
+            if got is None:
+                out.append(("warn", "state-unmarked", f"'{e['id']}' is {want} in the analysis — set \"state\": \"{want}\" "
+                            "(the reader learns from the badges which parts the method trains)"))
+            elif got != want:
+                out.append(("error", "state-wrong", f"'{e['id']}' is drawn {got} but the analysis says {want}"))
+        if not params and used:  # no analysis: at least mark the drawn modules alike
+            for e in els:
+                if e.get("kind") in ("box", "op") and e.get("state") is None and e["id"] in _fact_ends(scene):
+                    out.append(("warn", "state-unmarked", f"'{e['id']}': other parts carry a state, this one none"))
+    legends = {e.get("state") for e in els if e.get("kind") == "badge"}
+    for st in sorted(used - legends):
+        out.append(("warn", "state-legend", f"'{st}' badges are drawn but no legend entry explains them "
+                    f"(an element of kind \"badge\" with state \"{st}\" beside its word)"))
+    return out
+
+
+def _fact_ends(scene: dict) -> set:
+    return {x for e in scene.get("edges", []) for x in (e.get("from"), e.get("to")) if isinstance(x, str)}
+
+
 def check_concepts(manifest, style=None) -> list[str]:
     """The concept renders' manifest (SKILL ④): three renders, each closing with a STYLE paragraph written from one
     picked style reference — it names that reference (`style_ref`) and at least two of its measured colours. The first
@@ -1120,6 +1200,38 @@ def check_concepts(manifest, style=None) -> list[str]:
                                  f"measured colours ({', '.join(sorted(hexes)[:6])}) — name at least two")
     if len(styles) >= 2 and len(set(styles)) == 1 and len(picked) >= 2:
         probs.append("all renders carry the same STYLE paragraph — give each a different picked reference")
+    prompts = [str(it.get("prompt", "")) for it in items if isinstance(it, dict)]
+    for it, pr in zip(items, prompts):
+        name = it.get("filename", "?")
+        # Type: renders came back at 4.5–5.8 pt at print width (MARS blind run) and every label had to be re-fitted.
+        if not re.search(r"1/\d+ of the image width", pr):
+            probs.append(f"{name}: say how large the smallest text is — 'the smallest text at least 1/N of the image "
+                         "width tall' (N = 70 for a double-column figure, 33 for a single column: 7 pt in print)")
+        # Composition first: with a long shared content block first, two renders of the MARS run came back in the
+        # same two-lane layout although their composition paragraphs differed.
+        if not pr.lstrip().startswith("COMPOSITION:"):
+            probs.append(f"{name}: start the prompt with its 'COMPOSITION:' paragraph — the arrangement comes "
+                         "before the content, or the content's order decides the layout")
+    if len(prompts) >= 2:
+        paras = [{" ".join(x.split()) for x in pr.split("\n\n") if x.strip()} for pr in prompts]
+        shared = set.intersection(*paras) - set(styles)
+        where = re.compile(r"\b(left|right|top|bottom|above|below|cent(?:re|er)(?:ed)?|corner|far (?:left|right))\b", re.I)
+        for para in sorted(shared):
+            if para.startswith(("STYLE:", "A method figure")):
+                continue
+            hits = sorted({m.group(0).lower() for m in where.finditer(para)})
+            if hits:
+                probs.append(f"the content shared by every prompt places things ({', '.join(hits)}: “{para[:70]}…”) — "
+                             "keep the shared content free of positions; only each COMPOSITION paragraph arranges")
+    if style:  # the renders follow the references point: content references shape composition A
+        refs = Path(style).resolve().parent.parent / "refs.json"
+        try:
+            r = json.loads(refs.read_text(encoding="utf-8")) if refs.is_file() else None
+        except ValueError:
+            r = None
+        if r is None or not (r.get("picked") or r.get("offline")):
+            probs.append(f"{refs}: no picked content references yet — record the references point (② step 3) "
+                         "before writing the render prompts")
     return probs
 
 
@@ -1163,6 +1275,7 @@ def main(argv=None):
     b.add_argument("--name", default="fig")
     b.add_argument("--facts", help="RUN/facts.json: every fact drawn (a path of lines) or in the scene's facts.omitted")
     b.add_argument("--text", help="RUN/inputs/method.txt: illustration quotes are checked against it")
+    b.add_argument("--analysis", help="RUN/analysis.draft.json: each drawn part's parameter state (`params`) is checked")
     b.add_argument("--formats", default="png,pdf")
     a = ap.parse_args(argv)
     if a.cmd == "flatten":
@@ -1175,7 +1288,8 @@ def main(argv=None):
         Path(a.out).with_suffix(".json").write_text(json.dumps(regs, indent=0))
         print(f"{len(regs)} regions → {a.out}")
     else:
-        res = Rebuild(a.scene).build(a.out, a.name, formats=tuple(a.formats.split(",")), facts=a.facts, text=a.text)
+        res = Rebuild(a.scene).build(a.out, a.name, formats=tuple(a.formats.split(",")), facts=a.facts, text=a.text,
+                                        analysis=a.analysis)
         print(json.dumps(res, indent=1, ensure_ascii=False))
         print((Path(a.out) / f"{a.name}.lint.md").read_text(encoding="utf-8"))
         if not res["ok"]:

@@ -1,0 +1,20 @@
+{
+ "paper": "mars",
+ "title": "MARS: Multiscale Appearance-Residual Streams for Video Forgery Detection",
+ "arxiv_id": "2611.12508",
+ "venue": "cvpr",
+ "width": "double",
+ "figure": 2,
+ "figure_type": "overview",
+ "focus": null,
+ "domain": "video",
+ "blind": true,
+ "path": "render",
+ "code": {"repo": "VectorInstitute/mars", "ref": "main", "paths": [
+   "src/mars/models/mars/model.py", "src/mars/models/mars/encoder.py", "src/mars/models/mars/residual_path.py",
+   "src/mars/models/mars/semantic_path.py", "src/mars/models/mars/streams.py", "src/mars/models/mars/bandpass.py",
+   "src/mars/models/mars/transformer.py", "src/mars/models/mars/pooling.py", "src/mars/models/mars/positional.py",
+   "src/mars/models/mars/lora.py", "src/mars/models/mars/validity.py", "src/mars/models/mars/objective.py",
+   "src/mars/models/mars/attribution.py", "src/mars/models/mars/config.py", "src/mars/models/mars/detector.py"]},
+ "note": "unseen-paper test (arXiv 2611.12508, Nov 2026, after both models' training data); code Apache-2.0; venue unknown -> cvpr double"
+}

@@ -195,14 +195,20 @@ def test_style_refs_rank_the_field_by_design_quality():
     assert len({h["id"].rsplit("-fig", 1)[0] for h in hits}) == len(hits)  # one figure per paper
 
 
-def _manifest(tmp_path, style_paras, refs):
-    items = [{"slide": i + 1, "filename": f"concept-{c}.png", "prompt": "CONTENT … " + para, "style_ref": r}
+LIMITS = "A method figure for CVPR, white background; the smallest text at least 1/70 of the image width tall."
+
+
+def _manifest(tmp_path, style_paras, refs, content="CONTENT: draw the encoder and the decoder.", picked_refs=True):
+    items = [{"slide": i + 1, "filename": f"concept-{c}.png", "style_ref": r,
+              "prompt": f"COMPOSITION: arrangement {c}.\n\n{content}\n\n{para}\n\n{LIMITS}"}
              for i, (c, para, r) in enumerate(zip("abc", style_paras, refs))]
     (tmp_path / "m.json").write_text(json.dumps(items))
     st = {"candidates": [{"n": 1, "palette": ["#e48967", "#c22120", "#536c39"]},
                          {"n": 2, "palette": ["#5b8def", "#f3a66a", "#ded5f3"]}], "picked": [1, 2]}
-    (tmp_path / "s.json").write_text(json.dumps(st))
-    return tmp_path / "m.json", tmp_path / "s.json"
+    (tmp_path / "style").mkdir(exist_ok=True)  # RUN/refs/style/style.json beside RUN/refs/refs.json
+    (tmp_path / "style" / "s.json").write_text(json.dumps(st))
+    (tmp_path / "refs.json").write_text(json.dumps({"picked": ["2010.11929"] if picked_refs else []}))
+    return tmp_path / "m.json", tmp_path / "style" / "s.json"
 
 
 def test_concept_prompts_must_carry_a_picked_references_look(tmp_path):
@@ -360,3 +366,73 @@ def test_a_line_through_a_panel_title_is_flagged(tmp_path):
     s["edges"][-1]["of"] = ["a", "a"]
     s["elements"][0]["indent"] = 20
     assert "line-through" in _codes(tmp_path, s)
+
+
+# ---- what the MARS blind run (arXiv 2611.12508, 2026-12-12) ran into ----
+
+def test_concept_prompts_put_the_composition_first_size_the_type_and_wait_for_the_references(tmp_path):
+    good = ["STYLE: salmon panels #e48967, red rules #c22120, serif type.",
+            "STYLE: blue boxes #5b8def with orange #f3a66a highlights, sans.",
+            "STYLE: olive #536c39 frames and #c22120 accents, neuron glyphs."]
+    m, s = _manifest(tmp_path, good, [1, 2, 1])
+    assert RB.check_concepts(m, s) == []
+    items = json.loads(m.read_text())
+    for it in items:  # the content first, no type size: what the MARS prompts did
+        comp, content, style, limits = it["prompt"].split("\n\n")
+        it["prompt"] = "\n\n".join([content, comp, style, "A method figure for CVPR, white background."])
+    m.write_text(json.dumps(items))
+    probs = RB.check_concepts(m, s)
+    assert sum("'COMPOSITION:'" in p for p in probs) == 3 and sum("1/N of the image" in p for p in probs) == 3
+    m, s = _manifest(tmp_path, good, [1, 2, 1], content="CONTENT: the input on the left, the gate at the right.")
+    assert any("places things (left, right" in p for p in RB.check_concepts(m, s))
+    m, s = _manifest(tmp_path, good, [1, 2, 1], picked_refs=False)
+    assert any("record the references point" in p for p in RB.check_concepts(m, s))
+
+
+def test_an_operator_quotes_the_equation_that_defines_it(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "glyph"
+    s["elements"].append({"id": "mix", "kind": "op", "box": [400, 280, 36, 36], "in": "panel", "symbol": "+"})
+    text = tmp_path / "method.txt"
+    text.write_text("The fused margin is δ = w sg( δ̃ sem ) + (1 − w) sg( δ̃ res ) where sg stops gradients.")
+    found = RB.check_scene(s, None, text)
+    assert [c for sev, c, _ in found if sev == "error"] == ["op-grounds"]
+    s["elements"][-1]["grounds"] = {"ref": "Eq. (14)", "quote": "δ = w sg( δ̃ res ) + (1 − w) sg( δ̃ sem )"}
+    assert any(c == "op-grounds" and "not in the method text" in m for _, c, m in RB.check_scene(s, None, text))
+    s["elements"][-1]["grounds"]["quote"] = "δ = w sg( δ̃ sem ) + (1 − w) sg( δ̃ res )"
+    assert not any(c == "op-grounds" for _, c, _ in RB.check_scene(s, None, text))
+
+
+def test_parameter_states_follow_the_analysis_and_carry_a_legend(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "glyph"
+    ana = tmp_path / "analysis.json"
+    ana.write_text(json.dumps({"components": [{"id": "a", "params": "frozen"}, {"id": "b", "params": "trainable"}]}))
+    codes = lambda: [(sev, c) for sev, c, _ in RB.check_scene(s, None, None, ana) if c.startswith("state")]  # noqa: E731
+    assert codes() == [("warn", "state-unmarked")] * 2  # the parts mix frozen and trained: mark them
+    s["elements"][1]["state"] = "frozen"
+    s["elements"][2]["state"] = "frozen"
+    assert ("error", "state-wrong") in codes() and ("warn", "state-legend") in codes()
+    s["elements"][2]["state"] = "trainable"
+    s["elements"] += [{"id": "lg1", "kind": "badge", "state": "frozen", "box": [30, 330, 24, 24]},
+                      {"id": "lg2", "kind": "badge", "state": "trainable", "box": [60, 330, 24, 24]}]
+    assert codes() == []
+    p = tmp_path / "scene.json"
+    p.write_text(json.dumps(s))
+    RB.Rebuild(p).build(tmp_path / "out", formats=(), analysis=ana)
+    cells = ET.parse(tmp_path / "out" / "fig.drawio").getroot().iter("mxCell")
+    badges = [c.get("id") for c in cells if ".state" in (c.get("id") or "")]
+    assert sorted(badges) == ["a.state0", "b.state0", "lg1.state0", "lg2.state0"]  # editable icon cells
+
+
+def test_a_run_with_a_draft_does_not_need_a_code_analysis(tmp_path):
+    """The code analyst runs when the code must carry the architecture (SKILL ① step 2)."""
+    from paperfig import run
+    (tmp_path / "p.pdf").write_bytes(b"%PDF-1.4")
+    (tmp_path / "repo").mkdir()
+    d = run.init(tmp_path / "r", mode="auto", figure_type="overview", venue="cvpr", draft=str(tmp_path / "p.pdf"),
+                 code=str(tmp_path / "repo"), path="render")
+    assert not any("analysis.code.json" in p for p in run.check(d))
+    c = run.init(tmp_path / "c", mode="auto", figure_type="overview", venue="cvpr", code=str(tmp_path / "repo"),
+                 path="render")
+    assert any("missing analysis.code.json" in p for p in run.check(c))

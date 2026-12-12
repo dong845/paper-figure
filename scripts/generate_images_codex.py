@@ -620,6 +620,7 @@ def main(argv=None):
                          "image first, so it can be looked at before the rest are made in its style")
     ap.add_argument("--overwrite", action="store_true", help="Regenerate existing files (default: skip).")
     ap.add_argument("--timeout", type=int, default=360, help="Per-image timeout (seconds).")
+    ap.add_argument("--retries", type=int, default=1, help="Retry an item that produced no image (default 1).")
     ap.add_argument("--ref-dir", help="Folder of REAL reference photographs (fetch_images.py fetch "
                     "--out <dir> --slide N names them slide-NN-*). Each manifest item is matched by "
                     "its `slide-NN` stem and the matching files are staged beside the generation "
@@ -749,10 +750,15 @@ def main(argv=None):
         worklist.append((item, out_path))
 
     def _work(item, out_path):                              # independent per item (own file, own subprocess)
-        return _generate_one(item["prompt"], out_path, orientation=_orientation_for(item, args.orientation),
+        for attempt in range(1 + max(0, args.retries)):     # a run that returns no image is retried (a lost render
+            if attempt:                                     # cost the MARS blind run its third concept)
+                print(f"  retry {attempt}: {out_path} — the last attempt produced no image", file=sys.stderr)
+            if _generate_one(item["prompt"], out_path, orientation=_orientation_for(item, args.orientation),
                              timeout=args.timeout,
                              refs=item.get("_refs") or refs_for(item, args.ref_dir),
-                             ref_intent=args.ref_intent, style_ref=style_ref)
+                             ref_intent=args.ref_intent, style_ref=style_ref):
+                return True
+        return False
 
     conc = max(1, min(args.concurrency, len(worklist)))
     if conc <= 1 or len(worklist) <= 1:
