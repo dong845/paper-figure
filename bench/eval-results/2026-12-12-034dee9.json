@@ -1,0 +1,247 @@
+{
+ "version": "034dee9",
+ "date": "2026-12-12",
+ "papers": {
+  "istanet": {
+   "outcome": "win",
+   "scores_ours": {
+    "clarity": 5,
+    "faithfulness": 5,
+    "design": 4
+   },
+   "scores_authors": {
+    "clarity": 3,
+    "faithfulness": 4,
+    "design": 3
+   },
+   "errors_ours": 0,
+   "errors_authors": 1,
+   "why": "Both figures get the x(k) module right (F conv-ReLU-conv, soft(., theta(k)), then a symmetric F-tilde). B also draws the r(k) gradient step with y fed to every phase, the Q_init initialization and the training loss with the F-tilde∘F = I constraint, so a reader gets the whole unrolled-ISTA idea in seconds. A shows the N_f channel tensors in more detail, but it drops the data-consistency step and its glossy, crowded styling is harder to read."
+  },
+  "rememsplat": {
+   "outcome": "win",
+   "scores_ours": {
+    "clarity": 4,
+    "faithfulness": 4,
+    "design": 4
+   },
+   "scores_authors": {
+    "clarity": 3,
+    "faithfulness": 3,
+    "design": 4
+   },
+   "errors_ours": 1,
+   "errors_authors": 3,
+   "why": "A spells out the main mechanism with the paper's own symbols (render → Ô, E → P_cov → coverage A_k → 1−A_k weighting k-means; Z'(k−1) → Top-R → Z^mem; E_prev/E_cur → Point Transformer ×N_iter → H) and a reader gets it in seconds. Its only slip is where Z^sel comes from. B looks polished, gets details right that A leaves out (decoder keeps only the Z_k outputs, type embedding, E_cur from G_k ∪ G(k−1)), but it mislabels the coverage map and the k-means type, and its many unlabelled token columns make it slower to read."
+  },
+  "mars": {
+   "outcome": "win",
+   "scores_ours": {
+    "clarity": 4,
+    "faithfulness": 5,
+    "design": 4
+   },
+   "scores_authors": {
+    "clarity": 4,
+    "faithfulness": 4,
+    "design": 3
+   },
+   "errors_ours": 0,
+   "errors_authors": 1,
+   "why": "Both get the two-path, gated design right. B shows the residual mechanism the text centres on: three spatial DoG, three temporal DoG and one frame-difference stream (M = 7), the appearance F̄ added through W_a and LN_j W_j, the standardize steps, the w / (1 − w) mixing, the sigmoid, and frozen versus LayerNorm-tuned encoders that share weights. A is compact and also shows the loss terms, but its residual box is an opaque icon that is wrongly marked trainable, and its mixed typography and flat pink boxes look less finished than B's grouped path panels."
+  },
+  "ct-navigator": {
+   "outcome": "win",
+   "scores_ours": {
+    "clarity": 5,
+    "faithfulness": 4,
+    "design": 4
+   },
+   "scores_authors": {
+    "clarity": 3,
+    "faithfulness": 4,
+    "design": 3
+   },
+   "errors_ours": 1,
+   "errors_authors": 1,
+   "why": "B shows the core mechanism of Sec. 4.1-4.2 at a glance and gets it right: question plus a 64-slice montage feed the history h_{t-1}, the policy emits (r_t, a_t), tool calls a_t=(T_t,u_t) run on V-hat and return o_t, and A_answer leads to the final answer. It also draws window adjustment as an argument to slice selection, exactly as the text says. A covers more of the paper (the SFT/RL data-sampling chart, multi-turn RL with format and answer rewards, and a worked trajectory), and that content is mostly faithful. But it is dense, mixes a results-style chart into the method figure, and never states the ReAct loop as cleanly. B leaves the two-stage training out entirely; that is an omission, not an error, and the clear, correct figure wins."
+  },
+  "eado": {
+   "outcome": "win",
+   "scores_ours": {
+    "clarity": 4,
+    "faithfulness": 4,
+    "design": 4
+   },
+   "scores_authors": {
+    "clarity": 3,
+    "faithfulness": 4,
+    "design": 3
+   },
+   "errors_ours": 0,
+   "errors_authors": 1,
+   "why": "Both figures are essentially faithful. A shows the method in seconds: one stage loop with a shared predictor producing per-edge targets and weights, a quadratic integration with data fidelity, a proximal anchor and PCG, and a parameter-free graph built once from the mask, with a clear hierarchy, real MRI images and a legend. B is more complete (coil maps, d = (Dx^t)_e + Δd, the H_t equations), but it is split into four dense panels with small text and a redundant overview panel, and it has one misleading wire. A reader gets the contribution faster and more cleanly from A, despite some long wires looping back from the graph."
+  }
+ },
+ "summary": {
+  "papers": 5,
+  "wins": 5,
+  "ties": 0,
+  "losses": 0,
+  "errors_ours": 2,
+  "errors_authors": 7,
+  "clarity_ours": 4.4,
+  "clarity_authors": 3.2,
+  "faithfulness_ours": 4.4,
+  "faithfulness_authors": 3.8,
+  "design_ours": 4.0,
+  "design_authors": 3.2
+ },
+ "missing": [],
+ "note": "First baseline, 2026-12-12. The figures come from the delivered runs listed under runs (istanet and rememsplat were drawn by the 2026-12-11 skill, mars / ct-navigator / eado by 2026-12-12 versions), judged by one Claude judge each (agents/pair-judge.md) against the blind method text. Caveats: the judges are the same model family as the drawing agent; they check against the method text only, which the drawing agent also used; n = 5. Errors found in ours: rememsplat — existing tokens Z^sel wired from the decoder instead of token memory; ct-navigator — retrieval thumbnails drawn as slices of the input scan.",
+ "runs": {
+  "istanet": {
+   "run": "bench-istanet-20261211-2031",
+   "round": 2
+  },
+  "rememsplat": {
+   "run": "bench-rememsplat-level-20261211-2339",
+   "round": 2
+  },
+  "mars": {
+   "run": "bench-mars-20261212-0906",
+   "round": 7
+  },
+  "ct-navigator": {
+   "run": "bench-ct-navigator-20261212-1156",
+   "round": 2
+  },
+  "eado": {
+   "run": "bench-eado-20261212-1156",
+   "round": 3
+  }
+ },
+ "judgments": {
+  "istanet": {
+   "paper": "istanet",
+   "preferred": "B",
+   "scores": {
+    "A": {
+     "clarity": 3,
+     "faithfulness": 4,
+     "design": 3
+    },
+    "B": {
+     "clarity": 5,
+     "faithfulness": 5,
+     "design": 4
+    }
+   },
+   "errors": {
+    "A": [
+     "The r(k) module is missing from the main line: x(k-1) -> r(k) is drawn as a bare arrow and y never enters any phase, though the text says 'r(k) = x(k-1) - rho(k) Phi^T(Phi x(k-1) - y)' (Eq. 7) and casts Eq. (2) and Eq. (6) 'into two separate modules in the k-th phase'"
+    ],
+    "B": []
+   },
+   "why": "Both figures get the x(k) module right (F conv-ReLU-conv, soft(., theta(k)), then a symmetric F-tilde). B also draws the r(k) gradient step with y fed to every phase, the Q_init initialization and the training loss with the F-tilde∘F = I constraint, so a reader gets the whole unrolled-ISTA idea in seconds. A shows the N_f channel tensors in more detail, but it drops the data-consistency step and its glossy, crowded styling is harder to read."
+  },
+  "rememsplat": {
+   "paper": "rememsplat",
+   "preferred": "A",
+   "scores": {
+    "A": {
+     "clarity": 4,
+     "faithfulness": 4,
+     "design": 4
+    },
+    "B": {
+     "clarity": 3,
+     "faithfulness": 3,
+     "design": 4
+    }
+   },
+   "errors": {
+    "A": [
+     "The refiner's input stack Z'_k ∪ Z^sel is wired only from the Gaussian decoder, so the existing tokens Z^sel appear to be decoder outputs; the text retrieves them from token memory: 'we retrieve the existing tokens Z^sel_k ⊆ Z'(k−1) from the token memory retrieval, scoring each token by the number of pixels its Gaussians contribute to ... keeping those above τ'"
+    ],
+    "B": [
+     "The MLP output is labelled 'Visible V', but the text defines a coverage map A: 'A shallow MLP P_cov, applied per pixel, fuses the two maps into a coverage map: A^k_v = P_cov([E; Ô]) ... which estimates how well each pixel is reconstructed'",
+     "The query step is labelled 'Soft K-means', but the text uses weighted k-means with hard centroids: 'We then replace Eq. (1) with weighted k-means, Z_k = KMeans(F_k; 1 − A_k)'",
+     "The refiner's output tokens go straight to 'Gaussians G(k)' with no Gaussian head after them, although the text decodes them again: 'We decode the updated tokens with H and repeat this N_iter times, re-rendering E_cur each time'"
+    ]
+   },
+   "why": "A spells out the main mechanism with the paper's own symbols (render → Ô, E → P_cov → coverage A_k → 1−A_k weighting k-means; Z'(k−1) → Top-R → Z^mem; E_prev/E_cur → Point Transformer ×N_iter → H) and a reader gets it in seconds. Its only slip is where Z^sel comes from. B looks polished, gets details right that A leaves out (decoder keeps only the Z_k outputs, type embedding, E_cur from G_k ∪ G(k−1)), but it mislabels the coverage map and the k-means type, and its many unlabelled token columns make it slower to read."
+  },
+  "mars": {
+   "paper": "mars",
+   "preferred": "B",
+   "scores": {
+    "A": {
+     "clarity": 4,
+     "faithfulness": 4,
+     "design": 3
+    },
+    "B": {
+     "clarity": 4,
+     "faithfulness": 5,
+     "design": 4
+    }
+   },
+   "errors": {
+    "A": [
+     "The 'Multiscale Residuals' box carries the Trainable (flame) mark, so the figure folds the parameter-free residual streams into the learned projections; the text keeps them apart: 'this gives M = 7 residual streams, none of which contains learnable parameters', with the learned 'W a', 'W j' and 'LN j' applied afterwards (Eq. 6)."
+    ],
+    "B": []
+   },
+   "why": "Both get the two-path, gated design right. B shows the residual mechanism the text centres on: three spatial DoG, three temporal DoG and one frame-difference stream (M = 7), the appearance F̄ added through W_a and LN_j W_j, the standardize steps, the w / (1 − w) mixing, the sigmoid, and frozen versus LayerNorm-tuned encoders that share weights. A is compact and also shows the loss terms, but its residual box is an opaque icon that is wrongly marked trainable, and its mixed typography and flat pink boxes look less finished than B's grouped path panels."
+  },
+  "ct-navigator": {
+   "paper": "ct-navigator",
+   "preferred": "B",
+   "scores": {
+    "A": {
+     "clarity": 3,
+     "faithfulness": 4,
+     "design": 3
+    },
+    "B": {
+     "clarity": 5,
+     "faithfulness": 4,
+     "design": 4
+    }
+   },
+   "errors": {
+    "A": [
+     "Radiology Toolkit panel lists seven separate tools (Select Slices, Region Magnifier, Window Adjust, Retrieve, Segmentation, Measure Organ, Measure Nodule), while the text says \"We equip CT-Navigator with six radiology tools\" and treats organ and nodule measurement as one \"measurement toolkit\"."
+    ],
+    "B": [
+     "Cross-modal retrieval thumbnails look like slices of the same input scan, but the text says the tool returns \"annotated CT slice examples as references\" from a corpus \"from representative slices in our training set and additional examples from DeepLesion\"."
+    ]
+   },
+   "why": "B shows the core mechanism of Sec. 4.1-4.2 at a glance and gets it right: question plus a 64-slice montage feed the history h_{t-1}, the policy emits (r_t, a_t), tool calls a_t=(T_t,u_t) run on V-hat and return o_t, and A_answer leads to the final answer. It also draws window adjustment as an argument to slice selection, exactly as the text says. A covers more of the paper (the SFT/RL data-sampling chart, multi-turn RL with format and answer rewards, and a worked trajectory), and that content is mostly faithful. But it is dense, mixes a results-style chart into the method figure, and never states the ReAct loop as cleanly. B leaves the two-stage training out entirely; that is an omission, not an error, and the clear, correct figure wins."
+  },
+  "eado": {
+   "paper": "eado",
+   "preferred": "A",
+   "scores": {
+    "A": {
+     "clarity": 4,
+     "faithfulness": 4,
+     "design": 4
+    },
+    "B": {
+     "clarity": 3,
+     "faithfulness": 4,
+     "design": 3
+    }
+   },
+   "errors": {
+    "A": [],
+    "B": [
+     "Panel (a): the bracket labelled 'A, D, ȳ' feeding every Solve (d) step is drawn coming out of the Adjoint-init branch, so D appears to come from the adjoint initialisation; the text builds D in the graph stage ('The resulting complex difference operator is (Dx)_e = x_i − τ_e x_j'), which panel (a) already routes separately as 'D, τ, κ' from Graph (b)."
+    ]
+   },
+   "why": "Both figures are essentially faithful. A shows the method in seconds: one stage loop with a shared predictor producing per-edge targets and weights, a quadratic integration with data fidelity, a proximal anchor and PCG, and a parameter-free graph built once from the mask, with a clear hierarchy, real MRI images and a legend. B is more complete (coil maps, d = (Dx^t)_e + Δd, the H_t equations), but it is split into four dense panels with small text and a redundant overview panel, and it has one misleading wire. A reader gets the contribution faster and more cleanly from A, despite some long wires looping back from the graph."
+  }
+ }
+}

@@ -50,3 +50,14 @@ def test_every_named_file_exists():
     for n in ("agents/reviewer.md", "references/blueprint.md", "references/design.md", "references/layout.md",
               "references/derive.md"):
         assert n in hop or n.split("/")[1].replace(".md", "") in hop, n
+
+
+def test_guidance_never_cites_an_evaluation_paper():
+    """A blind run on an evaluation paper must not read lessons drawn from it (2026-12-12: SKILL.md named three)."""
+    import json
+    from pathlib import Path
+    from paperfig.bench import guidance_citing, load_config
+    root = Path(__file__).resolve().parent.parent
+    for paper in json.loads((root / "bench" / "eval.json").read_text())["papers"]:
+        c = load_config(root / "bench" / "validation" / paper / "config.json")
+        assert guidance_citing(c["arxiv_id"], root, name=c["paper"]) == [], paper

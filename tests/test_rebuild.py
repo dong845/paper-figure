@@ -736,3 +736,25 @@ def test_delivery_writes_a_latex_float_with_the_caption(tmp_path):
     assert "\\begin{figure*}" in tex and "width=\\textwidth" in tex and "\\label{fig:toynet-overview}" in tex
     assert "\\textit{ToyNet}" in tex and "50\\%" in tex and "\\textsubscript{res}" in tex and "\\&" in tex
     assert "Edit:" not in tex
+
+
+def test_blind_pairs_are_scored_against_the_authors_and_a_baseline(tmp_path):
+    from paperfig import bench
+    assert bench._order("x", "s") == bench._order("x", "s")  # the hidden order is reproducible
+    (tmp_path / "judgments").mkdir()
+    (tmp_path / "key.json").write_text(json.dumps({"p1": {"A": "ours", "B": "authors"}, "p2": {"A": "authors", "B": "ours"}}))
+    def judge(p, pref, err_a, err_b):
+        (tmp_path / "judgments" / f"{p}.json").write_text(json.dumps({
+            "preferred": pref, "scores": {"A": {"clarity": 4, "faithfulness": 4, "design": 4},
+                                          "B": {"clarity": 3, "faithfulness": 3, "design": 3}},
+            "errors": {"A": ["e"] * err_a, "B": ["e"] * err_b}, "why": "-"}))
+    judge("p1", "A", 0, 2)  # ours preferred, no errors
+    judge("p2", "A", 0, 1)  # the authors' preferred; ours (B) has one error
+    r = bench.score(tmp_path)
+    assert r["summary"]["wins"] == 1 and r["summary"]["losses"] == 1 and r["papers"]["p2"]["errors_ours"] == 1
+    base = tmp_path / "base.json"
+    base.write_text(json.dumps(r))
+    judge("p1", "B", 1, 2)  # now ours loses p1 and has an error there
+    r2 = bench.score(tmp_path, base)
+    assert any("WORSE p1: win → loss" in w for w in r2["vs_baseline"]["worse"])
+    assert any("WORSE p1: faithfulness errors 0 → 1" in w for w in r2["vs_baseline"]["worse"])

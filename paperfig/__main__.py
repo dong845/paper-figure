@@ -500,6 +500,14 @@ def main(argv=None) -> int:
     bre.add_argument("bench_dir")
     bre.add_argument("--runs", required=True, help="directory holding run directories")
     bre.add_argument("--out", required=True)
+    bpa = bsb.add_parser("pairs", help="blind pair sheets: each evaluation paper's delivered figure beside the authors'")
+    bpa.add_argument("--eval", default=str(Path(__file__).resolve().parent.parent / "bench" / "eval.json"))
+    bpa.add_argument("--runs", required=True, help="directory holding run directories")
+    bpa.add_argument("--out", required=True)
+    bpa.add_argument("--seed", default="", help="changes the hidden order")
+    bsc = bsb.add_parser("score", help="unblind the pair judgments; compare with a baseline results.json")
+    bsc.add_argument("out")
+    bsc.add_argument("--baseline")
     sub.add_parser("doctor", help="check Python packages, poppler and draw.io")
     c = sub.add_parser("contact", help="labelled contact sheet")
     c.add_argument("--panel", action="append", required=True, help="Label=path.png (repeatable)")
@@ -582,6 +590,20 @@ def main(argv=None) -> int:
                         bad += 1
                         print(f"{cfgp}: FAILED — {e}")
                 return 1 if bad else 0
+            if a.bench_cmd == "pairs":
+                r = B.pairs(a.eval, a.runs, a.out, a.seed)
+                print(f"{r['pairs']} pair(s) → {a.out}/pairs; judges read {a.out}/manifest.json (never key.json)")
+                for m in r["missing"]:
+                    print(f"  skipped {m}")
+                return 0
+            if a.bench_cmd == "score":
+                r = B.score(a.out, a.baseline)
+                print(_json.dumps(r["summary"], indent=1))
+                for p, v in r["papers"].items():
+                    print(f"{p:14} {v['outcome']:5} errors ours {v['errors_ours']} / authors {v['errors_authors']}")
+                for w in (r.get("vs_baseline") or {}).get("worse", []):
+                    print(w)
+                return 1 if (r.get("vs_baseline") or {}).get("worse") else 0
             base = B.report(a.bench_dir, a.runs, a.out)
             print(_json.dumps(base["summary"], indent=1))
             for k, v in base["papers"].items():

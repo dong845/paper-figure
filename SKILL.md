@@ -87,7 +87,7 @@ review instead of looping.
    validates, `DRAFT_ANALYSIS=RUN/analysis.draft.json` so both use the same ids) only when the code has to carry the
    architecture: no draft (then add `TAXONOMY=<this skill's directory>/kb/taxonomy.json`), a method text under ~800 words or table-heavy
    (`extract` warns), or a module-detail figure. Otherwise the code map stands, and you read the code yourself only to
-   settle a question the text leaves open. *Why:* with a 2,200-word method text, the MARS blind run's code analysis
+   settle a question the text leaves open. *Why:* with a 2,200-word method text, one blind run's code analysis
    cost 126k tokens and changed nothing in the figure.
 3. Validate yourself — never trust an artifact you did not check:
    ```
@@ -185,7 +185,7 @@ mechanism · Against the "AI look" now, then:
      comes from — ⑥).
    - **Parameter states**, when the method mixes frozen, partly tuned or parameter-free parts with trained ones
      (the analysis' `params`): frozen and tuned units carry a snowflake (and a flame) inside the block,
-     parameter-free ones a dashed border; unmarked reads as trained (⑥ `state`). The MARS authors marked their
+     parameter-free ones a dashed border; unmarked reads as trained (⑥ `state`). One paper's authors marked their
      blocks and we marked only the encoders; the reader learns from it what the method trains.
    - **Legend**: every code the figure uses — each operator symbol, each line style other than solid, each state
      mark — with one meaning per code (⑥ `key`; the build warns on a code without an entry).
@@ -207,7 +207,7 @@ mechanism · Against the "AI look" now, then:
    Each prompt (≤ 6000 characters) **opens with its `COMPOSITION:` paragraph**, then carries **the content spec in
    prose — and nothing beyond it** ("draw only these parts") — every label in quotes exactly as drawn, every flow,
    the groups and the colour semantics, **with no positions** (no left / right / top / below / largest: the content
-   block is the same in all three prompts, and when it placed things, two MARS renders came back in one layout
+   block is the same in all three prompts, and when it placed things, two renders of one blind run came back in one layout
    although their compositions differed). The three compositions are genuinely
    different arrangements (e.g. A: the first picked reference's arrangement, described in words; B: stages or lanes
    in reading order with the mechanism in an inset; C: built on the data, the input and output as large pictures).
@@ -221,7 +221,7 @@ mechanism · Against the "AI look" now, then:
    detail panel by the same tint and title, never by slanted zoom lines; add no other text, no numbers, no charts,
    no results, no title above the figure, no logos."* Each render takes a different picked reference (fewer picks than renders: reuse one with a
    different composition); record it as the item's `"style_ref": <number>`. `<N>` = 70 for a double-column figure,
-   33 for a single column (`<P>` = 26 px or 55 px) (7 pt in print; the MARS renders came back at 4.5–5.8 pt and every label had to be
+   33 for a single column (`<P>` = 26 px or 55 px) (7 pt in print; blind-run renders came back at 4.5–5.8 pt and every label had to be
    re-fitted). *Why concrete words:* tested on one content
    prompt, a reference's look carried over when described this way and barely at all when the reference image was
    attached; a generic style line gave every paper the same look. A strong style also pulls in content of its own
@@ -248,7 +248,7 @@ Go through the chosen render element by element and line by line against `conten
 write one line per difference: what the render shows, what the paper says (quote or fact id), and how the rebuild
 corrects it. Remove whatever the render adds beyond the spec — extra blocks, symbols, losses, legend rows: the
 level was decided at ③. Trace every arrow to the element it really leaves — renders often run a branch out of the
-wrong source (CT-Navigator's montage arrow left the CT volume's trunk). Look hardest at the mechanism: image models draw the familiar pattern, not this paper's (the pilot's
+wrong source (one render's overview arrow left the input's trunk). Look hardest at the mechanism: image models draw the familiar pattern, not this paper's (the pilot's
 render wired each branch's linear layer into its own sum where the paper crosses them, and merged the two branches'
 losses the paper scores separately). Also list every data picture: the render's are generated (⑥), and every
 structure the render draws as a picture (feature blocks, tensors, slabs, stacks of frames, bars) —
@@ -278,8 +278,10 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    author** (interactive) > a stand-in: the render's picture, or — when it is missing, too
    small or unusable — one generated with the image script showing only that data (*"one frame of a talking-head
    video, photographic, no text"*), marked `"illustrative": true` (the caption says schematic). Never leave an
-   input, output or intermediate blank or as an empty box. A generated picture never poses as data; the build
-   refuses an unmarked one.
+   input, output or intermediate blank or as an empty box. A picture that stands for *other* data — retrieved
+   examples, a second patient, a reference set — never reuses the input's image (one blind run's retrieval tool
+   showed slices of the input scan where the paper retrieves annotated cases from other scans). A generated
+   picture never poses as data; the build refuses an unmarked one.
 4. `$PAPERFIG rebuild build RUN/scene.json --facts RUN/facts.json --text RUN/inputs/method.txt --analysis
    RUN/analysis.draft.json --out RUN/build/r1`
    → `fig.drawio`, `fig.png` (300 dpi at the print width), `fig.pdf` (vector, print width), `fig.lint.md`,
@@ -288,13 +290,13 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    checks connections; what an operator does is checked against the analysis: link every `op` to its equation
    (`eq`; equations the figure draws carry a `form`) and declare the stop-gradient line style (`codes`) — the build
    then catches a wrong symbol, a missing term, an unlabelled weight or a detached term drawn solid. Draw what the
-   equation says — the MARS blind run drew *w·δ̃<sub>sem</sub> + (1 − w)·δ̃<sub>res</sub>* as a ⊕ fed by *w*, and
+   equation says — a blind run drew *w·a + (1 − w)·b* as a ⊕ fed by *w*, and
    only the reviewer caught it.
 5. **Audit before you look at the design**: go element by element and line by line through the build against the
    method text and write one line each into `render_check.md` — the equation or sentence it draws; counts (four
    scales give three differences: ×3, not "3 scales"); which inputs are detached (a stop-gradient on a
    representation *and* on a margin is two dashed lines); which tensor feeds which operator; the exact symbol (a
-   normalized ẑ is not z); which parts are frozen, tuned, parameter-free. The MARS run's first audit found four
+   normalized ẑ is not z); which parts are frozen, tuned, parameter-free. One run's first audit found four
    such errors after the gate had passed. Then open `fig.png` and `fig.compare.png` and look as a designer (`line-slanted`, `line-through`, `line-detour`,
    `line-parallel`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable` and `text-contrast` warnings are
    fixed, never kept — a figure is read by colour-blind reviewers and printed in greyscale): is anything worse than the render (hierarchy, type,
@@ -326,8 +328,8 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    still to replace — what, where — or "none"; dataset samples with url and licence), `## Caption draft` (one
    paragraph the author can adapt: what the figure shows, the codes a reader cannot infer, "schematic" for
    illustrative pictures; only names and numbers the method text states — audit it like the figure: every count,
-   every claim about what is trained, frozen or detached, traced to a sentence; the MARS caption said "three scales"
-   where the paper has four scales and three differences). `run deliver` writes `figure.tex` beside the figure:
+   every claim about what is trained, frozen or detached, traced to a sentence; one caption stated a count the paper
+   does not). `run deliver` writes `figure.tex` beside the figure:
    the LaTeX float at the column width with this caption and a label. End with how to edit: open `fig.drawio` in
    draw.io (boxes move with their lines; panels move with their contents).
 4. `$PAPERFIG kb harvest RUN` (benchmark runners skip it); `$PAPERFIG run deliver RUN --out OUT`; then

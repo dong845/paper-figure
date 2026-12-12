@@ -23,6 +23,13 @@ General rules (think first, keep it simple, surgical diffs, verify on the real a
   baseline and the change: no total may rise (short / hug / cross / crowd from the routes; head_run / parallel /
   through_label = the lint's line-reading findings).
 - Blind runs (agent tokens) are separate: `bench/phase1/RUNNER.md`, configs in `bench/phase1/` and `bench/validation/`.
+- **Render path (the default) — blind pair evaluation.** Fixed inputs: the papers in `bench/eval.json`, each drawn blind
+  (`bench/phase1/RUNNER.md`) from `bench/validation/<paper>/config.json`. Then
+  `paperfig bench pairs --runs ~/.cache/paper-figure/runs --out EVAL --seed <date>`, one `agents/pair-judge.md` judge
+  per pair (it reads only the pair and the method text), and `paperfig bench score EVAL --baseline <last results.json>`.
+  Verdict: not worse = no `WORSE` line (no paper from win to tie/loss or tie to loss, no paper with more faithfulness
+  errors in ours). Results are kept in `bench/eval-results/<date>-<sha>.json`. Shipped guidance never names these
+  papers (`tests/test_skill_md.py`).
 
 ## Release
 - "push" / "发布" here = full suite green → push (only when said in the current request).

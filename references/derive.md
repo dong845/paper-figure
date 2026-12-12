@@ -56,7 +56,7 @@ CLIP-like neighbours and lost to the author's own draft each time; the author's 
 The core relation's form is never traded away — it is why the figure exists. Below it, in this order: the page
 (fits one page, 7 pt), then a secondary relation's form, then aspect and density norms (`aspect-tall`, `ink-heavy`
 are calibration, not rules). So when a secondary pairing and `aspect-tall` cannot both clear, keep the page and the
-core form, give the secondary form a try in one other place, and report the one you kept and why (ISTA-Net no-ref
+core form, give the secondary form a try in one other place, and report the one you kept and why (one no-reference
 run: the training loss's inputs came from two rows).
 
 ## Recipes for forms the engine needs help with

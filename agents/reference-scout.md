@@ -134,5 +134,5 @@ $PAPERFIG validate refs WORK/refs.json
   learn the paper's own figure through you); a predecessor's figure may be selected only if it is not such a redraw.
 - Run more than ~12 `refs search` / `refs search --title` / `refs fetch` commands in total, or fetch more than 4
   papers (each may make several HTTP requests; the tool spaces them itself). A figure that already has a
-  knowledge-base card costs no fetch — prefer those (step 0b). *Why:* the MARS blind run's scout spent 127k tokens
+  knowledge-base card costs no fetch — prefer those (step 0b). *Why:* one blind run's scout spent 127k tokens
   on 6 searches, 5 fetches and 4 new cards; the renders used none of its picks.

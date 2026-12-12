@@ -70,7 +70,7 @@ overrides them.
   warns `legend-missing` for each code without one. One meaning per code: a style that means two things (dashed
   for an input and for a skip) cannot be explained by one entry — give one of them another style. Space the
   entries by their measured words (`paperfig.measure.measure`), not by guess.
-- **Structures are drawn, never cut from the render** (user, 2026-12-12: the MARS figure's pasted DoG blocks did
+- **Structures are drawn, never cut from the render** (user, 2026-12-12: pasted feature blocks did
   not line up, and every component must be editable, down to each small cell). **`solid`**: a block, tensor,
   feature volume, slab or bar, drawn as a group of cells — one per front, top and side grid cell, each
   selectable and recolourable — `depth` (px the top and side recede; 0 = a flat bar), `grid` [columns, rows,

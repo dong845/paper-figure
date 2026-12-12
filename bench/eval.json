@@ -1,0 +1,10 @@
+{
+ "note": "The render path's fixed evaluation set (user, 2026-12-12: systematic evaluation). Each paper is drawn blind from bench/validation/<paper>/config.json; `paperfig bench pairs` sets the delivered figure beside the authors' (order hidden), agents/pair-judge.md judges each pair, `paperfig bench score` unblinds and compares with the last baseline. Shipped guidance must never cite these papers (tests/test_skill_md.py).",
+ "papers": [
+  "istanet",
+  "rememsplat",
+  "mars",
+  "ct-navigator",
+  "eado"
+ ]
+}

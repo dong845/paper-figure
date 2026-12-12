@@ -215,3 +215,90 @@ def report(bench_dir, runs_root, out_dir) -> dict:
             "models": sorted(m for m in models if m), "summary": summary, "papers": papers}
     (bench_dir / "baseline.json").write_text(json.dumps(base, indent=1), encoding="utf-8")
     return base
+
+
+# ---------------------------------------------------------------- blind pair evaluation (render path)
+# The fixed evaluation set (bench/eval.json): each paper's delivered figure beside the authors', in an order the judge
+# cannot know; a judge (agents/pair-judge.md) prefers one and counts faithfulness errors in each; `score` unblinds and
+# compares with the last baseline. A change to the skill is kept only if it is not worse here (CLAUDE.md, Acceptance).
+
+def _order(paper: str, seed: str) -> str:
+    import hashlib
+    return "A" if hashlib.sha256(f"{seed}:{paper}".encode()).digest()[0] % 2 == 0 else "B"
+
+
+def pairs(eval_json, runs_root, out_dir, seed: str = "") -> dict:
+    """One blind pair sheet per evaluation paper (ours vs the authors', order hidden), the judges' manifest and the
+    key, which only `score` reads."""
+    from .contact import compose
+    eval_json, out = Path(eval_json).resolve(), Path(out_dir)
+    root = eval_json.parent.parent
+    (out / "pairs").mkdir(parents=True, exist_ok=True)
+    manifest, key, missing = [], {}, []
+    for paper in json.loads(eval_json.read_text(encoding="utf-8"))["papers"]:
+        c = load_config(root / "bench" / "validation" / paper / "config.json")
+        prep = cache_root() / "bench" / paper
+        authors = prep / "original" / f"fig{int(c['figure'])}.png"
+        found = _find_run(Path(runs_root), c["arxiv_id"])
+        delivered = (found[1].get("delivered") or {}) if found else {}
+        ours = Path(delivered.get("dir", "")) / "fig.png" if delivered else None
+        if not authors.is_file() or ours is None or not ours.is_file():
+            missing.append(f"{paper}: {'no delivered run' if ours is None or not ours.is_file() else 'no authors figure (bench prepare)'}")
+            continue
+        a_is = "ours" if _order(paper, seed) == "A" else "authors"
+        first, second = (ours, authors) if a_is == "ours" else (authors, ours)
+        sheet = compose([("A", first), ("B", second)], out / "pairs" / f"{paper}.png")
+        manifest.append({"paper": paper, "title": c["title"], "pair": str(sheet.resolve()), "method": str(prep / "method.txt")})
+        key[paper] = {"A": a_is, "B": "authors" if a_is == "ours" else "ours", "run": str(found[0].parent),
+                      "round": delivered.get("round")}
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
+    (out / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
+    return {"pairs": len(manifest), "missing": missing}
+
+
+def score(out_dir, baseline=None) -> dict:
+    """Unblind the judgments: per paper, did ours win, tie or lose against the authors' figure, the judge's scores
+    and the faithfulness errors it found in each; with `baseline` (an earlier results.json), what got worse."""
+    import subprocess
+    out = Path(out_dir)
+    key = json.loads((out / "key.json").read_text(encoding="utf-8"))
+    papers, missing = {}, []
+    for paper, k in key.items():
+        jf = out / "judgments" / f"{paper}.json"
+        if not jf.is_file():
+            missing.append(paper)
+            continue
+        j = json.loads(jf.read_text(encoding="utf-8"))
+        ours = "A" if k["A"] == "ours" else "B"
+        theirs = "B" if ours == "A" else "A"
+        pref = j.get("preferred")
+        papers[paper] = {"outcome": "tie" if pref == "tie" else ("win" if pref == ours else "loss"),
+                         "scores_ours": j.get("scores", {}).get(ours, {}), "scores_authors": j.get("scores", {}).get(theirs, {}),
+                         "errors_ours": len(j.get("errors", {}).get(ours, [])),
+                         "errors_authors": len(j.get("errors", {}).get(theirs, [])), "why": j.get("why", "")}
+    n = len(papers)
+    def mean(field, who):
+        vals = [v for p in papers.values() for v in [p[f"scores_{who}"].get(field)] if isinstance(v, (int, float))]
+        return round(sum(vals) / len(vals), 2) if vals else None
+    summary = {"papers": n, "wins": sum(p["outcome"] == "win" for p in papers.values()),
+               "ties": sum(p["outcome"] == "tie" for p in papers.values()),
+               "losses": sum(p["outcome"] == "loss" for p in papers.values()),
+               "errors_ours": sum(p["errors_ours"] for p in papers.values()),
+               "errors_authors": sum(p["errors_authors"] for p in papers.values()),
+               **{f"{f}_{w}": mean(f, w) for f in ("clarity", "faithfulness", "design") for w in ("ours", "authors")}}
+    try:
+        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                             cwd=Path(__file__).resolve().parent).stdout.strip()
+    except OSError:
+        sha = ""
+    res = {"version": sha, "date": _dt.date.today().isoformat(), "papers": papers, "summary": summary, "missing": missing}
+    if baseline:
+        b = json.loads(Path(baseline).read_text(encoding="utf-8"))
+        rank = {"loss": 0, "tie": 1, "win": 2}
+        worse = [f"WORSE {p}: {b['papers'][p]['outcome']} → {v['outcome']}" for p, v in papers.items()
+                 if p in b.get("papers", {}) and rank[v["outcome"]] < rank[b["papers"][p]["outcome"]]]
+        worse += [f"WORSE {p}: faithfulness errors {b['papers'][p]['errors_ours']} → {v['errors_ours']}"
+                  for p, v in papers.items() if p in b.get("papers", {}) and v["errors_ours"] > b["papers"][p]["errors_ours"]]
+        res["vs_baseline"] = {"baseline": b.get("version"), "worse": worse}
+    (out / "results.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
+    return res

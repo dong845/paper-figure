@@ -1351,7 +1351,7 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
             if not q.strip() or not str(g.get("ref", "")).strip():
                 out.append(("error", "op-grounds", f"op '{e['id']}' ({e.get('symbol', '+')}): give grounds {{ref, quote}} — "
                             "the equation that defines it; draw what it says (a weighted mix is not a sum with a "
-                            "third input: the MARS blind run drew w·a + (1 − w)·b as '+' fed by w)"))
+                            "third input: a blind run drew w·a + (1 − w)·b as '+' fed by w)"))
             elif text is not None and _norm(q) not in text:
                 out.append(("error", "op-grounds", f"op '{e['id']}': the quote is not in the method text: “{q[:80]}”"))
         if e.get("kind") == "stack" and e.get("depicts") == "data" and not e.get("frames") and not any(
