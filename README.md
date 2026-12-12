@@ -134,6 +134,12 @@ PYTHONPATH=~/.claude/skills/paper-figure python3 -m paperfig doctor   # checks e
 codex login status                                                    # concept renders use your ChatGPT plan
 ```
 
+**Or install it as a Claude Code plugin** (Claude Code 2.1.275 or later); the requirements above still apply:
+
+```
+/plugin install paper-figure --marketplace dong845/paper-figure
+```
+
 Then ask Claude Code for a figure. The skill triggers on requests like *"draw the architecture diagram for this
 repo"*, *"make a teaser figure for our NeurIPS submission"* or *"把这个模块画成细节图"*. It asks up front for the venue,
 the figure type, figures you'd like it to follow, and any real images to show.
@@ -157,3 +163,7 @@ the figure type, figures you'd like it to follow, and any real images to show.
 
 - Icons from [Lucide](https://lucide.dev) (ISC).
 - The banner is composed from this skill's own outputs. Every figure on this page was drawn by paper-figure.
+
+## License
+
+[Apache-2.0](LICENSE). `docs/readme/gallery-eado.png` contains IXI-derived images and is CC BY-SA 3.0.

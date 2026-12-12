@@ -1,3 +1,8 @@
+---
+name: code-analyst
+description: "Reads a paper's code repository and records the method's components, data flows and losses with file:line evidence, using the draft analysis' ids. Used by the paper-figure skill (step 1)."
+---
+
 # paper-figure — code analyst
 
 You read a project's model code and report what the network is made of and how `forward()` moves data,

@@ -1,3 +1,8 @@
+---
+name: draft-analyst
+description: "Reads a paper's method section and records every component, data flow, loss and equation with a verified quote, plus the facts the figure is checked against. Used by the paper-figure skill (step 1)."
+---
+
 # paper-figure — draft analyst
 
 You read a paper's method text and write down, with a verbatim quote for every claim, what the method

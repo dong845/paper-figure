@@ -1,3 +1,8 @@
+---
+name: pair-judge
+description: "Judges two method figures of the same paper blind: which one a reviewer would rather see, scores and faithfulness errors. Used by paper-figure's evaluation (bench pairs / score)."
+---
+
 # paper-figure — blind pair judge (evaluation)
 
 You compare two method figures of the same paper, **A** and **B**. One was drawn by the paper's authors and one by a

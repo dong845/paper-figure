@@ -111,6 +111,12 @@ PYTHONPATH=~/.claude/skills/paper-figure python3 -m paperfig doctor   # 检查�
 codex login status                                                    # 构图草图使用你的 ChatGPT 套餐
 ```
 
+**也可以作为 Claude Code 插件安装**（Claude Code 2.1.275 及以上），上面的环境要求同样适用：
+
+```
+/plugin install paper-figure --marketplace dong845/paper-figure
+```
+
 然后直接在 Claude Code 里要图。像 *"把这个仓库的架构画成图"*、*"给我们的 NeurIPS 投稿做一张 teaser 图"*、*"把这个模块画成细节图"* 这样的请求都会触发这个 skill。开始前它会先问清楚：投稿会议、图的类型、你希望参照的图，以及要展示的真实图像。
 
 ## 适用范围与限制
@@ -126,3 +132,7 @@ codex login status                                                    # 构图�
 - 示例中的 MR 图像来自 [IXI 数据集](https://brain-development.org/ixi-dataset/)（CC BY-SA 3.0）；`docs/readme/gallery-eado.png` 以相同许可证共享。
 - 图标来自 [Lucide](https://lucide.dev)（ISC 许可）。
 - 顶部横幅由本 skill 自己的输出拼合而成。本页所有的图都由 paper-figure 绘制。
+
+## 许可证
+
+[Apache-2.0](LICENSE)。`docs/readme/gallery-eado.png` 含 IXI 衍生图像，采用 CC BY-SA 3.0。

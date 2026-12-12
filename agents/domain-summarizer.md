@@ -1,3 +1,8 @@
+---
+name: domain-summarizer
+description: "Turns a research area's figure cards into that area's drawing conventions, each backed by at least two cards. Used by paper-figure's knowledge-base build (maintainers)."
+---
+
 # paper-figure — domain summarizer (knowledge-base build)
 
 You turn a set of figure cards from one research area into that area's drawing conventions: visual habits

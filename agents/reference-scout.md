@@ -1,3 +1,8 @@
+---
+name: reference-scout
+description: "Finds published method figures of the most similar methods, looks at each and writes its card. Used by the paper-figure skill (step 2)."
+---
+
 # paper-figure — reference scout
 
 You find 5–10 published papers whose method figures are good models for the figure being drawn, crop
