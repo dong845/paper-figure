@@ -63,8 +63,10 @@ overrides them.
   selectable and recolourable — `depth` (px the top and side recede; 0 = a flat bar), `grid` [columns, rows,
   layers], `grid_alpha` (low = a smoothed volume), `marks` (fraction of front cells shaded: a sparse response),
   `fill` / `stroke`. **`stack`**: `n` sheets shifted by `offset` px (a clip of frames, a stack of maps), one cell
-  each; `toward: "left"` puts the front sheet on the right so lines leave it freely; a picture `in` the stack
-  placed on its front sheet sits in it. **`dots`**: an ellipsis (more of the same frames or blocks). Draw a
+  each; `toward: "left"` puts the front sheet on the right so lines leave it freely. A stack of frames (`depicts:
+  "data"`) shows a frame on every sheet: `frames` gives one file per sheet (the first is the front), or the
+  picture placed `in` the stack on its front sheet repeats on every sheet behind it (one frame given → that frame
+  on each sheet; blank back sheets read as missing data and fail `stack-blank`). **`dots`**: an ellipsis (more of the same frames or blocks). Draw a
   sequence as a sequence: frames over time as separate blocks with `dots` between them, not one long block. A row
   of slabs or bars is a group: a `box` with `fill`/`stroke` `none` and the solids inside it, so lines attach to
   the group. A picture that depicts a `glyph` must be a vector file (`.svg`); one cut from the render fails

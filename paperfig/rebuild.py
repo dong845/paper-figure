@@ -25,7 +25,8 @@ Scene (JSON; coordinates in render pixels, [x, y, w, h]):
                   "color" overrides, "src": file (picture), "snap": false, "symbol" + "grounds": {ref, quote} (op),
                   "state": frozen|tuned|trainable|none (box, chip, op); key: "state" | "symbol" | "line" (a legend
                   sample beside its word); dots: "n", "color";
-                  solid: "depth", "grid" [c, r, l], "grid_alpha", "marks"; stack: "n", "offset", "toward"}, ...],
+                  solid: "depth", "grid" [c, r, l], "grid_alpha", "marks"; stack: "n", "offset", "toward",
+                  "frames" (one file per sheet; else its picture repeats on every sheet)}, ...],
    "edges": [ {"from": id or [x, y], "to": id or [x, y], "via": [[x, y], ...], "line": solid|dash|dashdot|dot,
                "color", "width", "arrow": end|both|none, "label", "label_at": [x, y],
                "of": [from id, to id] (the logical ends when an end is a junction point)}, ...],
@@ -551,15 +552,34 @@ class Rebuild:
                                     marks=float(sp.get("marks", 0)), seed=el.id,
                                     stroke_width=float(sp.get("stroke_width", 1.2))))
 
-    def _stack(self, el: El):
-        """`n` sheets shifted by `offset` px (a clip of frames, a stack of maps), one cell each; a picture `in` the
-        stack placed on the front sheet (`solids.stack_front`) sits in it."""
+    def _stack(self, el: El, assets: Path):
+        """`n` sheets shifted by `offset` px (a clip of frames, a stack of maps), one cell each. A stack of frames
+        shows a frame on every sheet (user, 2026-12-12: "只有第一张是人脸，后面全是空白的"): `frames` gives one file per
+        sheet (the first is the front); otherwise the picture placed `in` the stack (on its front sheet) is repeated
+        on every sheet behind it — a video with one frame given is drawn as that frame, repeated."""
         from .solids import stack_cells
         sp = el.spec
         x, y, w, h = el.box
-        self._group(el, stack_cells(w, h, int(sp.get("n", 4)), float(sp.get("offset", 8)), sp.get("toward", "right"),
-                                    fill=sp.get("fill", "#ffffff"), stroke=el.stroke,
-                                    stroke_width=float(sp.get("stroke_width", 1.2))))
+        sheets = stack_cells(w, h, int(sp.get("n", 4)), float(sp.get("offset", 8)), sp.get("toward", "right"),
+                             fill=sp.get("fill", "#ffffff"), stroke=el.stroke,
+                             stroke_width=float(sp.get("stroke_width", 1.2)))
+        files = [(self.path.parent / f).resolve() for f in sp.get("frames", [])]
+        for f in files:
+            if not f.is_file():
+                raise PaperFigError(f"'{el.id}': frame file not found: {f}")
+        pic = next((self.els[c] for c in el.children if self.els[c].kind == "picture"), None)
+        if not files and pic is not None:
+            files = [self._picture_file(pic, assets)]
+        self._cell(el.id, "", "fillColor=none;strokeColor=none;container=1;collapsible=0;recursiveResize=1;", el)
+        n = len(sheets)
+        for k, c in enumerate(sheets):  # back to front: each sheet, then its frame, so nearer sheets cover farther
+            self._cell(f"{el.id}.{c['id']}", "", c["style"], geo=c["geo"], parent=el.id)
+            front = k == n - 1
+            if files and not (front and pic is not None):
+                f = files[(n - 1 - k) % len(files)]
+                gx, gy, gw, gh = c["geo"]
+                st = {"shape": "image", "imageAspect": 0, "image": _data_uri(f), "html": 1}
+                self._cell(f"{el.id}.frame{n - 1 - k}", "", _style(st), geo=(gx + 1, gy + 1, gw - 2, gh - 2), parent=el.id)
 
     def _dots(self, el: El):
         """An ellipsis — more of the same frames or blocks — as native dots."""
@@ -619,16 +639,18 @@ class Rebuild:
         self.min_pt.append((size * self.k, el.id))
         self._cell(el.id, sp.get("symbol", "+"), "ellipse;" + _style({k: v for k, v in st.items() if k != "ellipse"}), el)
 
-    def _picture(self, el: El, assets: Path):
+    def _picture_file(self, el: El, assets: Path) -> Path:
         sp = el.spec
         if sp.get("src"):
             p = (self.path.parent / sp["src"]).resolve()
             if not p.is_file():
                 raise PaperFigError(f"'{el.id}': picture file not found: {p}")
-        else:
-            src = sp.get("crop", el.box)  # where the picture is in the render; "box" is where it goes
-            p = _crop(self.img, src, assets / f"{el.id}.png", clear_bg=sp.get("clear_bg", True))
-        st = {"shape": "image", "imageAspect": 0, "image": _data_uri(p), "html": 1}
+            return p
+        src = sp.get("crop", el.box)  # where the picture is in the render; "box" is where it goes
+        return _crop(self.img, src, assets / f"{el.id}.png", clear_bg=sp.get("clear_bg", True))
+
+    def _picture(self, el: El, assets: Path):
+        st = {"shape": "image", "imageAspect": 0, "image": _data_uri(self._picture_file(el, assets)), "html": 1}
         self._cell(el.id, "", _style(st), el)
 
     def _text(self, el: El):
@@ -1000,7 +1022,8 @@ class Rebuild:
         for eid in order:
             el = self.els[eid]
             {"panel": self._panel, "lane": self._box, "box": self._box, "chip": self._box, "port": self._port,
-             "op": self._op, "text": self._text, "key": self._key, "solid": self._solid, "stack": self._stack,
+             "op": self._op, "text": self._text, "key": self._key, "solid": self._solid,
+             "stack": lambda x: self._stack(x, assets),
              "dots": self._dots
              }.get(el.kind, lambda x: self._picture(x, assets))(el)
         for i, e in enumerate(self.s.get("edges", [])):
@@ -1151,6 +1174,10 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
                             "third input: the MARS blind run drew w·a + (1 − w)·b as '+' fed by w)"))
             elif text is not None and _norm(q) not in text:
                 out.append(("error", "op-grounds", f"op '{e['id']}': the quote is not in the method text: “{q[:80]}”"))
+        if e.get("kind") == "stack" and e.get("depicts") == "data" and not e.get("frames") and not any(
+                c.get("in") == e["id"] and c.get("kind") == "picture" for c in scene.get("elements", [])):
+            out.append(("error", "stack-blank", f"stack '{e['id']}' draws data (frames) with blank sheets — put the frame "
+                        "picture in it (it repeats on every sheet) or give `frames`, one file per sheet"))
         if e.get("state") is not None and e.get("state") not in STATES:
             out.append(("error", "state", f"'{e['id']}': state is one of {' | '.join(STATES)}"))
         if e.get("kind") != "picture":

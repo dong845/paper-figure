@@ -261,11 +261,17 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    analysis ids; `facts.must_draw` = the main-line and contribution ids of `content.md`, `facts.omitted` = the facts
    left out for a reason, `facts.drawn_as` for copies and merges. The gate then checks that what is drawn is right
    (both ends drawn → a drawn path) and that every must-draw part is there; a detail left out is no error.
-3. Data pictures, in this order: **the files the user gave (`RUN/inputs/data/`)** > a demo image in the repository
+3. Inputs, outputs and intermediates are drawn as what they are — a video as a stack of frames, an image as
+   that image, a feature volume as a block with its axes, a score as a number or bar — and every copy of them
+   shows them (a stack of frames shows a frame on every sheet: one frame given is repeated; `frames` for several).
+   Data pictures, in this order: **the files the user gave (`RUN/inputs/data/`)** > a demo image in the repository
    (README figures excluded — they may be the paper's own figure) > **one sample of the public dataset the paper
    uses**, if its licence allows reuse (CC0, CC BY, CC BY-SA, public domain, MIT/Apache; record url + licence in the
-   report) > **asking the author** (interactive) > the render's picture marked `"illustrative": true` (the caption
-   says schematic). A generated picture never poses as data; the build refuses an unmarked one.
+   report) > **asking the author** (interactive) > a stand-in: the render's picture, or — when it is missing, too
+   small or unusable — one generated with the image script showing only that data (*"one frame of a talking-head
+   video, photographic, no text"*), marked `"illustrative": true` (the caption says schematic). Never leave an
+   input, output or intermediate blank or as an empty box. A generated picture never poses as data; the build
+   refuses an unmarked one.
 4. `$PAPERFIG rebuild build RUN/scene.json --facts RUN/facts.json --text RUN/inputs/method.txt --analysis
    RUN/analysis.draft.json --out RUN/build/r1`
    → `fig.drawio`, `fig.png` (300 dpi at the print width), `fig.pdf` (vector, print width), `fig.lint.md`,

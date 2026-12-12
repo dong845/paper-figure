@@ -533,3 +533,23 @@ def test_a_box_too_small_for_its_state_icons_says_so_instead_of_squashing_its_la
     assert "state-room" in codes
     cells = _cells(tmp_path / "out" / "fig.drawio")
     assert "a.state0" not in cells and "spacingLeft=0" in cells["a"].get("style")
+
+
+def test_a_stack_of_frames_shows_a_frame_on_every_sheet(tmp_path):
+    """User, 2026-12-12: only the front frame showed the face, the sheets behind were blank."""
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "icon"
+    s["elements"] += [{"id": "clip_stack", "kind": "stack", "box": [60, 250, 130, 110], "in": "panel", "n": 4,
+                       "offset": 8, "toward": "left", "depicts": "data"}]
+    assert any(c == "stack-blank" for _, c, _ in RB.check_scene(s))
+    s["elements"].append({"id": "clip", "kind": "picture", "box": [84, 274, 106, 86], "in": "clip_stack", "snap": False,
+                          "depicts": "data", "illustrative": True})
+    assert not any(c == "stack-blank" for _, c, _ in RB.check_scene(s))
+    p = tmp_path / "scene.json"
+    p.write_text(json.dumps(s))
+    RB.Rebuild(p).build(tmp_path / "out", formats=())
+    cells = _cells(tmp_path / "out" / "fig.drawio")
+    frames = sorted(k for k in cells if k.startswith("clip_stack.frame"))
+    assert frames == ["clip_stack.frame1", "clip_stack.frame2", "clip_stack.frame3"]  # the front is the picture
+    order = list(cells)  # each frame right after its own sheet: nearer sheets cover farther frames
+    assert order.index("clip_stack.frame3") < order.index("clip_stack.sheet2") < order.index("clip_stack.frame2")
