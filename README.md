@@ -1,133 +1,159 @@
-<p align="center"><img src="docs/readme/hero.png" alt="paper-figure turns a paper draft and its code into a method figure" width="100%"></p>
+<p align="center"><img src="docs/readme/banner.png" alt="paper-figure: your method section in, a camera-ready, fully editable method figure out" width="100%"></p>
 
-<h1 align="center">paper-figure</h1>
+<p align="center"><b>Method figures for AI papers that look like the field's best, say exactly what your paper says,<br>and stay editable down to every cell.</b></p>
 
-<p align="center"><b>Publication-quality method figures for AI papers, from your draft and your code.</b><br>
-A Claude Code skill. Every box traces to your paper. Every figure comes out editable.</p>
-
-<p align="center"><b>English</b> · <a href="README.zh-CN.md">中文</a></p>
+<p align="center">A Claude Code skill · <b>English</b> · <a href="README.zh-CN.md">中文</a></p>
 
 ---
 
 The method figure is the first thing a reviewer reads and the last thing you have time for. paper-figure draws it
-with you: it reads the method section and the code, studies how published papers draw the same kind of method,
-proposes a few compositions for you to choose from, then builds the figure at the exact width and font size your
-venue prints, checks it, and hands you a **draw.io file you can keep editing** plus PNG and a vector PDF.
+with you. It reads your method section (and your code, if you have it), learns how the field's best figures draw
+this kind of method, and has an image model draft **three concept designs for you to choose from**. It then
+**rebuilds the one you pick as a native draw.io figure**, checks every label, line and operator against your paper,
+and hands you `fig.drawio`, a 300 dpi PNG, a vector PDF and a caption draft.
 
-Ask Claude for a figure the way you would ask a co-author:
+Ask the way you would ask a co-author:
 
-> *"Draw the method figure for my paper. The draft is `paper/`, the code is `src/`, we're submitting to CVPR."*
+> *"Draw the method figure for my paper. The draft is `paper/`, we're submitting to CVPR."*
 >
 > *"帮我画论文的方法图，草稿在 main.tex，代码在 ./model"*
 
-## What makes it different
+## Drawn blind, on papers it had never seen
 
-- **Faithful to your paper, by construction.** Every component, arrow and loss in the figure comes with a quote from
-  your method text or a `file:line` in your code. A facts gate checks the finished figure against the paper before
-  you see it. Your new modules keep their exact names.
-- **Learns from the field, by method rather than topic.** A knowledge base of **441 annotated figures from top venues
-  across 24 research areas** records how each figure is arranged, what its core relation is and what is worth
-  copying. A two-tower contrastive model is matched with figures of two-tower contrastive models, not just papers
-  from the same area.
-- **Designs before it decorates.** It first works out the one relation a reader must see in 30 seconds (a pairing, a
-  loop, a set of stages), then picks the layout that shows it. Two or three concept sketches are rendered side by
-  side so you choose by looking, not by reading a description.
-- **Built for print.** Text is sized for your venue's column width (18 venue formats, from NeurIPS and CVPR to
-  Nature, IEEE and ACM). The contribution stands out in colour and in grayscale. The PDF embeds no Type 3 fonts.
-- **Checked, not just generated.** Over 70 automated checks cover overlaps, lines through text, arrowheads without a
-  shaft, colour-blind confusion, contrast and printed font size, and an independent critic reviews the render
-  before delivery.
-- **Honest.** It never invents a result image, a sample or a number. Anything it could not verify is listed in the
-  report, never called "passed".
+Each figure below was drawn from the paper's **method text** (MARS also had its code). All three papers appeared
+in November 2026, after Claude's training data. The authors' own figures were not opened while drawing, and the
+image prompts never named the paper. Each shows the final figure as delivered: open it in draw.io and every block, cell, label and line
+is a shape you can move, recolour or retype.
 
-## Gallery
+<p align="center"><img src="docs/readme/gallery-mars.png" alt="MARS overview drawn by paper-figure" width="100%"></p>
+<p align="center"><sub><b>MARS</b>, video forgery detection (<a href="https://arxiv.org/abs/2611.12508">arXiv 2611.12508</a>), from its method text and code. The contribution, three parameter-free difference-of-Gaussians comparisons on frozen features, is drawn on the features themselves. Every legend code is used, and every operator traces to its equation (Eqs. 4–6, 14, 15). The face is a generated stand-in.</sub></p>
 
-Each figure below was drawn **blind**: in a benchmark run the skill got only the paper's method text and its code,
-never the paper's own figure. Input images are grey stand-ins (no third-party pixels in this repository).
+<p align="center"><img src="docs/readme/gallery-ct-navigator.png" alt="CT-Navigator overview drawn by paper-figure" width="100%"></p>
+<p align="center"><sub><b>CT-Navigator</b>, agentic CT interpretation (<a href="https://arxiv.org/abs/2611.29305">arXiv 2611.29305</a>), from its method text only. The policy loop (history → MLLM → action → radiology toolkit → observation) reads in one pass, and each of the six tools is shown doing its job. The CT images are schematic.</sub></p>
 
-<table>
-<tr>
-<td width="50%"><img src="docs/readme/gallery-transunet.png" alt="TransUNet overview drawn by paper-figure"><br><sub><b>TransUNet</b> · overview: CNN encoder, Transformer and cascaded upsampler, with the Transformer layer expanded</sub></td>
-<td width="50%"><img src="docs/readme/gallery-reflexion.png" alt="Reflexion overview drawn by paper-figure"><br><sub><b>Reflexion</b> · an agent loop with memory and self-reflection, plus a worked example trial drawn as code cards</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/readme/gallery-latent-diffusion.png" alt="Latent diffusion overview drawn by paper-figure"><br><sub><b>Latent Diffusion</b> · two stages (compression, then diffusion in latent space), training-only and inference-only paths told apart by line style</sub></td>
-<td width="50%"><img src="docs/readme/gallery-gat.png" alt="Graph attention layer drawn by paper-figure"><br><sub><b>GAT</b> · module detail: one attention head on a small graph, then the multi-head output</sub></td>
-</tr>
-</table>
+<p align="center"><img src="docs/readme/gallery-eado.png" alt="EADO overview drawn by paper-figure" width="100%"></p>
+<p align="center"><sub><b>EADO</b>, MRI reconstruction (<a href="https://arxiv.org/abs/2611.35147">arXiv 2611.35147</a>), from its method text only. The images are computed from one real IXI slice: its k-space, a simulated 4× mask, the zero-filled image and the point-spread function. The offset glyph shows that mask's actual three strongest alias offsets.</sub></p>
+
+## Every part is editable
+
+<p align="center"><img src="docs/readme/editable.gif" alt="Editing the MARS figure in draw.io: one cell recoloured, a whole path rethemed, a module renamed" width="100%"></p>
+
+Image models draw beautiful figures, but you cannot edit a PNG. paper-figure keeps the render's composition and
+palette and **draws it again natively**:
+
+- feature blocks cell by cell;
+- stacks of frames sheet by sheet;
+- frozen and tuned parts marked by native icons inside the block;
+- every operator, legend entry and line as real draw.io shapes, with lines attached to their boxes.
+
+Only real data stays a picture: your input images, sample outputs, or a clearly marked stand-in. The animation above
+shows real draw.io exports of edited copies of the MARS figure.
 
 ## How it works
 
-<p align="center"><img src="docs/readme/pipeline.png" alt="The paper-figure pipeline: read, learn, design, build and check" width="100%"></p>
-<p align="center"><sub>This diagram was drawn by paper-figure itself, from <a href="docs/readme/pipeline.blueprint.json">this blueprint</a>.</sub></p>
+<p align="center"><img src="docs/readme/pipeline.png" alt="The pipeline: read, references, level and budget, concepts, check, rebuild, review, deliver" width="100%"></p>
+<p align="center"><sub>This diagram was made by paper-figure itself: one concept render, rebuilt as native draw.io.</sub></p>
 
-1. **Read the material.** A draft analyst reads the method section (LaTeX project or Overleaf zip, PDF, Word,
-   Markdown) and a code analyst reads the repository. Both record components, data flows, losses and stages with
-   their evidence. The quotes are verified against the source text in any language, Chinese included.
-2. **Learn from the field.** A reference scout searches for 5–10 published figures of the most similar methods and
-   looks at each one. The knowledge base adds figures of the same paradigm and architecture. The result is a design
-   brief: the venue's format, palettes with colour-blind safety numbers, the field's drawing conventions and the
-   best matching examples.
-3. **Design the figure.** The plan derives the figure's structure from your method (what the reader must see first,
-   which parts belong together, what each colour means), then compares it with how published figures drew the same
-   structure. Concept sketches are rendered for you to pick from; nothing is drawn in full until you agree.
-4. **Build and check.** A layout and routing engine places every block, keeps lines straight and out of text, and
-   fits the text to your venue's print size. The build is linted, opened and reviewed by an independent critic,
-   fixed once, and delivered with a report: what is drawn, what was left out and why, the references it learnt
-   from, and a caption draft.
+1. **Read.** A draft analyst reads the method section (LaTeX, PDF, Word, Markdown) and records every component,
+    flow and loss with a verified quote. A code analyst joins when the code has to carry the architecture.
 
-In interactive mode it asks you four times: the blueprint, the assets, the style, and the delivery. In auto mode it
-takes the stated default at each point and records why.
+2. **References.** Content references are figures of the most similar methods, found by method rather than topic, from
+    a knowledge base of **441 annotated figures from top venues across 24 research areas** plus a live search. Style
+    references are the field's best-designed figures, with measured palettes. **You pick both.**
+
+3. **Level & budget.** The skill decides what the figure leaves out before anything is drawn:
+    - main line, contribution and detail tiers;
+    - a text budget measured on published figures of the same kind.
+
+    A clean overview beats a figure that tries to hold the whole method.
+
+4. **Concepts.** Codex renders three genuinely different compositions, each in the concrete look of one picked style
+    reference. **You pick one.**
+
+5. **Check.** The render is a draft by a model that does not know your method. Every label and arrow is traced back
+    to the paper. Misspellings, invented parts and miswired mechanisms are listed for the rebuild to correct.
+
+6. **Rebuild.** The chosen render becomes a native draw.io figure at your venue's print width:
+    - the render's colours are sampled and the text comes from your paper;
+    - every structure is drawn as shapes;
+    - a facts gate checks that what is drawn is what the paper says;
+    - every operator quotes its equation;
+    - an equation-by-equation audit runs before the design pass;
+    - 35 build checks cover slanted lines, lines through text, empty panels, loops around the figure, legend gaps,
+     text below 7 pt and more.
+
+7. **Review.** An independent critic, which never saw the drawing agent's reasoning, reads the figure cold, checks it
+    against the paper and scores it. One fix build follows.
+
+8. **Deliver.** You get the figure and a report: what is drawn, what was left out and why, the references used, and a
+    caption draft.
+
+In interactive mode it stops three times for your choice: the references, the concept and the delivery. In auto mode
+it takes the stated default and records why.
+
+## Why you can trust the figure
+
+- **Every element has provenance.** Components, arrows and losses come with a quote from the method text or a
+  `file:line` in the code. A fact is left out only with a reason and where the reader finds it, and you see every
+  omission.
+
+- **Operators are drawn from equations, not from the render.** A weighted mix drawn as a plain sum, or a
+  stop-gradient drawn as a solid line, is caught. Each operator carries its equation and the audit compares the two.
+
+- **Codes mean one thing.** The legend explains every operator symbol, line style and state mark. Frozen,
+  partly tuned and parameter-free parts are told apart; unmarked means trained.
+
+- **Honest pictures.** It never invents a result, a sample or a number. A generated picture is always marked
+  schematic, and the caption says so.
 
 ## What you get
 
 | File | What it is |
 |---|---|
-| `fig.drawio` | the editable source: real containers, attached arrows, embedded images. Edit it in draw.io and paper-figure can read your edits back (`absorb`). |
-| `fig.png` | 300 dpi at your venue's text or column width |
-| `fig.pdf` | vector, one page, sized to the column, for `\includegraphics` |
-| `fig.blueprint.json` | the figure as structured data, to rebuild or restyle it |
-| `report.md` | the figure explained, omissions with reasons, references used, open issues, a caption draft |
+| `fig.drawio` | the editable figure: native shapes, containers that move with their contents, attached arrows |
+| `fig.png` | 300 dpi at your venue's column or text width |
+| `fig.pdf` | vector, one page, sized to the column, no Type 3 fonts, for `\includegraphics` |
+| `report.md` | what the figure shows, omissions with reasons, references, review rounds, open issues, a caption draft |
+| `compare.png` | the chosen concept render beside the final figure |
 
 ## Quick start
 
-**Requirements:** Python ≥ 3.10 with `Pillow`, `jsonschema` and `pypdf`; [poppler](https://poppler.freedesktop.org/)
-(`brew install poppler` / `apt install poppler-utils`); and [draw.io desktop](https://www.drawio.com) for export
-(headless Linux: `xvfb-run`).
+**Requirements**
+
+- Claude Code.
+- Python ≥ 3.10 with `Pillow`, `jsonschema` and `pypdf`.
+- [poppler](https://poppler.freedesktop.org/) (`brew install poppler` / `apt install poppler-utils`).
+- [draw.io desktop](https://www.drawio.com) for export (on headless Linux, `xvfb-run`).
+- The [Codex CLI](https://github.com/openai/codex), logged in with a ChatGPT plan that includes image generation, for
+  the concept renders. Without it the skill falls back to its built-in layout engine.
 
 ```bash
 git clone https://github.com/dong845/paper-figure ~/.claude/skills/paper-figure
 pip install Pillow jsonschema pypdf
 PYTHONPATH=~/.claude/skills/paper-figure python3 -m paperfig doctor   # checks everything above
+codex login status                                                    # concept renders use your ChatGPT plan
 ```
 
-Then, in Claude Code, ask for a figure. The skill triggers on requests such as *"draw the architecture diagram for
-this repo"*, *"make a teaser figure for our NeurIPS submission"* or *"把这个模块画成细节图"*.
-
-### Using the engine directly
-
-The render engine also works on its own, from a hand-written blueprint:
-
-```bash
-python3 -m paperfig build examples/restormer.blueprint.json --style soft-pastel --out out/
-python3 -m paperfig kb match --paradigm CLIP --architecture two-tower      # figures of the same method
-python3 -m paperfig kb arrangements --partition lanes --relation pairing   # layouts to learn from
-python3 -m paperfig style derive --base soft-pastel --from-cards DIR --out style.json
-```
-
-Five style recipes ship (`soft-pastel`, `depth-cv`, `editorial-minimal`, `compact`, `drawio-default`). Their
-sections can be mixed (`--mix effects=depth-cv`), and a run can derive its own palette from the references it
-learnt from.
+Then ask Claude Code for a figure. The skill triggers on requests like *"draw the architecture diagram for this
+repo"*, *"make a teaser figure for our NeurIPS submission"* or *"把这个模块画成细节图"*. It asks up front for the venue,
+the figure type, figures you'd like it to follow, and any real images to show.
 
 ## Scope and limits
 
-- It draws **method figures**: overviews, teasers, module details. It does not plot results or charts.
-- Export needs draw.io desktop. It is developed on macOS; on Linux, draw.io runs under `xvfb-run`.
-- A full run dispatches a few subagents (two analysts, a scout, a critic), so it uses more tokens than a single
-  prompt. Reusing knowledge-base cards keeps repeat runs cheaper.
-- Reference figures are only studied during a run; they are never shipped or stored in this repository.
+- It draws **method figures**: overviews, teasers and module details. It does not plot results.
+- **Cost:** a full run takes about half an hour. It uses a few hundred thousand tokens across its subagents (analyst,
+  scout, critic) and three Codex image renders on your ChatGPT plan, never a paid API.
+
+- **Pictures:** concept renders contain generated pictures. Data pictures in the final figure come from your files,
+  one licensed dataset sample, or a stand-in marked schematic.
+
+- **Export** needs draw.io desktop. The skill is developed on macOS; on Linux, run draw.io under `xvfb-run`.
+- **Reference figures** are only studied during a run; they are never shipped or stored in this repository.
 
 ## Credits
 
-Icons from [Lucide](https://lucide.dev) (ISC licence). The banner at the top of this page was generated with Codex;
-every other figure on this page was drawn by paper-figure.
+- Gallery MR images derive from the [IXI dataset](https://brain-development.org/ixi-dataset/) (CC BY-SA 3.0);
+  `docs/readme/gallery-eado.png` is shared under the same licence.
+
+- Icons from [Lucide](https://lucide.dev) (ISC).
+- The banner is composed from this skill's own outputs. Every figure on this page was drawn by paper-figure.

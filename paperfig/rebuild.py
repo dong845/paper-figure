@@ -483,6 +483,8 @@ class Rebuild:
             shape = {"shape": "trapezoid", "perimeter": "trapezoidPerimeter", "fixedSize": 1,
                      "size": round(min(el.box[2], el.box[3]) * 0.22, 1),
                      "direction": TRAPEZOID_DIR[sp.get("taper", "in")]}
+        elif sp.get("shape") == "ellipse":  # a badge or a step number: draw.io caps a box's corner radius
+            shape = {"shape": "ellipse", "perimeter": "ellipsePerimeter"}
         st = {**shape, "rounded": 1, "arcSize": sp.get("radius", 10), "absoluteArcSize": 1, "whiteSpace": "wrap", "html": 1,
               "fillColor": el.fill, "strokeColor": el.stroke, "strokeWidth": sp.get("stroke_width", 1.4),
               "align": sp.get("align", "center"), "verticalAlign": sp.get("valign", "middle"),

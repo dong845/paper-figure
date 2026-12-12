@@ -634,3 +634,13 @@ def test_port_tags_default_to_the_reading_size(tmp_path):
     rb = RB.Rebuild(_write(tmp_path, s))
     rb.build(tmp_path / "out", formats=())
     assert all(pt >= RB.GOAL_PT - 0.01 for pt, who in rb.min_pt if who in ("p1", "p2"))
+
+
+def test_an_ellipse_box_is_a_circle_not_a_capped_rounded_square(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][-1]["depicts"] = "icon"
+    s["elements"].append({"id": "n1", "kind": "chip", "box": [40, 40, 40, 40], "in": "panel", "text": "<b>1</b>",
+                          "shape": "ellipse", "snap": False})
+    p = _write(tmp_path, s)
+    RB.Rebuild(p).build(tmp_path / "out", formats=())
+    assert "shape=ellipse" in _cells(tmp_path / "out" / "fig.drawio")["n1"].get("style")

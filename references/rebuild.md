@@ -30,7 +30,8 @@ overrides them.
   **`box` / `chip`**: `region` or `box`, `text`, `role` (title / label / small), `size`, `bold`, `align`, `valign`,
   `indent` (room for an icon), `radius`, `vertical: true` (the label runs upward — for tall narrow bars, where a
   horizontal label would print below the floor). A box with children is a container (its tint from its margin).
-  `shape: "trapezoid"` with `taper` keeps the render's encoder and decoder shapes; lines attach on the facing side.
+  `shape: "ellipse"` draws a circle or ellipse (a step number, a badge: draw.io caps a box's corner radius, so
+  `radius` never makes one). `shape: "trapezoid"` with `taper` keeps the render's encoder and decoder shapes; lines attach on the facing side.
   `in`: the left edge is full height, the right edge shorter (an encoder in a left-to-right flow); `out`: the
   reverse (a decoder); `down`: the top edge is full width, the bottom narrower (an encoder in a top-down flow);
   `up`: the bottom edge full width, the top narrower. `stroke_width` (px, default 1.4) on a box, chip, panel or

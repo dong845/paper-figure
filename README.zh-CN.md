@@ -1,118 +1,128 @@
-<p align="center"><img src="docs/readme/hero.png" alt="paper-figure：把论文草稿和代码变成方法图" width="100%"></p>
+<p align="center"><img src="docs/readme/banner.png" alt="paper-figure：输入方法章节，输出可直接投稿、完全可编辑的方法图" width="100%"></p>
 
-<h1 align="center">paper-figure · 科研作图专家</h1>
+<p align="center"><b>为 AI 论文画方法图：好看得像领域里最好的图，准确得和论文逐字一致，<br>并且每一个小格子都能在 draw.io 里继续编辑。</b></p>
 
-<p align="center"><b>从你的论文草稿和代码，画出可直接投稿的 AI 论文方法图。</b><br>
-一个 Claude Code skill：图里每个框都能追溯到论文原文，每张图都能继续编辑。</p>
-
-<p align="center"><a href="README.md">English</a> · <b>中文</b></p>
+<p align="center">一个 Claude Code skill · <a href="README.md">English</a> · <b>中文</b></p>
 
 ---
 
-方法图是审稿人最先看的东西，却往往是作者最后才有时间做的事。paper-figure 和你一起画：它读方法章节和代码，
-研究已发表论文怎样画同一类方法，给出几种构图让你挑，再按投稿会议的实际栏宽和字号出图、逐项检查，最后交给你
-一份**可以继续编辑的 draw.io 文件**，外加 PNG 和矢量 PDF。
+方法图是审稿人最先看的东西，却往往是作者最后才有时间做的事。paper-figure 和你一起画：
+
+1. **读方法章节**（有代码也会读代码）。
+2. **研究同类方法的优秀论文图**：看这类方法在领域里最好的图是怎么画的。
+3. **出三种构图供你挑选**：由图像模型生成三种不同的构图草图。
+4. **重建为原生 draw.io 图**：把你选中的那张画成原生 draw.io，每个标签、每条线、每个运算符都和论文核对过。
+5. **交付**：`fig.drawio`、300 dpi PNG、矢量 PDF 和一段图注草稿。
 
 像跟合作者说话一样提需求就行：
 
 > *"帮我画论文的方法图，草稿在 main.tex，代码在 ./model，投 CVPR。"*
 >
-> *"Draw the method figure for my paper. The draft is `paper/`, the code is `src/`."*
+> *"Draw the method figure for my paper. The draft is `paper/`, we're submitting to CVPR."*
 
-## 它和别的方式有什么不同
+## 盲测：从没见过的论文
 
-- **忠于论文，靠机制保证。** 图里每个模块、每条箭头、每个损失都附有方法原文的引文或代码的 `file:line`。成图在
-  给你看之前要先过一道"事实门"，与论文逐条核对。你提出的新模块保留原名。
-- **向同行学，按方法而不是按话题。** 知识库收录了 **441 张来自顶会顶刊的标注图，覆盖 24 个研究方向**，记录每张
-  图怎么排布、核心关系是什么、哪些值得学。画双塔对比学习模型时，参考的是双塔对比学习模型的图，而不只是同领域的论文。
-- **先设计，再上色。** 先想清楚读者 30 秒内必须看懂的那个关系（配对、循环、分阶段……），再选能表达它的版式。
-  2–3 个构图草图并排渲染，你看图做选择，而不是读描述做选择。
-- **为印刷而生。** 字号按会议栏宽计算（内置 18 种排版格式，从 NeurIPS、CVPR 到 Nature、IEEE、ACM）。你的贡献
-  在彩色和黑白打印下都醒目。PDF 不嵌入 Type 3 字体。
-- **检查过，而不只是生成出来。** 70 多项自动检查覆盖重叠、线穿文字、箭头没有箭杆、色盲混淆、对比度、印刷字号等；
-  交付前还有一个独立的评审 agent 看渲染结果。
-- **诚实。** 从不编造结果图、样本或数字。没能核实的内容会写进报告，绝不写成"已通过"。
+下面三张图都只根据论文的**方法章节**画出（MARS 另有代码）。三篇论文都发表于 2026 年 11 月，晚于 Claude 的训练数据。画图过程中没有打开作者的原图，给图像模型的提示词也从未提到论文名称。展示的都是最终交付的图：在 draw.io 里打开，每个方块、每个小格、每个标签、每条线都是可以移动、改色、改字的形状。
 
-## 作品示例
+<p align="center"><img src="docs/readme/gallery-mars.png" alt="paper-figure 画的 MARS 方法图" width="100%"></p>
+<p align="center"><sub><b>MARS</b>，视频伪造检测（<a href="https://arxiv.org/abs/2611.12508">arXiv 2611.12508</a>），依据方法章节和代码。论文的核心贡献是在冻结特征上做三种无参数的高斯差分比较，图中直接把这三种比较画在特征块上。图例里的每个符号都在图中用到，每个运算符都能对应到公式（式 4–6、14、15）。人脸为生成的示意图。</sub></p>
 
-下面每张图都是**盲画**的：基准测试中，skill 只拿到论文的方法文字和代码，从没看过论文原图。输入图片是灰色占位图
-（仓库里不含任何第三方图片）。
+<p align="center"><img src="docs/readme/gallery-ct-navigator.png" alt="paper-figure 画的 CT-Navigator 方法图" width="100%"></p>
+<p align="center"><sub><b>CT-Navigator</b>，基于智能体的 CT 解读（<a href="https://arxiv.org/abs/2611.29305">arXiv 2611.29305</a>），只依据方法章节。智能体的循环（历史 → 多模态大模型 → 动作 → 放射工具箱 → 观察）一眼就能读完，六个工具各自画出了它在做的事。CT 图像为示意图。</sub></p>
 
-<table>
-<tr>
-<td width="50%"><img src="docs/readme/gallery-transunet.png" alt="paper-figure 绘制的 TransUNet 总览图"><br><sub><b>TransUNet</b> · 总览图：CNN 编码器、Transformer 与级联上采样，Transformer 层单独展开</sub></td>
-<td width="50%"><img src="docs/readme/gallery-reflexion.png" alt="paper-figure 绘制的 Reflexion 总览图"><br><sub><b>Reflexion</b> · 带记忆与自我反思的 agent 循环，并用代码卡片画出一次示例试验</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/readme/gallery-latent-diffusion.png" alt="paper-figure 绘制的 Latent Diffusion 总览图"><br><sub><b>Latent Diffusion</b> · 两阶段（先压缩，再在潜空间扩散），用线型区分仅训练与仅推理的路径</sub></td>
-<td width="50%"><img src="docs/readme/gallery-gat.png" alt="paper-figure 绘制的图注意力层"><br><sub><b>GAT</b> · 模块细节图：在一个小图上画出一个注意力头，再到多头输出</sub></td>
-</tr>
-</table>
+<p align="center"><img src="docs/readme/gallery-eado.png" alt="paper-figure 画的 EADO 方法图" width="100%"></p>
+<p align="center"><sub><b>EADO</b>，MRI 重建（<a href="https://arxiv.org/abs/2611.35147">arXiv 2611.35147</a>），只依据方法章节。图中的 MR 图像都由一张真实的 IXI 切片计算得到：它的 k 空间、模拟的 4 倍欠采样掩码、零填充重建和点扩散函数。偏移示意图画的是这个掩码真实的三个最强混叠偏移。</sub></p>
 
-## 工作原理
+## 每一部分都能编辑
 
-<p align="center"><img src="docs/readme/pipeline.png" alt="paper-figure 流程：读材料、学同行、做设计、出图与检查" width="100%"></p>
-<p align="center"><sub>这张流程图由 paper-figure 自己画出，源文件是<a href="docs/readme/pipeline.blueprint.json">这份 blueprint</a>。</sub></p>
+<p align="center"><img src="docs/readme/editable.gif" alt="在 draw.io 里编辑 MARS 图：给单个小格改色、给整条路径换配色、给模块改名" width="100%"></p>
 
-1. **读材料。** 草稿分析 agent 读方法章节（LaTeX 工程或 Overleaf zip、PDF、Word、Markdown），代码分析 agent
-   读代码仓库。两者都记录模块、数据流、损失和阶段，并附上证据。引文会在原文中核验，支持中文等任意语言。
-2. **向同行学。** 参考检索 agent 找 5–10 篇方法最相近的已发表论文，逐张看它们的图；知识库再补充同一范式、同一
-   架构的图。最后汇成一份设计简报：会议格式、附色盲安全数据的配色方案、该领域的画图惯例，以及最匹配的范例。
-3. **做设计。** 方案先从你的方法推导出图的结构（读者先看什么、哪些部分是一组、每种颜色代表什么），再对照已发表
-   的图怎样画同类结构。构图草图渲染出来供你挑选；你点头之前不会画完整的图。
-4. **出图与检查。** 布局与走线引擎摆放每个模块，让线保持笔直、不穿过文字，并把字号调到会议的印刷尺寸。成图经过
-   自动检查、亲自查看和独立评审，修改一轮后交付，附一份报告：画了什么、省略了什么及原因、参考了哪些论文，以及
-   一段图注草稿。
+图像模型能画出很漂亮的图，但 PNG 没法编辑。paper-figure 保留草图的构图和配色，再用 draw.io **原生地重画一遍**：
 
-交互模式下会在四个节点征求你的意见：blueprint、素材、风格、交付。自动模式下每个节点采用默认选项，并记录理由。
+- 特征块一格一格地画；
+- 帧堆叠一页一页地画；
+- 冻结和微调的模块用模块内部的原生图标标出；
+- 每个运算符、每条图例、每条连线都是真正的 draw.io 形状，连线挂在方框上。
 
-## 交付内容
+只有真实数据保留为图片：你的输入图像、示例输出，或标明为示意的替代图。上面的动图来自对 MARS 图编辑后的副本的真实 draw.io 导出。
 
-| 文件 | 说明 |
+## 工作流程
+
+<p align="center"><img src="docs/readme/pipeline.png" alt="流程：读材料、参考图、取舍与预算、构图草图、核对、重建、评审、交付" width="100%"></p>
+<p align="center"><sub>这张流程图本身也是 paper-figure 画的：先生成一张构图草图，再重建为原生 draw.io。</sub></p>
+
+1. **读材料。** 草稿分析员读方法章节（LaTeX、PDF、Word、Markdown），把每个组件、数据流和损失连同经过核实的原文引文记录下来。当架构需要靠代码来说明时，代码分析员也会参与。
+2. **参考图。** 参考图分两类，两类都由你挑选：
+    - **内容参考**：最相近方法的图，按方法而不是按话题匹配。来源是收录 **24 个研究方向、441 张顶会顶刊标注图**的知识库，加上实时检索。
+    - **风格参考**：领域里设计得最好的图，附实测配色。
+
+3. **取舍与预算。** 动手画之前先决定图里不画什么：
+    - 把内容分成主线、贡献、细节三层；
+    - 文字量参照同类已发表图的实测分布来定。
+
+    一张清爽的总览图，胜过试图装下整个方法的图。
+
+4. **构图草图。** Codex 生成三种真正不同的构图，每种采用一张选定风格参考的具体样式。**由你挑一张。**
+5. **核对。** 草图出自一个不了解你方法的模型。每个标签、每条箭头都要追回论文原文，拼写错误、凭空添加的部分、连错的机制都列出来，留给重建时改正。
+6. **重建。** 把选中的草图按投稿会议的打印宽度重建为原生 draw.io 图：
+    - 颜色从草图采样，文字来自你的论文；
+    - 所有结构都画成形状；
+    - 事实门检查画出来的内容是否就是论文所说的；
+    - 每个运算符都要引用它的公式；
+    - 先逐条对照公式审计，再做设计上的调整；
+    - 35 项构建检查，覆盖斜线、线穿过文字、空面板、绕图一圈的回环、图例缺项、低于 7 pt 的字等。
+
+7. **评审。** 一位独立评审读图、对照论文核查并打分；它看不到画图过程中的推理。之后做一轮修正构建。
+8. **交付。** 交付图和一份报告：画了什么、省略了什么以及原因、用了哪些参考，以及图注草稿。
+
+交互模式下，它会在三处停下来让你决定：选参考图、选构图、确认交付。自动模式下，它采用默认选项并记录理由。
+
+## 为什么可以信任这张图
+
+- **每个元素都有出处。** 组件、箭头、损失都附有方法原文的引文，或代码的 `file:line`。只有写明理由、并说明读者在哪里能看到时，才允许省略一条事实；每一处省略都会给你看。
+- **运算符依据公式画，而不是照搬草图。** 把加权混合画成普通求和、把停止梯度画成实线，这类错误都会被发现：每个运算符都带着它的公式，审计会逐一比对。
+- **每种标记只有一个含义。** 图例解释每个运算符符号、每种线型和每种状态标记。冻结、部分微调、无参数的模块彼此区分开；不加标记就表示可训练。
+- **图片诚实。** 绝不编造结果、样例或数字。生成的图片一律标为示意，图注也会注明。
+
+## 你会得到什么
+
+| 文件 | 内容 |
 |---|---|
-| `fig.drawio` | 可编辑源文件：真正的容器、吸附在模块上的箭头、内嵌图片。在 draw.io 里改完，paper-figure 能把你的改动读回来（`absorb`）。 |
-| `fig.png` | 按会议正文或单栏宽度输出的 300 dpi 图 |
-| `fig.pdf` | 矢量、单页、按栏宽缩放，直接 `\includegraphics` |
-| `fig.blueprint.json` | 结构化的图描述，可重建或换风格 |
-| `report.md` | 图的说明、省略项及原因、参考文献、未解决问题、图注草稿 |
+| `fig.drawio` | 可编辑的图：原生形状，容器随内容一起移动，箭头挂在方框上 |
+| `fig.png` | 按投稿会议的栏宽或版心宽度，300 dpi |
+| `fig.pdf` | 矢量，单页，按栏宽设定尺寸，不含 Type 3 字体，可直接 `\includegraphics` |
+| `report.md` | 图的说明、省略项及理由、参考图、评审轮次、遗留问题、图注草稿 |
+| `compare.png` | 选中的构图草图与最终图的对比 |
 
 ## 快速开始
 
-**环境要求：** Python ≥ 3.10，安装 `Pillow`、`jsonschema`、`pypdf`；[poppler](https://poppler.freedesktop.org/)
-（`brew install poppler` / `apt install poppler-utils`）；导出需要 [draw.io 桌面版](https://www.drawio.com)
-（无图形界面的 Linux 用 `xvfb-run`）。
+**环境要求：**
+
+- Claude Code；
+- Python ≥ 3.10，以及 `Pillow`、`jsonschema`、`pypdf`；
+- [poppler](https://poppler.freedesktop.org/)（`brew install poppler` / `apt install poppler-utils`）；
+- 用于导出的 [draw.io 桌面版](https://www.drawio.com)（无界面的 Linux 用 `xvfb-run`）；
+- 生成构图草图需要 [Codex CLI](https://github.com/openai/codex)，并用包含图像生成的 ChatGPT 套餐登录。没有它时，skill 会改用内置的排版引擎。
 
 ```bash
 git clone https://github.com/dong845/paper-figure ~/.claude/skills/paper-figure
 pip install Pillow jsonschema pypdf
-PYTHONPATH=~/.claude/skills/paper-figure python3 -m paperfig doctor   # 检查上面所有依赖
+PYTHONPATH=~/.claude/skills/paper-figure python3 -m paperfig doctor   # 检查以上所有依赖
+codex login status                                                    # 构图草图使用你的 ChatGPT 套餐
 ```
 
-然后在 Claude Code 里直接提需求，例如 *"把这个仓库的模型结构画成架构图"*、*"给我们投 NeurIPS 的论文做一张
-teaser 图"*、*"把这个模块画成细节图"*，skill 会自动触发。
-
-### 直接使用渲染引擎
-
-渲染引擎也可以单独使用，输入手写的 blueprint：
-
-```bash
-python3 -m paperfig build examples/restormer.blueprint.json --style soft-pastel --out out/
-python3 -m paperfig kb match --paradigm CLIP --architecture two-tower      # 同一方法的图
-python3 -m paperfig kb arrangements --partition lanes --relation pairing   # 可借鉴的版式
-python3 -m paperfig style derive --base soft-pastel --from-cards DIR --out style.json
-```
-
-内置五套风格（`soft-pastel`、`depth-cv`、`editorial-minimal`、`compact`、`drawio-default`），各部分可以混搭
-（`--mix effects=depth-cv`）；每次运行也可以从参考图里提取自己的配色。
+然后直接在 Claude Code 里要图。像 *"把这个仓库的架构画成图"*、*"给我们的 NeurIPS 投稿做一张 teaser 图"*、*"把这个模块画成细节图"* 这样的请求都会触发这个 skill。开始前它会先问清楚：投稿会议、图的类型、你希望参照的图，以及要展示的真实图像。
 
 ## 适用范围与限制
 
-- 只画**方法图**：总览图、teaser、模块细节图。不画实验结果的曲线或图表。
-- 导出依赖 draw.io 桌面版。开发环境是 macOS；Linux 上用 `xvfb-run` 运行 draw.io。
-- 一次完整运行会调用几个子 agent（两个分析、一个检索、一个评审），token 消耗比单条提示多；复用知识库卡片能让
-  后续运行更省。
-- 参考图只在运行时用于学习，从不随 skill 分发，也不存入本仓库。
+- **只画方法图**：总览图、teaser、模块细节图。不画实验结果图。
+- **成本**：完整跑一次约半小时，各个子代理（分析员、参考检索、评审）合计消耗几十万 token，另外用你的 ChatGPT 套餐生成三张 Codex 草图，从不调用付费 API。
+- **图片**：构图草图里的图片是生成的。最终图里的数据图片来自你的文件、一张许可证允许复用的数据集样本，或标明为示意的替代图。
+- **导出**需要 draw.io 桌面版。本项目在 macOS 上开发；在 Linux 上，用 `xvfb-run` 运行 draw.io。
+- **参考图**只在运行过程中研究，不会随项目分发，也不会存入本仓库。
 
 ## 致谢
 
-图标来自 [Lucide](https://lucide.dev)（ISC 许可）。页首横幅由 Codex 生成；本页其余所有图都由 paper-figure 绘制。
+- 示例中的 MR 图像来自 [IXI 数据集](https://brain-development.org/ixi-dataset/)（CC BY-SA 3.0）；`docs/readme/gallery-eado.png` 以相同许可证共享。
+- 图标来自 [Lucide](https://lucide.dev)（ISC 许可）。
+- 顶部横幅由本 skill 自己的输出拼合而成。本页所有的图都由 paper-figure 绘制。
