@@ -7,14 +7,14 @@
   },
   "metadata": {
     "description": "paper-figure skill: editable, paper-faithful method figures for AI papers, for Claude Code",
-    "version": "2.0.0"
+    "version": "2.1.0"
   },
   "plugins": [
     {
       "name": "paper-figure",
       "source": "./",
       "description": "Method figures for AI papers: an image model drafts three designs, you pick one, and paper-figure rebuilds it as native, fully editable draw.io, with every label, line and operator checked against your paper's text and equations. Delivers draw.io, a 300 dpi PNG, a vector PDF, a LaTeX float and a caption draft.",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "author": {
         "name": "dong845",
         "url": "https://github.com/dong845"
