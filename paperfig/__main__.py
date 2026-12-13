@@ -462,6 +462,23 @@ def main(argv=None) -> int:
     va.add_argument("--refs", help="refs.json whose selections a plan concept may adapt (figure-plan); "
                     "RUN/refs/style/style.json whose picks the renders follow (concepts)")
     va.add_argument("--blueprint", dest="bp_file", help="blueprint that must contain the plan's core ids (figure-plan)")
+    mr = sub.add_parser("mri", help="MR data pictures computed from one real image: k-space, a sampling mask, the "
+                        "zero-filled reconstruction, PSF, error maps, coil images (+ data.json: what is simulated)")
+    mr.add_argument("image", help="PNG/JPEG/TIFF, .npy (2-D, or 3-D with --slice), NIfTI with nibabel")
+    mr.add_argument("--out", required=True)
+    mr.add_argument("--pattern", choices=["random", "equispaced", "radial", "variable-density"], default="random")
+    mr.add_argument("--accel", type=float, default=4.0)
+    mr.add_argument("--acs", type=float, default=0.08, help="fraction of central lines fully sampled (Cartesian)")
+    mr.add_argument("--coils", type=int, default=0, help="also simulate N coil sensitivities and coil images")
+    mr.add_argument("--seed", type=int, default=0)
+    mr.add_argument("--recon", help="a reconstruction of the same image, for its error map on the same scale")
+    mr.add_argument("--zoom", help="x,y,w,h: also write ×4 zooms of that region")
+    mr.add_argument("--slice", type=int, help="slice along the last axis of a volume")
+    mr.add_argument("--source", help='where the image is from, for the caption ("an IXI T1 slice (CC BY-SA 3.0)")')
+    cs = sub.add_parser("consistency", help="paper vs code: write RUN/consistency.md (each difference with both sides' "
+                        "evidence); --check: are they all settled in RUN/consistency.resolved.json")
+    cs.add_argument("dir")
+    cs.add_argument("--check", action="store_true")
     rp = sub.add_parser("run", help="run directory: init / decide / round / check")
     rsb = rp.add_subparsers(dest="run_cmd", required=True)
     ri = rsb.add_parser("init")
@@ -476,6 +493,8 @@ def main(argv=None) -> int:
     ri.add_argument("--focus")
     ri.add_argument("--model")
     ri.add_argument("--page-share", type=float, help="the fraction of the page height the figure may take (the user's answer)")
+    ri.add_argument("--tier", choices=["full", "fast"], default="full",
+                    help="fast: knowledge-base references, two renders, no concept critic or independent review")
     ri.add_argument("--path", choices=["render", "engine"], default="render",
                     help="render (default): concept renders rebuilt as draw.io; engine: the blueprint engine")
     rd = rsb.add_parser("decide")
@@ -632,7 +651,7 @@ def main(argv=None) -> int:
 
             if a.run_cmd == "init":
                 print(R.init(a.dir, a.mode, a.type, a.venue, a.draft, a.code, a.title, a.arxiv, a.focus, a.model,
-                             a.page_share, path=a.path))
+                             a.page_share, path=a.path, tier=a.tier))
             elif a.run_cmd == "decide":
                 R.decide(a.dir, a.point, a.decision, a.by, a.why)
                 print(f"recorded {a.point}: {a.decision}")
@@ -651,6 +670,35 @@ def main(argv=None) -> int:
                     print(f"problem: {p}")
                 print(f"{'FAIL' if probs else 'ok'}: run {a.dir} ({len(probs)} problems)")
                 return 1 if probs else 0
+            return 0
+        if a.cmd == "mri":
+            from .mri import make
+            zoom = None
+            if a.zoom:
+                try:
+                    zoom = tuple(int(v) for v in a.zoom.split(","))
+                    assert len(zoom) == 4
+                except (ValueError, AssertionError):
+                    raise PaperFigError("--zoom is x,y,w,h in pixels") from None
+            r = make(a.image, a.out, a.pattern, a.accel, a.acs, a.coils, a.seed, a.recon, zoom, a.slice, a.source)
+            print(f"{len(r['files'])} pictures -> {a.out} (sampled {r['metrics']['sampled_fraction']:.1%}, "
+                  f"zero-filled NRMSE {r['metrics']['nrmse_zero_filled']})")
+            print(f"caption note: {r['caption_note']}")
+            return 0
+        if a.cmd == "consistency":
+            from . import paper_code as C
+            from .run import _read
+
+            if a.check:
+                rec = _read(Path(a.dir))
+                probs = C.resolve_problems(a.dir, Path(a.dir) / "inputs" / "method.txt", (rec.get("inputs") or {}).get("code"))
+                for p in probs:
+                    print(f"problem: {p}")
+                print(f"{'FAIL' if probs else 'ok'}: consistency {a.dir} ({len(probs)} problems)")
+                return 1 if probs else 0
+            r = C.write(a.dir)
+            print(f"{r['counts']['warn']} difference(s) to settle, {r['counts']['info']} note(s) -> "
+                  f"{Path(a.dir) / 'consistency.md'}")
             return 0
         if a.cmd == "validate":
             from .artifacts import validate

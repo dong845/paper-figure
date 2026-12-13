@@ -18,6 +18,11 @@ POINTS = ("references", "blueprint", "assets", "style", "delivery")
 # picks the render (`concept`) instead of approving a blueprint, assets and a style sample one by one
 POINTS_RENDER = ("references", "concept", "delivery")
 PATHS = ("render", "engine")
+# 2026-12-13: a routine module or architecture figure does not need the whole apparatus. `fast` keeps every check on
+# the figure itself (facts gate, equation forms, paper vs code, the build's checks) and drops what costs agent tokens:
+# the reference scout (knowledge-base references only), the concept critic, the third render and the independent
+# review (the drawing agent's own audit stands in; the report says the figure was not independently reviewed).
+TIERS = ("full", "fast")
 
 
 def points(rec: dict) -> tuple:
@@ -52,11 +57,15 @@ def _write(d: Path, rec: dict) -> None:
 
 def init(run_dir, mode: str, figure_type: str, venue: str | None = None, draft: str | None = None, code: str | None = None,
          paper_title: str | None = None, arxiv_id: str | None = None, focus: str | None = None, model: str | None = None,
-         page_share: float | None = None, path: str = "engine") -> Path:
+         page_share: float | None = None, path: str = "engine", tier: str = "full") -> Path:
     from .kb import REPO_KB, kb_version
 
     if path not in PATHS:
         raise PaperFigError(f"path must be one of {', '.join(PATHS)}, got {path!r}")
+    if tier not in TIERS:
+        raise PaperFigError(f"tier must be one of {', '.join(TIERS)}, got {tier!r}")
+    if tier == "fast" and path != "render":
+        raise PaperFigError("the fast tier is a render-path tier (the engine path has its own rounds)")
     if mode not in ("interactive", "auto"):
         raise PaperFigError(f"mode must be interactive or auto, got {mode!r}")
     if figure_type not in ("overview", "teaser", "module-detail"):
@@ -71,7 +80,7 @@ def init(run_dir, mode: str, figure_type: str, venue: str | None = None, draft: 
     for s in SUBDIRS:
         (d / s).mkdir(parents=True, exist_ok=True)
     ab = lambda p: str(Path(p).expanduser().resolve()) if p else None  # noqa: E731
-    _write(d, {"created": _now(), "mode": mode, "model": model, "kb_version": kb_version(REPO_KB), "path": path,
+    _write(d, {"created": _now(), "mode": mode, "model": model, "kb_version": kb_version(REPO_KB), "path": path, "tier": tier,
                "paper": {"title": paper_title, "arxiv_id": arxiv_id},
                "figure": {"type": figure_type, "venue": venue, "focus": focus, "page_share": page_share},
                "inputs": {"draft": ab(draft), "code": ab(code)}, "decisions": [], "rounds": []})
@@ -161,9 +170,9 @@ def _record_user_round(run_dir, n: int, lint_json, note: str) -> None:
     if not str(note).strip():
         raise PaperFigError("a user revision round needs --note with what the user asked for")
     rec = _read(run_dir)
-    reviewed = [r for r in rec["rounds"] if r.get("critic") is not None]
+    reviewed = [r for r in rec["rounds"] if r.get("critic") is not None or r.get("self_review")]
     if not reviewed:
-        raise PaperFigError("record the critic's round before a user revision")
+        raise PaperFigError("record the critic's round (or, on the fast tier, your audited round) before a user revision")
     if rec["rounds"] and int(n) <= rec["rounds"][-1]["n"]:
         raise PaperFigError(f"round {n} must come after round {rec['rounds'][-1]['n']}")
     try:
@@ -178,10 +187,28 @@ def _record_user_round(run_dir, n: int, lint_json, note: str) -> None:
     _write(run_dir, rec)
 
 
+def _record_self_round(run_dir, rec: dict, n: int, lint_json, note: str) -> None:
+    """A fast-tier round: no independent critic; the note records the drawing agent's own audit (⑥5)."""
+    if rec["rounds"] and int(n) <= rec["rounds"][-1]["n"]:
+        raise PaperFigError(f"round {n} must come after round {rec['rounds'][-1]['n']}")
+    if len(str(note).split()) < 4:
+        raise PaperFigError("a fast-tier round's --note records your own audit: what you checked and what you fixed")
+    try:
+        lint = json.loads(Path(lint_json).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise PaperFigError(f"cannot read round {n} lint: {e}") from e
+    rec["rounds"].append({"n": int(n), "lint": dict(lint.get("counts", {}), ok=bool(lint.get("ok"))),
+                          "lint_file": str(Path(lint_json).resolve()), "critic": None, "self_review": True,
+                          "note": note, "at": _now()})
+    _write(run_dir, rec)
+
+
 def _record_fix_round(run_dir, n: int, lint_json, note: str, critic_of: int | None) -> None:
+    rec = _read(run_dir)
+    if critic_of is None and rec.get("tier") == "fast":
+        return _record_self_round(run_dir, rec, n, lint_json, note)
     if critic_of is None:
         raise PaperFigError("a round needs --critic, or --critic-of K for the fix build right after the reviewed round K")
-    rec = _read(run_dir)
     rounds = rec["rounds"]
     reviewed = [r for r in rounds if r["n"] == critic_of and r.get("critic") is not None]
     if not reviewed:
@@ -362,6 +389,60 @@ def _design_review_problems(d: Path) -> list[str]:
     return out
 
 
+CONCEPT_SCORES = ("contribution", "clarity", "craft")
+
+
+def chosen_render(rec: dict) -> str | None:
+    """The letter of the render the last `concept` decision picked: 'B (concept-b.png)' -> 'b'."""
+    dec = [x for x in rec.get("decisions", []) if x.get("point") == "concept"]
+    if not dec:
+        return None
+    t = str(dec[-1].get("decision") or "")
+    named = {x.lower() for x in re.findall(r"concept-([a-z])\b", t, re.I)}
+    named |= {x.lower() for x in re.findall(r"\b(?:concept|option|render)\s+([A-Za-z])\b", t, re.I)}
+    m = re.match(r"\s*([A-Za-z])\b", t)
+    if m and not re.match(r"\s*a\s+[a-z]{2,}", t, re.I):  # "B (concept-b.png)", not "a mix of…"
+        named.add(m.group(1).lower())
+    return named.pop() if len(named) == 1 else None  # none, or two that disagree: the gate asks for a clear one
+
+
+def _concept_review_problems(d: Path, rec: dict, letters: list[str]) -> list[str]:
+    """The three renders are compared cold before the pick (agents/concept-critic.md): which composition makes the
+    contribution readable and what each would need — and the picked one's changes are each applied or declined
+    (2026-12-13: a figure can pass every faithfulness check and still be an ordinary pipeline that buries the idea)."""
+    f = d / "concepts" / "review.json"
+    if not f.is_file():
+        return ["missing concepts/review.json — dispatch concept-critic on the renders before the user picks (④3)"]
+    try:
+        r = json.loads(f.read_text(encoding="utf-8"))
+    except ValueError as e:
+        return [f"concepts/review.json: unreadable ({e})"]
+    out = []
+    rs = r.get("renders") if isinstance(r.get("renders"), dict) else {}
+    for k in letters:
+        x = rs.get(k)
+        if not isinstance(x, dict):
+            out.append(f"concepts/review.json: render '{k}' was not reviewed")
+            continue
+        sc = x.get("scores") or {}
+        bad = [n for n in CONCEPT_SCORES if not (isinstance(sc.get(n), (int, float)) and 1 <= sc[n] <= 5)]
+        if bad:
+            out.append(f"concepts/review.json: render '{k}' lacks a 1–5 score for {', '.join(bad)}")
+    if sorted(r.get("ranking") or []) != sorted(letters):
+        out.append(f"concepts/review.json: ranking must order every render once ({', '.join(letters)})")
+    if not any(x.get("point") == "concept" for x in rec.get("decisions", [])):
+        return out
+    pick = chosen_render(rec)
+    if pick is None or pick not in letters:
+        out.append("the concept decision names no render — record it as 'B (concept-b.png)'")
+        return out
+    for i, c in enumerate((rs.get(pick) or {}).get("changes") or []):
+        if len(str((c or {}).get("resolution") or "").split()) < 2:
+            out.append(f"concepts/review.json: change {i + 1} for the picked render '{pick}' ("
+                       f"{str((c or {}).get('change'))[:70]}) has no resolution — write 'applied: …' or 'declined: why'")
+    return out
+
+
 def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
     """The render path's artifacts, and the scene gate run again on the last build's own scene — a lint file is not
     trusted on its word."""
@@ -373,12 +454,16 @@ def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
     if man.is_file():
         from .rebuild import check_concepts
         st = d / "refs" / "style" / "style.json"
-        out.extend(f"concepts/manifest.json: {p}" for p in check_concepts(man, st if st.is_file() else None))
+        out.extend(f"concepts/manifest.json: {p}" for p in check_concepts(man, st if st.is_file() else None,
+                                                                          renders=2 if rec.get("tier") == "fast" else 3))
     else:
         out.append("missing concepts/manifest.json — the prompts the renders were made from")
     renders = list((d / "concepts").glob("concept-*.png")) if (d / "concepts").is_dir() else []
     if not renders:
         out.append("missing concepts/*.png — the concept renders the user chose from")
+    elif len(renders) > 1 and rec.get("tier") != "fast":
+        out.extend(_concept_review_problems(d, rec, sorted(p.stem.split("-", 1)[1] for p in renders
+                                                           if re.fullmatch(r"concept-[a-z]", p.stem))))
     build = _last_build(rec)
     if build is None:
         return out
@@ -456,6 +541,12 @@ def check(run_dir, final: bool = False) -> list[str]:
         val("code-analysis", "analysis.code.json", repo=rec["inputs"]["code"])
         if not rec["inputs"].get("draft"):  # code-only: facts cite file:line and were never re-checked here
             val("facts", "facts.json", analysis=[d / "analysis.code.json"], repo=rec["inputs"]["code"])
+    if rec["inputs"].get("draft") and (d / "analysis.draft.json").is_file() and (d / "analysis.code.json").is_file():
+        from .paper_code import resolve_problems  # paper vs code: each difference settled, with its evidence
+        try:
+            probs.extend(resolve_problems(d, d / "inputs" / "method.txt", rec["inputs"].get("code")))
+        except PaperFigError as e:
+            probs.append(str(e))
     render = rec.get("path") == "render"
     if render:
         probs.extend(_render_problems(d, rec, final))
@@ -516,6 +607,8 @@ def check(run_dir, final: bool = False) -> list[str]:
         miss = [h for h in want if h.lower() not in rep.lower()]
         if miss:
             probs.append(f"report.md lacks section(s): {', '.join(miss)}")
+        if rec.get("tier") == "fast" and "fast tier" not in rep.lower():
+            probs.append("report.md must say the figure was made on the fast tier (no independent review)")
     have = {x["point"] for x in rec["decisions"]}
     for p in points(rec) if final else points(rec)[:-1]:
         if p not in have:

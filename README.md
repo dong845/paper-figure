@@ -55,7 +55,10 @@ shows real draw.io exports of edited copies of the MARS figure.
 <p align="center"><sub>This diagram was made by paper-figure itself: one concept render, rebuilt as native draw.io.</sub></p>
 
 1. **Read.** A draft analyst reads the method section (LaTeX, PDF, Word, Markdown) and records every component,
-    flow and loss with a verified quote. A code analyst joins when the code has to carry the architecture.
+    flow and loss with a verified quote. A code analyst joins when the code has to carry the architecture. Where
+    the paper and the code disagree (a part only one has, a flow the code takes only under a flag), each difference
+    is listed with both sides' evidence and must be settled before drawing; what the paper does not settle, you
+    decide.
 
 2. **References.** Content references are figures of the most similar methods, found by method rather than topic, from
     a knowledge base of **518 annotated figures from top venues across 24 research areas** plus a live search. Style
@@ -68,7 +71,8 @@ shows real draw.io exports of edited copies of the MARS figure.
     A clean overview beats a figure that tries to hold the whole method.
 
 4. **Concepts.** Codex renders three genuinely different compositions, each in the concrete look of one picked style
-    reference. **You pick one.**
+    reference. A separate critic compares them cold: which one makes the contribution readable fastest, and what
+    each would need to change. **You pick one**, and each change for it is applied or declined with a reason.
 
 5. **Check.** The render is a draft by a model that does not know your method. Every label and arrow is traced back
     to the paper. Misspellings, invented parts and miswired mechanisms are listed for the rebuild to correct.
@@ -79,8 +83,8 @@ shows real draw.io exports of edited copies of the MARS figure.
     - a facts gate checks that what is drawn is what the paper says;
     - every operator quotes its equation;
     - an equation-by-equation audit runs before the design pass;
-    - 35 build checks cover slanted lines, lines through text, empty panels, loops around the figure, legend gaps,
-     text below 7 pt and more.
+    - 37 build checks cover slanted lines, lines through text, empty panels, loops around the figure, legend gaps,
+     text below 7 pt, peers at mismatched sizes and more.
 
 7. **Review.** An independent critic, which never saw the drawing agent's reasoning, reads the figure cold, checks it
     against the paper and scores it. One fix build follows.
@@ -104,7 +108,9 @@ it takes the stated default and records why.
   partly tuned and parameter-free parts are told apart; unmarked means trained.
 
 - **Honest pictures.** It never invents a result, a sample or a number. A generated picture is always marked
-  schematic, and the caption says so.
+  schematic, and the caption says so. MR pictures (k-space, sampling masks, aliased images, point-spread functions,
+  error maps, coil images) are computed from a real image with `paperfig mri`, and the caption names what is
+  simulated.
 
 ## What you get
 
@@ -148,7 +154,9 @@ the figure type, figures you'd like it to follow, and any real images to show.
 
 - It draws **method figures**: overviews, teasers and module details. It does not plot results.
 - **Cost:** a full run takes about half an hour. It uses a few hundred thousand tokens across its subagents (analyst,
-  scout, critic) and three Codex image renders on your ChatGPT plan, never a paid API.
+  scout, critic) and three Codex image renders on your ChatGPT plan, never a paid API. For a routine module or
+  architecture figure, the **fast tier** skips the scout, the concept critic and the independent review and makes
+  two renders; every check on the figure itself still runs.
 
 - **Pictures:** concept renders contain generated pictures. Data pictures in the final figure come from your files,
   one licensed dataset sample, or a stand-in marked schematic.

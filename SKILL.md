@@ -59,6 +59,10 @@ review instead of looping.
    - **real images**: sample inputs or results to show (copy them to `RUN/inputs/data/`), or stand-ins for now;
    - **page share**: how much of the page height the figure may take (about 1/4, 1/3, 1/2) → `run init --page-share`
      (it sets the render's aspect);
+   - **tier**: *full* (recommended for a paper's main figure or teaser) or *fast*, for a routine module-detail or
+     architecture figure. Fast skips three agents and one render: knowledge-base references only (no scout), two
+     renders, and no concept critic or independent review; every check on the figure itself still runs. Offer fast
+     first only when the user asks for speed or the figure is a module detail;
    - **another figure of this paper made with this skill** (its run folder) — the new one joins its **family**:
      same component names, shapes, colours and typeface (④ STYLE from it, ⑥ `family`);
    - any figure or sketch of the method the authors already have — copy it to `RUN/inputs/user-draft.<ext>` (after
@@ -72,9 +76,18 @@ review instead of looping.
 3. `RUN = ~/.cache/paper-figure/runs/<SLUG>-<YYYYMMDD-HHMM>`, then
    ```
    $PAPERFIG run init RUN --mode interactive|auto --type overview|teaser|module-detail --venue VENUE \
-       [--draft PATH] [--code REPO] --title "TITLE" [--arxiv ID] [--focus MODULE] [--page-share F] --model <your model id>
+       [--draft PATH] [--code REPO] --title "TITLE" [--arxiv ID] [--focus MODULE] [--page-share F] \
+       [--tier fast] --model <your model id>
    ```
-   (`--path render` is the default; `--path engine` starts the fallback.) This creates `inputs/ assets/ refs/
+   (`--path render` is the default; `--path engine` starts the fallback.) **Fast tier**, step by step:
+   - ② no reference-scout: content and style references come from `kb arrangements` and `kb style` alone, recorded in
+     `refs/refs.json` as usual;
+   - ④ two renders (`concept-a`, `concept-b`) and no concept-critic;
+   - ⑦ no figure-reviewer: record each round with `run round RUN --n K --lint … --note "audit: …"`, the note saying
+     what your own audit (⑥5) checked and fixed;
+   - the report says the figure was made on the fast tier and not independently reviewed (`run check` requires it).
+
+   Every other step and check is unchanged. This creates `inputs/ assets/ refs/
    samples/ build/ critic/` and `run.json`; everything the run produces lives in `RUN`.
 
 ## ① Read the materials
@@ -101,7 +114,24 @@ review instead of looping.
    as `file:line` facts so the gate checks them (with both analyses, as `run check` does).
    On problems, send them back to the same agent (SendMessage) once; if they persist, fix the file yourself from the
    method text and code — never by loosening a quote.
-4. Code only (no draft): write `RUN/facts.json` from the code analysis (`quote` = the code line, `ref` = `file:line`)
+4. **Paper vs code** (both analyses exist): `$PAPERFIG consistency RUN` writes `RUN/consistency.md`, listing each
+   difference with both sides' evidence. Differences include:
+   - a part or flow only one side has;
+   - a flow the code takes only under a flag (`if reencode:`).
+
+   It never decides which side is right. Settle every `warn` in `RUN/consistency.resolved.json` as
+   `{"<key>": {"by", "decision", "quote", "ref"}}`:
+   - `by: "paper"` when the method text settles it (`quote` from the text);
+   - `by: "code"` when the code does (`quote` at `ref` = `file:line`);
+   - `by: "user"` for what neither settles and the figure depends on. Ask all of these in **one** question, at the
+     `references` confirmation point;
+   - `by: "auto"` in auto mode: draw the paper's account, and list it under the report's Open issues.
+
+   `decision` says what the figure draws. `$PAPERFIG consistency RUN --check` (and `run check`) recomputes the
+   differences and refuses any that are unsettled, stale, or carry a quote not found where it points. *Why:* one blind
+   run's code re-encoded frames only when a flag was set; the paper describes the re-encoding as the method. That
+   difference was found by chance.
+5. Code only (no draft): write `RUN/facts.json` from the code analysis (`quote` = the code line, `ref` = `file:line`)
    and `$PAPERFIG validate facts RUN/facts.json --repo REPO --analysis RUN/analysis.code.json` (every quote is
    checked at its file:line). Later steps then use `RUN/analysis.code.json` wherever they name
    `analysis.draft.json`, and the reviewer's `METHOD_TEXT` is the code map plus the code analysis — say so in the
@@ -251,11 +281,25 @@ mechanism · Against the "AI look" now, then:
    the wrong place, a missing part, merged steps the paper keeps apart, numbers or charts) — small errors are
    corrected in the rebuild; a render missing a whole branch or stage is not a candidate. Then
    `$PAPERFIG contact --panel "A=RUN/concepts/concept-a.png" --panel "B=…" --panel "C=…" --out RUN/concepts/sheet.png`.
-4. Show the user the sheet, and per render one line on its composition and the errors the rebuild will correct;
-   the omitted facts. Options: *A* / *B* / *C* (the one that best serves the takeaway first) / *re-render with a
-   note*. A re-render (once) edits that item's prompt and runs it alone (`--only concept-b --overwrite`). Record `run decide --point concept`.
-   **auto:** the render that best shows the contribution and mechanism with the fewest structural errors; why = what
-   you saw.
+   As soon as the sheet exists, dispatch **concept-critic** in the background, in parallel with your own error list
+   (`SHEET=RUN/concepts/sheet.png`, `CONTENT=RUN/content.md`, `TAKEAWAY`, `REFS` = the three `composition_ref`
+   cards, `OUT=RUN/concepts/review.json`). It answers the design question the later checks cannot: which composition
+   makes the contribution readable fastest, and up to four concrete changes per render. *Why:* a figure can pass
+   every faithfulness check and still be an ordinary pipeline that buries the idea, and before the pick is when
+   changing it costs nothing.
+4. Show the user the sheet and, per render, one line on:
+   - its composition;
+   - the critic's 5-second read and scores;
+   - the errors the rebuild will correct.
+
+   Also show the critic's ranking and why, and the omitted facts. If the critic wrote an `alternative` (no render
+   makes the contribution readable), offer it as the re-render note. Options: *A* / *B* / *C* (the one that best serves the takeaway first) / *re-render with a
+   note*. A re-render (once) edits that item's prompt and runs it alone (`--only concept-b --overwrite`). Record
+   `run decide --point concept` with the decision written as `B (concept-b.png)`.
+   **auto:** the render that best shows the contribution and mechanism with the fewest structural errors. Weigh the
+   critic's ranking, but its structural errors do not outrank yours. Why = what you saw.
+5. In `RUN/concepts/review.json`, give each change the critic named for the picked render a `resolution`:
+   `"applied: …"` (the rebuild makes it) or `"declined: why"`. `run check` refuses an unanswered one.
 
 ## ⑤ Check the chosen render → `RUN/render_check.md`
 Go through the chosen render element by element and line by line against `content.md` and `RUN/facts.json`, and
@@ -287,12 +331,23 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    (README figures excluded — they may be the paper's own figure) > **one sample of the public dataset the paper
    uses**, if its licence allows reuse (CC0, CC BY, CC BY-SA, public domain, MIT/Apache; record url + licence in the
    report; from a dataset shipped as a large archive, fetch the one file with an HTTP range request rather than the
-   archive; pictures computed from that real sample — its k-space, a simulated undersampling mask, the zero-filled
-   image, a point-spread function — are real data, and the caption says how they were made) > **asking the
-   author** (interactive) > a stand-in: the render's picture, or — when it is missing, too
+   archive) > **asking the author** (interactive) > a stand-in: the render's picture, or — when it is missing, too
    small or unusable — one generated with the image script showing only that data (*"one frame of a talking-head
    video, photographic, no text"*), marked `"illustrative": true` (the caption says schematic). Never leave an
-   input, output or intermediate blank or as an empty box. A picture that stands for *other* data — retrieved
+   input, output or intermediate blank or as an empty box.
+   **MR data is computed, never generated.** k-space, a sampling mask, undersampled k-space, a zero-filled
+   (aliased) image, a point-spread function, error maps and coil images come from one real image:
+   ```
+   $PAPERFIG mri IMAGE --out RUN/inputs/data/mri --pattern random|equispaced|radial|variable-density --accel R \
+       [--coils N] [--recon RECON] [--zoom x,y,w,h] [--slice K] --source "WHERE THE IMAGE IS FROM (licence)"
+   ```
+   - Match the paper's sampling: its pattern and acceleration.
+   - `--recon`: when the author gives a reconstruction of that image, its error map shares the zero-filled one's
+     scale.
+   - Every file in `data.json` says what it shows and what is simulated (the mask, the coil sensitivities). Its
+     `caption_note` goes into the caption draft as written.
+   - A generated MR picture stays the last resort, marked `illustrative`.
+   A picture that stands for *other* data — retrieved
    examples, a second patient, a reference set — never reuses the input's image (one blind run's retrieval tool
    showed slices of the input scan where the paper retrieves annotated cases from other scans). A generated
    picture never poses as data; the build refuses an unmarked one.
@@ -312,7 +367,7 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    representation *and* on a margin is two dashed lines); which tensor feeds which operator; the exact symbol (a
    normalized ẑ is not z); which parts are frozen, tuned, parameter-free. One run's first audit found four
    such errors after the gate had passed. Then open `fig.png` and `fig.compare.png` and look as a designer (`line-slanted`, `line-through`, `line-detour`,
-   `line-parallel`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable` and `text-contrast` warnings are
+   `line-parallel`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers` and `type-title` warnings are
    fixed, never kept — a figure is read by colour-blind reviewers and printed in greyscale): is anything worse than the render (hierarchy, type,
    fills, spacing)? *peers* — everything at one level drawn alike? *redundancy* — does an element repeat what another
    says? *precedent* — would a published figure do this? *necessity* — does each element help the reader? Edit the
@@ -339,7 +394,7 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
 3. Write `RUN/report.md` with exactly these sections: `## Figure` (what it shows; the proposed modules and their
    names; the chosen render and what the rebuild corrected), `## Omitted` (each omitted fact, its reason and where
    the reader finds it), `## References` (title, venue, link, what was taken from each), `## Rounds` (lint counts,
-   the review's scores and issues and how each was resolved), `## Open issues`, `## Placeholders` (schematic pictures
+   the review's scores and issues and how each was resolved), `## Open issues` (including each paper-vs-code difference settled `by: auto`, with both sides), `## Placeholders` (schematic pictures
    still to replace — what, where — or "none"; dataset samples with url and licence), `## Caption draft` (one
    paragraph the author can adapt: what the figure shows, the codes a reader cannot infer, "schematic" for
    illustrative pictures; only names and numbers the method text states — audit it like the figure: every count,

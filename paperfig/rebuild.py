@@ -1053,6 +1053,39 @@ class Rebuild:
                             f"pt, below {HAIR_PT} pt"))
         return out
 
+    def _type_checks(self) -> list[tuple[str, str, str]]:
+        """Type hierarchy beyond the 7 pt floor (2026-12-13). Peers — parts of one kind and role in one container —
+        print at one size: the fit shrinks a long label alone, and a row of boxes in three sizes reads as careless (an
+        early blind run: one panel's boxes at 5.8–7.2 pt). A panel's title prints larger than the text inside it.
+        Measured on the last builds of seven render runs: each fired once, both times on a real defect; a count of
+        distinct sizes was dropped, as it fired on accepted figures without naming what to fix."""
+        pts: dict = {}
+        for pt, who in self.min_pt:
+            if who in self.els:
+                pts[who] = min(pt, pts.get(who, pt))
+        out = []
+        groups: dict = {}
+        for i, pt in pts.items():
+            el = self.els[i]
+            if el.kind in ("box", "chip", "text", "port") and "size" not in el.spec:
+                groups.setdefault((el.parent, el.kind, el.spec.get("role", "label")), []).append((pt, i))
+        for (par, kind, role), v in groups.items():
+            if len(v) > 1 and max(v)[0] - min(v)[0] > 0.6:
+                (lo, a), (hi, b) = min(v), max(v)
+                out.append(("warn", "type-peers", f"{kind} {role}s in '{par or 'the page'}' print at {lo:.1f}–{hi:.1f} pt "
+                            f"('{a}' smallest, '{b}' largest) — shorten the long label or widen its {kind} so peers "
+                            "share one size"))
+        for el in self.els.values():
+            if el.kind != "panel" or el.id not in pts:
+                continue
+            inner = [(pts[c], c) for c in el.children if c in pts and self.els[c].kind in ("box", "chip", "text")
+                     and self.els[c].spec.get("role") != "title"]
+            if inner and pts[el.id] <= max(inner)[0]:
+                big, who = max(inner)
+                out.append(("warn", "type-title", f"panel '{el.id}' is titled at {pts[el.id]:.1f} pt, no larger than "
+                            f"'{who}' inside it ({big:.1f} pt) — the title should lead (about 1.2× the labels)"))
+        return out
+
     def _density(self) -> list[tuple[str, str, str]]:
         """Text lines on the figure against what published figures of this kind carry (kb/density.json) — counted
         the way the budget was measured: one per line of text."""
@@ -1251,6 +1284,7 @@ class Rebuild:
                 if x < px - 2 or y < py - 2 or x + w > px + pw + 2 or y + h > py + ph + 2:
                     found.append(("warn", "outside-parent", f"'{el.id}' sticks out of its container '{el.parent}'"))
         found.extend(self._print_checks())
+        found.extend(self._type_checks())
         found.extend(self._family_checks())
         found.extend(self._line_problems())
         found.extend(self._density())
@@ -1651,7 +1685,7 @@ def _legend_problems(scene: dict) -> list[tuple[str, str, str]]:
     return out
 
 
-def check_concepts(manifest, style=None) -> list[str]:
+def check_concepts(manifest, style=None, renders: int = 3) -> list[str]:
     """The concept renders' manifest (SKILL ④): three renders, each closing with a STYLE paragraph written from one
     picked style reference — it names that reference (`style_ref`) and at least two of its measured colours. The first
     blind run sent three identical generic style blocks; in the experiment that followed, a concrete description in
@@ -1672,8 +1706,8 @@ def check_concepts(manifest, style=None) -> list[str]:
         except (OSError, ValueError) as e:
             return [f"cannot read {style}: {e}"]
     probs, styles = [], []
-    if len(items) < 3:
-        probs.append(f"{len(items)} render(s) — the user chooses among three")
+    if len(items) < renders:
+        probs.append(f"{len(items)} render(s) — the user chooses among {renders}")
     for i, it in enumerate(items):
         name = it.get("filename", f"item {i}") if isinstance(it, dict) else f"item {i}"
         prompt = it.get("prompt", "") if isinstance(it, dict) else ""

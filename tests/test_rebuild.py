@@ -789,3 +789,127 @@ def test_too_many_colours_against_published_figures(tmp_path):
         s["elements"].append({"id": f"c{k}", "kind": "box", "box": [40 + 70 * k, 300, 60, 40], "in": "panel", "fill": h,
                               "snap": False})
     assert "palette-busy" in _codes(tmp_path, s)
+
+
+# ---- next stage (2026-12-13): the renders compared before the pick; type hierarchy ----
+def test_three_renders_need_a_cold_comparison_and_the_picked_ones_changes_answered(tmp_path):
+    from paperfig import run
+    d = _render_run(tmp_path)
+    (d / "concepts").mkdir(exist_ok=True)
+    for k in "abc":
+        Image.new("RGB", (40, 20), "white").save(d / "concepts" / f"concept-{k}.png")
+    probs = lambda: [p for p in run.check(d) if "review.json" in p or "names no render" in p]  # noqa: E731
+    assert any("missing concepts/review.json" in p for p in probs())
+    sc = {"contribution": 4, "clarity": 3, "craft": 4}
+    rev = {"renders": {k: {"scores": sc, "changes": [{"change": f"move {k}"}]} for k in "ab"}, "ranking": ["a", "b"]}
+    (d / "concepts" / "review.json").write_text(json.dumps(rev))
+    got = probs()
+    assert any("render 'c' was not reviewed" in p for p in got) and any("ranking" in p for p in got)
+    rev["renders"]["c"] = {"scores": {**sc, "craft": 9}, "changes": []}
+    rev["ranking"] = ["b", "a", "c"]
+    (d / "concepts" / "review.json").write_text(json.dumps(rev))
+    assert [p for p in probs() if "craft" in p]  # a score outside 1–5
+    rev["renders"]["c"]["scores"] = sc
+    (d / "concepts" / "review.json").write_text(json.dumps(rev))
+    assert probs() == []  # before the pick, nothing to answer yet
+    run.decide(d, "concept", "B (concept-b.png); level: clean overview", "auto", "best shows the gate")
+    assert run.chosen_render(json.loads((d / "run.json").read_text())) == "b"
+    assert any("change 1 for the picked render 'b'" in p for p in probs())
+    rev["renders"]["b"]["changes"][0]["resolution"] = "applied: the gate has its own row"
+    (d / "concepts" / "review.json").write_text(json.dumps(rev))
+    assert probs() == []
+    run.decide(d, "concept", "the second one", "user", "liked it")
+    assert any("names no render" in p for p in probs())
+
+
+def test_one_render_needs_no_comparison(tmp_path):
+    from paperfig import run
+    d = _render_run(tmp_path)
+    (d / "concepts").mkdir(exist_ok=True)
+    Image.new("RGB", (40, 20), "white").save(d / "concepts" / "concept-a.png")
+    assert not any("review.json" in p for p in run.check(d))
+
+
+def test_peers_print_at_one_size_and_titles_lead(tmp_path):
+    long = "a much longer label that has to shrink to fit"
+    p = _scene(tmp_path, elements=[
+        {"id": "panel", "kind": "panel", "box": [20, 20, 761, 361], "band": 60, "text": "Stage"},
+        {"id": "a", "kind": "box", "box": [80, 160, 181, 81], "in": "panel", "text": "encoder"},
+        {"id": "b", "kind": "box", "box": [480, 160, 181, 81], "in": "panel", "text": long},
+    ], edges=[{"from": "a", "to": "b"}])
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "o", formats=())
+    codes = [c for _, c, _ in rb._type_checks()]
+    assert "type-peers" in codes
+    p2 = _scene(tmp_path, elements=[
+        {"id": "panel", "kind": "panel", "box": [20, 20, 761, 361], "band": 60, "text": "Stage", "size": 20},
+        {"id": "a", "kind": "box", "box": [80, 160, 181, 81], "in": "panel", "text": "enc"},
+        {"id": "b", "kind": "box", "box": [480, 160, 181, 81], "in": "panel", "text": "dec"},
+    ], edges=[{"from": "a", "to": "b"}])
+    rb2 = RB.Rebuild(p2)
+    rb2.build(tmp_path / "o2", formats=())
+    found = [c for _, c, _ in rb2._type_checks()]
+    assert found == ["type-title"], found
+    p3 = _scene(tmp_path, elements=[  # alike labels, title larger: quiet
+        {"id": "panel", "kind": "panel", "box": [20, 20, 761, 361], "band": 60, "text": "Stage"},
+        {"id": "a", "kind": "box", "box": [80, 160, 181, 81], "in": "panel", "text": "enc"},
+        {"id": "b", "kind": "box", "box": [480, 160, 181, 81], "in": "panel", "text": "dec"},
+    ], edges=[{"from": "a", "to": "b"}])
+    rb3 = RB.Rebuild(p3)
+    rb3.build(tmp_path / "o3", formats=())
+    assert rb3._type_checks() == []
+
+
+def test_fast_tier_drops_the_agent_steps_but_not_the_checks(tmp_path):
+    from paperfig import run
+    (tmp_path / "p.pdf").write_bytes(b"%PDF-1.4")
+    with pytest.raises(PaperFigError, match="render-path"):
+        run.init(tmp_path / "e", mode="auto", figure_type="overview", venue="cvpr", draft=str(tmp_path / "p.pdf"),
+                 path="engine", tier="fast")
+    d = run.init(tmp_path / "r", mode="auto", figure_type="overview", venue="cvpr", draft=str(tmp_path / "p.pdf"),
+                 path="render", tier="fast")
+    (d / "concepts").mkdir(exist_ok=True)
+    for k in "ab":
+        Image.new("RGB", (40, 20), "white").save(d / "concepts" / f"concept-{k}.png")
+    (d / "concepts" / "manifest.json").write_text(json.dumps(
+        [{"slide": i, "filename": f"concept-{k}.png", "prompt": "COMPOSITION: x"} for i, k in enumerate("ab", 1)]))
+    probs = run.check(d)
+    assert not any("review.json" in p for p in probs)  # no concept critic on the fast tier
+    assert not any("render(s)" in p for p in probs)  # two renders are enough
+    lint = tmp_path / "l.json"
+    lint.write_text(json.dumps({"ok": True, "counts": {"error": 0, "warn": 0}}))
+    with pytest.raises(PaperFigError, match="own audit"):
+        run.record_round(d, 1, lint, None, note="ok")
+    run.record_round(d, 1, lint, None, note="audit: each operator against its equation, legend complete; fixed e3 dash")
+    (d / "report.md").write_text("## Figure\n## Omitted\n## References\n## Rounds\n## Open issues\n## Placeholders\n"
+                                 "## Caption draft\n")
+    assert any("fast tier" in p for p in run.check(d))
+    (d / "report.md").write_text((d / "report.md").read_text() + "Made on the fast tier: not independently reviewed.\n")
+    assert not any("fast tier" in p for p in run.check(d))
+    full = run.init(tmp_path / "f", mode="auto", figure_type="overview", venue="cvpr", draft=str(tmp_path / "p.pdf"),
+                    path="render")
+    with pytest.raises(PaperFigError, match="--critic"):  # the full tier still needs its independent review
+        run.record_round(full, 1, lint, None, note="audit: each operator against its equation, legend complete")
+
+
+def test_concept_decisions_parse_only_when_unambiguous():
+    from paperfig.run import chosen_render
+    rec = lambda t: {"decisions": [{"point": "concept", "decision": t}]}  # noqa: E731
+    assert chosen_render(rec("B (concept-b.png); level: clean overview")) == "b"
+    assert chosen_render(rec("A (concept-a.png)")) == "a"
+    assert chosen_render(rec("Concept C")) == "c" and chosen_render(rec("option b")) == "b"
+    assert chosen_render(rec("B — but concept-a.png")) is None  # two renders named: ask for a clear one
+    assert chosen_render(rec("A then B")) is None
+    assert chosen_render(rec("the second one")) is None
+
+
+def test_fast_tier_records_a_user_revision(tmp_path):
+    from paperfig import run
+    (tmp_path / "p.pdf").write_bytes(b"%PDF-1.4")
+    d = run.init(tmp_path / "r", mode="interactive", figure_type="overview", venue="cvpr",
+                 draft=str(tmp_path / "p.pdf"), path="render", tier="fast")
+    lint = tmp_path / "l.json"
+    lint.write_text(json.dumps({"ok": True, "counts": {"error": 0}}))
+    run.record_round(d, 1, lint, None, note="audit: operators against equations, legend complete")
+    run.record_round(d, 2, lint, None, note="make the gate larger", by_user=True)
+    assert json.loads((d / "run.json").read_text())["rounds"][-1]["by_user"] is True

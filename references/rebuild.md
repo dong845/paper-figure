@@ -118,6 +118,9 @@ the concept prompts' STYLE paragraph.
   carry the difference. `gray-confusable`: two line colours merge in greyscale print — give one a pattern.
 - `text-contrast`: text below 4.5 : 1 against what it sits on warns, below 3 : 1 fails — darken the text or lighten
   the fill (the render's pale-grey-on-tint is the usual cause).
+- `type-peers`: parts of one kind and role in one container print at sizes more than 0.6 pt apart. The fit shrank a
+  long label alone; shorten it or widen its box so peers share one size. `type-title`: a panel's title prints no
+  larger than text inside it, so lead with the title (about 1.2× the labels).
 
 ## Pictures — say what each one is (`depicts`)
 - `icon` / `glyph` (a snowflake, a U-Net's bars, a speech bubble): cropped from the render.
