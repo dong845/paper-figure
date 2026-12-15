@@ -959,3 +959,19 @@ def test_containment_copies_and_grounds_are_respected(tmp_path):
 def test_no_analysis_means_no_unstated_check(tmp_path):
     assert RB._unstated_problems({"elements": [], "edges": []}, None, None, None) == []
     assert RB._unstated_problems({"elements": [], "edges": []}, tmp_path / "missing.json", None, None) == []
+
+
+def test_run_costs_are_recorded_and_summed(tmp_path):
+    from paperfig import run
+    (tmp_path / "p.pdf").write_bytes(b"%PDF-1.4")
+    d = run.init(tmp_path / "r", mode="auto", figure_type="overview", venue="cvpr", draft=str(tmp_path / "p.pdf"),
+                 path="render")
+    run.record_cost(d, "draft-analyst", 120000, 300)
+    run.record_cost(d, "reference-scout", 90000, None)
+    run.record_cost(d, "draft-analyst", 10000, 30)
+    c = run.cost_summary(d)
+    assert c["subagent_tokens"] == 220000 and c["by"]["draft-analyst"] == {"tokens": 130000, "seconds": 330.0, "n": 2}
+    assert c["wall_minutes"] >= 0 and not c["delivered"]
+    for bad in (("", 1, None), ("x", None, None), ("x", -5, None)):
+        with pytest.raises(PaperFigError):
+            run.record_cost(d, *bad)

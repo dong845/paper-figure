@@ -542,6 +542,11 @@ def main(argv=None) -> int:
     rdl.add_argument("--out", required=True)
     rcd = rsb.add_parser("concept", help="print the plan's concept digest (the design review records the one it judged)")
     rcd.add_argument("dir")
+    rco = rsb.add_parser("cost", help="record one agent's cost (--what … --tokens/--seconds), or print the run's totals")
+    rco.add_argument("dir")
+    rco.add_argument("--what")
+    rco.add_argument("--tokens", type=int)
+    rco.add_argument("--seconds", type=float)
     rc2 = rsb.add_parser("check")
     rc2.add_argument("dir")
     rc2.add_argument("--final", action="store_true", help="also require the delivery decision and verified delivered files")
@@ -685,6 +690,16 @@ def main(argv=None) -> int:
             elif a.run_cmd == "deliver":
                 for f in R.deliver(a.dir, a.out):
                     print(f"delivered {f}")
+            elif a.run_cmd == "cost":
+                if a.what or a.tokens is not None or a.seconds is not None:
+                    R.record_cost(a.dir, a.what or "", a.tokens, a.seconds)
+                    print(f"recorded {a.what}: {a.tokens} tokens, {a.seconds} s")
+                else:
+                    c = R.cost_summary(a.dir)
+                    for k, b in sorted(c["by"].items(), key=lambda kv: -kv[1]["tokens"]):
+                        print(f"  {k:24} {b['tokens']:>9,} tokens  {b['seconds'] / 60:6.1f} min  ({b['n']}×)")
+                    print(f"subagents {c['subagent_tokens']:,} tokens; wall clock {c['wall_minutes']} min "
+                          f"({'to delivery' if c['delivered'] else 'so far'}); tier {c['tier']}, path {c['path']}")
             elif a.run_cmd == "concept":
                 import json as _json
                 print(R.concept_digest(_json.loads((Path(a.dir) / "figure_plan.json").read_text(encoding="utf-8"))))

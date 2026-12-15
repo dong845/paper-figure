@@ -31,6 +31,16 @@ $PAPERFIG run init RUN --mode auto --type <figure_type> --venue <venue> --draft 
 ```
 Values come from `CONFIG`. The scene's `print_width_in` (render path) and the blueprint's `figure.venue` = `<venue>` and `figure.width` = `<width>` (engine path) come from `CONFIG`.
 
+Add `--tier fast` when the config says `"tier": "fast"`; SKILL.md's Start section lists what that tier skips.
+
+## Cost log (every run)
+Whenever an agent you dispatched finishes, record what its task notification reports:
+```
+$PAPERFIG run cost RUN --what <agent name> --tokens <subagent_tokens> --seconds <duration_ms / 1000>
+```
+Also record the render step's wall clock as `--what renders --seconds N`. End the run with `$PAPERFIG run cost RUN`
+and put its output in the reply. Your own (the runner's) tokens are not visible to you: say so, never estimate them.
+
 ## Auto-mode decisions (record each with `$PAPERFIG run decide … --by auto --why "…"`)
 - References (②) run in full on every paper — never skipped or shortened for budget.
 - The run takes SKILL.md's path: render by default (`run init` without `--path`); `--path engine` only when the
@@ -55,5 +65,5 @@ Values come from `CONFIG`. The scene's `print_width_in` (render path) and the bl
 ## Delivery
 If the Write tool refuses a file in RUN (it may refuse `report.md` from a subagent), write it with a shell heredoc.
 Follow ⑧ with `OUT = RUN/deliver/` (there is no user folder): `run deliver`, `run check`, record `delivery`, then
-`$PAPERFIG run check RUN --final` must print `ok`; fix everything it lists. Reply with: `RUN`, the final lint counts, facts covered,
+`$PAPERFIG run check RUN --final` must print `ok`; fix everything it lists. Reply with: `RUN`, the `run cost` summary, the final lint counts, facts covered,
 critic scores per round, open issues, and anything in `SKILL.md` that was unclear or did not work (specific).

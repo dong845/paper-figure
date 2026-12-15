@@ -102,7 +102,8 @@ def init(run_dir, mode: str, figure_type: str, venue: str | None = None, draft: 
     ab = lambda p: str(Path(p).expanduser().resolve()) if p else None  # noqa: E731
     _write(d, {"created": _now(), "mode": mode, "model": model, "kb_version": kb_version(REPO_KB), "path": path, "tier": tier,
                "paper": {"title": paper_title, "arxiv_id": arxiv_id},
-               "figure": {"type": figure_type, "venue": venue, "focus": focus, "page_share": page_share, "ga": ga},
+               "figure": {"type": figure_type, "venue": venue, "focus": focus, "page_share": page_share,
+                          **({"ga": ga} if ga else {})},
                "inputs": {"draft": ab(draft), "code": ab(code)}, "decisions": [], "rounds": []})
     return d
 
@@ -118,6 +119,38 @@ def decide(run_dir, point: str, decision: str, by: str, why: str) -> None:
         raise PaperFigError("a decision needs both the decision and the reason")
     rec["decisions"].append({"point": point, "decision": decision, "by": by, "why": why, "at": _now()})
     _write(run_dir, rec)
+
+
+def record_cost(run_dir, what: str, tokens: int | None, seconds: float | None) -> None:
+    """One agent's cost, as the harness reported it when the agent finished (2026-12-15: the field reports $0.06–0.32
+    per figure; this skill had never measured its own). The drawing agent's own tokens are not visible to it, so
+    the total is the subagents' plus the renders' wall clock, and the report says so."""
+    if not str(what).strip():
+        raise PaperFigError("say what the cost is for (draft-analyst, reference-scout, renders, …)")
+    if tokens is not None and tokens < 0 or seconds is not None and seconds < 0:
+        raise PaperFigError("tokens and seconds are counts, not negative")
+    if tokens is None and seconds is None:
+        raise PaperFigError("give --tokens, --seconds or both")
+    rec = _read(run_dir)
+    rec.setdefault("costs", []).append({"what": what, "tokens": tokens, "seconds": seconds, "at": _now()})
+    _write(run_dir, rec)
+
+
+def cost_summary(run_dir) -> dict:
+    """Subagent tokens by kind, their total, and wall clock from `run init` to the last delivery (or now)."""
+    rec = _read(run_dir)
+    by: dict = {}
+    for c in rec.get("costs", []):
+        b = by.setdefault(c["what"], {"tokens": 0, "seconds": 0.0, "n": 0})
+        b["tokens"] += c.get("tokens") or 0
+        b["seconds"] += c.get("seconds") or 0.0
+        b["n"] += 1
+    start = _dt.datetime.fromisoformat(rec["created"])
+    end_s = (rec.get("delivered") or {}).get("at")
+    end = _dt.datetime.fromisoformat(end_s) if end_s else _dt.datetime.now(_dt.timezone.utc)
+    return {"by": by, "subagent_tokens": sum(b["tokens"] for b in by.values()),
+            "wall_minutes": round((end - start).total_seconds() / 60, 1), "delivered": bool(end_s),
+            "tier": rec.get("tier", "full"), "path": rec.get("path")}
 
 
 def record_round(run_dir, n: int, lint_json, critic_json, note: str = "", critic_of: int | None = None,
