@@ -1,6 +1,6 @@
 ---
 name: paper-figure
-description: Draws publication-quality method figures for AI research papers — overview/architecture diagrams, teasers (conceptual comparison) and module-detail diagrams — as editable draw.io plus PNG and PDF, from a paper draft and/or its code. Subagents analyse the draft and the code, a scout finds similar top-venue figures, the image model drafts three concept renders for the user to pick, and the chosen render is rebuilt as an editable figure whose every label and line is checked against the paper, then reviewed by an independent critic. Use whenever someone wants a method figure, architecture/framework/pipeline/model diagram, teaser figure or module figure for a paper — e.g. "draw the method figure for my paper", "make an architecture diagram from this repo", "visualise our model for the CVPR submission", "帮我画论文的方法图", "画模型结构图/框架图", "把这个模块画成细节图". Not for plots or charts of results.
+description: Draws publication-quality method figures for AI research papers — overview/architecture diagrams, teasers (conceptual comparison), module-detail diagrams, graphical abstracts (Elsevier, Cell Press, JCB) and survey taxonomy trees and timelines — as editable draw.io plus PNG and PDF, from a paper draft and/or its code. Subagents analyse the draft and the code, a scout finds similar top-venue figures, the image model drafts three concept renders for the user to pick, and the chosen render is rebuilt as an editable figure whose every label and line is checked against the paper, then reviewed by an independent critic. Use whenever someone wants a method figure, architecture/framework/pipeline/model diagram, teaser figure or module figure for a paper — e.g. "draw the method figure for my paper", "make an architecture diagram from this repo", "visualise our model for the CVPR submission", "帮我画论文的方法图", "画模型结构图/框架图", "把这个模块画成细节图". Not for plots or charts of results.
 ---
 
 # paper-figure
@@ -53,7 +53,9 @@ review instead of looping.
    Ask only what you cannot infer, except the venue, which is always confirmed:
    - **target conference or journal, and single or double column** — it sets the print width, the font floor and
      the venue's figure rules (the one the template names, e.g. `\usepackage{cvpr}`, is the first option);
-   - figure type (and the module, for module-detail); draft and code locations;
+   - figure type (and the module, for module-detail); draft and code locations. A **graphical abstract** also
+     needs the publisher (`run init … --type graphical-abstract --ga elsevier|cell|jcb`). A survey's
+     **taxonomy** or **timeline** takes the survey path: read `references/survey.md` and follow it instead of ②–⑦;
    - **figures to follow**: papers whose figure this one should look or be drawn like (arXiv id, title, link or a
      screenshot), or "none — recommend some" → the scout's `TARGETS` (②);
    - **real images**: sample inputs or results to show (copy them to `RUN/inputs/data/`), or stand-ins for now;
@@ -265,8 +267,16 @@ mechanism · Against the "AI look" now, then:
    detail panel by the same tint and title, never by slanted zoom lines; add no other text, no numbers, no charts,
    no results, no title above the figure, no logos."* Each render takes a different picked reference (fewer picks than renders: reuse one with a
    different composition); record it as the item's `"style_ref": <number>`. `<N>` = 70 for a double-column figure,
-   33 for a single column (`<P>` = 26 px or 55 px) (7 pt in print; blind-run renders came back at 4.5–5.8 pt and every label had to be
-   re-fitted). *Why concrete words:* tested on one content
+   33 for a single column (`<P>` = 26 px or 55 px) (7 pt in print; blind-run renders came back at 4.5–5.8 pt and
+   every label had to be re-fitted). For a **graphical abstract** (`paperfig/ga.py` holds each
+   publisher's quoted rules), the publisher sets these values:
+   - Elsevier: aspect 5 : 2 and `<N>` = 46;
+   - Cell Press: square, `<N>` = 24 (its 12 pt floor), no data items;
+   - JCB: 8 pt at the width the user gives, at most 2 bullet points, and the label "Graphical Abstract".
+
+   For any graphical abstract, the scene carries `"ga": "<publisher>"`: the build then sets the width, type floor
+   and font, pads the PNG to the publisher's exact size, and checks the heading rule. Knowledge-base queries use
+   `--type teaser`. *Why concrete words:* tested on one content
    prompt, a reference's look carried over when described this way and barely at all when the reference image was
    attached; a generic style line gave every paper the same look. A strong style also pulls in content of its own
    (glyphs on blocks, legend entries) — ⑤ removes it. Aspect: the page share and column width give it; without a
@@ -412,6 +422,10 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
 6. When the user comes back with a figure they edited in draw.io (a reviewer's change, a renamed module), run
    `$PAPERFIG recheck THEIR.drawio --run RUN`. Show its change list, and fix each error with them (a line moved to a
    part the paper does not feed, a must-draw part deleted, type under 7 pt) before they submit.
+
+## Survey figures (taxonomy, timeline)
+For `--type taxonomy` or `--type timeline`, read `references/survey.md` and follow it: a spec checked against the
+draft and .bib, laid out and rebuilt as native draw.io, never rendered (`run check` requires the checked spec).
 
 ## The engine path
 When there is no Codex image generation on this machine, when the user asks for the layout engine, or when a run

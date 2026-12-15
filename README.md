@@ -156,7 +156,10 @@ the figure type, figures you'd like it to follow, and any real images to show.
 
 ## Scope and limits
 
-- It draws **method figures**: overviews, teasers and module details. It does not plot results.
+- It draws **method figures**: overviews, teasers and module details. It also draws **graphical abstracts** to
+  Elsevier's, Cell Press's or JCB's stated size, type and font rules, and a survey's **taxonomy tree** or
+  **timeline**. Survey figures are laid out from a spec whose every name, year and category is checked against
+  your draft and .bib, never drawn by an image model. It does not plot results.
 - **Cost:** a full run takes about half an hour. It uses a few hundred thousand tokens across its subagents (analyst,
   scout, critic) and three Codex image renders on your ChatGPT plan, never a paid API. For a routine module or
   architecture figure, the **fast tier** skips the scout, the concept critic and the independent review and makes

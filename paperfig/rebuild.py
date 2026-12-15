@@ -285,6 +285,10 @@ class Rebuild:
         self.a = np.asarray(self.img).astype(int)
         self.W, self.H = self.img.size
         self.t = {"family": "Helvetica", "title_family": "Helvetica", "title": 30, "label": 24, "small": 20}
+        from . import ga as _ga
+        self.ga = _ga.profile(self.s.get("ga"))  # a graphical abstract: the publisher's size, type and font rules
+        if self.ga and not {"family", "title_family"} & set(self.s.get("type", {})):
+            self.t["family"] = self.t["title_family"] = self.ga["fonts"][0]
         self.t.update(self.s.get("type", {}))  # before the elements: text boxes are measured with it
         self.notes: list[str] = []
         self.snapped: list[str] = []
@@ -346,6 +350,8 @@ class Rebuild:
                 el.fill = self._margin_color(el.box, 0)
         self._fit_containers()
         self.pw = self.s.get("print_width_in")
+        if self.ga and self.ga["width_in"]:
+            self.pw = self.ga["width_in"]  # the publisher's minimum pixel width at 300 dpi
         if self.pw is None:  # the venue's text or column width (kb/formats.json), like a blueprint's
             if not self.s.get("venue"):
                 raise PaperFigError("the scene needs print_width_in, or venue + width (double / single)")
@@ -353,8 +359,10 @@ class Rebuild:
             from .pipeline import venue_width
             self.pw = venue_width(Figure(type="overview", venue=self.s["venue"],
                                                           width=self.s.get("width", "double")))
+        self.goal = max(GOAL_PT, (self.ga or {}).get("min_pt") or 0)  # Cell asks 12 pt, JCB 8 pt
+        self.floor = (self.ga or {}).get("min_pt") or FLOOR_PT
         self.k = self.pw * 72.0 / self.W  # pt per render px
-        goal_px = GOAL_PT / self.k  # 7 pt at the print width, by construction (renders come back at 4.5–6 pt)
+        goal_px = self.goal / self.k  # 7 pt at the print width, by construction (renders come back at 4.5–6 pt)
         self.raised = []
         for role in ("label", "small"):
             if self.t[role] < goal_px - 0.05:
@@ -662,7 +670,7 @@ class Rebuild:
         """One end of a connection drawn as a pair of matching tags (`joins`: the other end) instead of a line across
         the figure — a loop back to the start, a hand-over to a distant panel."""
         sp = el.spec
-        want = float(sp["size"]) if "size" in sp else max(self.t["small"], GOAL_PT / self.k)  # a tag is read: 7 pt
+        want = float(sp["size"]) if "size" in sp else max(self.t["small"], self.goal / self.k)  # a tag is read: 7 pt
         size = self._fit(el, sp.get("text", ""), want, False, self.t["family"], 6, 2)
         st = {"rounded": 1, "arcSize": 50, "whiteSpace": "wrap", "html": 1, "fillColor": sp.get("fill", "#ffffff"),
               "strokeColor": sp.get("stroke", LINE_COLOR), "strokeWidth": 1.2, "dashed": 1, "dashPattern": "4 3"}
@@ -896,8 +904,8 @@ class Rebuild:
         out = []
         m = 6.0
         for el in self.els.values():
-            if not el.children or el.kind == "op":
-                continue
+            if not el.children or el.kind == "op" or el.spec.get("positions") == "data":
+                continue  # "positions": "data" — where a part sits encodes a value (a timeline's year): gaps are data
             band = float(el.spec.get("band", 0)) if el.kind == "panel" else 0.0
             x, y, w, h = el.box
             body = [x + m, y + band + m, w - 2 * m, h - band - 2 * m]
@@ -963,7 +971,7 @@ class Rebuild:
         from .markup import SMALL_COLOR
         out = []
         if self.raised:
-            out.append(("info", "type-raised", "type raised to 7 pt at the print width: " + ", ".join(self.raised)))
+            out.append(("info", "type-raised", f"type raised to {self.goal:g} pt at the print width: " + ", ".join(self.raised)))
         # colour codes: line colours, legend-key colours, block fills — where colour alone tells things apart
         codes: dict = {}
         for i, e in enumerate(self.s.get("edges", [])):
@@ -1051,6 +1059,36 @@ class Rebuild:
             if "stroke_width" in el.spec and float(el.spec["stroke_width"]) * self.k < HAIR_PT:
                 out.append(("warn", "thin-line", f"'{el.id}': outline prints at {float(el.spec['stroke_width']) * self.k:.2f} "
                             f"pt, below {HAIR_PT} pt"))
+        return out
+
+    def _ga_checks(self, res: dict) -> list[tuple[str, str, str]]:
+        """A graphical abstract against its publisher's profile (paperfig/ga.py): the font family, the heading rule,
+        no data where the publisher forbids it, and an exported PNG that needed little padding to reach the ratio."""
+        if not self.ga:
+            return []
+        from . import ga as _ga
+        name = self.s["ga"]
+        out = []
+        for fam in {self.t["family"], self.t["title_family"]}:
+            if fam not in self.ga["fonts"]:
+                out.append(("error", "ga-font", f"{name} accepts {', '.join(self.ga['fonts'])}; the figure uses {fam}"))
+        texts = [str(e.get("text") or "") for e in self.s.get("elements", [])]
+        texts += [str(e.get("label") or "") for e in self.s.get("edges", [])]
+        data = [e["id"] for e in self.s.get("elements", []) if e.get("depicts") == "data"]
+        out.extend(_ga.text_problems(name, texts, data))
+        if "ga_size" in res:
+            w, h, pad = res["ga_size"]
+            out.append(("info", "ga-size", f"{name}: {w}×{h} px at 300 dpi"))
+            if pad > 0.08:
+                out.append(("warn", "ga-size", f"{name}: {pad:.0%} of the canvas is padding to reach the publisher's "
+                            "ratio — compose the figure closer to that shape (Elsevier 5:2, Cell Press square)"))
+        if name == "jcb":
+            for i, e in enumerate(self.s.get("edges", [])):
+                pt = float(e.get("width", 1.8)) * self.k
+                if pt > 1.0 + 1e-6:
+                    out.append(("warn", "ga-lines", f"JCB asks for lines of 0.5–1 pt; line {e.get('id', f'e{i}')} "
+                                f"prints at {pt:.2f} pt"))
+                    break
         return out
 
     def _type_checks(self) -> list[tuple[str, str, str]]:
@@ -1215,7 +1253,7 @@ class Rebuild:
                         out.append(("warn", "line-through", f"line {eid} runs through '{el.id}' — route it around"))
         return out
 
-    def build(self, out_dir, name="fig", formats=("png", "pdf"), facts=None, text=None, analysis=None) -> dict:
+    def build(self, out_dir, name="fig", formats=("png", "pdf"), facts=None, text=None, analysis=None, extra=()) -> dict:
         out = Path(out_dir)
         out.mkdir(parents=True, exist_ok=True)
         assets = out / "assets"
@@ -1259,6 +1297,9 @@ class Rebuild:
             png = export(dio, "png", out / f"{name}.png", border=8,  # 300 dpi at the print width, like the engine
                          width_px=round(self.pw * 300))
             res["png"] = str(png)
+            if self.ga:  # the publisher's exact ratio, padded with white; exported at its minimum width
+                from . import ga as _ga
+                res["ga_size"] = _ga.fit(png, self.s["ga"])
             ov = export(anchored, "png", out / f".{name}.anchored.png", width_px=self.W, border=0)
             res["compare"] = str(compare(self.render, ov, out / f"{name}.compare.png"))
         if "pdf" in formats:
@@ -1269,14 +1310,14 @@ class Rebuild:
             pt, who = min(self.min_pt)
             res["min_text_pt"] = round(pt, 2)
             res["min_text_at"] = who
-        found = check_scene(self.s, facts, text, analysis)
+        found = check_scene(self.s, facts, text, analysis) + list(extra)  # extra: a caller's own findings (survey)
         if self.min_pt:
             pt, who = min(self.min_pt)
-            if pt < FLOOR_PT:
-                found.append(("error", "min-font", f"'{who}' prints at {pt:.2f} pt, below the {FLOOR_PT} pt floor — "
+            if pt < self.floor:
+                found.append(("error", "min-font", f"'{who}' prints at {pt:.2f} pt, below the {self.floor} pt floor — "
                               "shorten the text, widen its box or raise print_width_in"))
-            elif pt < GOAL_PT:
-                found.append(("warn", "min-font", f"smallest text {pt:.2f} pt ('{who}'), below the {GOAL_PT} pt goal"))
+            elif pt < self.goal:
+                found.append(("warn", "min-font", f"smallest text {pt:.2f} pt ('{who}'), below the {self.goal} pt goal"))
         for el in self.els.values():  # a child outside its container moves wrongly when the container is dragged
             if el.parent:
                 px, py, pw, ph = self.els[el.parent].box
@@ -1285,6 +1326,7 @@ class Rebuild:
                     found.append(("warn", "outside-parent", f"'{el.id}' sticks out of its container '{el.parent}'"))
         found.extend(self._print_checks())
         found.extend(self._type_checks())
+        found.extend(self._ga_checks(res))
         found.extend(self._family_checks())
         found.extend(self._line_problems())
         found.extend(self._density())

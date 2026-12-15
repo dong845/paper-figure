@@ -161,6 +161,10 @@ def recheck(drawio, scene_path, facts=None, text=None, analysis=None) -> dict:
     found = [f for f in check_scene(scene, facts, text, analysis) if f[0] in ("error", "warn")]
     # print checks the file carries: type at the print width (the build recorded pt per px) and text contrast
     k = (built.get("built") or {}).get("pt_per_px")
+    from .ga import profile
+    gp = profile(built.get("ga"))  # a graphical abstract keeps its publisher's floor
+    goal = max(GOAL_PT, (gp or {}).get("min_pt") or 0)
+    floor = (gp or {}).get("min_pt") or FLOOR_PT
     if k:
         small = []
         for cid, c in cells.items():
@@ -169,11 +173,11 @@ def recheck(drawio, scene_path, facts=None, text=None, analysis=None) -> dict:
                     pt = float(c.style["fontSize"]) * k
                 except ValueError:
                     continue
-                if pt < GOAL_PT - 0.05:
+                if pt < goal - 0.05:
                     small.append((pt, cid))
         for pt, cid in sorted(small)[:6]:
-            sev = "error" if pt < FLOOR_PT else "warn"
-            found.append((sev, "min-font", f"'{cid}' prints at {pt:.1f} pt (goal {GOAL_PT} pt)"))
+            sev = "error" if pt < floor else "warn"
+            found.append((sev, "min-font", f"'{cid}' prints at {pt:.1f} pt (goal {goal:g} pt)"))
     else:
         found.append(("info", "min-font", "the scene does not record its print scale (built before 2026-12-15): type "
                       "size not checked"))

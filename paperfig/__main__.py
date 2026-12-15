@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -462,6 +463,18 @@ def main(argv=None) -> int:
     va.add_argument("--refs", help="refs.json whose selections a plan concept may adapt (figure-plan); "
                     "RUN/refs/style/style.json whose picks the renders follow (concepts)")
     va.add_argument("--blueprint", dest="bp_file", help="blueprint that must contain the plan's core ids (figure-plan)")
+    sv = sub.add_parser("survey", help="survey figures (taxonomy, timeline) laid out from a spec checked against the "
+                        "draft and .bib")
+    svs = sv.add_subparsers(dest="survey_cmd", required=True)
+    for name, hlp in (("check", "check the spec: structure, and every name, year, category and link against the draft"),
+                      ("build", "check, lay out and build: draw.io + PNG + PDF + lint")):
+        x = svs.add_parser(name, help=hlp)
+        x.add_argument("spec")
+        x.add_argument("--text", help="the draft's full text (paperfig extract DRAFT --out …)")
+        x.add_argument("--bib", help="the draft's .bib: citation keys and years are checked against it")
+        if name == "build":
+            x.add_argument("--out", required=True)
+            x.add_argument("--print-width", type=float, default=7.0, help="inches (7 double column, 3.3 single)")
     rk = sub.add_parser("recheck", help="re-check a figure after editing it in draw.io: what changed since the build, "
                         "and the facts gate, unstated lines, legend, equation forms, type size and contrast on the edited file")
     rk.add_argument("drawio")
@@ -492,7 +505,10 @@ def main(argv=None) -> int:
     ri = rsb.add_parser("init")
     ri.add_argument("dir")
     ri.add_argument("--mode", choices=["interactive", "auto"], required=True)
-    ri.add_argument("--type", choices=["overview", "teaser", "module-detail"], required=True)
+    ri.add_argument("--type", choices=["overview", "teaser", "module-detail", "graphical-abstract", "taxonomy",
+                                       "timeline"], required=True)
+    ri.add_argument("--ga", choices=["elsevier", "cell", "jcb"],
+                    help="graphical abstract: the publisher whose size, type and font rules apply")
     ri.add_argument("--venue")
     ri.add_argument("--draft")
     ri.add_argument("--code")
@@ -659,7 +675,7 @@ def main(argv=None) -> int:
 
             if a.run_cmd == "init":
                 print(R.init(a.dir, a.mode, a.type, a.venue, a.draft, a.code, a.title, a.arxiv, a.focus, a.model,
-                             a.page_share, path=a.path, tier=a.tier))
+                             a.page_share, path=a.path, tier=a.tier, ga=a.ga))
             elif a.run_cmd == "decide":
                 R.decide(a.dir, a.point, a.decision, a.by, a.why)
                 print(f"recorded {a.point}: {a.decision}")
@@ -679,6 +695,21 @@ def main(argv=None) -> int:
                 print(f"{'FAIL' if probs else 'ok'}: run {a.dir} ({len(probs)} problems)")
                 return 1 if probs else 0
             return 0
+        if a.cmd == "survey":
+            from . import survey as SV
+            if a.survey_cmd == "check":
+                found = SV.evidence(SV.load(a.spec), a.text, a.bib)
+            else:
+                r = SV.build(a.spec, a.out, a.print_width, a.text, a.bib)
+                found = [(f["severity"], f["code"], f["message"]) for f in
+                         json.loads((Path(a.out) / "fig.lint.json").read_text(encoding="utf-8"))["findings"]]
+                print(f"built {Path(a.out) / 'fig.drawio'} (smallest text {r.get('min_text_pt')} pt)")
+            for sev, code, msg in sorted(found, key=lambda f: ("error", "warn", "info").index(f[0])):
+                if sev != "info":
+                    print(f"{sev}: {code}: {msg}")
+            n = sum(1 for f in found if f[0] == "error")
+            print(f"{'ok' if not n else 'FAIL'}: {a.spec} ({n} error(s))")
+            return 1 if n else 0
         if a.cmd == "recheck":
             from .recheck import recheck
             run = Path(a.run) if a.run else None

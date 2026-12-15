@@ -17,7 +17,12 @@ POINTS = ("references", "blueprint", "assets", "style", "delivery")
 # the render-led path (user, 2026-12-11): a Codex concept render is the design, rebuilt as editable draw.io; the user
 # picks the render (`concept`) instead of approving a blueprint, assets and a style sample one by one
 POINTS_RENDER = ("references", "concept", "delivery")
-PATHS = ("render", "engine")
+PATHS = ("render", "engine", "survey")
+# 2026-12-15: a survey's taxonomy or timeline is laid out from a checked spec (paperfig/survey.py), never rendered; a
+# graphical abstract is a render-path teaser with a publisher's profile (paperfig/ga.py)
+FIGURE_TYPES = ("overview", "teaser", "module-detail", "graphical-abstract", "taxonomy", "timeline")
+SURVEY_TYPES = ("taxonomy", "timeline")
+POINTS_SURVEY = ("delivery",)
 # 2026-12-13: a routine module or architecture figure does not need the whole apparatus. `fast` keeps every check on
 # the figure itself (facts gate, equation forms, paper vs code, the build's checks) and drops what costs agent tokens:
 # the reference scout (knowledge-base references only), the concept critic, the third render and the independent
@@ -26,6 +31,8 @@ TIERS = ("full", "fast")
 
 
 def points(rec: dict) -> tuple:
+    if rec.get("path") == "survey":
+        return POINTS_SURVEY
     return POINTS_RENDER if rec.get("path") == "render" else POINTS  # runs from before the field: engine
 REPORT_SECTIONS = ("## Figure", "## References", "## Rounds", "## Open issues", "## Placeholders")
 DELIVER_FILES = ("fig.drawio", "fig.png", "fig.pdf", "fig.lint.md")
@@ -57,7 +64,7 @@ def _write(d: Path, rec: dict) -> None:
 
 def init(run_dir, mode: str, figure_type: str, venue: str | None = None, draft: str | None = None, code: str | None = None,
          paper_title: str | None = None, arxiv_id: str | None = None, focus: str | None = None, model: str | None = None,
-         page_share: float | None = None, path: str = "engine", tier: str = "full") -> Path:
+         page_share: float | None = None, path: str = "engine", tier: str = "full", ga: str | None = None) -> Path:
     from .kb import REPO_KB, kb_version
 
     if path not in PATHS:
@@ -68,8 +75,21 @@ def init(run_dir, mode: str, figure_type: str, venue: str | None = None, draft: 
         raise PaperFigError("the fast tier is a render-path tier (the engine path has its own rounds)")
     if mode not in ("interactive", "auto"):
         raise PaperFigError(f"mode must be interactive or auto, got {mode!r}")
-    if figure_type not in ("overview", "teaser", "module-detail"):
-        raise PaperFigError(f"figure type must be overview, teaser or module-detail, got {figure_type!r}")
+    if figure_type not in FIGURE_TYPES:
+        raise PaperFigError(f"figure type must be one of {', '.join(FIGURE_TYPES)}, got {figure_type!r}")
+    if figure_type in SURVEY_TYPES:
+        path = "survey"  # laid out from a checked spec, never rendered
+    elif path == "survey":
+        raise PaperFigError(f"the survey path draws {' and '.join(SURVEY_TYPES)} figures, not {figure_type}")
+    if figure_type == "graphical-abstract":
+        from .ga import profile
+        if path != "render":
+            raise PaperFigError("a graphical abstract is drawn on the render path")
+        if ga is None:
+            raise PaperFigError("a graphical abstract needs the publisher's profile: --ga elsevier | cell | jcb")
+        profile(ga)
+    elif ga is not None:
+        raise PaperFigError("--ga is for a graphical abstract (--type graphical-abstract)")
     if page_share is not None and not 0.1 <= page_share <= 1.0:
         raise PaperFigError(f"page share is the fraction of the page height the figure may take (0.1-1), got {page_share}")
     d = Path(run_dir)
@@ -82,7 +102,7 @@ def init(run_dir, mode: str, figure_type: str, venue: str | None = None, draft: 
     ab = lambda p: str(Path(p).expanduser().resolve()) if p else None  # noqa: E731
     _write(d, {"created": _now(), "mode": mode, "model": model, "kb_version": kb_version(REPO_KB), "path": path, "tier": tier,
                "paper": {"title": paper_title, "arxiv_id": arxiv_id},
-               "figure": {"type": figure_type, "venue": venue, "focus": focus, "page_share": page_share},
+               "figure": {"type": figure_type, "venue": venue, "focus": focus, "page_share": page_share, "ga": ga},
                "inputs": {"draft": ab(draft), "code": ab(code)}, "decisions": [], "rounds": []})
     return d
 
@@ -205,7 +225,7 @@ def _record_self_round(run_dir, rec: dict, n: int, lint_json, note: str) -> None
 
 def _record_fix_round(run_dir, n: int, lint_json, note: str, critic_of: int | None) -> None:
     rec = _read(run_dir)
-    if critic_of is None and rec.get("tier") == "fast":
+    if critic_of is None and (rec.get("tier") == "fast" or rec.get("path") == "survey"):
         return _record_self_round(run_dir, rec, n, lint_json, note)
     if critic_of is None:
         raise PaperFigError("a round needs --critic, or --critic-of K for the fix build right after the reviewed round K")
@@ -443,6 +463,37 @@ def _concept_review_problems(d: Path, rec: dict, letters: list[str]) -> list[str
     return out
 
 
+def _survey_problems(d: Path, rec: dict, final: bool) -> list[str]:
+    """A survey figure: its spec loads, every name, year, category and link has its evidence in the draft and .bib
+    (errors block, as the build's do), and the last build is of this spec."""
+    from .survey import evidence, load
+
+    out = []
+    spec_p = d / "survey.json"
+    if not spec_p.is_file():
+        return ["missing survey.json — the taxonomy or timeline spec (SKILL: survey figures)"]
+    try:
+        spec = load(spec_p)
+    except PaperFigError as e:
+        return [str(e)]
+    if spec["kind"] != (rec.get("figure") or {}).get("type"):
+        out.append(f"survey.json is a {spec['kind']}, the run draws a {(rec.get('figure') or {}).get('type')}")
+    text = d / "inputs" / "draft.txt"
+    if not text.is_file():
+        out.append("missing inputs/draft.txt — the survey's full text (extract without --method-only)")
+        text = None
+    bib = d / "inputs" / "refs.bib"
+    for sev, code, msg in evidence(spec, text, bib if bib.is_file() else None):
+        if sev == "error":
+            out.append(f"survey.json: {code}: {msg}")
+    build = _last_build(rec)
+    if build is not None and final:
+        built = build / "survey.json"
+        if not built.is_file() or _sha(built) != _sha(spec_p):
+            out.append("survey.json changed after the last build round — build it again before delivery")
+    return out
+
+
 def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
     """The render path's artifacts, and the scene gate run again on the last build's own scene — a lint file is not
     trusted on its word."""
@@ -474,6 +525,10 @@ def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
     from .rebuild import check_scene
     try:
         scene_built = json.loads(built.read_text(encoding="utf-8"))
+        want_ga = (rec.get("figure") or {}).get("ga")
+        if want_ga and scene_built.get("ga") != want_ga:
+            out.append(f"the scene must carry \"ga\": \"{want_ga}\" (the run's graphical-abstract profile) so the "
+                       "build enforces the publisher's size, type and font rules")
         facts = d / "facts.json"
         text = d / "inputs" / "method.txt"
         ana = d / "analysis.draft.json"
@@ -530,7 +585,8 @@ def check(run_dir, final: bool = False) -> list[str]:
         if need(rel):
             probs.extend(f"{rel}: {p}" for p in validate(kind, d / rel, **kw))
 
-    if rec["inputs"].get("draft"):
+    survey = rec.get("path") == "survey"
+    if rec["inputs"].get("draft") and not survey:
         if need("inputs/method.txt"):
             val("draft-analysis", "analysis.draft.json", text=d / "inputs" / "method.txt")
             val("facts", "facts.json", text=d / "inputs" / "method.txt",
@@ -538,7 +594,7 @@ def check(run_dir, final: bool = False) -> list[str]:
                 repo=rec["inputs"].get("code") or None)  # a mixed run: a fact cites the paper or a file:line
     # The code analysis is needed without a draft, or when the run made one (SKILL ① step 2 says when): the MARS
     # blind run spent 126k tokens on one whose only finding the figure did not use.
-    if rec["inputs"].get("code") and (not rec["inputs"].get("draft") or (d / "analysis.code.json").is_file()):
+    if not survey and rec["inputs"].get("code") and (not rec["inputs"].get("draft") or (d / "analysis.code.json").is_file()):
         val("code-analysis", "analysis.code.json", repo=rec["inputs"]["code"])
         if not rec["inputs"].get("draft"):  # code-only: facts cite file:line and were never re-checked here
             val("facts", "facts.json", analysis=[d / "analysis.code.json"], repo=rec["inputs"]["code"])
@@ -549,11 +605,14 @@ def check(run_dir, final: bool = False) -> list[str]:
         except PaperFigError as e:
             probs.append(str(e))
     render = rec.get("path") == "render"
+    engine = not render and not survey
     if render:
         probs.extend(_render_problems(d, rec, final))
+    elif survey:
+        probs.extend(_survey_problems(d, rec, final))
     else:
         val("blueprint", "blueprint.json")
-    if not render and (d / "blueprint.json").is_file() and '"generated"' in (d / "blueprint.json").read_text(encoding="utf-8"):
+    if engine and (d / "blueprint.json").is_file() and '"generated"' in (d / "blueprint.json").read_text(encoding="utf-8"):
         from .illustrate import check_grounds  # a generated scene must be one the paper or code describes
         try:
             text = d / "inputs" / "method.txt"
@@ -561,19 +620,19 @@ def check(run_dir, final: bool = False) -> list[str]:
         except PaperFigError:
             bad = {}  # an invalid blueprint is reported by its own validation above
         probs.extend(f"blueprint.json: illustration '{k}': {v}" for k, v in bad.items())
-    if not render and (rec["inputs"].get("draft") or rec["inputs"].get("code")):
+    if engine and (rec["inputs"].get("draft") or rec["inputs"].get("code")):
         val("figure-plan", "figure_plan.json", facts=d / "facts.json" if (d / "facts.json").is_file() else None,
             refs=d / "refs" / "refs.json" if (d / "refs" / "refs.json").is_file() else None,
             blueprint=d / "blueprint.json" if (d / "blueprint.json").is_file() else None,
             analysis=[d / n for n in ("analysis.draft.json", "analysis.code.json") if (d / n).is_file()] or None)
-    if not render:
+    if engine:
         probs.extend(_design_review_problems(d))
-    if not render and need("brief.json"):
+    if engine and need("brief.json"):
         try:
             json.loads((d / "brief.json").read_text(encoding="utf-8"))
         except ValueError as e:
             probs.append(f"brief.json: unreadable ({e})")
-    if need("refs/refs.json"):
+    if not survey and need("refs/refs.json"):
         probs.extend(f"refs/refs.json: {p}" for p in validate("refs", d / "refs" / "refs.json"))
         try:
             r = json.loads((d / "refs" / "refs.json").read_text(encoding="utf-8"))
@@ -581,7 +640,7 @@ def check(run_dir, final: bool = False) -> list[str]:
                 probs.append("refs/refs.json: no reference selected and no note saying why")
         except ValueError:
             pass
-    if not render and need("samples/samples.json"):
+    if engine and need("samples/samples.json"):
         try:
             if not json.loads((d / "samples" / "samples.json").read_text(encoding="utf-8")).get("shown"):
                 probs.append("samples/samples.json: no style sample was shown")
@@ -593,7 +652,7 @@ def check(run_dir, final: bool = False) -> list[str]:
         last = rec["rounds"][-1]
         if last["lint"].get("error", 1) or not last["lint"].get("ok"):
             probs.append(f"final round {last['n']} still has lint errors — errors block delivery")
-    if not render:
+    if engine:
         need("brief.md")
     if need("report.md"):
         rep = (d / "report.md").read_text(encoding="utf-8", errors="replace")
@@ -604,7 +663,7 @@ def check(run_dir, final: bool = False) -> list[str]:
             except (OSError, ValueError):
                 pass
         want = REPORT_SECTIONS + (("## Omitted",) if (d / "figure_plan.json").is_file() or render else ()) + \
-            (("## Caption draft",) if plan_v2 or render else ())
+            (("## Caption draft",) if plan_v2 or render or survey else ())
         miss = [h for h in want if h.lower() not in rep.lower()]
         if miss:
             probs.append(f"report.md lacks section(s): {', '.join(miss)}")
