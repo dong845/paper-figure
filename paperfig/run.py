@@ -501,6 +501,7 @@ def _same_but_paths(a: dict, b: dict) -> bool:
     a, b = copy.deepcopy(a), copy.deepcopy(b)
     for x in (a, b):
         x.pop("render", None)
+        x.pop("built", None)  # what the build records about itself (pt per px), not part of the scene
         for e in x.get("elements", []):
             if e.get("src"):
                 e["src"] = Path(e["src"]).name

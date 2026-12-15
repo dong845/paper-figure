@@ -30,6 +30,15 @@ then judge and write the JSON in one call.
    the wrong place, a part the paper does not have, a merged step the paper keeps separate (e.g. one loss for two
    branches the paper scores separately), notation that differs from the paper — each is an issue citing the quote.
    A schematic data picture is fine when the lint lists it as schematic (the caption says so).
+   Then do the **reader's trace**: for each input of the contribution's parts, say where a first-time reader would
+   think it comes from, judging by the lines alone, and check that against the text. The build's checks cannot see
+   two errors that one blind evaluation found in delivered figures:
+   - a line into a container that holds several inputs reads as feeding all of them (an input stack looked as if
+     it all came from the decoder, where the paper retrieves part of it from a memory);
+   - a picture that stands for *other* data (retrieved examples, another subject, a reference set) looks like the
+     input (the retrieval tool's examples showed slices of the input scan).
+
+   Each is an issue citing the quote.
 3. **Look** against `RENDER`: name each place the rebuild is visibly worse (weaker hierarchy, paler or muddier fills,
    smaller or lighter type, cramped or empty areas, lines through text, misalignment). Each is an issue with the
    concrete change. Space: a panel with an empty half, a gap between parts, a loop drawn around the whole figure or

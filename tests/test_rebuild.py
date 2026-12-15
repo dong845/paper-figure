@@ -913,3 +913,49 @@ def test_fast_tier_records_a_user_revision(tmp_path):
     run.record_round(d, 1, lint, None, note="audit: operators against equations, legend complete")
     run.record_round(d, 2, lint, None, note="make the gate larger", by_user=True)
     assert json.loads((d / "run.json").read_text())["rounds"][-1]["by_user"] is True
+
+
+# ---- 2026-12-15: a drawn line must be a stated flow (the facts gate checks only the other direction) ----
+def _unstated_case(tmp_path, edges, drawn_as=None, extra=()):
+    an = {"components": [{"id": i} for i in ("enc", "dec", "head", "loss", "blk")] + [{"id": "part", "parent": "blk"}],
+          "data_flow": [{"from": "enc", "to": "dec"}, {"from": "dec", "to": "head"}, {"from": "head", "to": "loss"},
+                        {"from": "enc", "to": "part"}]}
+    (tmp_path / "analysis.draft.json").write_text(json.dumps(an))
+    els = [{"id": i, "kind": "box", "box": [0, 0, 10, 10]} for i in ("enc", "dec", "head", "loss")]
+    els += [{"id": "op1", "kind": "op", "box": [0, 0, 5, 5]}, {"id": "blk", "kind": "panel", "box": [0, 0, 50, 50]},
+            {"id": "part", "kind": "box", "box": [1, 1, 5, 5], "in": "blk"}, *extra]
+    scene = {"elements": els, "edges": [{"from": a, "to": b, **kw} for a, b, kw in edges],
+             "facts": {"drawn_as": drawn_as or []}}
+    return RB._unstated_problems(scene, tmp_path / "analysis.draft.json", None, RB._norm("the head repeats this three times"))
+
+
+def test_a_line_from_the_wrong_source_is_an_error(tmp_path):
+    assert _unstated_case(tmp_path, [("enc", "dec", {}), ("dec", "head", {}), ("head", "loss", {})]) == []
+    bad = _unstated_case(tmp_path, [("enc", "dec", {}), ("enc", "loss", {})])  # the loss drawn off the encoder
+    assert [c for _, c, _ in bad] == ["edge-unstated"] and "enc → loss" in bad[0][2]
+
+
+def test_skipping_an_undrawn_detail_is_fine_routing_around_a_drawn_part_is_not(tmp_path):
+    an_ok = _unstated_case(tmp_path, [("enc", "dec", {}), ("dec", "loss", {})])  # head is drawn: dec → loss skips it
+    assert [c for _, c, _ in an_ok] == ["edge-unstated"]
+    # through an operator: enc → op → dec is enc → dec
+    assert _unstated_case(tmp_path, [("enc", "op1", {}), ("op1", "dec", {})]) == []
+    assert [c for _, c, _ in _unstated_case(tmp_path, [("enc", "op1", {}), ("op1", "head", {})])] == ["edge-unstated"]
+
+
+def test_containment_copies_and_grounds_are_respected(tmp_path):
+    assert _unstated_case(tmp_path, [("enc", "blk", {})]) == []  # into the block that holds the stated target
+    # a copy stands for its component (drawn_as)
+    extra = [{"id": "dec_copy", "kind": "box", "box": [0, 0, 5, 5]}]
+    assert _unstated_case(tmp_path, [("dec_copy", "head", {})], [{"ids": ["dec"], "into": ["dec", "dec_copy"]}], extra) == []
+    # a loop arrow that is right but unstated: grounds from the method text settle it
+    loop = [("head", "dec", {"grounds": {"ref": "Sec. 3", "quote": "the head repeats this three times"}})]
+    assert _unstated_case(tmp_path, loop) == []
+    assert [c for _, c, _ in _unstated_case(tmp_path, [("head", "dec", {})])] == ["edge-unstated"]
+    bogus = [("head", "dec", {"grounds": {"ref": "Sec. 3", "quote": "a sentence the paper never wrote"}})]
+    assert [c for _, c, _ in _unstated_case(tmp_path, bogus)] == ["edge-unstated"]
+
+
+def test_no_analysis_means_no_unstated_check(tmp_path):
+    assert RB._unstated_problems({"elements": [], "edges": []}, None, None, None) == []
+    assert RB._unstated_problems({"elements": [], "edges": []}, tmp_path / "missing.json", None, None) == []

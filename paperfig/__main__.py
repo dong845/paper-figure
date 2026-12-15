@@ -462,6 +462,14 @@ def main(argv=None) -> int:
     va.add_argument("--refs", help="refs.json whose selections a plan concept may adapt (figure-plan); "
                     "RUN/refs/style/style.json whose picks the renders follow (concepts)")
     va.add_argument("--blueprint", dest="bp_file", help="blueprint that must contain the plan's core ids (figure-plan)")
+    rk = sub.add_parser("recheck", help="re-check a figure after editing it in draw.io: what changed since the build, "
+                        "and the facts gate, unstated lines, legend, equation forms, type size and contrast on the edited file")
+    rk.add_argument("drawio")
+    rk.add_argument("--run", help="the run directory: its facts, method text and analysis are used")
+    rk.add_argument("--scene", help="the fig.scene.json the figure was built from (default: beside the .drawio)")
+    rk.add_argument("--facts")
+    rk.add_argument("--text")
+    rk.add_argument("--analysis")
     mr = sub.add_parser("mri", help="MR data pictures computed from one real image: k-space, a sampling mask, the "
                         "zero-filled reconstruction, PSF, error maps, coil images (+ data.json: what is simulated)")
     mr.add_argument("image", help="PNG/JPEG/TIFF, .npy (2-D, or 3-D with --slice), NIfTI with nibabel")
@@ -671,6 +679,21 @@ def main(argv=None) -> int:
                 print(f"{'FAIL' if probs else 'ok'}: run {a.dir} ({len(probs)} problems)")
                 return 1 if probs else 0
             return 0
+        if a.cmd == "recheck":
+            from .recheck import recheck
+            run = Path(a.run) if a.run else None
+            pick = lambda given, rel: given or (str(run / rel) if run and (run / rel).is_file() else None)  # noqa: E731
+            scene = a.scene or str(Path(a.drawio).with_name("fig.scene.json"))
+            r = recheck(a.drawio, scene, pick(a.facts, "facts.json"), pick(a.text, "inputs/method.txt"),
+                        pick(a.analysis, "analysis.draft.json"))
+            print(f"{len(r['changes'])} change(s) since the build:")
+            for c in r["changes"]:
+                print(f"  - {c}")
+            for sev, code, msg in sorted(r["findings"], key=lambda f: ("error", "warn", "info").index(f[0])):
+                print(f"{sev}: {code}: {msg}")
+            n = sum(1 for f in r["findings"] if f[0] == "error")
+            print(f"{'ok' if r['ok'] else 'FAIL'}: {a.drawio} ({n} error(s))")
+            return 0 if r["ok"] else 1
         if a.cmd == "mri":
             from .mri import make
             zoom = None

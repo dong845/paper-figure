@@ -401,12 +401,17 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    every claim about what is trained, frozen or detached, traced to a sentence; one caption stated a count the paper
    does not). `run deliver` writes `figure.tex` beside the figure:
    the LaTeX float at the column width with this caption and a label. End with how to edit: open `fig.drawio` in
-   draw.io (boxes move with their lines; panels move with their contents).
+   draw.io (boxes move with their lines; panels move with their contents). After editing, run
+   `$PAPERFIG recheck EDITED.drawio --run RUN`: it lists what changed since the build (parts deleted, lines moved,
+   text renamed) and runs the faithfulness and print checks on the edited file.
 4. `$PAPERFIG kb harvest RUN` (benchmark runners skip it); `$PAPERFIG run deliver RUN --out OUT`; then
    `$PAPERFIG run check RUN` must print `ok` (it re-runs the facts gate on the delivered scene).
 5. Show `compare.png` and the open items. Options: *accept* / *revise*. A revision is one more build, recorded with
    `run round RUN --n N --lint … --by-user --note "<what the user asked>"`, then deliver again. Record the decision,
    then `$PAPERFIG run check RUN --final` must print `ok` before you call the figure done. **auto:** accept and record.
+6. When the user comes back with a figure they edited in draw.io (a reviewer's change, a renamed module), run
+   `$PAPERFIG recheck THEIR.drawio --run RUN`. Show its change list, and fix each error with them (a line moved to a
+   part the paper does not feed, a must-draw part deleted, type under 7 pt) before they submit.
 
 ## The engine path
 When there is no Codex image generation on this machine, when the user asks for the layout engine, or when a run

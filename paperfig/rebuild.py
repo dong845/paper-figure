@@ -1320,7 +1320,8 @@ class Rebuild:
         md = [f"# {name}: {counts['error']} error(s), {counts['warn']} warning(s)", ""]
         md += [f"- **{a}** `{b}` — {c}" for a, b, c in sorted(found, key=lambda f: ("error", "warn", "info").index(f[0]))]
         (out / f"{name}.lint.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-        (out / f"{name}.scene.json").write_text(json.dumps(self.s, indent=1, ensure_ascii=False), encoding="utf-8")
+        built = dict(self.s, built={"pt_per_px": round(self.k, 6)})  # `paperfig recheck` reads type at print size
+        (out / f"{name}.scene.json").write_text(json.dumps(built, indent=1, ensure_ascii=False), encoding="utf-8")
         res["ok"], res["counts"] = lint["ok"], counts
         return res
 
@@ -1376,6 +1377,126 @@ def as_blueprint(scene: dict):
     root = {"id": "_root", "provenance": PV, "layout": {"type": "column"}, "children": [node(c) for c in kids.get(None, [])]}
     return load({"schema_version": 1, "figure": {"type": "overview", "venue": "cvpr", "width": "double"},
                  "root": root, "edges": edges})
+
+
+def _unstated_problems(scene: dict, analysis_path, facts_path, text) -> list[tuple[str, str, str]]:
+    """Every drawn line between two analysed parts is a flow the paper (or code) states. The facts gate checks the
+    other direction — what is stated is drawn — so before this a line from the wrong source passed every check, and a
+    render's commonest error is a branch run out of the wrong source (SKILL ⑤). The engine path had this check
+    (`edge-unstated`); the render path did not until 2026-12-15.
+
+    A drawn pair (A, B) — a line from A to B, possibly through operators, junctions and port pairs that stand for no
+    analysed part — is stated when the analyses or facts have a path from A to B (a part stands for its block and its
+    own parts) whose intermediate parts the figure does not draw: a figure may skip undrawn details, never route
+    around a part it draws. A line the gate cannot judge (an end on an unnamed container) is left alone. A line that
+    is right but unstated takes `grounds` {ref, quote} from the method text."""
+    if not analysis_path or not Path(analysis_path).is_file():
+        return []
+    ans = []
+    for f in (Path(analysis_path), Path(analysis_path).with_name("analysis.code.json")):
+        try:
+            if f.is_file():
+                ans.append(json.loads(f.read_text(encoding="utf-8")))
+        except ValueError:
+            pass
+    parent: dict = {}
+    adj: dict = {}
+    for a in ans:
+        for c in a.get("components") or []:
+            if isinstance(c, dict) and isinstance(c.get("id"), str):
+                parent.setdefault(c["id"], c.get("parent") if isinstance(c.get("parent"), str) else None)
+        for e in a.get("data_flow") or []:
+            if isinstance(e, dict) and isinstance(e.get("from"), str) and isinstance(e.get("to"), str):
+                adj.setdefault(e["from"], set()).add(e["to"])
+    if facts_path:
+        try:
+            from .facts import load_facts
+            for f in load_facts(facts_path):
+                chain = [f["from"], *f.get("via", []), f["to"]]
+                for x, y in zip(chain, chain[1:]):
+                    adj.setdefault(x, set()).add(y)
+        except (PaperFigError, OSError, ValueError, KeyError):
+            pass
+    if not parent:
+        return []
+    kids: dict = {}
+    for c, par in parent.items():
+        if par:
+            kids.setdefault(par, set()).add(c)
+
+    def fam(x):  # a part, its block(s) and its own parts
+        out, up = {x}, parent.get(x)
+        while up and up not in out:
+            out.add(up)
+            up = parent.get(up)
+        todo = [x]
+        while todo:
+            for k in kids.get(todo.pop(), ()):
+                if k not in out:
+                    out.add(k)
+                    todo.append(k)
+        return out
+
+    els = {e["id"]: e for e in scene.get("elements", []) if isinstance(e, dict) and "id" in e}
+    has_kids = {e.get("in") for e in els.values() if e.get("in")}
+    comps_of: dict = {i: {i} for i in els if i in parent}
+    for m in (scene.get("facts") or {}).get("drawn_as") or []:
+        into = m.get("into") if isinstance(m.get("into"), list) else [m.get("into")]
+        for el in into:
+            if el in els:
+                comps_of.setdefault(el, set()).update(i for i in m.get("ids", []) if i in parent)
+    drawn = set().union(*comps_of.values()) if comps_of else set()
+    drawn_fam = set().union(*(fam(x) for x in drawn)) if drawn else set()
+    lines: dict = {}
+    grounded = set()
+    for e in scene.get("edges", []):
+        of = e.get("of") or [None, None]
+        a = e.get("from") if isinstance(e.get("from"), str) else of[0]
+        b = e.get("to") if isinstance(e.get("to"), str) else of[1]
+        if a in els and b in els and a != b:
+            lines.setdefault(a, set()).add(b)
+            g = e.get("grounds") or {}
+            if text is not None and str(g.get("quote", "")).strip() and _norm(g["quote"]) in text:
+                grounded.add((a, b))
+    for el in els.values():  # a port pair is one connection
+        if el.get("kind") == "port" and el.get("joins") in els:
+            lines.setdefault(el["id"], set()).add(el["joins"])
+
+    def stated(s, d):
+        goal, start = fam(d), fam(s)
+        seen, todo = set(), list(start)
+        while todo:
+            x = todo.pop()
+            for y in adj.get(x, ()):
+                if y in goal:
+                    return True
+                if y not in seen and y not in drawn_fam:  # an undrawn detail may be skipped, a drawn part not
+                    seen.add(y)
+                    todo.append(y)
+        return False
+
+    out, said = [], set()
+    for u in comps_of:
+        todo, seen = [(v, v) for v in lines.get(u, ())], set()  # (the line's first hop, where it has got to)
+        while todo:
+            first, v = todo.pop()
+            if (first, v) in seen:
+                continue
+            seen.add((first, v))
+            if v in comps_of:
+                S, D = comps_of[u], comps_of[v]
+                if (u, first) in grounded or S & D or any(d in fam(s) for s in S for d in D):
+                    continue
+                if not any(stated(s, d) for s in S for d in D) and (u, v) not in said:
+                    said.add((u, v))
+                    out.append(("error", "edge-unstated", f"the figure draws {u} → {v}, but neither the analyses nor "
+                                f"the facts state a flow from {'/'.join(sorted(S))} to {'/'.join(sorted(D))} (without "
+                                "passing a part the figure draws) — check the source of that line against the paper; "
+                                "if it is right, add the flow with its quote to the analysis, or give the line grounds "
+                                "{ref, quote} (a loop arrow such as '× N': the sentence that says it repeats)"))
+            elif v not in has_kids:  # an operator, junction or port: follow the line through it
+                todo.extend((first, w) for w in lines.get(v, ()))
+    return out
 
 
 def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None) -> list[tuple[str, str, str]]:
@@ -1439,6 +1560,7 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
     out.extend(_state_problems(scene, analysis_path))
     out.extend(_form_problems(scene, analysis_path))
     out.extend(_legend_problems(scene))
+    out.extend(_unstated_problems(scene, analysis_path, facts_path, text))
     if facts_path:
         from .facts import check_facts, load_facts
         facts = load_facts(facts_path)

@@ -83,7 +83,7 @@ shows real draw.io exports of edited copies of the MARS figure.
     - a facts gate checks that what is drawn is what the paper says;
     - every operator quotes its equation;
     - an equation-by-equation audit runs before the design pass;
-    - 37 build checks cover slanted lines, lines through text, empty panels, loops around the figure, legend gaps,
+    - 38 build checks cover lines the paper does not state, slanted lines, lines through text, empty panels, loops around the figure, legend gaps,
      text below 7 pt, peers at mismatched sizes and more.
 
 7. **Review.** An independent critic, which never saw the drawing agent's reasoning, reads the figure cold, checks it
@@ -98,7 +98,8 @@ it takes the stated default and records why.
 ## Why you can trust the figure
 
 - **Every element has provenance.** Components, arrows and losses come with a quote from the method text or a
-  `file:line` in the code. A fact is left out only with a reason and where the reader finds it, and you see every
+  `file:line` in the code. It works both ways: what the paper states must be drawn, and every line drawn must be a
+  flow the paper states. A fact is left out only with a reason and where the reader finds it, and you see every
   omission.
 
 - **Operators are drawn from equations, not from the render.** A weighted mix drawn as a plain sum, or a
@@ -121,6 +122,9 @@ it takes the stated default and records why.
 | `fig.pdf` | vector, one page, sized to the column, no Type 3 fonts, for `\includegraphics` |
 | `report.md` | what the figure shows, omissions with reasons, references, review rounds, open issues, a caption draft |
 | `compare.png` | the chosen concept render beside the final figure |
+
+Edited the figure in draw.io? `paperfig recheck fig.drawio --run RUN` lists what changed and checks the edited
+file against the paper again.
 
 ## Quick start
 
