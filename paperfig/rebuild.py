@@ -1235,6 +1235,18 @@ class Rebuild:
             if run > 0.55 * self.W and (run > 1.8 * max(span, 1) or back > 0.4 * self.W):
                 out.append(("warn", "line-detour", f"line {eid} runs {run:.0f} px around for {span:.0f} px of distance — "
                             "a loop: a short return arrow beside the row, or a pair of matching `port` tags"))
+        # a fork must show its stem: lines from one source that leave at one point and split there read as separate
+        # lines growing out of the source (user, 2026-12-15: "the lines have no shared part"; the stem was 2.4 pt)
+        forks: dict = {}
+        for eid, pts, ends in self.lines:
+            if len(pts) >= 3 and ends[0] in self.els:
+                forks.setdefault((ends[0], round(pts[0][0]), round(pts[0][1]), round(pts[1][0]), round(pts[1][1])), []).append(eid)
+        for (src, x0, y0, x1, y1), ids in forks.items():
+            stem_pt = (abs(x1 - x0) + abs(y1 - y0)) * self.k
+            if len(ids) >= 2 and stem_pt < 6.0:
+                out.append(("warn", "fork-stem", f"lines {', '.join(ids)} leave '{src}' together but split after "
+                            f"{stem_pt:.1f} pt — give the fork a visible stem (6 pt or more): room between '{src}' "
+                            "and the first block, the split point further from the source"))
         # a run along a box's or panel's edge reads as part of that border (a blind run's input fork ran 2 px from
         # its stage panel's left edge; the user saw the line "touching" the block, 2026-12-15)
         hugged = set()

@@ -148,3 +148,16 @@ def test_build_runs_the_rebuild_checks_with_the_evidence(tmp_path):
     lint = json.loads((tmp_path / "out" / "fig.lint.json").read_text())
     assert res["ok"], [f for f in lint["findings"] if f["severity"] == "error"]
     assert (tmp_path / "out" / "fig.drawio").is_file() and res["min_text_pt"] >= 7.0
+
+
+def test_the_cli_checks_and_builds(tmp_path):
+    import subprocess
+    import sys
+    (tmp_path / "d.txt").write_text(DRAFT)
+    sp = _spec(tmp_path, _tax(4))
+    r = subprocess.run([sys.executable, "-m", "paperfig", "survey", "check", str(sp), "--text", str(tmp_path / "d.txt")],
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "ok:" in r.stdout, r.stdout + r.stderr
+    r = subprocess.run([sys.executable, "-m", "paperfig", "survey", "build", str(sp), "--out", str(tmp_path / "o"),
+                        "--text", str(tmp_path / "d.txt")], capture_output=True, text=True)
+    assert r.returncode == 0 and "built" in r.stdout, r.stdout + r.stderr

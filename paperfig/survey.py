@@ -226,7 +226,11 @@ def _taxonomy(spec, W):
         names = [nodes[k]["label"] for k in kids[p]]
         t = _wrap(", ".join(names), LABEL, (listw if cols else W) - 2 * PAD_X)
         w, h = _measure(t, LABEL)
-        boxes[p + ".list"] = {"text": t, "w": listw, "h": h + 2 * PAD_Y, "size": LABEL, "bold": False, "d": cols}
+        boxes[p + ".list"] = {"text": t, "w": w + 2 * PAD_X, "h": h + 2 * PAD_Y, "size": LABEL, "bold": False, "d": cols}
+    if lists:  # the lists share one width: the longest list's, never more than the room (user, 2026-12-15: short
+        lw = min(listw, max(boxes[p + ".list"]["w"] for p in lists))  # lists stretched to the page edge read empty)
+        for p in lists:
+            boxes[p + ".list"]["w"] = lw
     xs = [sum(colw[:d]) + GAP_X * d for d in range(cols + 1)]
     hue = {}
     for i, k in enumerate(kids.get(root, [])):

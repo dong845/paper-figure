@@ -717,8 +717,9 @@ def main(argv=None) -> int:
                 found = SV.evidence(SV.load(a.spec), a.text, a.bib)
             else:
                 r = SV.build(a.spec, a.out, a.print_width, a.text, a.bib)
+                import json as _js  # main() imports json locally further down: the module name is shadowed here
                 found = [(f["severity"], f["code"], f["message"]) for f in
-                         json.loads((Path(a.out) / "fig.lint.json").read_text(encoding="utf-8"))["findings"]]
+                         _js.loads((Path(a.out) / "fig.lint.json").read_text(encoding="utf-8"))["findings"]]
                 print(f"built {Path(a.out) / 'fig.drawio'} (smallest text {r.get('min_text_pt')} pt)")
             for sev, code, msg in sorted(found, key=lambda f: ("error", "warn", "info").index(f[0])):
                 if sev != "info":
