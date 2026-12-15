@@ -2,6 +2,7 @@
 import json
 import re
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import pytest
 from PIL import Image, ImageDraw
@@ -515,14 +516,18 @@ def test_a_blocks_cells_tile_its_faces_exactly():
     assert stack_front([0, 0, 100, 80], 3, 10) == [0, 20, 80, 60]
 
 
-def test_a_run_with_a_draft_does_not_need_a_code_analysis(tmp_path):
-    """The code analyst runs when the code must carry the architecture (SKILL ① step 2)."""
+def test_a_run_with_code_always_needs_a_code_analysis(tmp_path):
+    """With code the analyst always runs, in verify mode when the draft carries the architecture (SKILL ① step 2):
+    a blind run (2026-12-15) skipped it and never compared paper and code."""
     from paperfig import run
     (tmp_path / "p.pdf").write_bytes(b"%PDF-1.4")
     (tmp_path / "repo").mkdir()
     d = run.init(tmp_path / "r", mode="auto", figure_type="overview", venue="cvpr", draft=str(tmp_path / "p.pdf"),
                  code=str(tmp_path / "repo"), path="render")
-    assert not any("analysis.code.json" in p for p in run.check(d))
+    assert any("missing analysis.code.json" in p for p in run.check(d))
+    e = run.init(tmp_path / "e", mode="auto", figure_type="overview", venue="cvpr", draft=str(tmp_path / "p.pdf"),
+                 path="render")
+    assert not any("analysis.code.json" in p for p in run.check(e))  # no code: nothing to compare
     c = run.init(tmp_path / "c", mode="auto", figure_type="overview", venue="cvpr", code=str(tmp_path / "repo"),
                  path="render")
     assert any("missing analysis.code.json" in p for p in run.check(c))
@@ -975,3 +980,46 @@ def test_run_costs_are_recorded_and_summed(tmp_path):
     for bad in (("", 1, None), ("x", None, None), ("x", -5, None)):
         with pytest.raises(PaperFigError):
             run.record_cost(d, *bad)
+
+
+# ---- 2026-12-15 blind run (MambaSplat-4D) findings ----
+def test_a_strip_figure_warns_aspect_off_and_a_normal_one_does_not(tmp_path):
+    p = _scene(tmp_path, elements=[{"id": "a", "kind": "box", "box": [20, 180, 200, 40], "text": "enc"},
+                                   {"id": "b", "kind": "box", "box": [560, 180, 200, 40], "text": "dec"}],
+               edges=[{"from": "a", "to": "b"}])
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "o", formats=())
+    assert any(c == "aspect-off" and "taller" in m for _, c, m in rb._print_checks())
+    p2 = _scene(tmp_path, elements=[{"id": "a", "kind": "box", "box": [20, 40, 300, 300], "text": "enc"},
+                                    {"id": "b", "kind": "box", "box": [460, 40, 300, 300], "text": "dec"}],
+                edges=[{"from": "a", "to": "b"}])
+    rb2 = RB.Rebuild(p2)
+    rb2.build(tmp_path / "o2", formats=())
+    assert not any(c == "aspect-off" for _, c, _ in rb2._print_checks())
+
+
+def test_panels_take_dashed_and_a_wire_is_not_empty_space(tmp_path):
+    p = _scene(tmp_path, elements=[
+        {"id": "panel", "kind": "panel", "box": [20, 20, 761, 361], "band": 60, "text": "Stage", "dashed": True},
+        {"id": "a", "kind": "box", "box": [60, 90, 181, 61], "in": "panel", "text": "encoder"},
+        {"id": "b", "kind": "box", "box": [560, 90, 181, 61], "in": "panel", "text": "decoder"}],
+        edges=[{"from": "a", "to": "b", "via": [[150, 330], [650, 330]]}])
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "o", formats=())
+    assert "dashed=1" in (tmp_path / "o" / "fig.drawio").read_text().split('id="panel"')[1].split("</mxCell>")[0]
+    empty = [m for _, c, m in rb._space() if c == "panel-empty"]
+    assert not any("761" in m and "(" in m and "330" in m for m in empty)
+
+
+def test_conventions_exclude_the_paper_and_arrangements_say_where_the_card_is():
+    from paperfig import kb
+    allc = kb.conventions(None, "overview")
+    some = next(c for c in kb.load_kb().cards.values() if c.get("figure_type") == "overview"
+                and (c.get("structure") or {}).get("quality", {}).get("score", 0) >= 3 and c.get("paper_url"))
+    ex = kb.conventions(None, "overview", exclude_paper=some["paper_url"])
+    assert ex["n"] == allc["n"] - sum(1 for c in kb.load_kb().cards.values() if c.get("paper_url") == some["paper_url"]
+                                      and c.get("figure_type") == "overview"
+                                      and (c.get("structure") or {}).get("quality", {}).get("score", 0) >= 3)
+    assert "p10" in allc["aspect"] and "p90" in allc["aspect"]
+    hits = kb.arrangements(relation="pipeline", n=3)
+    assert hits and all(h.get("file") and Path(h["file"]).is_file() for h in hits)

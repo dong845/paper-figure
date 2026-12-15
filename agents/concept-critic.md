@@ -37,7 +37,10 @@ the JSON in one call.
    them.
 4. **Changes.** Per render, at most four concrete changes that would make it the best figure it can be. Name what
    moves, grows, merges or goes, for example: "give the gate its own row so the two paths meet visibly", "drop the
-   decorative top banner and give its height to the mechanism inset". Do not write "improve hierarchy".
+   decorative top banner and give its height to the mechanism inset". Do not write "improve hierarchy". Every change
+   must keep the figure rules the rebuild enforces: straight connectors with right-angle elbows (no slanted zoom
+   lines; an inset is matched to its box by the same tint and title), no line around the figure (a short return arrow
+   or a pair of tags), 7 pt type at print width, nothing drawn that the paper does not state.
 5. **Rank and choose.** Rank all three. If none makes the contribution readable (every `contribution` score ≤ 2),
    write `alternative`: one composition none of them tried, phrased as a re-render note for the weakest render's
    prompt. Otherwise leave it empty.

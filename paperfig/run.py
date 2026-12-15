@@ -625,9 +625,7 @@ def check(run_dir, final: bool = False) -> list[str]:
             val("facts", "facts.json", text=d / "inputs" / "method.txt",
                 analysis=[d / n for n in ("analysis.draft.json", "analysis.code.json") if (d / n).is_file()],
                 repo=rec["inputs"].get("code") or None)  # a mixed run: a fact cites the paper or a file:line
-    # The code analysis is needed without a draft, or when the run made one (SKILL ① step 2 says when): the MARS
-    # blind run spent 126k tokens on one whose only finding the figure did not use.
-    if not survey and rec["inputs"].get("code") and (not rec["inputs"].get("draft") or (d / "analysis.code.json").is_file()):
+    if not survey and rec["inputs"].get("code"):  # with code, always: the paper-vs-code check needs it (2026-12-15)
         val("code-analysis", "analysis.code.json", repo=rec["inputs"]["code"])
         if not rec["inputs"].get("draft"):  # code-only: facts cite file:line and were never re-checked here
             val("facts", "facts.json", analysis=[d / "analysis.code.json"], repo=rec["inputs"]["code"])

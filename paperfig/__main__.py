@@ -127,7 +127,7 @@ def _kb(a) -> int:
         return 0
     if a.kb_cmd == "conventions":
         from .kb import conventions
-        c = conventions(a.domain, a.type)
+        c = conventions(a.domain, a.type, exclude_paper=a.exclude_paper)
         print(f"{c['scope']} (n={c['n']}): inputs as real pictures {c['real_pictures']:.0%}, losses drawn {c['losses_drawn']:.0%}, "
               f"a legend {c['legend']:.0%}; aspect {c['aspect']['p25']}–{c['aspect']['p75']} (median {c['aspect']['p50']}); "
               f"chromatic colours median {c['colours']['p50']}, p75 {c['colours']['p75']}; ink median {c['ink']['p50']}, p75 {c['ink']['p75']}")
@@ -338,6 +338,7 @@ def main(argv=None) -> int:
     kco = ksub.add_parser("conventions", help="how published figures of a field and kind are drawn (data pictures, losses, legend, aspect, colours)")
     kco.add_argument("--domain")
     kco.add_argument("--type", choices=["overview", "teaser", "module-detail", "composite"])
+    kco.add_argument("--exclude-paper", action="append", help="arXiv id or title of the paper being drawn (blind runs)")
     ka = ksub.add_parser("arrangements", help="published arrangements for layout.skeleton_from, any domain — after "
                          "structure is derived: same partition, then core relation, method, quality")
     ka.add_argument("--partition", choices=("single", "lanes", "stage-panels", "parallel-panels", "lane-grid"))

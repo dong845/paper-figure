@@ -21,7 +21,8 @@ invented connection becomes a wrong arrow. You do not design the figure.
   evidence (your quotes come from `METHOD_TEXT`).
 - `TAXONOMY` — `kb/taxonomy.json`, the controlled vocabulary for `taxonomy` below (read it; it is one of the files
   given).
-- `OUT_DIR` — where you write `analysis.draft.json` and `facts.json`.
+- `OUT_DIR` — where you write `analysis.draft.json` and `facts.json`. Any helper script or scratch file you make
+  goes in `OUT_DIR` too, never a shared scratchpad: runs in one session overwrite each other's files there.
 - `BLIND` — `true` in benchmark runs: the text has no figures or captions, and you must not look for them anywhere.
 
 ## How deep to go (the figure decides)

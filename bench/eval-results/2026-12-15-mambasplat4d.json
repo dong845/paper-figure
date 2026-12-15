@@ -1,0 +1,32 @@
+{
+ "date": "2026-12-15",
+ "paper": "mambasplat4d",
+ "run": "/Users/donghanglyu/.cache/paper-figure/runs/bench-mambasplat4d-20261215-2215",
+ "round": 2,
+ "ours_is": "B",
+ "preferred": "ours",
+ "judgment": {
+  "paper": "MambaSplat-4D: Rotation-Invariant 4D Classification of Gaussian Splatting Sequences",
+  "preferred": "B",
+  "scores": {
+   "A": {
+    "clarity": 3,
+    "faithfulness": 4,
+    "design": 3
+   },
+   "B": {
+    "clarity": 5,
+    "faithfulness": 5,
+    "design": 4
+   }
+  },
+  "errors": {
+   "A": [
+    "Equivariant Lifting box writes the first lifting vector as v1 = p (uncentred), but the text lifts the centred position: 'With positions centered per frame, p' = p_i - p̄ (yielding translation invariance), the K lifting vectors are v1 = p', ...'"
+   ],
+   "B": []
+  },
+  "why": "B puts the paper's one mechanism up front: an SO(3)-equivariant per-frame stage, the VN-In Bridge as the boundary, then a rotation-invariant temporal stage. Every step matches the text (centred lifting, VN-Transformer x4, Pool -> W_pool, Split / frame T / S = V·T^T / project with x_inv, +PE, Mamba x4, mean over T -> MLP). A is detailed and mostly faithful, but it is dense, low-contrast and cramped, with generic Mamba internals. It shows the uncentred v1 = p and leaves out the PE and the temporal pooling, so a reader works much harder to see the equivariant-to-invariant story."
+ },
+ "note": "Sixth evaluation paper, judged alone (the other five keep the 2026-12-12 baseline). One judge, same model family as the drawing agent, method text only. Full-tier run cost: subagents 377,307 tokens + the runner's 272,577 = ~650k tokens, 31.1 min to delivery."
+}

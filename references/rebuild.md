@@ -24,12 +24,14 @@ overrides them.
 ## Elements
 - **ids are the analysis' component ids** wherever an element draws a component (`mlp_p`, `cg_dc`, `skip_concat_f`).
   The facts gate reads the scene as a graph — every fact `from -> to` must be a path of drawn lines between them.
-  The reverse holds too (`edge-unstated`, an error): every line drawn between two analysed parts, directly or
+  The reverse holds too (`edge-unstated`, an error here; the engine path's blueprint check only warns): every line drawn between two analysed parts, directly or
   through operators, junctions and port pairs, must be a flow the analyses or facts state. The stated path may skip
   parts the figure leaves out, but never a part it draws. A line that is right but unstated (a loop arrow "× N")
   takes `grounds` {ref, quote} from the method text, or the flow goes into the analysis with its quote.
   Labels and decorations take any other id.
-- **`panel`**: `box`, `band` (header height measured on the render), `text` (title), `indent`. The body tint is
+- **`panel`**: `box`, `band` (header height measured on the render), `text` (title), `indent`, `dashed` (a dashed
+  frame; boxes take it too), `positions: "data"` (where its parts sit encodes a value, as a timeline's year does,
+  so its gaps are not empty space). The body tint is
   sampled from the panel's margin, the band from the band. **`lane`**: a tinted band inside a panel (margin-sampled).
   **`box` / `chip`**: `region` or `box`, `text`, `role` (title / label / small), `size`, `bold`, `align`, `valign`,
   `indent` (room for an icon), `radius`, `vertical: true` (the label runs upward — for tall narrow bars, where a

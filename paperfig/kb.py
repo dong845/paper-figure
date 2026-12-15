@@ -450,7 +450,7 @@ def arrangements(partition=None, relation=None, facets: dict | None = None, figu
             score -= 2; flag = "legend inside the content — not a model for the key (layout.md § 6)"
         hits.append({"id": cid, "title": c.get("title"), "figure_type": c.get("figure_type"),
                      "domains": c.get("domains"), "core_relation": core, "quality": q, "score": round(score, 2),
-                     "why": why, "flag": flag, "arrangement": arr, "lesson": c.get("lesson")})
+                     "why": why, "flag": flag, "arrangement": arr, "lesson": c.get("lesson"), "file": c.get("_file")})
     hits.sort(key=lambda h: (-h["score"], h["id"]))
     return hits[:max(0, int(n))]
 
@@ -910,13 +910,17 @@ def coverage(kb_dir=None, data=None) -> dict:
     return {"domains": dict(sorted(doms.items())), "cards": len(k.cards), "no_volume": orphans}
 
 
-def conventions(domain: str | None = None, figure_type: str | None = None, kb_dir=None, data=None) -> dict:
+def conventions(domain: str | None = None, figure_type: str | None = None, kb_dir=None, data=None,
+                exclude_paper: str | None = None) -> dict:
     """How published figures of this field and kind are drawn, measured on the cards: how often inputs are real
     pictures, losses are drawn, a legend is used; aspect, chromatic colours and ink. Guides what to draw (SKILL ③) and
     the build's palette check — a field's practice, not a rule."""
     import statistics as st
     k = load_kb(kb_dir, data)
     cards = [c for c in k.cards.values() if (c.get("structure") or {}).get("quality", {}).get("score", 0) >= 3]
+    if exclude_paper:  # one paper or several, like the other queries
+        ex = {paper_key(x) for x in ([exclude_paper] if isinstance(exclude_paper, str) else exclude_paper) if x}
+        cards = [c for c in cards if not ex & _card_keys(c)]
     sel = [c for c in cards if (not domain or domain in (c.get("domains") or []))
            and (not figure_type or c.get("figure_type") == figure_type)]
     scope = f"{domain or 'all areas'} / {figure_type or 'all types'}"
@@ -936,8 +940,9 @@ def conventions(domain: str | None = None, figure_type: str | None = None, kb_di
                                    or "real" in str(arr(c).get("inputs_as", "")).lower()),
             "losses_drawn": share(lambda c: arr(c).get("losses_at") and not str(arr(c)["losses_at"]).lower().startswith(("none", "no ", "not"))),
             "legend": share(lambda c: arr(c).get("legend_at") not in (None, "none")),
-            "aspect": {"p25": q([meas(c).get("aspect") for c in sel], .25), "p50": q([meas(c).get("aspect") for c in sel], .5),
-                       "p75": q([meas(c).get("aspect") for c in sel], .75)},
+            "aspect": {"p10": q([meas(c).get("aspect") for c in sel], .1),
+                       "p25": q([meas(c).get("aspect") for c in sel], .25), "p50": q([meas(c).get("aspect") for c in sel], .5),
+                       "p75": q([meas(c).get("aspect") for c in sel], .75), "p90": q([meas(c).get("aspect") for c in sel], .9)},
             "colours": {"p50": q(colours, .5), "p75": q(colours, .75)},
             "ink": {"p50": q([meas(c).get("ink_ratio") for c in sel], .5), "p75": q([meas(c).get("ink_ratio") for c in sel], .75)},
             "mean": st.mean(colours) if colours else None}

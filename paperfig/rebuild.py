@@ -477,6 +477,8 @@ class Rebuild:
             style = _style({"rounded": 1, "arcSize": r, "absoluteArcSize": 1, "fillColor": el.fill,
                             "strokeColor": el.stroke, "strokeWidth": f"{self._w(sp, 1.4, OUTLINE_PT):.2f}", "container": 1,
                             "html": 1, "align": "left", "verticalAlign": "top", "spacingLeft": 12, "spacingTop": 4})
+        if sp.get("dashed"):  # a dashed container (a render's dashed stage frame): boxes took it, panels ignored it
+            style += "dashed=1;dashPattern=6 4;"
         fk = _font_keys(fam, size, sp.get("bold", True), sp.get("color", TEXT_COLOR))
         value = self._text_html(sp.get("text", ""))
         if sp.get("subtitle"):  # a second, lighter line under the title, in the header band
@@ -912,6 +914,11 @@ class Rebuild:
             if body[2] < 60 or body[3] < 60:
                 continue
             kids = [self.els[c].box for c in el.children]
+            for _, pts, _ in getattr(self, "lines", []):  # a wire through the panel is content, not a hole (a blind
+                for (ax, ay), (bx, by) in zip(pts, pts[1:]):  # run's bypass wire left its row "empty")
+                    sx0, sx1, sy0, sy1 = min(ax, bx), max(ax, bx), min(ay, by), max(ay, by)
+                    if sx1 >= body[0] and sx0 <= body[0] + body[2] and sy1 >= body[1] and sy0 <= body[1] + body[3]:
+                        kids.append([sx0, sy0, max(sx1 - sx0, 1.0), max(sy1 - sy0, 1.0)])
             own = self._own_text_box(el, band)
             if own:
                 kids.append(own)
@@ -1010,6 +1017,26 @@ class Rebuild:
             p75 = conventions(None, self.s.get("figure_type", "overview"))["colours"]["p75"]
         except Exception:  # noqa: BLE001 — no knowledge base: no comparison
             p75 = None
+        # the figure's shape against published figures of its kind: a blind run (2026-12-15) trimmed a 2.4 : 1 render
+        # into a 5 : 1 strip, and the labels had to be set upright to keep 7 pt
+        tops = [e.box for e in self.els.values() if not e.parent]
+        kind = self.s.get("figure_type", "overview")
+        if tops and not self.ga and kind not in ("taxonomy", "timeline"):
+            w = max(b[0] + b[2] for b in tops) - min(b[0] for b in tops)
+            h = max(b[1] + b[3] for b in tops) - min(b[1] for b in tops)
+            try:
+                from .kb import conventions
+                asp = conventions(None, kind if kind in ("overview", "teaser", "module-detail") else "overview")["aspect"]
+            except Exception:  # noqa: BLE001 — no knowledge base: no comparison
+                asp = None
+            if asp and asp.get("p10") and h > 0:
+                a = w / h
+                if a > asp["p90"] or a < asp["p10"]:
+                    out.append(("warn", "aspect-off", f"the figure is {a:.1f} : 1; published {kind} figures span "
+                                f"{asp['p10']}–{asp['p90']} : 1 (p10–p90, median {asp['p50']}) — at "
+                                f"{self.pw:.1f} in wide it is {self.pw / a:.1f} in tall; recompose "
+                                + ("taller (stack the stages, give an inset its own row)" if a > asp["p90"]
+                                   else "wider (put stages side by side)") + " rather than set labels upright"))
         if p75 and len(chroma) > p75:
             out.append(("warn", "palette-busy", f"{len(chroma)} distinct colours; published figures of this kind use at most "
                         f"{p75:.0f} (p75) — merge colours that mean the same thing (one colour, one meaning)"))
@@ -1186,8 +1213,21 @@ class Rebuild:
                 at_src = el is not None and el.box[0] - 8 <= sx <= el.box[0] + el.box[2] + 8 and \
                     el.box[1] - 8 <= sy <= el.box[1] + el.box[3] + 8
                 if not at_src and not on_line(pts[0], eid):
+                    near = None  # the closest point on a drawn line of the same source: where the branch should start
+                    for oid, opts, oends in self.lines:
+                        if oid == eid or oends[0] != src:
+                            continue
+                        for (ax, ay), (bx, by) in zip(opts, opts[1:]):
+                            px = min(max(sx, min(ax, bx)), max(ax, bx))
+                            py = min(max(sy, min(ay, by)), max(ay, by))
+                            dd = abs(px - sx) + abs(py - sy)
+                            if near is None or dd < near[0]:
+                                near = (dd, px, py, oid)
+                    hint = (f" — the drawn line {near[3]} passes [{near[1]:.0f}, {near[2]:.0f}], {near[0]:.0f} px away: "
+                            "start there" if near and near[0] <= 60 else "")
                     out.append(("error", "line-stub", f"line {eid} starts at a bare point and stands for '{src}' → … — "
-                                "draw it from its source (or branch it off a drawn line); a stub is not a drawn fact"))
+                                "draw it from its source (or branch it off a drawn line); a stub is not a drawn fact"
+                                + hint))
         for eid, pts, ends in self.lines:  # a line that travels far around for a short distance (a loop across the figure)
             run = sum(abs(b[0] - a[0]) + abs(b[1] - a[1]) for a, b in zip(pts, pts[1:]))
             span = abs(pts[-1][0] - pts[0][0]) + abs(pts[-1][1] - pts[0][1])

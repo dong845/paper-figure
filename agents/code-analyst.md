@@ -23,6 +23,19 @@ Nothing from the repository is ever executed.
   method. With a draft, the draft analyst does this.
   `OUT` — the path of `analysis.code.json`.
 
+## `MODE=verify` (a draft exists and its text carries the architecture)
+The figure is drawn from the paper; you check the paper against the code, so the run can list where they differ
+(`paperfig consistency`). Read only:
+- the top-level model's `forward` and `__init__`;
+- one level inside each component the draft analysis marks `proposed`.
+
+Record only the draft's components you find, under the draft's ids, and the flows between them as the code wires
+them. Record every flow the code takes only under a config flag, labelled `if <flag>: …` / `if not <flag>: …`
+(the flag also goes in `hyperparameters`). Record a draft component you cannot find in `unclear`, saying where you
+looked. Skip reused blocks' insides, losses the draft does not name, data loading and training loops. *Why:* a blind
+run's full code analysis cost 126k tokens and changed nothing in its figure, yet the same code took a flagged branch
+the paper describes as the method. Verify mode finds that kind of difference without the full read.
+
 ## How deep to go (the figure decides)
 - `overview` — the top-level model's `forward`, plus **one level inside each block the paper proposes** (e.g. a
   Transformer block's attention and feed-forward parts). Standard layers inside reused blocks stay collapsed.

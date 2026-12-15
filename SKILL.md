@@ -97,13 +97,18 @@ review instead of looping.
    .docx; add `--blind` only when the config says `blind: true`). Under ~300 words usually means the method chapter was
    not found: extract without `--method-only` and cut the method part yourself. Code → `$PAPERFIG codemap REPO --out
    RUN/inputs/code_map.json`.
-2. Dispatch **draft-analyst** (`METHOD_TEXT`, `FIGURE_TYPE`, `FOCUS`, `BLIND`, `TAXONOMY=<this skill's directory>/kb/taxonomy.json`, `OUT_DIR=RUN`). Dispatch
-   **code-analyst** (`REPO`, `CODE_MAP`, `FIGURE_TYPE`, `FOCUS`, `OUT=RUN/analysis.code.json`; with a draft, after it
-   validates, `DRAFT_ANALYSIS=RUN/analysis.draft.json` so both use the same ids) only when the code has to carry the
-   architecture: no draft (then add `TAXONOMY=<this skill's directory>/kb/taxonomy.json`), a method text under ~800 words or table-heavy
-   (`extract` warns), or a module-detail figure. Otherwise the code map stands, and you read the code yourself only to
-   settle a question the text leaves open. *Why:* with a 2,200-word method text, one blind run's code analysis
-   cost 126k tokens and changed nothing in the figure.
+2. Dispatch **draft-analyst** (`METHOD_TEXT`, `FIGURE_TYPE`, `FOCUS`, `BLIND`, `TAXONOMY=<this skill's directory>/kb/taxonomy.json`, `OUT_DIR=RUN`). With code, dispatch
+   **code-analyst** after the draft analysis validates (`REPO`, `CODE_MAP`, `FIGURE_TYPE`, `FOCUS`,
+   `DRAFT_ANALYSIS=RUN/analysis.draft.json` so both use the same ids, `OUT=RUN/analysis.code.json`), in parallel
+   with the scout. It always runs when there is code, because the paper-vs-code check (step 4) needs it.
+   - **Full mode** when the code has to carry the architecture: no draft (then add `TAXONOMY=<this skill's
+     directory>/kb/taxonomy.json`), a method text under ~800 words or table-heavy (`extract` warns), or a
+     module-detail figure.
+   - **`MODE=verify`** otherwise: the top-level `forward` and the proposed blocks only, flagged branches recorded.
+
+   *Why:* with a 2,200-word method text, a full code analysis cost 126k tokens and changed nothing in the figure,
+   and the code's flagged branch was found by chance. A blind run whose analyst was skipped never compared paper
+   and code at all. You still read the code yourself to settle a question the text leaves open.
 3. Validate yourself — never trust an artifact you did not check:
    ```
    $PAPERFIG validate draft-analysis RUN/analysis.draft.json --text RUN/inputs/method.txt
@@ -244,12 +249,12 @@ mechanism · Against the "AI look" now, then:
 1. **Compositions from published figures.** `$PAPERFIG kb arrangements --relation CORE_RELATION --analysis
    RUN/analysis.draft.json --type FIGURE_TYPE --exclude-paper "ARXIV_ID or TITLE" --out RUN/refs/arrangements.json`
    lists published figures built on the same relation. Take three with **different partitions** (a picked content
-   reference first when it is among them); read each card (`<this skill's directory>/cards/<id>.json`): its
+   reference first when it is among them); read each card at the `file` the listing gives (a user-layer card lives outside `cards/`): its
    `arrangement` and `layout_note` become that render's COMPOSITION paragraph (described, never named), its
    `insights` tell what to keep, its `insights.avoid` joins that prompt's limits. Record `"composition_ref": <id>`
    per item — the validator then requires three different ones, so the three drafts differ by construction.
-   After the `references` point is recorded (the validator checks), write `RUN/concepts/manifest.json` — three
-   items, `{"slide": k, "filename": "concept-a.png", "prompt": "…"}` (b, c).
+   After the `references` point is recorded (the validator checks), write `RUN/concepts/manifest.json` — a JSON
+   **list** (not an object) of three items, `{"slide": k, "filename": "concept-a.png", "prompt": "…"}` (b, c).
    Each prompt (≤ 6000 characters) **opens with its `COMPOSITION:` paragraph**, then carries **the content spec in
    prose — and nothing beyond it** ("draw only these parts") — every label in quotes exactly as drawn, every flow,
    the groups and the colour semantics, **with no positions** (no left / right / top / below / largest: the content
@@ -280,7 +285,9 @@ mechanism · Against the "AI look" now, then:
    prompt, a reference's look carried over when described this way and barely at all when the reference image was
    attached; a generic style line gave every paper the same look. A strong style also pulls in content of its own
    (glyphs on blocks, legend entries) — ⑤ removes it. Aspect: the page share and column width give it; without a
-   page share, about 2.4 : 1 for a double-column figure and 1.4 : 1 for a single column.
+   page share, the field's median from `kb conventions` (③), and without that, about 2.4 : 1 for a double-column
+   figure and 1.4 : 1 for a single column. Keep it through the rebuild: a figure trimmed past the field's p90
+   warns `aspect-off` (a blind run's 2.4 : 1 render became a 5 : 1 strip whose labels had to stand upright).
    `$PAPERFIG validate concepts RUN/concepts/manifest.json --refs RUN/refs/style/style.json` before generating.
 2. `python3 <this skill's directory>/scripts/generate_images_codex.py RUN/concepts/manifest.json --out-dir
    RUN/concepts --orientation landscape --concurrency 3 --timeout 600` — run it in the background (2–5 minutes) and
