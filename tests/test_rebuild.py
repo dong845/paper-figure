@@ -1023,3 +1023,70 @@ def test_conventions_exclude_the_paper_and_arrangements_say_where_the_card_is():
     assert "p10" in allc["aspect"] and "p90" in allc["aspect"]
     hits = kb.arrangements(relation="pipeline", n=3)
     assert hits and all(h.get("file") and Path(h["file"]).is_file() for h in hits)
+
+
+def test_identical_concept_renders_are_caught(tmp_path):
+    from paperfig import run
+    d = _render_run(tmp_path)
+    (d / "concepts").mkdir(exist_ok=True)
+    Image.new("RGB", (40, 20), "white").save(d / "concepts" / "concept-a.png")
+    Image.new("RGB", (40, 20), "white").save(d / "concepts" / "concept-b.png")
+    Image.new("RGB", (40, 20), "black").save(d / "concepts" / "concept-c.png")
+    probs = [p for p in run.check(d) if "same picture" in p]
+    assert len(probs) == 1 and "concept-a.png, concept-b.png" in probs[0]
+
+
+def test_a_stage_scope_must_hold_both_ends(tmp_path):
+    from paperfig.artifacts import validate
+    an = {"paper": {"title": "t"}, "components": [{"id": i, "name": i, "role": "proposed", "what": "x",
+                                                   "provenance": {"quote": "the encoder feeds the decoder", "ref": "S"}}
+                                                  for i in ("inp", "enc", "dec")],
+          "data_flow": [{"from": "inp", "to": "enc", "provenance": {"quote": "the encoder feeds the decoder", "ref": "S"}},
+                        {"from": "enc", "to": "dec", "provenance": {"quote": "the encoder feeds the decoder", "ref": "S"}}],
+          "stages": [{"id": "part_a", "name": "A", "members": ["enc", "dec"],
+                      "provenance": {"quote": "the encoder feeds the decoder", "ref": "S"}}]}
+    (tmp_path / "a.json").write_text(json.dumps(an))
+    facts = {"facts": [{"id": "f1", "from": "inp", "to": "enc", "quote": "the encoder feeds the decoder", "ref": "S",
+                        "scope": "part_a"},
+                       {"id": "f2", "from": "enc", "to": "dec", "quote": "the encoder feeds the decoder", "ref": "S",
+                        "scope": "part_a"}]}
+    (tmp_path / "f.json").write_text(json.dumps(facts))
+    probs = [p for p in validate("facts", tmp_path / "f.json", analysis=tmp_path / "a.json") if "scope" in p]
+    assert len(probs) == 1 and "f1" in probs[0] and "'inp' is not in that stage" in probs[0]
+
+
+def test_combine_stacks_an_overview_and_a_detail_row_into_one_scene(tmp_path):
+    (tmp_path / "t").mkdir()
+    top = _scene(tmp_path / "t", elements=[
+        {"id": "panel", "kind": "panel", "box": [20, 20, 761, 361], "band": 60, "text": "Stage"},
+        {"id": "a", "kind": "box", "box": [80, 160, 181, 81], "in": "panel", "text": "encoder"},
+        {"id": "b", "kind": "box", "box": [480, 160, 181, 81], "in": "panel", "text": "decoder"}],
+        edges=[{"from": "a", "to": "b"}])
+    (tmp_path / "b").mkdir()
+    bot = _scene(tmp_path / "b", elements=[
+        {"id": "b", "kind": "panel", "box": [10, 10, 380, 180], "band": 40, "text": "Inside the decoder", "size": 20},
+        {"id": "b_up", "kind": "box", "box": [40, 80, 120, 60], "in": "b", "text": "upsample"},
+        {"id": "b_out", "kind": "box", "box": [240, 80, 120, 60], "in": "b", "text": "head"}],
+        edges=[{"from": "b_up", "to": "b_out", "via": [[200, 110]], "width": 2}],
+        facts={"drawn_as": [{"ids": ["b_out"], "into": ["b_out"]}]})
+    Image.new("RGB", (400, 200), "white").save(tmp_path / "b" / "r.png")  # a half-width render: scaled ×2
+    sp = RB.combine(top, bot, tmp_path / "c", gap=40, title="Inside the decoder")
+    sc = json.loads(sp.read_text())
+    ids = [e["id"] for e in sc["elements"]]
+    assert len(ids) == len(set(ids)) and "b_d" in ids and "b_up" in ids
+    by = {e["id"]: e for e in sc["elements"]}
+    from PIL import Image as _I
+    W, H = _I.open(tmp_path / "c" / "render.png").size
+    top_bottom = max(e["box"][1] + e["box"][3] for e in sc["elements"] if e["id"] in ("panel", "a", "b"))
+    k = by["b_up"]["box"][2] / 120  # the detail row is scaled to the overview's (trimmed) width
+    assert by["b_up"]["in"] == "b_d" and by["b_up"]["box"][1] > top_bottom + 40  # below the overview and the gap
+    assert by["b_up"]["box"][3] == pytest.approx(60 * k) and by["b_d"]["size"] == pytest.approx(20 * k)
+    e = sc["edges"][-1]
+    assert e["from"] == "b_up" and e["width"] == pytest.approx(2 * k)
+    assert {"ids": ["b"], "into": ["b", "b_d"]} in sc["facts"]["drawn_as"]
+    assert H < 400 + 40 + 400 * k  # both renders trimmed to their content: no empty band
+    res = RB.Rebuild(sp).build(tmp_path / "c" / "out", formats=())
+    assert (tmp_path / "c" / "out" / "fig.drawio").is_file()
+    with pytest.raises(PaperFigError, match="render not found"):
+        bad = json.loads(bot.read_text()); bad["render"] = "missing.png"; bot.write_text(json.dumps(bad))
+        RB.combine(top, bot, tmp_path / "x")

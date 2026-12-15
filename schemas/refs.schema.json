@@ -232,7 +232,8 @@
    "description": "the second retrieval route: figures of the same method (paradigm, family, architecture, training) from the knowledge base (`kb match`), beside the content search",
    "properties": {
     "query": {
-     "type": "object"
+     "type": ["object", "string"],
+     "description": "the kb match call: its facets as an object, or the command line as written"
     },
     "hits": {
      "type": "array",

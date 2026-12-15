@@ -393,6 +393,13 @@ def density_budget(figure_type: str = "overview", width: str = "double") -> dict
     return b.get(f"{figure_type}/{width}") or b.get(f"overview/{width}")
 
 
+def _named(png: Path, card_id: str) -> Path:
+    """A crop is saved under its card's id: two cards' 'fig2.png' in one folder overwrote each other (2026-12-15)."""
+    dst = png.with_name(f"{card_id}.png")
+    png.replace(dst)
+    return dst
+
+
 def fetch_card_crop(card_id: str, out_dir, kb_dir=None) -> Path:
     """Download a card's paper and crop its figure again (no local image cache) — the crop the card was written from
     when its box is recorded."""
@@ -407,12 +414,12 @@ def fetch_card_crop(card_id: str, out_dir, kb_dir=None) -> Path:
     pdf = refs.fetch_url(url, key) if url else refs.fetch(key)
     f = c.get("fetch") if isinstance(c.get("fetch"), dict) else {}
     if f.get("page") and f.get("bbox_pt"):
-        return Path(refs.crop_bbox(pdf, f["page"], f["bbox_pt"], Path(out_dir) / f"fig{fig}.png"))
+        return _named(Path(refs.crop_bbox(pdf, f["page"], f["bbox_pt"], Path(out_dir) / f"fig{fig}.png")), card_id)
     crops = refs.crop_figures(pdf, Path(out_dir), numbers={fig})
     for cr in crops:
         if cr.problem:
             raise PaperFigError(f"{card_id}: figure {fig} — {cr.problem}")
-        return Path(cr.png)
+        return _named(Path(cr.png), card_id)
     raise PaperFigError(f"{card_id}: figure {fig} not found in {pdf}")
 
 

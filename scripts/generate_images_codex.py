@@ -422,6 +422,14 @@ def _generate_one(prompt, out_path, *, orientation, timeout, refs=(), ref_intent
         except Exception as exc:
             print(f"  codex exec error: {exc}", file=sys.stderr)
         produced = work / _WORK_NAME
+        # 🔴 The agent decodes "your session rollout" itself, and with jobs in parallel it can pick a SIBLING's
+        # newer rollout: one blind run (2026-12-15) got the same picture for two concepts. This job's own
+        # rollout, found by its exact thread id, is the authority whenever it holds an image.
+        own = work / "own.png"
+        if _extract_from_rollout(_rollout_for_thread(_thread_id(stdout)), own) and _valid_image(own):
+            if _valid_image(produced) and produced.read_bytes() != own.read_bytes():
+                print("  the agent saved another session's image; using this job's own", file=sys.stderr)
+            shutil.move(str(own), str(produced))
         if not _valid_image(produced):
             b64 = _image_from_events(stdout)          # this job's own event stream first
             if b64:
@@ -778,6 +786,16 @@ def main(argv=None):
                 except Exception as exc:
                     print(f"  FAILED: {out_path} — {exc}", file=sys.stderr); failed += 1
 
+    import hashlib  # two items with byte-identical pictures: one job got another's image (a silent duplicate)
+    seen: dict = {}
+    for item, out_path in worklist:
+        if out_path.is_file():
+            seen.setdefault(hashlib.md5(out_path.read_bytes()).hexdigest(), []).append(out_path)
+    dupes = [v for v in seen.values() if len(v) > 1]
+    for v in dupes:
+        print("  DUPLICATE: " + ", ".join(x.name for x in v) + " are the same picture — re-run each alone "
+              "(--only NAME --overwrite)", file=sys.stderr)
+        failed += len(v) - 1
     print(f"done: generated {ok}, skipped {skipped}, failed {failed}")
     if not args.dry_run:
         nxt = _series_next(items, "generate_images_codex.py", manifest, lambda it: resolved[id(it)],

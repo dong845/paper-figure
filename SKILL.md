@@ -59,6 +59,12 @@ review instead of looping.
    - **figures to follow**: papers whose figure this one should look or be drawn like (arXiv id, title, link or a
      screenshot), or "none — recommend some" → the scout's `TARGETS` (②);
    - **real images**: sample inputs or results to show (copy them to `RUN/inputs/data/`), or stand-ins for now;
+   - **detail** (overview and teaser):
+     - *clean overview* (recommended for a main figure): the main line and the contribution as named units;
+     - *overview + detail row*: the same overview, plus a row under it opening the blocks the user names;
+     - *dense*: the mechanism drawn inside its blocks, as the field's detailed figures do.
+
+     It sets ③'s level, so it is never re-decided later;
    - **page share**: how much of the page height the figure may take (about 1/4, 1/3, 1/2) → `run init --page-share`
      (it sets the render's aspect);
    - **tier**: *full* (recommended for a paper's main figure or teaser) or *fast*, for a routine module-detail or
@@ -82,9 +88,12 @@ review instead of looping.
        [--tier fast] --model <your model id>
    ```
    (`--path render` is the default; `--path engine` starts the fallback.) **Fast tier**, step by step:
-   - ② no reference-scout: content and style references come from `kb arrangements` and `kb style` alone, recorded in
-     `refs/refs.json` as usual;
-   - ④ two renders (`concept-a`, `concept-b`) and no concept-critic;
+   - ② no reference-scout: content and style references come from the knowledge base alone, recorded in
+     `refs/refs.json` as usual. Content: the top `kb match` hits for the analysis' taxonomy (`method_route`) and the
+     top `kb arrangements` hits for its core relation. With no card of the method's own paradigm, record the
+     paradigm as not selected and say so in the report. Style: `kb style`, as in the full tier;
+   - ④ two renders (`concept-a`, `concept-b`), no concept-critic and so no `review.json` (④3's dispatch and ④5's
+     resolutions are skipped; `run check` does not ask for them);
    - ⑦ no figure-reviewer: record each round with `run round RUN --n K --lint … --note "audit: …"`, the note saying
      what your own audit (⑥5) checked and fixed;
    - the report says the figure was made on the fast tier and not independently reviewed (`run check` requires it).
@@ -193,7 +202,10 @@ mechanism · Against the "AI look" now, then:
      schedules, hyper-parameters, intermediate symbols the text does not need. Not drawn; the text has them.
    At most one mechanism opens in an inset, and only when the 2-minute reader cannot get it from the unit's steps.
    A method with many parts (the analysis has more than ~15 components or ~30 facts) gets a clean overview by
-   default; its detail belongs in a module figure of its own, not squeezed into this one.
+   default; its detail belongs in a module figure of its own, not squeezed into this one. The user's *detail*
+   answer (Start) overrides this default:
+   - *dense* moves the named blocks' inner steps from detail into the contribution tier;
+   - *overview + detail row* keeps this overview and draws those blocks afterwards as ⑧'s detail row.
 2. **Budget and the field's practice.** `$PAPERFIG kb conventions --domain DOMAIN --type FIGURE_TYPE` prints how published
    figures of this field and kind are drawn — how often inputs are real pictures, losses are drawn, a legend is used;
    their aspect and number of colours. Follow it unless the paper gives a reason (a loss is drawn when it is new and
@@ -423,8 +435,23 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    text renamed) and runs the faithfulness and print checks on the edited file.
 4. `$PAPERFIG kb harvest RUN` (benchmark runners skip it); `$PAPERFIG run deliver RUN --out OUT`; then
    `$PAPERFIG run check RUN` must print `ok` (it re-runs the facts gate on the delivered scene).
-5. Show `compare.png` and the open items. Options: *accept* / *revise*. A revision is one more build, recorded with
-   `run round RUN --n N --lint … --by-user --note "<what the user asked>"`, then deliver again. Record the decision,
+5. Show `compare.png` and the open items. Options: *accept* / *revise* / *more detail*. A revision is one more build,
+   recorded with `run round RUN --n N --lint … --by-user --note "<what the user asked>"`, then deliver again.
+   **More detail** (or a *detail row* asked at Start): offer the two ways, with the blocks to open named:
+   - **(a) denser, in the figure's own style**: back to ③ with those blocks' inner steps in the contribution tier.
+     Re-render from the same composition (④, the chosen render's prompt with the added content) and rebuild. The
+     density budget still applies: past its p75, prefer (b).
+   - **(b) a detail row under the overview**: the overview stays as accepted.
+     1. Draw the named blocks as a module-detail figure in the same run: ④ with `FIGURE_TYPE=module-detail` and
+        `FOCUS` = those blocks, every render's STYLE written from the accepted figure (`rebuild palette`), and ⑤–⑥
+        into `RUN/detail/scene.json`. That scene draws no legend of its own; it adds a key only for a code the
+        overview does not use.
+     2. `$PAPERFIG rebuild combine RUN/build/rN/fig.scene.json RUN/detail/scene.json --out RUN/combined --title
+        "<what the row opens>"` stacks the two into one scene. Each render is trimmed to its content, the detail is
+        scaled to the overview's width, and clashing ids are renamed and mapped back to their components, so the
+        facts gate, the unstated-line check and every other check read it as one figure.
+     3. Build `RUN/combined/scene.json` like any scene (⑥ step 4) and deliver it. Each opened block and its detail
+        panel share tint and title. Record the decision,
    then `$PAPERFIG run check RUN --final` must print `ok` before you call the figure done. **auto:** accept and record.
 6. When the user comes back with a figure they edited in draw.io (a reviewer's change, a renamed module), run
    `$PAPERFIG recheck THEIR.drawio --run RUN`. Show its change list, and fix each error with them (a line moved to a

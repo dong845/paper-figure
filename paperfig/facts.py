@@ -171,8 +171,9 @@ def drawn_as_maps(bp: Blueprint, drawn_as) -> tuple[dict[str, list[str]], dict]:
                     on_edge[i] = edges[m["on_edge"]]
         else:
             t = m.get("into")
-            for i in m["ids"]:
-                into[i] = [x for x in (t if isinstance(t, list) else [t]) if x in bp.index]
+            for i in m["ids"]:  # two entries for one component add up (a combined figure's copies); never replace
+                have = into.setdefault(i, [])
+                have.extend(x for x in (t if isinstance(t, list) else [t]) if x in bp.index and x not in have)
     return into, on_edge
 
 

@@ -548,6 +548,15 @@ def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
     elif len(renders) > 1 and rec.get("tier") != "fast":
         out.extend(_concept_review_problems(d, rec, sorted(p.stem.split("-", 1)[1] for p in renders
                                                            if re.fullmatch(r"concept-[a-z]", p.stem))))
+    import hashlib  # a parallel render job can hand back a sibling's picture (2026-12-15): the choice was not real
+    by_hash: dict = {}
+    for r in renders:
+        if re.fullmatch(r"concept-[a-z]", r.stem):
+            by_hash.setdefault(hashlib.md5(r.read_bytes()).hexdigest(), []).append(r.name)
+    for names in by_hash.values():
+        if len(names) > 1:
+            out.append(f"concepts: {', '.join(sorted(names))} are the same picture — re-render each alone "
+                       "(generate_images_codex.py … --only NAME --overwrite)")
     build = _last_build(rec)
     if build is None:
         return out

@@ -1235,6 +1235,32 @@ class Rebuild:
             if run > 0.55 * self.W and (run > 1.8 * max(span, 1) or back > 0.4 * self.W):
                 out.append(("warn", "line-detour", f"line {eid} runs {run:.0f} px around for {span:.0f} px of distance — "
                             "a loop: a short return arrow beside the row, or a pair of matching `port` tags"))
+        # a run along a box's or panel's edge reads as part of that border (a blind run's input fork ran 2 px from
+        # its stage panel's left edge; the user saw the line "touching" the block, 2026-12-15)
+        hugged = set()
+        for eid, pts, _ in self.lines:
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                vert, horiz = abs(ax - bx) < 0.5, abs(ay - by) < 0.5
+                if not (vert or horiz) or abs(ax - bx) + abs(ay - by) < 14:
+                    continue
+                for el in self.els.values():
+                    if el.kind not in ("panel", "lane", "box", "chip", "solid", "stack", "picture") or (eid, el.id) in hugged:
+                        continue
+                    x, y, w, h = el.box
+                    if el.kind in ("solid", "stack", "picture") and all(
+                            x <= px <= x + w and y <= py <= y + h for px, py in ((ax, ay), (bx, by))):
+                        continue  # a line drawn on a glyph is part of what it shows (an offset grid's links)
+                    if vert:
+                        lo, hi = max(min(ay, by), y), min(max(ay, by), y + h)
+                        near = min(abs(ax - x), abs(ax - x - w))
+                    else:
+                        lo, hi = max(min(ax, bx), x), min(max(ax, bx), x + w)
+                        near = min(abs(ay - y), abs(ay - y - h))
+                    if 0 < near <= 4 and hi - lo >= 14 or near == 0 and hi - lo >= 14 and el.kind in ("panel", "lane"):
+                        hugged.add((eid, el.id))
+                        out.append(("warn", "line-on-border", f"line {eid} runs {near:.0f} px from the edge of "
+                                    f"'{el.id}' for {hi - lo:.0f} px — it reads as part of that border; keep it 8 px or "
+                                    "more away (route the fork before the panel, or inside it)"))
         segs = [(eid, a, b) for eid, pts, _ in self.lines for a, b in zip(pts, pts[1:])]
         ends_of = {eid: ends for eid, _, ends in self.lines}
         par = {(x, y) for x in ends_of for y in ends_of if x != y and  # a fork (one source) or a join (one target)
@@ -2009,6 +2035,143 @@ def compare(render, built, out_path) -> Path:
     return Path(out_path)
 
 
+def combine(top_scene, bottom_scene, out_dir, gap: float = 40.0, title: str | None = None) -> Path:
+    """One scene from an accepted overview (top) and a detail row (bottom), so the result is one editable figure,
+    one legend and one set of checks (user, 2026-12-15: "more detail" either redraws denser or adds a row of block
+    internals under the overview).
+
+    The renders are stacked: the bottom one is scaled to the top's width, and its coordinates, type sizes and line
+    widths are scaled with it. A bottom id that the top already uses is renamed `<id>_d`. The scene keeps the
+    rename in `facts.drawn_as` (the detail copy still draws its component), so the facts gate and the
+    unstated-line check read both rows as one figure. The print width, type and family come from the top.
+    """
+    import copy
+
+    def load(p):
+        p = Path(p)
+        try:
+            sc = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            raise PaperFigError(f"cannot read the scene {p}: {e}") from e
+        r = Path(sc["render"])
+        r = r if r.is_absolute() else (p.parent / r)
+        if not r.is_file():
+            raise PaperFigError(f"render not found: {r}")
+        for e in sc.get("elements", []):
+            if e.get("src") and not Path(e["src"]).is_absolute():
+                e["src"] = str((p.parent / e["src"]).resolve())
+        sc.pop("built", None)
+        return sc, Image.open(r).convert("RGB")
+
+    def trim(sc, im, m=16.0):
+        """Crop a render to what its scene draws (+ m px), shifting the scene with it: a render's own margins would
+        otherwise become an empty band between the rows."""
+        xs, ys = [], []
+        for e in sc.get("elements", []):
+            if "box" in e:
+                x, y, w, h = e["box"]
+                xs += [x, x + w]
+                ys += [y, y + h]
+        for e in sc.get("edges", []):
+            for pt in [e.get("from"), e.get("to"), *e.get("via", [])]:
+                if isinstance(pt, list):
+                    xs.append(pt[0])
+                    ys.append(pt[1])
+        if not xs:
+            return sc, im
+        x0, y0 = max(0, int(min(xs) - m)), max(0, int(min(ys) - m))
+        x1, y1 = min(im.width, int(max(xs) + m + 1)), min(im.height, int(max(ys) + m + 1))
+        sh = lambda pt: [round(pt[0] - x0, 1), round(pt[1] - y0, 1)]  # noqa: E731
+        for e in sc.get("elements", []):
+            for key in ("box", "crop", "sample_at"):
+                if key in e:
+                    e[key] = [round(e[key][0] - x0, 1), round(e[key][1] - y0, 1), e[key][2], e[key][3]]
+        for e in sc.get("edges", []):
+            for end in ("from", "to"):
+                if isinstance(e.get(end), list):
+                    e[end] = sh(e[end])
+            if e.get("via"):
+                e["via"] = [sh(pt) for pt in e["via"]]
+            if e.get("label_at"):
+                e["label_at"] = sh(e["label_at"])
+        return sc, im.crop((x0, y0, x1, y1))
+
+    top, ti = trim(*load(top_scene))
+    bot, bi = trim(*load(bottom_scene))
+    W = ti.width
+    k = W / bi.width
+    off = ti.height + gap
+    canvas = Image.new("RGB", (W, int(round(off + bi.height * k))), "white")
+    canvas.paste(ti, (0, 0))
+    canvas.paste(bi.resize((W, int(round(bi.height * k))), Image.LANCZOS), (0, int(round(off))))
+    used = {e["id"] for e in top.get("elements", [])}
+    rename = {}
+    for e in bot.get("elements", []):
+        if e["id"] in used:
+            new = f"{e['id']}_d"
+            while new in used:
+                new += "d"
+            rename[e["id"]] = new
+            used.add(new)
+        else:
+            used.add(e["id"])
+    rn = lambda x: rename.get(x, x) if isinstance(x, str) else x  # noqa: E731
+    xy = lambda pt: [round(pt[0] * k, 1), round(pt[1] * k + off, 1)]  # noqa: E731
+    els = []
+    for e in copy.deepcopy(bot.get("elements", [])):
+        e["id"] = rn(e["id"])
+        if e.get("in"):
+            e["in"] = rn(e["in"])
+        if "joins" in e:
+            e["joins"] = rn(e["joins"])
+        if "box" in e:
+            x, y, w, h = e["box"]
+            e["box"] = [round(x * k, 1), round(y * k + off, 1), round(w * k, 1), round(h * k, 1)]
+        if "region" in e:
+            raise PaperFigError(f"bottom scene element '{e['id']}' uses a detected region; give it a box to combine")
+        for key in ("crop", "sample_at"):
+            if key in e:
+                x, y, w, h = e[key]
+                e[key] = [round(x * k, 1), round(y * k + off, 1), round(w * k, 1), round(h * k, 1)]
+        for key in ("size", "band", "stroke_width", "depth", "offset", "indent"):
+            if isinstance(e.get(key), (int, float)):
+                e[key] = round(e[key] * k, 2)
+        els.append(e)
+    edges = []
+    for e in copy.deepcopy(bot.get("edges", [])):
+        for end in ("from", "to"):
+            e[end] = xy(e[end]) if isinstance(e[end], list) else rn(e[end])
+        if e.get("of"):
+            e["of"] = [rn(x) for x in e["of"]]
+        if e.get("via"):
+            e["via"] = [xy(p) for p in e["via"]]
+        if e.get("label_at"):
+            e["label_at"] = xy(e["label_at"])
+        for key in ("width", "size"):
+            if isinstance(e.get(key), (int, float)):
+                e[key] = round(e[key] * k, 2)
+        edges.append(e)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    canvas.save(out / "render.png")
+    sc = copy.deepcopy(top)
+    sc["render"] = "render.png"
+    sc["elements"] = list(sc.get("elements", [])) + els
+    sc["edges"] = list(sc.get("edges", [])) + edges
+    decl = sc.setdefault("facts", {})
+    bdecl = bot.get("facts") or {}
+    decl["drawn_as"] = list(decl.get("drawn_as") or []) + [
+        dict(m, into=[rn(x) for x in (m.get("into") if isinstance(m.get("into"), list) else [m.get("into")])])
+        for m in bdecl.get("drawn_as") or []] + [{"ids": [old], "into": [old, new]} for old, new in rename.items()]
+    decl["omitted"] = {**(bdecl.get("omitted") or {}), **(decl.get("omitted") or {})}
+    decl["must_draw"] = sorted(set(decl.get("must_draw") or []) | set(bdecl.get("must_draw") or []))
+    if title:
+        sc["elements"].append({"id": "detail_title", "kind": "text", "box": [0, round(ti.height + 4, 1), W * 0.6, gap - 8],
+                               "text": title, "role": "title", "align": "left", "snap": False})
+    (out / "scene.json").write_text(json.dumps(sc, indent=1, ensure_ascii=False), encoding="utf-8")
+    return out / "scene.json"
+
+
 def main(argv=None):
     import argparse
 
@@ -2021,6 +2184,12 @@ def main(argv=None):
     pa.add_argument("drawio")
     fl = sub.add_parser("flatten", help="composite renders onto white in place (originals kept as *.rgba.png)")
     fl.add_argument("renders", nargs="+")
+    cb = sub.add_parser("combine", help="an accepted overview (top) and a detail row (bottom) as one scene")
+    cb.add_argument("top")
+    cb.add_argument("bottom")
+    cb.add_argument("--out", required=True, help="folder for the combined scene.json and render.png")
+    cb.add_argument("--gap", type=float, default=40.0)
+    cb.add_argument("--title", help="a short title above the detail row (e.g. 'Inside the VN-In bridge')")
     b = sub.add_parser("build", help="scene JSON → draw.io + PNG/PDF + compare sheet")
     b.add_argument("scene")
     b.add_argument("--out", required=True)
@@ -2032,6 +2201,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "palette":
         print("\n".join(palette(a.drawio)))
+        return
+    if a.cmd == "combine":
+        print(combine(a.top, a.bottom, a.out, a.gap, a.title))
         return
     if a.cmd == "flatten":
         for f in a.renders:

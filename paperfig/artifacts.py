@@ -192,6 +192,7 @@ def _facts(path, text, analysis, probs, repo=None):
         else:
             comp = {c.get("id") for c in a.get("components", [])}
             stages = {s.get("id") for s in a.get("stages", [])}
+            stage_members = {s.get("id"): set(s.get("members") or []) for s in a.get("stages", [])}
             succ, kids = {}, {}
             nonflow = {}
             for e in a.get("data_flow", []):
@@ -212,6 +213,17 @@ def _facts(path, text, analysis, probs, repo=None):
                     probs.append(f"fact {fid}: via '{v}' is not a component id of the analysis")
             if f.get("scope") and f["scope"] not in comp | stages:
                 probs.append(f"fact {fid}: scope '{f['scope']}' is neither a component nor a stage")
+            elif f.get("scope") in stages and f["scope"] not in comp:  # a stage: both ends among its members
+                inside = set(stage_members.get(f["scope"], set()))
+                grow = True
+                while grow:
+                    new = {k for parent, ks in kids.items() if parent in inside for k in ks} - inside
+                    grow = bool(new)
+                    inside |= new
+                for end in ("from", "to"):
+                    if f[end] not in inside:
+                        probs.append(f"fact {fid}: scope '{f['scope']}' cannot hold the path — '{f[end]}' is not in that "
+                                     "stage (drop the scope; the build reads it as a part of the figure)")
             elif f.get("scope") in comp:  # a path that must stay inside a component needs both ends inside it
                 inside = {f["scope"]}
                 grow = True
