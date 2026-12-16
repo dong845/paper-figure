@@ -307,8 +307,15 @@ def test_density_is_judged_against_published_figures(tmp_path):
     p.write_text(json.dumps(s))
     RB.Rebuild(p).build(tmp_path / "out", formats=())
     lint = json.loads((tmp_path / "out" / "fig.lint.json").read_text())
-    assert any(f["code"] == "density" and f["severity"] == "warn" for f in lint["findings"])
     assert lint["stats"]["text_lines"] >= 70
+    # 2026-12-16: crowding is text per area. At 7 in wide these 70 lines are ~2.9 / sq in (below p75): reported as
+    # reading effort, not a warning; the same text in a single column is crowded and warns.
+    assert any(f["code"] == "density" and f["severity"] == "info" for f in lint["findings"])
+    s["print_width_in"] = 3.3
+    p.write_text(json.dumps(s))
+    RB.Rebuild(p).build(tmp_path / "out2", formats=())
+    lint2 = json.loads((tmp_path / "out2" / "fig.lint.json").read_text())
+    assert any(f["code"] == "density" and f["severity"] == "warn" for f in lint2["findings"])
 
 
 def test_the_leak_check_finds_a_paper_by_its_name(tmp_path):
@@ -1194,3 +1201,52 @@ def test_content_spec_must_say_what_sets_it_carries(tmp_path):
     assert any("Carried sets" in p for p in run.check(d))
     (d / "content.md").write_text("## Takeaway\nx\n## Carried sets\nnone\n")
     assert not any("Carried sets" in p for p in run.check(d))
+
+
+# ---- 2026-12-16: user review of a redrawn figure — a hand-over tag that "is not connected" ----
+def test_a_line_enters_a_tag_square_on_never_along_its_edge(tmp_path):
+    nos = {"snap": False}
+    p = _scene(tmp_path, elements=[
+        {"id": "src", "kind": "box", "box": [40, 100, 120, 60], "text": "init", **nos},
+        {"id": "tag", "kind": "port", "box": [300, 260, 110, 34], "text": "x0, b", "joins": "twin", **nos},
+        {"id": "twin", "kind": "port", "box": [600, 60, 110, 34], "text": "x0, b", "joins": "tag", **nos}],
+        edges=[{"from": "src", "to": "tag", "via": [[100, 302.6], [355, 302.6]]}])  # last bend 8.6 px below the tag
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "o", formats=())
+    pts = next(pts for eid, pts, _ in rb.lines if eid == "e0")
+    assert pts[-2][1] > 294 and pts[-1] == (355.0, 294.0)  # a short entry up into the bottom's middle
+    assert not [c for _, c, _ in rb._line_problems() if c == "line-end-corner"]
+    style = (tmp_path / "o" / "fig.drawio").read_text().split('id="tag"')[1].split(">")[0]
+    assert "dashed=1" not in style  # dashed already means parameter-free
+
+
+def test_an_arrow_into_a_corner_warns(tmp_path):
+    nos = {"snap": False}
+    p = _scene(tmp_path, elements=[
+        {"id": "a", "kind": "box", "box": [40, 100, 120, 60], "text": "a", **nos},
+        {"id": "b", "kind": "box", "box": [400, 120, 150, 100], "text": "b", **nos}],
+        edges=[{"from": "a", "to": "b", "via": [[300, 130], [300, 125]]}])
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "o", formats=())
+    assert any(c == "line-end-corner" for _, c, _ in rb._line_problems())
+
+
+def test_density_warns_on_crowding_not_on_size(tmp_path):
+    words = [{"id": f"t{i}", "kind": "text", "box": [20 + (i % 6) * 125, 20 + (i // 6) * 30, 120, 24], "text": f"label {i}",
+              "snap": False} for i in range(60)]
+    rb = RB.Rebuild(_scene(tmp_path, elements=words, edges=[], print_width_in=7.0))
+    rb.build(tmp_path / "o", formats=())
+    sev = [s for s, c, _ in rb._density()]
+    assert sev and (sev[0] == "warn") == ((rb.density["per_in2"] or 0) > 3.5)
+
+
+def test_a_line_into_an_invisible_group_far_from_its_parts_warns(tmp_path):
+    nos = {"snap": False}
+    p = _scene(tmp_path, elements=[
+        {"id": "a", "kind": "box", "box": [20, 150, 100, 60], "text": "a", **nos},
+        {"id": "grp", "kind": "box", "box": [300, 60, 400, 300], "fill": "none", "stroke": "none", **nos},
+        {"id": "inner", "kind": "box", "box": [500, 150, 120, 60], "in": "grp", "text": "inner", **nos}],
+        edges=[{"from": "a", "to": "grp"}])
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "o", formats=())
+    assert any(c == "line-end-invisible" for _, c, _ in rb._line_problems())

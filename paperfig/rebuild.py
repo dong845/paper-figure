@@ -778,8 +778,10 @@ class Rebuild:
         sp = el.spec
         want = float(sp["size"]) if "size" in sp else max(self.t["small"], self.goal / self.k)  # a tag is read: 7 pt
         size = self._fit(el, sp.get("text", ""), want, False, self.t["family"], 6, 2)
-        st = {"rounded": 1, "arcSize": 50, "whiteSpace": "wrap", "html": 1, "fillColor": sp.get("fill", "#ffffff"),
-              "strokeColor": sp.get("stroke", LINE_COLOR), "strokeWidth": 1.2, "dashed": 1, "dashPattern": "4 3"}
+        # solid, lightly filled: a dashed outline already means "parameter-free" — a reader took the tags for modules
+        # and did not see the twin tags as one connection (user, 2026-12-16)
+        st = {"rounded": 1, "arcSize": 50, "whiteSpace": "wrap", "html": 1, "fillColor": sp.get("fill", "#f3f4f6"),
+              "strokeColor": sp.get("stroke", LINE_COLOR), "strokeWidth": 1.2}
         st.update(_font_keys(self.t["family"], size, False, sp.get("color", TEXT_COLOR)))
         self._cell(el.id, self._text_html(sp.get("text", "")), _style(st), el)
 
@@ -892,12 +894,16 @@ class Rebuild:
             a2, b2 = fixed[-2], fixed[-1]
             tb = self.els[tid].box if tid else None
             for ax in (0, 1):
-                if 0 < abs(a2[ax] - b2[ax]) < 10:
+                if 0 < abs(a2[ax] - b2[ax]) < self.VIA_SNAP:
                     if tb and tb[ax] <= a2[ax] <= tb[ax] + tb[ax + 2] and tc is not None and tc[1 - ax] in (0, 1):
                         fixed[-1] = tuple(a2[k] if k == ax else b2[k] for k in (0, 1))
                         tc = tuple((a2[ax] - tb[ax]) / tb[ax + 2] if k == ax else tc[k] for k in (0, 1))
                     else:
                         moved = tuple(b2[k] if k == ax else a2[k] for k in (0, 1))
+                        if tb and len(fixed) >= 3 and moved[ax] in (tb[ax], tb[ax] + tb[ax + 2]) and \
+                                fixed[-3][ax] == a2[ax]:
+                            break  # moving the bend would lay the run on the target's own edge (an arrow along the
+                            # border of a hand-over tag, 2026-12-16): keep the short entry into the side instead
                         if len(fixed) >= 4 and fixed[-3][ax] == a2[ax]:
                             fixed[-3] = tuple(b2[k] if k == ax else fixed[-3][k] for k in (0, 1))
                         fixed[-2] = moved
@@ -1301,8 +1307,15 @@ class Rebuild:
         msg = (f"{lines} text lines ({self.density['per_in2']}/sq in) on a {ftype} figure; published {ftype}/{width} "
                f"figures carry a median of {b['labels']['p50']:.0f} (p75 {b['labels']['p75']:.0f}, "
                f"{b['per_in2']['p50']}–{b['per_in2']['p75']}/sq in)")
-        if lines > b["labels"]["p75"] or (self.density["per_in2"] or 0) > b["per_in2"]["p75"]:
-            return [("warn", "density", msg + " — leave details out (content.md tiers) before shrinking anything")]
+        # crowding is text per area: a figure given more height to carry the training stage and the stated shapes
+        # is not crowded at 2.2 lines/sq in (the median) even past 45 lines (two blind runs, 2026-12-16: the absolute
+        # count fought the guidance to show more of the method). The count alone is reported as reading effort.
+        if (self.density["per_in2"] or 0) > b["per_in2"]["p75"]:
+            return [("warn", "density", msg + " — crowded: leave details out (content.md tiers) or give the figure "
+                     "more room, before shrinking anything")]
+        if lines > b["labels"]["p75"]:
+            return [("info", "density", msg + " — more text than most published figures of this kind, at a readable "
+                     "density: check every line earns its place")]
         return [("info", "density", msg)]
 
     def _edge_from(self, eid: str):
@@ -1392,6 +1405,47 @@ class Rebuild:
                 if gap * self.k < 4.0:
                     out.append(("warn", "head-near-text", f"line {eid}'s arrowhead stops {gap * self.k:.1f} pt from "
                                 f"the label '{t.id}' it does not point at — move the label or the line's end apart"))
+                    break
+        # an arrowhead that lands at the end of a box's side reads as missing the box (user, 2026-12-16: the line
+        # into a hand-over tag "is not connected" — it met the tag's bottom-left corner)
+        for eid, pts, ends in self.lines:
+            if arrows.get(eid, "end") not in ("end", "both") or ends[1] not in self.els:
+                continue
+            t = self.els[ends[1]]
+            if t.kind in ("op",) or t.children:
+                continue
+            x, y = pts[-1]
+            bx, by, bw, bh = t.box
+            on_lr = (abs(x - bx) < 1.5 or abs(x - bx - bw) < 1.5) and by - 1 <= y <= by + bh + 1
+            on_tb = (abs(y - by) < 1.5 or abs(y - by - bh) < 1.5) and bx - 1 <= x <= bx + bw + 1
+            seg = [p for p in pts[-3:]]
+            (px_, py_) = next((q for q in reversed(seg[:-1]) if q != pts[-1]), pts[-1])
+            along = on_tb and abs(py_ - y) < 0.5 and abs(px_ - x) > 0.5 or on_lr and abs(px_ - x) < 0.5 and abs(py_ - y) > 0.5
+            frac = ((y - by) / bh if on_lr and bh else (x - bx) / bw if on_tb and bw else 0.5)
+            if along:
+                out.append(("warn", "line-end-corner", f"line {eid} runs along the edge of '{t.id}' into it — it reads as "
+                            "not connected; enter the side square-on (move its last bend away from the edge)"))
+            elif (on_lr or on_tb) and not 0.12 <= frac <= 0.88:
+                out.append(("warn", "line-end-corner", f"line {eid} meets '{t.id}' at {frac:.0%} along its side, by the "
+                            "corner — move its last bend so it enters the middle of the side"))
+        # a line that starts or ends on an element with no fill and no outline seems to stop in empty space (a group
+        # drawn invisible; a blind run's reviewer found two)
+        for eid, pts, ends in self.lines:
+            for end in ends:
+                el = self.els.get(end) if isinstance(end, str) else None
+                if el is None or el.kind in ("text", "op", "picture", "port", "key"):
+                    continue
+                if str(el.spec.get("fill", "")).lower() in ("none", "transparent") and \
+                        str(el.spec.get("stroke", "")).lower() in ("none", "transparent"):
+                    x, y = pts[-1] if end == ends[1] else pts[0]
+                    kids = [self.els[c].box for c in el.children]
+                    gap = min((max(kx - x, 0, x - kx - kw) + max(ky - y, 0, y - ky - kh) for kx, ky, kw, kh in kids),
+                              default=1e9)
+                    if gap * self.k <= 4.0:
+                        continue  # a wrapper hugging its visible parts (within 4 pt): the line meets what is seen
+                    out.append(("warn", "line-end-invisible", f"line {eid} meets '{el.id}', which has no fill and no "
+                                f"outline, {gap * self.k:.0f} pt from anything visible — the line seems to stop in empty "
+                                "space; attach it to a visible part, or give the group an outline"))
                     break
         # a fork must show its stem: lines from one source that leave at one point and split there read as separate
         # lines growing out of the source (user, 2026-12-15: "the lines have no shared part"; the stem was 2.4 pt)
