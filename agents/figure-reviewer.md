@@ -45,14 +45,22 @@ then judge and write the JSON in one call.
    concrete change. Space: a panel with an empty half, a gap between parts, a loop drawn around the whole figure or
    two long lines running side by side are issues (fix: fit the panel, move parts together, a short return arrow or
    a pair of matching tags).
+   Then **weight and space**: name what the darkest, most saturated fills sit on — near-black or full-strength fills
+   on data, tokens or a query outweigh the contribution (fix: a light tint with a darker outline of its hue); an
+   empty region of the figure (the lint's `void` names it) or a pocket inside a panel; an input that runs along the
+   figure instead of entering beside the block it feeds; a panel whose flow changes direction. A user rejected a
+   figure for an empty left side and black data fills that two reviews had passed.
    Then read every `ZOOM` tile, the **100 % pass**: a line running along or touching a box's or panel's edge; a fork whose lines split right at their source with no visible shared stem; an arrowhead crowding a label; neighbours not quite in line or peers not quite the same size; text touching its box's edge; a box much larger than its text. A user found three of these in one delivered figure
    that a whole-figure review had passed. Each is an issue naming the element ids and the move that fixes it.
 4. **Codes and parts**: does the legend explain every code the figure uses (each operator symbol, each dashed or
    dotted line, each state mark) with one meaning each; are trained, frozen, tuned and parameter-free parts told
    apart (unmarked reads as trained); is any structure (a block, tensor, stack of frames) a pasted picture rather
    than drawn shapes whose lines line up? Each miss is an issue.
-5. **Design**: is the contribution the most salient thing; is the mechanism drawn as its lines, not a box with words;
-   does the figure carry what a reader needs (a set of parallel items carried through stages (K memories, heads, streams) keeps one hue per member at every stage; the shapes the text states are shown on the main intermediates; a mechanism the text spells out is drawn, not hidden in one box);
+5. **Design**: is the contribution the most salient thing; can a reader say what each module does and produces from
+   the overview alone, before any mechanism (module blocks titled by their job in words, operation boxes named in
+   words, the paper's symbols on the data — a box titled only by a function symbol is an issue); is the mechanism
+   drawn as its lines, not a box with words;
+   does the figure carry what a reader needs (a set of parallel items carried through stages (K slots, heads, streams) keeps one hue per member at every stage; the shapes the text states are shown on the main intermediates; a mechanism the text spells out is drawn, not hidden in one box);
    is data drawn as data; are peers alike; would a published figure at this venue do this?
 6. **Density — what would you take out?** Name first what the figure could lose without the reader losing the
    method (operators inside a unit, symbols the text does not need, losses that are not new, lines that colour could

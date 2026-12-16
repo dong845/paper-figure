@@ -29,7 +29,11 @@ General rules (think first, keep it simple, surgical diffs, verify on the real a
   per pair (it reads only the pair and the method text), and `paperfig bench score EVAL --baseline <last results.json>`.
   Verdict: not worse = no `WORSE` line (no paper from win to tie/loss or tie to loss, no paper with more faithfulness
   errors in ours). Results are kept in `bench/eval-results/<date>-<sha>.json`. Shipped guidance never names these
-  papers (`tests/test_skill_md.py`).
+  papers nor carries their `signatures` (counts, sizes, model names; `tests/test_skill_md.py`): write a lesson
+  learnt from one of them without its details.
+- **The user's blind rating decides design** (`bench/human-ratings/`); the AI judge is supporting evidence. On the
+  first three human-rated pairs (2026-12-16) the judge rated ours one step higher each time (user: win, tie, loss;
+  judge: win, win, win) — it misses empty space, colour weight and module-by-module readability.
 
 ## Release
 - "push" / "发布" here = full suite green → push (only when said in the current request).

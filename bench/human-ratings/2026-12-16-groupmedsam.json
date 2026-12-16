@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-16",
+ "paper": "groupmedsam",
+ "rater": "user",
+ "protocol": "blind pair at print size (150 dpi), order hidden",
+ "ours_run": "bench-groupmedsam-20261216-1515",
+ "A": "authors",
+ "B": "ours",
+ "preferred": "authors",
+ "comment": "我觉得groupmedsam还是原版好，新版的布局相比不足，左边较空，而且配色也不好（这个希望可以好好反思下），比如使用黑色表达，而且我觉得原版也更好理解，每一个模块 (authors better: our layout weaker, left side empty, poor colour incl. black, the original is easier to understand module by module)",
+ "note": "Disagrees with the AI print-size judge (which preferred ours). Not fully blind: guidance carried this paper's example numbers (removed in c3b9672)."
+}

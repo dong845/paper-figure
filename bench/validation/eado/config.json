@@ -11,5 +11,8 @@
  "blind": true,
  "path": "render",
  "draft_only": true,
- "note": "README showcase (2026-12-12): unseen paper (Nov 2026, after both models' training data); no code released"
+ "note": "README showcase (2026-12-12): unseen paper (Nov 2026, after both models' training data); no code released",
+ "signatures": [
+  "656,621"
+ ]
 }

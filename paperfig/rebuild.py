@@ -268,6 +268,55 @@ def _font_keys(fam: str, size: float, bold: bool, color: str) -> dict:
     return st
 
 
+# The largest empty square on a figure, as a share of its content area. Measured 2026-12-16 on 401 published method
+# figures (kb crops): median 0.034, p90 0.080, p95 0.101. A user rejected a delivered figure whose left side stood
+# empty (0.096; the authors' figure of the same method 0.014); every other delivered figure measured 0.018–0.047.
+VOID_P90 = 0.080
+
+
+def largest_void(png) -> dict | None:
+    """The largest square with no edge in it (any flat fill counts as empty: a bare panel interior is empty too), on
+    a grid of ~160 cells across the content. Returns its share of the content area and its centre (fractions)."""
+    import numpy as np
+    im = np.asarray(Image.open(png).convert("RGB")).astype(np.int16)
+    ys, xs = np.where(np.abs(im - 255).max(axis=2) > 24)
+    if not len(ys):
+        return None
+    im = im[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    H, W = im.shape[:2]
+    c = max(2, W // 160)
+    h, w = H // c, W // c
+    if h < 4 or w < 4:
+        return None
+    blk = im[:h * c, :w * c].reshape(h, c, w, c, 3)
+    flat = ((blk.max(axis=(1, 3)) - blk.min(axis=(1, 3))).max(axis=2) < 18).tolist()
+    dp = [[0] * (w + 1) for _ in range(h + 1)]
+    side, bi, bj = 0, 0, 0
+    for i in range(h):
+        row, up, cur = flat[i], dp[i], dp[i + 1]
+        for j in range(w):
+            if row[j]:
+                v = 1 + min(up[j], up[j + 1], cur[j])
+                cur[j + 1] = v
+                if v > side:
+                    side, bi, bj = v, i, j
+    return {"share": side * side / (h * w), "cx": (bj + 1 - side / 2) / w, "cy": (bi + 1 - side / 2) / h}
+
+
+def _void_check(png) -> list[tuple[str, str, str]]:
+    v = largest_void(png)
+    if not v:
+        return []
+    where = (("top", "middle", "bottom")[min(2, int(v["cy"] * 3))] + " " +
+             ("left", "centre", "right")[min(2, int(v["cx"] * 3))])
+    msg = (f"the largest empty area, {where}, is {v['share']:.1%} of the figure (published method figures: median "
+           f"3.4 %, 90 % of them under {VOID_P90:.0%})")
+    if v["share"] > VOID_P90:
+        return [("warn", "void", msg + " — move the parts beside it into it (an input beside the block it feeds), "
+                 "or shrink the figure's height or width to its content")]
+    return [("info", "void", msg)]
+
+
 class Rebuild:
     def __init__(self, scene_path):
         self.path = Path(scene_path)
@@ -1620,6 +1669,8 @@ class Rebuild:
         if self.aligned:
             found.append(("info", "aligned", "put in line with their neighbours (by construction): "
                           + ", ".join(self.aligned)))
+        if res.get("png"):
+            found.extend(_void_check(res["png"]))
         found.extend(self._outline_checks())
         found.extend(self._print_checks())
         found.extend(self._type_checks())

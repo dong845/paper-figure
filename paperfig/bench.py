@@ -97,9 +97,12 @@ def _fetch_code(code: dict, dest: Path) -> tuple[str, list[str]]:
 GUIDANCE = ("SKILL.md", "references", "agents")
 
 
-def guidance_citing(arxiv_id: str, root=None, name: str | None = None) -> list[str]:
+def guidance_citing(arxiv_id: str, root=None, name: str | None = None, signatures=()) -> list[str]:
     """Lines of the shipped guidance (SKILL.md, references/, agents/) that cite a card of this paper: a blind run on it
-    reads lessons drawn from its own figure. Returns 'file:line: text' entries; [] when nothing cites it."""
+    reads lessons drawn from its own figure. Returns 'file:line: text' entries; [] when nothing cites it.
+    `signatures` (the config's): strings only this paper has — its counts, sizes, model names. A lesson written after
+    seeing its figure can leak them with no name at all (2026-12-16: a drawing-vocabulary example carried one
+    evaluation paper's stage counts and parameter count, and its blind redraw followed them)."""
     from .kb import _card_keys, load_kb, paper_key
 
     root = Path(root) if root else Path(__file__).resolve().parent.parent
@@ -115,11 +118,13 @@ def guidance_citing(arxiv_id: str, root=None, name: str | None = None) -> list[s
             if nw == key_name or nw == key_name + "s" and w.lower().endswith(("'s", "’s")):
                 return True
         return False
+    norm = lambda x: re.sub(r"\s*([×→])\s*", r"\1", x)  # noqa: E731  "64 → 32" = "64→32"
+    sig = [re.compile(r"(?<![A-Za-z0-9])" + re.escape(norm(s)) + r"(?![A-Za-z0-9])") for s in signatures if s]
     out = []
     for g in GUIDANCE:
         for f in sorted([root / g] if (root / g).is_file() else (root / g).rglob("*.md")):
             for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-                if pat.search(line) or (len(key_name) >= 4 and names(line)):
+                if pat.search(line) or (len(key_name) >= 4 and names(line)) or any(r.search(norm(line)) for r in sig):
                     out.append(f"{f.relative_to(root)}:{n}: {line.strip()[:120]}")
     return out
 
@@ -144,7 +149,7 @@ def prepare(config_path) -> dict:
            "code_dir": str(d / "code") if c.get("code") else None, "repo": (c.get("code") or {}).get("repo"),
            "commit": sha, "code_files": len(files),
            "prepared": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
-           "guidance_leaks": guidance_citing(c["arxiv_id"], name=c["paper"])}
+           "guidance_leaks": guidance_citing(c["arxiv_id"], name=c["paper"], signatures=c.get("signatures", ()))}
     (d / "prepared.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
     return rec
 

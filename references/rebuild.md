@@ -133,7 +133,11 @@ the concept prompts' STYLE paragraph.
 - `line-on-border`: a run within 4 px of a box's or panel's edge reads as its border. `fork-stem`: lines from one
   source that split before a 6 pt stem read as separate lines growing out of it. `head-near-text`: an arrowhead
   within 4 pt of a label it does not point at (its own label, beside its last segment, is fine). `aspect-off`: the
-  figure's shape outside the field's p10–p90.
+  figure's shape outside the field's p10–p90. `line-end-corner`: an arrow that runs along its target's edge into it,
+  or lands within 12 % of a side's end — it should enter square-on, near the side's middle. `line-end-invisible`: a
+  line meeting a group with no fill and no outline more than 4 pt from anything visible in it (it seems to stop in
+  empty space). `void`: the largest empty square is larger than on 90 % of published method figures (the message
+  says where); move the parts beside it into it, or fit the figure to its content.
 - `type-peers`: parts of one kind and role in one container print at sizes more than 0.6 pt apart. The fit shrank a
   long label alone; shorten it or widen its box so peers share one size. `type-title`: a panel's title prints no
   larger than text inside it, so lead with the title (about 1.2× the labels).
@@ -205,7 +209,10 @@ the concept prompts' STYLE paragraph.
   the fact.
 
 ## When to depart from the render
-The render is a draft by a model that does not know the method. Keep its composition, palette and hierarchy; change
+The render is a draft by a model that does not know the method. Keep its composition, palette and hierarchy — but
+not its flaws: apply the concept critic's changes (an empty quadrant it named stays empty only if you ignore it; the
+build's `void` check catches it), and never keep a near-black or full-strength fill on data, tokens or a query (SKILL
+③ weight follows importance); change
 whatever the paper contradicts (the pilot split one forward-model/loss pair into one per branch, Alg. 1 l. 8–9, and
 re-crossed an inset the render had wired straight), and whatever reads worse than it should (a label below the
 floor, a line through text). Make room by moving boxes on the render's grid, not by shrinking type.

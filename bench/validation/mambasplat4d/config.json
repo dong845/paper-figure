@@ -10,16 +10,37 @@
  "domain": "3d-point-cloud",
  "blind": true,
  "path": "render",
- "code": {"repo": "lumiad-bv/MambaSplat-4D", "ref": "main", "paths": [
-   "src/mambasplat4d/models/pipeline.py", "src/mambasplat4d/models/registry.py", "src/mambasplat4d/asset_tokens.py",
-   "src/mambasplat4d/models/heads/classifier.py", "src/mambasplat4d/models/spatial/base.py",
-   "src/mambasplat4d/models/spatial/vn_3dgs/encoder.py", "src/mambasplat4d/models/spatial/vn_3dgs/fusion.py",
-   "src/mambasplat4d/models/spatial/vn_3dgs/invariant_head.py", "src/mambasplat4d/models/spatial/vn_3dgs/vn_attention.py",
-   "src/mambasplat4d/models/spatial/vn_3dgs/vn_linear.py", "src/mambasplat4d/models/spatial/vn_3dgs/vn_nonlinear.py",
-   "src/mambasplat4d/models/spatial/vn_3dgs/vn_norm.py", "src/mambasplat4d/models/spatial/vn_3dgs/vn_transformer_block.py",
-   "src/mambasplat4d/models/temporal/base.py", "src/mambasplat4d/models/temporal/mamba_temporal/encoder.py",
-   "src/mambasplat4d/models/temporal/mamba_temporal/mamba_blocks.py", "src/mambasplat4d/models/temporal/pos_encoding.py",
-   "src/mambasplat4d/models/temporal/vn_bridge.py", "src/mambasplat4d/models/temporal/vn_mamba.py",
-   "src/mambasplat4d/losses/classification.py", "src/mambasplat4d/utils/feature_config.py"]},
- "note": "unseen-paper test (arXiv 2612.22444, 14 Dec 2026, after the model's training data); code MIT; venue unknown -> cvpr double. 'figure' set after prepare from the caption text (the orchestrator read caption text only)."
+ "code": {
+  "repo": "lumiad-bv/MambaSplat-4D",
+  "ref": "main",
+  "paths": [
+   "src/mambasplat4d/models/pipeline.py",
+   "src/mambasplat4d/models/registry.py",
+   "src/mambasplat4d/asset_tokens.py",
+   "src/mambasplat4d/models/heads/classifier.py",
+   "src/mambasplat4d/models/spatial/base.py",
+   "src/mambasplat4d/models/spatial/vn_3dgs/encoder.py",
+   "src/mambasplat4d/models/spatial/vn_3dgs/fusion.py",
+   "src/mambasplat4d/models/spatial/vn_3dgs/invariant_head.py",
+   "src/mambasplat4d/models/spatial/vn_3dgs/vn_attention.py",
+   "src/mambasplat4d/models/spatial/vn_3dgs/vn_linear.py",
+   "src/mambasplat4d/models/spatial/vn_3dgs/vn_nonlinear.py",
+   "src/mambasplat4d/models/spatial/vn_3dgs/vn_norm.py",
+   "src/mambasplat4d/models/spatial/vn_3dgs/vn_transformer_block.py",
+   "src/mambasplat4d/models/temporal/base.py",
+   "src/mambasplat4d/models/temporal/mamba_temporal/encoder.py",
+   "src/mambasplat4d/models/temporal/mamba_temporal/mamba_blocks.py",
+   "src/mambasplat4d/models/temporal/pos_encoding.py",
+   "src/mambasplat4d/models/temporal/vn_bridge.py",
+   "src/mambasplat4d/models/temporal/vn_mamba.py",
+   "src/mambasplat4d/losses/classification.py",
+   "src/mambasplat4d/utils/feature_config.py"
+  ]
+ },
+ "note": "unseen-paper test (arXiv 2612.22444, 14 Dec 2026, after the model's training data); code MIT; venue unknown -> cvpr double. 'figure' set after prepare from the caption text (the orchestrator read caption text only).",
+ "signatures": [
+  "VNAttention",
+  "VNLinear",
+  "VNLayerNorm"
+ ]
 }

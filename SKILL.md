@@ -203,6 +203,16 @@ out. Ours already carried 37–46 lines of text against a median of 31, so the g
 many words. Add it as structure and encoding, never as more labels: the two-level form, one hue per member of a
 carried set, the stated shapes in small type, glyphs for what representations are, and the training stage when
 the method has its own. The text budget still holds (aim at the median; the build warns past p75).
+**Layer the information; never spread it on one plane.** The user preferred an authors' figure that carried *more*
+detail than ours and still read easier — "每一个模块更好理解" (2026-12-16). It answered the reader's questions in
+order: the overview says what goes in, what comes out, what is frozen and what is new, and each new module there is
+one block whose title names its job in words (with the distinction the paper makes about it, not a letter and a
+section name) and which holds one small picture of what it produces; how each module works is its own detail panel,
+read in one direction. Ours put every operation of every module side by side (each well drawn), so the reader had no
+entry point and had to rebuild the modules from the nodes. The same split holds inside a panel: **a box names its
+operation in words** (*Linear*, *Pooling*, *Cosine score*, *Softmax*); the paper's symbols label the **data** on the
+lines. A box titled with a function symbol (φ with a subscript) asks the reader to know the equations first;
+faithful notation is for the data, it does not name the steps.
 Read `references/design.md` §§ From contribution to composition · Drawing vocabulary · When the lines are the
 mechanism · Against the "AI look" now, then:
 1. **Level.** Sort every component of the analysis into one of three tiers, written in the file:
@@ -231,10 +241,12 @@ mechanism · Against the "AI look" now, then:
      the reader follows provenance without a single extra line);
    - one glyph per kind of representation, repeated (a token column, a feature stack): rhythm instead of labels;
    - **a set carried through stages keeps its members' colours**: when the method moves a small fixed set of
-     parallel items through several stages (K memories, N heads, experts, streams, slots), each member gets its own
-     hue, the same at every stage (the memories → their weights → the values read → the prompts they become). The
+     parallel items through several stages (K slots or prototypes, N heads, experts, streams), each member gets its
+     own hue, the same at every stage (each item → its weight → what is read from it → what it becomes). The
      reader then sees which output comes from which item, and that there are K of them, with no line drawn. A blind
-     comparison found an authors' figure carried five memories this way where ours drew one uniform column;
+     comparison found an authors' figure carried its set of items this way where ours drew one uniform column.
+     Members are **light tints, each with a darker outline of its own hue** — full-strength hues on many small
+     glyphs outweigh the modules that make them;
    - a module as a strip of small steps under one title; a repeated or iterated block drawn once with ×N;
    - a variable only where the text uses it; a loss only when it is new; inputs and outputs as one picture each;
    - **space follows content**: each panel just big enough for the parts it keeps, the main line the most room, no
@@ -252,7 +264,7 @@ mechanism · Against the "AI look" now, then:
      icon, glyph) · its group. Proposed modules carry their exact names.
    - **Representations**: how each kept intermediate is drawn *as itself* (a token column coloured by source, a
      sparse row of cells, an image) — only those the reader needs to follow the flow. With each, the **shape the
-     text states** (`F: 256×64×64`, `t_c` 512-D, `M` 5×256) in small type: dimensions tell the reader more than
+     text states** (a feature map's `C×H×W`, an embedding's width, a bank's `K×d`) in small type: dimensions tell the reader more than
      another label does, and published figures show them.
    - **Carried sets** — required, `none` when there is none: each set of parallel items the figure follows through
      stages, its count, the stages it passes, and its members' hues (one per member, kept at every stage).
@@ -261,6 +273,14 @@ mechanism · Against the "AI look" now, then:
      skip, loss marked.
    - **Groups**, **colour semantics** (one meaning per colour), **data pictures** (each, and where its real image
      comes from — ⑥).
+   - **Weight follows importance** — write in the colour semantics which element gets the heaviest mark: the eye
+     goes to the darkest, most saturated fill first, so that is the contribution's main block (or nothing). Data,
+     tokens, queries and a carried set's members are light tints with a darker outline of their hue; black or
+     near-black is for text and lines, never a data fill. Panels are tinted by role (the overview, each detail
+     panel, the frozen backbone, the new modules), light enough that their parts stay legible. A blind run drew a
+     text query as near-black tokens and the set members at full strength while the new modules stayed one pale
+     tint: the eye went to the query, the least new thing on the page (user: "配色也不好…比如使用黑色表达").
+     Colour-blind safety comes from lightness steps and order, not from saturating every hue.
    - **Parameter states**, when the method mixes frozen, partly tuned or parameter-free parts with trained ones
      (the analysis' `params`): frozen and tuned units carry a snowflake (and a flame) inside the block,
      parameter-free ones a dashed border; unmarked reads as trained (⑥ `state`). One paper's authors marked their
@@ -298,8 +318,9 @@ mechanism · Against the "AI look" now, then:
    in reading order with the mechanism in an inset; C: built on the data, the input and output as large pictures).
    When the contribution has two or more mechanisms, one of the three is **two-level**: (a) the whole method as a
    compact overview, and (b) the mechanisms' detail panels beside or below it. Each opened block and its panel share
-   tint and title. The overview keeps the carried sets' hues too: a two-level render whose overview shrank the
-   mechanisms to equal blank boxes ranked below single-level ones twice. For a method that is a procedure (an agent
+   tint and title. Each module block in the overview names its job and shows one small picture of what it produces
+   (the carried set's hues included): a two-level render whose overview shrank the mechanisms to equal blank boxes
+   ranked below single-level ones twice — the blank boxes lost, not the two levels. For a method that is a procedure (an agent
    loop, a training recipe), a **worked example** — one instance the paper describes, followed through the steps —
    can be its own panel; the user singled one out in a published figure.
    **A figure in separate parts letters them** — "(a) Overview", "(b) …" in each part's title — and the caption
@@ -312,7 +333,9 @@ mechanism · Against the "AI look" now, then:
    then the limits: *"A method figure for <venue>, white background, wide (aspect about <w:h>). Spell every label
    exactly as given; the smallest text at least 1/<N> of the image width tall, about <P> px on a 1,800 px wide image (few words, large type); no equations inside blocks; every connector is straight — horizontal and vertical runs with
    right-angle elbows, no diagonal lines, no line crossing a block or a label; each panel just large enough for its parts and no empty
-   areas; a loop is a short return arrow beside its row or a pair of matching small tags, never a line around the figure; an opened block is matched to its
+   areas; each input enters beside the block it feeds, with a short line (inputs stacked at the side, each at its
+   block's height, never one input run along the whole figure); one reading direction within each panel; black or
+   near-black only for text and lines, never as a fill; a loop is a short return arrow beside its row or a pair of matching small tags, never a line around the figure; an opened block is matched to its
    detail panel by the same tint and title, never by slanted zoom lines; add no other text, no numbers, no charts,
    no results, no title above the figure, no logos."* Each render takes a different picked reference (fewer picks than renders: reuse one with a
    different composition); record it as the item's `"style_ref": <number>`. `<N>` = 70 for a double-column figure,
@@ -430,7 +453,7 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    such errors after the gate had passed. Then open `fig.png` and `fig.compare.png`, and the 100 % tiles of `$PAPERFIG zoom … --out …/zoom` (whole, the figure
    is shrunk to fit: a user caught a line on a border and a fork with no stem that a whole-figure look missed): a line running along or touching a box's or panel's edge; a fork whose lines split right at their source with no visible shared stem; an arrowhead crowding a label; neighbours not quite in line or peers not quite the same size; text touching its box's edge; a box much larger than its text.
    Look as a designer (`line-slanted`, `line-through`, `line-detour`,
-   `line-parallel`, `line-on-border`, `fork-stem`, `head-near-text`, `aspect-off`, `outline-lost`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers` and `type-title` warnings are
+   `line-parallel`, `line-on-border`, `fork-stem`, `head-near-text`, `line-end-corner`, `line-end-invisible`, `void`, `aspect-off`, `outline-lost`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers` and `type-title` warnings are
    fixed, never kept — a figure is read by colour-blind reviewers and printed in greyscale): is anything worse than the render (hierarchy, type,
    fills, spacing)? *peers* — everything at one level drawn alike? *redundancy* — does an element repeat what another
    says? *precedent* — would a published figure do this? *necessity* — does each element help the reader? Edit the

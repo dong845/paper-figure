@@ -1,0 +1,123 @@
+{
+ "date": "2026-12-16",
+ "protocol": "print size 150 dpi at 7 in, one agents/pair-judge.md judge per pair, order hidden; old and new redraws of the 3 papers that lost the 12-16 re-judge",
+ "caveat": "new redraws were not fully blind: guidance carried lessons and (design.md, since removed) example numbers from these papers",
+ "pairs": {
+  "eado-new": {
+   "run": "bench-eado-20261216-1400",
+   "winner": "ours",
+   "ours": {
+    "clarity": 4,
+    "faithfulness": 4,
+    "information": 4,
+    "design": 4
+   },
+   "authors": {
+    "clarity": 3,
+    "faithfulness": 5,
+    "information": 4,
+    "design": 3
+   },
+   "errors_ours": [
+    "The token 'tau_e, kappa_e, zeta_e, delta' is wired straight into the pointwise head, so the bare transport tau_e appears as a head input. The text gives the head only gauge-invariant features: 'combines endpoint context with kappa_e, zeta_e, a sinusoidal offset embedding, and the real and imaginary parts of x_ti tau_e x_tj/(1+|x_ti||tau_e x_tj|)... Because the head receives only gauge-invariant features'. tau_e itself is not gauge-invariant (tau'_ij = u_i conj(u_j) tau_ij)."
+   ],
+   "errors_authors": []
+  },
+  "eado-old": {
+   "run": "bench-eado-20261212-1156",
+   "winner": "authors",
+   "ours": {
+    "clarity": 4,
+    "faithfulness": 5,
+    "information": 3,
+    "design": 4
+   },
+   "authors": {
+    "clarity": 3,
+    "faithfulness": 5,
+    "information": 5,
+    "design": 4
+   },
+   "errors_ours": [],
+   "errors_authors": []
+  },
+  "ct-navigator-new": {
+   "run": "bench-ct-navigator-20261216-1444",
+   "winner": "ours",
+   "ours": {
+    "clarity": 4,
+    "faithfulness": 5,
+    "information": 5,
+    "design": 4
+   },
+   "authors": {
+    "clarity": 3,
+    "faithfulness": 4,
+    "information": 4,
+    "design": 3
+   },
+   "errors_ours": [],
+   "errors_authors": [
+    "Panel (b) lists seven toolkit entries with 'Window Adjust' as a standalone tool, but the text has six tools and window is a tool argument: 'We equip CT-Navigator with six radiology tools' and 'We incorporate the window setting as an argument to visual tools such as slice selection to reduce interaction turns'"
+   ]
+  },
+  "ct-navigator-old": {
+   "run": "bench-ct-navigator-20261212-1156",
+   "winner": "authors",
+   "ours": {
+    "clarity": 5,
+    "faithfulness": 5,
+    "information": 3,
+    "design": 4
+   },
+   "authors": {
+    "clarity": 3,
+    "faithfulness": 4,
+    "information": 5,
+    "design": 4
+   },
+   "errors_ours": [],
+   "errors_authors": [
+    "The Radiology Toolkit panel lists seven tools (Select Slices, Region Magnifier, Window Adjust, Retrieve, Segmentation, Measure Organ, Measure Nodule), but the text has six: 'We equip CT-Navigator with six radiology tools'. Organ and nodule measurement are parts of one tool: 'The measurement toolkit provides quantitative evidence for assessing organ size, tissue attenuation, and pulmonary nodule dimensions'."
+   ]
+  },
+  "groupmedsam-new": {
+   "run": "bench-groupmedsam-20261216-1515",
+   "winner": "ours",
+   "ours": {
+    "clarity": 4,
+    "faithfulness": 5,
+    "information": 4,
+    "design": 4
+   },
+   "authors": {
+    "clarity": 3,
+    "faithfulness": 4,
+    "information": 4,
+    "design": 3
+   },
+   "errors_ours": [],
+   "errors_authors": [
+    "(b1) the dense features F are wired into the MLP together with the 64 learnable tokens, but the text says the MLP acts on group tokens only and F enters as key/value of cross-attention — \"a learnable MLP operates along the group dimension to map the preceding K_{s-1} group tokens ... the normalized visual features provide the key and value inputs\""
+   ]
+  },
+  "groupmedsam-old": {
+   "run": "bench-groupmedsam-20261216-1146",
+   "winner": "authors",
+   "ours": {
+    "clarity": 4,
+    "faithfulness": 5,
+    "information": 3,
+    "design": 4
+   },
+   "authors": {
+    "clarity": 3,
+    "faithfulness": 5,
+    "information": 5,
+    "design": 3
+   },
+   "errors_ours": [],
+   "errors_authors": []
+  }
+ }
+}

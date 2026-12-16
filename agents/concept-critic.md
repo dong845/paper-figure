@@ -31,8 +31,19 @@ the JSON in one call.
 2. **Contribution.** Where does the eye land first? Is the new mechanism the visual centre, with the room and
    salience its role deserves, or is it one more box in a row of equals? A composition that makes the reader hunt
    for the idea loses to a plainer one that shows it.
-   Count what the reader learns, too: a set of parallel items carried through stages (K memories, heads, streams) keeps one hue per member at every stage; the shapes the text states are shown on the main intermediates; a mechanism the text spells out is drawn, not hidden in one box. Clean is not the goal; a render that hides the mechanism to look
-   clean loses to one that shows it legibly.
+   **Module by module first.** After the overview part alone, can a reader say what each new module does and what
+   it produces? A render that layers the method — an overview whose module blocks name their job in words and show
+   what they output, then how each works — beats one that spreads every operation of every module on one plane,
+   even when the flat one carries more hues or shapes: a user preferred a layered authors' figure over our flat one
+   that held the same mechanism. A two-level render loses only if its overview blocks are blank.
+   Then count what the reader learns: a set of parallel items carried through stages (K slots, heads, streams)
+   keeps one hue per member at every stage; the shapes the text states are shown on the main intermediates; a
+   mechanism the text spells out is drawn, not hidden in one box. Clean is not the goal; a render that hides the
+   mechanism to look clean loses to one that shows it legibly.
+   **Weight and space are structural here** (the rebuild keeps the composition): where do the darkest, most
+   saturated marks sit — on the contribution, or on data, tokens or a query? Is there an empty quadrant? Does each
+   input enter beside the block it feeds, or run along the figure? Does a panel's flow change direction (down, up,
+   down)? Name each as a change.
 3. **Structure, not spelling.** Note only errors the rebuild cannot fix by relabelling: a missing branch or stage,
    a composition that needs a wire to cross the figure, a mechanism drawn as the familiar textbook pattern instead
    of this paper's. Misspelt labels, invented small glyphs and wrong arrowheads are corrected later; do not list

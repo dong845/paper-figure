@@ -60,4 +60,4 @@ def test_guidance_never_cites_an_evaluation_paper():
     root = Path(__file__).resolve().parent.parent
     for paper in json.loads((root / "bench" / "eval.json").read_text())["papers"]:
         c = load_config(root / "bench" / "validation" / paper / "config.json")
-        assert guidance_citing(c["arxiv_id"], root, name=c["paper"]) == [], paper
+        assert guidance_citing(c["arxiv_id"], root, name=c["paper"], signatures=c.get("signatures", ())) == [], paper

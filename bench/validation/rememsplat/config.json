@@ -11,5 +11,9 @@
  "blind": true,
  "path": "render",
  "draft_only": true,
- "note": "unseen-paper test (published 2026-12-10, after both models' training data); no code: draft only"
+ "note": "unseen-paper test (published 2026-12-10, after both models' training data); no code: draft only",
+ "signatures": [
+  "ZipSplat",
+  "ReSplat"
+ ]
 }

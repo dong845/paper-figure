@@ -1250,3 +1250,32 @@ def test_a_line_into_an_invisible_group_far_from_its_parts_warns(tmp_path):
     rb = RB.Rebuild(p)
     rb.build(tmp_path / "o", formats=())
     assert any(c == "line-end-invisible" for _, c, _ in rb._line_problems())
+
+
+# ---- 2026-12-16: a figure the user rejected for an empty side; a leak with no name in it ----
+def test_the_void_check_finds_an_empty_side_and_passes_a_filled_figure(tmp_path):
+    from PIL import Image, ImageDraw
+    from paperfig.rebuild import VOID_P90, largest_void
+
+    def fig(path, empty_left):
+        im = Image.new("RGB", (1600, 600), "white")
+        d = ImageDraw.Draw(im)
+        for x in range(0, 1600, 100):
+            for y in range(0, 600, 100):
+                if empty_left and x < 600 and 100 <= y < 500:
+                    continue
+                d.rectangle((x + 10, y + 10, x + 80, y + 70), outline="black", width=3)
+        im.save(path)
+        return path
+    full, holed = largest_void(fig(tmp_path / "a.png", False)), largest_void(fig(tmp_path / "b.png", True))
+    assert full["share"] < VOID_P90 < holed["share"]
+    assert holed["cx"] < 0.4  # it says where: the left
+    assert largest_void(Image.new("RGB", (40, 40), "white").save(tmp_path / "w.png") or tmp_path / "w.png") is None
+
+
+def test_the_leak_check_finds_a_papers_numbers_without_its_name(tmp_path):
+    from paperfig.bench import guidance_citing
+    (tmp_path / "SKILL.md").write_text("grouping as clusters merging (64 → 32 → 16 → 5 dots), 'Trainable: 4.6M'\n")
+    hits = guidance_citing("2699.00001", root=tmp_path, name="toynet", signatures=["64→32→16", "4.6M"])
+    assert len(hits) == 1
+    assert not guidance_citing("2699.00001", root=tmp_path, name="toynet", signatures=["4.6"])  # whole tokens only

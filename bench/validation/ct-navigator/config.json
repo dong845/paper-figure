@@ -11,5 +11,13 @@
  "blind": true,
  "path": "render",
  "draft_only": true,
- "note": "README showcase (2026-12-12): unseen paper (Nov 2026, after both models' training data); the repository holds only a README and the paper's figure, so draft only"
+ "note": "README showcase (2026-12-12): unseen paper (Nov 2026, after both models' training data); the repository holds only a README and the paper's figure, so draft only",
+ "signatures": [
+  "72,256",
+  "33,219",
+  "VISTA3D",
+  "DeepLesion",
+  "64 slices",
+  "5 presets"
+ ]
 }
