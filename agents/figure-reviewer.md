@@ -15,6 +15,7 @@ then judge and write the JSON in one call.
 
 ## Inputs (paths in the task message)
 - `PNG` — the rebuilt figure (300 dpi at `PRINT_WIDTH_IN`; 1 inch = 300 px).
+- `ZOOM` — the same figure in overlapping tiles, enlarged (`paperfig zoom`): the 100 % view. Read whole, the figure is shrunk to fit and 2 px details vanish.
 - `RENDER` — the concept render the user chose. It is the look to keep, **not** the truth: image models misspell,
   invent parts and miswire mechanisms.
 - `METHOD_TEXT` — the method section: **the ground truth**. `FACTS` — the run's sourced facts (`from -> to`, quote).
@@ -44,6 +45,8 @@ then judge and write the JSON in one call.
    concrete change. Space: a panel with an empty half, a gap between parts, a loop drawn around the whole figure or
    two long lines running side by side are issues (fix: fit the panel, move parts together, a short return arrow or
    a pair of matching tags).
+   Then read every `ZOOM` tile, the **100 % pass**: a line running along or touching a box's or panel's edge; a fork whose lines split right at their source with no visible shared stem; an arrowhead crowding a label; neighbours not quite in line or peers not quite the same size; text touching its box's edge; a box much larger than its text. A user found three of these in one delivered figure
+   that a whole-figure review had passed. Each is an issue naming the element ids and the move that fixes it.
 4. **Codes and parts**: does the legend explain every code the figure uses (each operator symbol, each dashed or
    dotted line, each state mark) with one meaning each; are trained, frozen, tuned and parameter-free parts told
    apart (unmarked reads as trained); is any structure (a block, tensor, stack of frames) a pasted picture rather

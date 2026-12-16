@@ -1090,3 +1090,68 @@ def test_combine_stacks_an_overview_and_a_detail_row_into_one_scene(tmp_path):
     with pytest.raises(PaperFigError, match="render not found"):
         bad = json.loads(bot.read_text()); bad["render"] = "missing.png"; bot.write_text(json.dumps(bad))
         RB.combine(top, bot, tmp_path / "x")
+
+
+# ---- 2026-12-16: fine details at 100 % (user review) ----
+def test_alignment_by_construction_and_its_limits(tmp_path):
+    nos = {"snap": False}  # the fixture's render has its own boxes: keep these where the scene puts them
+    p = _scene(tmp_path, elements=[
+        {"id": "a", "kind": "box", "box": [40, 160, 150, 80], "text": "a", **nos},
+        {"id": "b", "kind": "box", "box": [260, 164, 150, 77], "text": "b", **nos},   # 4 px low, 3 px short: snapped
+        {"id": "c", "kind": "box", "box": [480, 180, 150, 80], "text": "c", **nos},   # 20 px low: a choice, kept
+        {"id": "d", "kind": "box", "box": [262, 300, 150, 60], "text": "d", "align": False, **nos}],
+        edges=[{"from": "a", "to": "b"}])
+    rb = RB.Rebuild(p)
+    a, b, c, d = (rb.els[i].box for i in "abcd")
+    assert b[3] == a[3] and b[1] + b[3] / 2 == a[1] + a[3] / 2  # one height, one centre line
+    assert c[1] == 180 and d[0] == 262 and {"a", "b"} & set(rb.aligned) and "c" not in rb.aligned
+    p2 = _scene(tmp_path, elements=[  # a move that would collide is undone
+        {"id": "a", "kind": "box", "box": [40, 160, 150, 80], "text": "a", **nos},
+        {"id": "b", "kind": "box", "box": [200, 165, 150, 80], "text": "b", **nos},
+        {"id": "lab", "kind": "text", "box": [205, 150, 140, 14], "text": "x"}],
+        edges=[{"from": "a", "to": "b"}])
+    rb2 = RB.Rebuild(p2)
+    assert rb2.els["b"].box[1] == 165 and "b" not in rb2.aligned
+
+
+def test_line_on_border_fork_stem_and_head_near_text(tmp_path):
+    nos = {"snap": False}
+    p = _scene(tmp_path, elements=[
+        {"id": "src", "kind": "box", "box": [20, 60, 60, 60], "text": "in", **nos},      # its line runs 2 px off the panel
+        {"id": "fork", "kind": "box", "box": [32, 200, 60, 80], "text": "in2", **nos},   # its lines split at once
+        {"id": "panel", "kind": "panel", "box": [100, 40, 660, 340], "band": 50, "text": "Stage", **nos},
+        {"id": "t1", "kind": "box", "box": [200, 100, 150, 60], "in": "panel", "text": "one", **nos},
+        {"id": "t2", "kind": "box", "box": [200, 220, 150, 50], "in": "panel", "text": "two", **nos},
+        {"id": "t4", "kind": "box", "box": [200, 300, 150, 50], "in": "panel", "text": "four", **nos},
+        {"id": "t3", "kind": "box", "box": [560, 220, 150, 50], "in": "panel", "text": "three", **nos},
+        {"id": "lab", "kind": "text", "box": [548, 228, 24, 12], "in": "panel", "text": "lab"}],  # past the tip
+        edges=[{"from": "src", "to": "t1", "via": [[98, 90], [98, 130]]},
+               {"from": "fork", "to": "t2", "via": [[96, 240], [96, 245]]},
+               {"from": "fork", "to": "t4", "via": [[96, 240], [96, 325]]},
+               {"from": "t2", "to": "t3"}])
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "o", formats=())
+    codes = [c for _, c, _ in rb._line_problems()]
+    assert {"line-on-border", "fork-stem", "head-near-text"} <= set(codes), codes
+    (tmp_path / "g").mkdir()
+    good = _scene(tmp_path / "g", elements=[
+        {"id": "src", "kind": "box", "box": [20, 160, 60, 80], "text": "in", **nos},
+        {"id": "panel", "kind": "panel", "box": [200, 40, 560, 340], "band": 50, "text": "Stage", **nos},
+        {"id": "t1", "kind": "box", "box": [300, 110, 150, 60], "in": "panel", "text": "one", **nos},
+        {"id": "t2", "kind": "box", "box": [300, 250, 150, 60], "in": "panel", "text": "two", **nos}],
+        edges=[{"from": "src", "to": "t1", "via": [[150, 200], [150, 140]]},
+               {"from": "src", "to": "t2", "via": [[150, 200], [150, 280]]}])
+    rb2 = RB.Rebuild(good)
+    rb2.build(tmp_path / "o2", formats=())
+    assert not {"line-on-border", "fork-stem"} & {c for _, c, _ in rb2._line_problems()}
+
+
+def test_zoom_tiles_cover_the_figure_enlarged(tmp_path):
+    from paperfig.contact import zoom
+    Image.new("RGB", (2000, 450), "white").save(tmp_path / "f.png")
+    tiles = zoom(tmp_path / "f.png", tmp_path / "z", tiles=3)
+    sizes = [Image.open(t).size for t in tiles]
+    assert len(tiles) == 3 and all(w == 1500 for w, _ in sizes) and all(h > 450 for _, h in sizes)
+    Image.new("RGB", (400, 1600), "white").save(tmp_path / "tall.png")
+    t2 = zoom(tmp_path / "tall.png", tmp_path / "z2", tiles=2)
+    assert all(Image.open(t).size[1] >= Image.open(t).size[0] for t in t2)  # cut along the long side

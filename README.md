@@ -83,7 +83,7 @@ shows real draw.io exports of edited copies of the MARS figure.
     - a facts gate checks that what is drawn is what the paper says;
     - every operator quotes its equation;
     - an equation-by-equation audit runs before the design pass;
-    - 38 build checks cover lines the paper does not state, slanted lines, lines through text, empty panels, loops around the figure, legend gaps,
+    - 42 build checks cover lines the paper does not state, lines touching borders, forks with no stem, slanted lines, lines through text, empty panels, loops around the figure, legend gaps,
      text below 7 pt, peers at mismatched sizes and more.
 
 7. **Review.** An independent critic, which never saw the drawing agent's reasoning, reads the figure cold, checks it

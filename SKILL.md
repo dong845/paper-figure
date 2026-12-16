@@ -395,8 +395,10 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    scales give three differences: ×3, not "3 scales"); which inputs are detached (a stop-gradient on a
    representation *and* on a margin is two dashed lines); which tensor feeds which operator; the exact symbol (a
    normalized ẑ is not z); which parts are frozen, tuned, parameter-free. One run's first audit found four
-   such errors after the gate had passed. Then open `fig.png` and `fig.compare.png` and look as a designer (`line-slanted`, `line-through`, `line-detour`,
-   `line-parallel`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers` and `type-title` warnings are
+   such errors after the gate had passed. Then open `fig.png` and `fig.compare.png`, and the 100 % tiles of `$PAPERFIG zoom … --out …/zoom` (whole, the figure
+   is shrunk to fit: a user caught a line on a border and a fork with no stem that a whole-figure look missed): a line running along or touching a box's or panel's edge; a fork whose lines split right at their source with no visible shared stem; an arrowhead crowding a label; neighbours not quite in line or peers not quite the same size; text touching its box's edge; a box much larger than its text.
+   Look as a designer (`line-slanted`, `line-through`, `line-detour`,
+   `line-parallel`, `line-on-border`, `fork-stem`, `head-near-text`, `aspect-off`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers` and `type-title` warnings are
    fixed, never kept — a figure is read by colour-blind reviewers and printed in greyscale): is anything worse than the render (hierarchy, type,
    fills, spacing)? *peers* — everything at one level drawn alike? *redundancy* — does an element repeat what another
    says? *precedent* — would a published figure do this? *necessity* — does each element help the reader? Edit the
@@ -404,8 +406,8 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    clean.
 
 ## ⑦ One review, one fix build
-1. Dispatch **figure-reviewer** (`agents/figure-reviewer.md`) with `PNG=RUN/build/r1/fig.png`,
-   `RENDER=RUN/concepts/<chosen>.png`, `METHOD_TEXT`, `FACTS=RUN/facts.json`, `LINT=RUN/build/r1/fig.lint.md`,
+1. `$PAPERFIG zoom RUN/build/r1/fig.png --out RUN/build/r1/zoom`, then dispatch **figure-reviewer**
+   (`agents/figure-reviewer.md`) with `PNG=RUN/build/r1/fig.png`, `ZOOM` = those tiles, `RENDER=RUN/concepts/<chosen>.png`, `METHOD_TEXT`, `FACTS=RUN/facts.json`, `LINT=RUN/build/r1/fig.lint.md`,
    `PRINT_WIDTH_IN`, `REFS` = the chosen render's arrangement card and its style card (`cards/<id>.json`),
    `OUT=RUN/critic/r1.json`. It works in a fresh context: pass paths, never your reasoning. Then
    `$PAPERFIG run round RUN --n 1 --lint RUN/build/r1/fig.lint.json --critic RUN/critic/r1.json --note "…"`.

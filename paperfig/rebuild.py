@@ -348,6 +348,7 @@ class Rebuild:
         for el in self.els.values():  # a container's middle is its content: its tint is in the margin
             if el.children and el.kind in ("box", "chip") and "fill" not in el.spec:
                 el.fill = self._margin_color(el.box, 0)
+        self.aligned = self._align()
         self._fit_containers()
         self.pw = self.s.get("print_width_in")
         if self.ga and self.ga["width_in"]:
@@ -425,6 +426,107 @@ class Rebuild:
             (self.shrunk if s < 0.85 * size else self.notes).append(msg)
         self.min_pt.append((s * self.k, el.id))
         return s
+
+    ALIGN_PX, PEER_H = 6.0, 0.08
+
+    def _align(self) -> list[str]:
+        """Neighbours a reader expects in line are put in line, by construction (2026-12-15). Boxes are measured
+        on the render, so peers in one row came back 1–5 px apart (24 such pairs in one blind run's figure): too
+        little to read as a choice, enough to look careless at 100 %. Within one container, leaf parts whose
+        rows overlap and whose centres are within ALIGN_PX share the cluster's median centre; the same for
+        columns; boxes of one kind in one row whose heights differ by less than PEER_H share the largest height.
+        Containers never move; `"align": false` keeps a part where the scene put it."""
+        kinds = ("box", "chip", "op", "solid", "stack", "picture", "port")
+        moved = []
+        groups: dict = {}
+        for el in self.els.values():
+            if el.kind in kinds and not el.children and el.spec.get("align", True) is not False:
+                groups.setdefault(el.parent, []).append(el)
+
+        def span_overlap(a, b, i):  # overlap of the two boxes along axis i (0: x, 1: y)
+            return min(a.box[i] + a.box[i + 2], b.box[i] + b.box[i + 2]) - max(a.box[i], b.box[i])
+
+        def same_row(a, b):  # side by side: their heights overlap by half the smaller, centres nearly level
+            return span_overlap(a, b, 1) > 0.5 * min(a.box[3], b.box[3]) and span_overlap(a, b, 0) <= 0 and \
+                abs((a.box[1] + a.box[3] / 2) - (b.box[1] + b.box[3] / 2)) <= self.ALIGN_PX
+
+        def same_col(a, b):  # stacked: their widths overlap by half the smaller, centres nearly plumb
+            return span_overlap(a, b, 0) > 0.5 * min(a.box[2], b.box[2]) and span_overlap(a, b, 1) <= 0 and \
+                abs((a.box[0] + a.box[2] / 2) - (b.box[0] + b.box[2] / 2)) <= self.ALIGN_PX
+
+        def clusters(es, axis):  # pairs in one row (axis 1) or one column (axis 0), joined into groups
+            parent = list(range(len(es)))
+            test = same_row if axis == 1 else same_col
+
+            def find(i):
+                while parent[i] != i:
+                    parent[i] = parent[parent[i]]
+                    i = parent[i]
+                return i
+            for i, a in enumerate(es):
+                for j in range(i + 1, len(es)):
+                    if test(a, es[j]):
+                        parent[find(i)] = find(j)
+            out: dict = {}
+            for i in range(len(es)):
+                out.setdefault(find(i), []).append(es[i])
+            return [c for c in out.values() if len(c) > 1]
+
+        def tight(c, i):  # a chain of near pairs can spread wider than one step: a wider spread is a choice
+            cs = [e.box[i] + e.box[i + 2] / 2 for e in c]
+            return max(cs) - min(cs) <= 1.5 * self.ALIGN_PX
+
+        before = {el.id: list(el.box) for es in groups.values() for el in es}
+
+        def overlaps(a, b):
+            return span_overlap(a, b, 0) > 0.5 and span_overlap(a, b, 1) > 0.5
+
+        for es in groups.values():
+            for c in [c for c in clusters(es, 1) if tight(c, 1)]:  # rows: one centre line, one height for peers
+                hs = {}
+                for el in c:
+                    if el.kind in ("box", "chip"):
+                        hs.setdefault(el.kind, []).append(el)
+                for same in hs.values():
+                    tall = max(e.box[3] for e in same)
+                    for e in same:
+                        if e.box[3] < tall and (tall - e.box[3]) / tall < self.PEER_H:
+                            e.box = [e.box[0], e.box[1] - (tall - e.box[3]) / 2, e.box[2], tall]
+                cy = sorted(e.box[1] + e.box[3] / 2 for e in c)[len(c) // 2]
+                for e in c:
+                    d = cy - (e.box[1] + e.box[3] / 2)
+                    if abs(d) > 0.05:
+                        e.box = [e.box[0], e.box[1] + d, e.box[2], e.box[3]]
+                        moved.append(e.id)
+            for c in [c for c in clusters(es, 0) if tight(c, 0)]:  # columns (stacked): one centre line
+                cx = sorted(e.box[0] + e.box[2] / 2 for e in c)[len(c) // 2]
+                for e in c:
+                    d = cx - (e.box[0] + e.box[2] / 2)
+                    if abs(d) > 0.05:
+                        e.box = [e.box[0] + d, e.box[1], e.box[2], e.box[3]]
+                        moved.append(e.id)
+        # a move that makes two parts overlap is undone: alignment never trades a jitter for a collision. Same
+        # test as the build's `overlap` warning, against every leaf (labels and other containers' parts too).
+        leaves = [el for el in self.els.values() if not el.children and el.kind != "lane"]
+
+        def hit(a, abox, b, bbox):
+            if a.parent == b.id or b.parent == a.id or a is b:
+                return False
+            ox = min(abox[0] + abox[2], bbox[0] + bbox[2]) - max(abox[0], bbox[0])
+            oy = min(abox[1] + abox[3], bbox[1] + bbox[3]) - max(abox[1], bbox[1])
+            return ox > 3 and oy > 3 and ox * oy > 0.08 * min(abox[2] * abox[3], bbox[2] * bbox[3])
+
+        changed = True
+        while changed:  # undoing one move can uncover another collision with it: repeat until none
+            changed = False
+            for a in [self.els[m] for m in set(moved)]:
+                for b in leaves:
+                    if hit(a, a.box, b, b.box) and not hit(a, before[a.id], b, before.get(b.id, b.box)):
+                        a.box = before[a.id]
+                        moved = [m for m in moved if m != a.id]
+                        changed = True
+                        break
+        return sorted(set(moved))
 
     def _fit_containers(self):
         """`"fit": true` on a panel, lane or container: its box becomes its children's extent plus `pad` (and the
@@ -1235,6 +1337,32 @@ class Rebuild:
             if run > 0.55 * self.W and (run > 1.8 * max(span, 1) or back > 0.4 * self.W):
                 out.append(("warn", "line-detour", f"line {eid} runs {run:.0f} px around for {span:.0f} px of distance — "
                             "a loop: a short return arrow beside the row, or a pair of matching `port` tags"))
+        # an arrowhead that stops beside a label it does not point at crowds it (a blind run: "the arrowhead sits close
+        # under its label"); 4 pt at print is about where a reader starts to see them as touching
+        arrows = {e.get("id", f"e{i}"): e.get("arrow", "end") for i, e in enumerate(self.s.get("edges", []))}
+        labels = [el for el in self.els.values() if el.kind == "text" and str(el.spec.get("text") or "").strip()]
+        for eid, pts, ends in self.lines:
+            if arrows.get(eid, "end") not in ("end", "both"):
+                continue
+            x, y = pts[-1]
+            (sx, sy), (ex_, ey) = pts[-2], pts[-1]
+            for t in labels:
+                if t.id in ends or t.parent in ends:
+                    continue
+                tx, ty, tw, th = t.box
+                # the line's own label sits beside its last segment (δ over the arrow into σ): not a crowded label
+                cx_, cy_ = tx + tw / 2, ty + th / 2
+                horiz = abs(ey - sy) < 0.5
+                along = cx_ if horiz else cy_  # beside the segment (not past its tip): the line's own label
+                lo_, hi_ = (min(sx, ex_), max(sx, ex_)) if horiz else (min(sy, ey), max(sy, ey))
+                side_gap = max(ty - sy, 0, sy - ty - th) if horiz else max(tx - sx, 0, sx - tx - tw)
+                if lo_ + 2 < along < hi_ - 2 and side_gap <= 10 and hi_ - lo_ > 2 * (tw if horiz else th):
+                    continue
+                gap = max(tx - x, 0, x - tx - tw) + max(ty - y, 0, y - ty - th)
+                if gap * self.k < 4.0:
+                    out.append(("warn", "head-near-text", f"line {eid}'s arrowhead stops {gap * self.k:.1f} pt from "
+                                f"the label '{t.id}' it does not point at — move the label or the line's end apart"))
+                    break
         # a fork must show its stem: lines from one source that leave at one point and split there read as separate
         # lines growing out of the source (user, 2026-12-15: "the lines have no shared part"; the stem was 2.4 pt)
         forks: dict = {}

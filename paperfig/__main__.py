@@ -497,6 +497,10 @@ def main(argv=None) -> int:
     mr.add_argument("--zoom", help="x,y,w,h: also write ×4 zooms of that region")
     mr.add_argument("--slice", type=int, help="slice along the last axis of a volume")
     mr.add_argument("--source", help='where the image is from, for the caption ("an IXI T1 slice (CC BY-SA 3.0)")')
+    zm = sub.add_parser("zoom", help="the figure in overlapping enlarged tiles: the 100 % pass for the review and audit")
+    zm.add_argument("png")
+    zm.add_argument("--out", required=True)
+    zm.add_argument("--tiles", type=int, default=3)
     cs = sub.add_parser("consistency", help="paper vs code: write RUN/consistency.md (each difference with both sides' "
                         "evidence); --check: are they all settled in RUN/consistency.resolved.json")
     cs.add_argument("dir")
@@ -755,6 +759,11 @@ def main(argv=None) -> int:
             print(f"{len(r['files'])} pictures -> {a.out} (sampled {r['metrics']['sampled_fraction']:.1%}, "
                   f"zero-filled NRMSE {r['metrics']['nrmse_zero_filled']})")
             print(f"caption note: {r['caption_note']}")
+            return 0
+        if a.cmd == "zoom":
+            from .contact import zoom
+            for t in zoom(a.png, a.out, a.tiles):
+                print(t)
             return 0
         if a.cmd == "consistency":
             from . import paper_code as C

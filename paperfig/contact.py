@@ -57,3 +57,30 @@ def compose(panels: list[tuple[str, Path]], out, width: int = 1600, height: int 
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out)
     return out
+
+
+def zoom(png, out_dir, tiles: int = 3, view_px: int = 1500, overlap: float = 0.08) -> list[Path]:
+    """The figure cut into overlapping tiles along its long side, each enlarged to about `view_px`: the 100 % pass a
+    reviewer and the drawing agent's own audit look at (2026-12-15). Read whole, a 2,000 px figure is shrunk to fit,
+    and a line 2 px from a border, a fork with no stem or a label crowding an arrowhead does not show; the user saw
+    all three, the reviewer none. For looking only: never delivered."""
+    im = Image.open(png).convert("RGB")
+    W, H = im.size
+    if tiles < 1:
+        raise ValueError("tiles must be at least 1")
+    horiz = W >= H
+    long_side = W if horiz else H
+    step = long_side / tiles
+    pad = step * overlap
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for i in range(tiles):
+        a, b = max(0, int(i * step - pad)), min(long_side, int((i + 1) * step + pad))
+        t = im.crop((a, 0, b, H) if horiz else (0, a, W, b))
+        k = min(3.0, max(1.0, view_px / max(t.size)))
+        t = t.resize((round(t.width * k), round(t.height * k)), Image.LANCZOS)
+        p = out / f"tile-{i + 1}.png"
+        t.save(p)
+        paths.append(p)
+    return paths

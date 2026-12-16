@@ -124,6 +124,14 @@ the concept prompts' STYLE paragraph.
   carry the difference. `gray-confusable`: two line colours merge in greyscale print — give one a pattern.
 - `text-contrast`: text below 4.5 : 1 against what it sits on warns, below 3 : 1 fails — darken the text or lighten
   the fill (the render's pale-grey-on-tint is the usual cause).
+- **Alignment, by construction**: within one container, leaf parts in one row whose centres are within 6 px share
+  one centre line (columns likewise), and boxes of one kind in a row whose heights differ by under 8 % share the
+  largest. Boxes measured on the render came back 1–5 px apart (24 such pairs in one figure). A move that would make
+  two parts overlap is undone; `"align": false` keeps a part where the scene put it.
+- `line-on-border`: a run within 4 px of a box's or panel's edge reads as its border. `fork-stem`: lines from one
+  source that split before a 6 pt stem read as separate lines growing out of it. `head-near-text`: an arrowhead
+  within 4 pt of a label it does not point at (its own label, beside its last segment, is fine). `aspect-off`: the
+  figure's shape outside the field's p10–p90.
 - `type-peers`: parts of one kind and role in one container print at sizes more than 0.6 pt apart. The fit shrank a
   long label alone; shorten it or widen its box so peers share one size. `type-title`: a panel's title prints no
   larger than text inside it, so lead with the title (about 1.2× the labels).
