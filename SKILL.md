@@ -203,7 +203,8 @@ out. Ours already carried 37–46 lines of text against a median of 31, so the g
 many words. Add it as structure and encoding, never as more labels: the two-level form, one hue per member of a
 carried set, the stated shapes in small type, glyphs for what representations are, and the training stage when
 the method has its own. The text budget still holds (aim at the median; the build warns past p75).
-**Layer the information; never spread it on one plane.** The user preferred an authors' figure that carried *more*
+**Layer the information; never spread it on one plane** — when the method has more than one new module (one module
+fits one plane). The user preferred an authors' figure that carried *more*
 detail than ours and still read easier — "每一个模块更好理解" (2026-12-16). It answered the reader's questions in
 order: the overview says what goes in, what comes out, what is frozen and what is new, and each new module there is
 one block whose title names its job in words (with the distinction the paper makes about it, not a letter and a
@@ -212,7 +213,8 @@ read in one direction. Ours put every operation of every module side by side (ea
 entry point and had to rebuild the modules from the nodes. The same split holds inside a panel: **a box names its
 operation in words** (*Linear*, *Pooling*, *Cosine score*, *Softmax*); the paper's symbols label the **data** on the
 lines. A box titled with a function symbol (φ with a subscript) asks the reader to know the equations first;
-faithful notation is for the data, it does not name the steps.
+faithful notation is for the data, it does not name the steps — unless the field's figures name that step by its
+symbol (an unrolled solver's `F(k)`), which `kb` cards of the same relation show.
 Read `references/design.md` §§ From contribution to composition · Drawing vocabulary · When the lines are the
 mechanism · Against the "AI look" now, then:
 1. **Level.** Sort every component of the analysis into one of three tiers, written in the file:
@@ -276,7 +278,8 @@ mechanism · Against the "AI look" now, then:
    - **Weight follows importance** — write in the colour semantics which element gets the heaviest mark: the eye
      goes to the darkest, most saturated fill first, so that is the contribution's main block (or nothing). Data,
      tokens, queries and a carried set's members are light tints with a darker outline of their hue; black or
-     near-black is for text and lines, never a data fill. Panels are tinted by role (the overview, each detail
+     near-black is for text and lines, never a data fill (a filled-vs-empty code uses a mid tone of its hue; a
+     picture of dark data — a scan, a mask — stays as it is). Panels are tinted by role (the overview, each detail
      panel, the frozen backbone, the new modules), light enough that their parts stay legible. A blind run drew a
      text query as near-black tokens and the set members at full strength while the new modules stayed one pale
      tint: the eye went to the query, the least new thing on the page (user: "配色也不好…比如使用黑色表达").

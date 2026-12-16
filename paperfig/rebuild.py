@@ -1711,7 +1711,7 @@ class Rebuild:
         if self.aligned:
             found.append(("info", "aligned", "put in line with their neighbours (by construction): "
                           + ", ".join(self.aligned)))
-        if res.get("png"):
+        if res.get("png") and self.s.get("figure_type") not in ("taxonomy", "timeline"):  # calibrated on method figures
             found.extend(_void_check(res["png"]))
         found.extend(self._outline_checks())
         found.extend(self._weight_checks(analysis))
