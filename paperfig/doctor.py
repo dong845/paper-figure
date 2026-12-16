@@ -64,6 +64,6 @@ def codex_quota(sessions=None, now=None) -> list[dict]:
             continue
         if until > now:
             return [{"name": "codex quota", "ok": False, "detail": f"usage limit hit; Codex renders resume {until:%Y-%m-%d %H:%M} "
-                     "— wait, sign in with another plan, or (metered, ask first) generate_images_openai.py"}]
+                     "— wait, sign in with another plan, or draw on the engine path"}]
         return [{"name": "codex quota", "ok": True, "detail": f"the last usage limit lapsed {until:%Y-%m-%d %H:%M}"}]
     return []

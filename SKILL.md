@@ -38,7 +38,7 @@ review instead of looping.
 - Renders: the `codex` CLI, logged in with a ChatGPT plan that includes image generation (`codex login status`).
   When the first render comes back without an image, the script says why (`WHY:`). A usage limit is named with
   its reset time, and `paperfig doctor` shows one still in force (`codex quota`) before anything runs. Ask the user:
-  wait, another account, the metered `generate_images_openai.py` (their explicit go-ahead), or the engine path.
+  wait, sign in with another plan (`codex logout && codex login`), or the engine path (`run init … --path engine`).
   In auto mode with no one to ask, take the engine path and say so in the report.
 - Subagent prompts live in `agents/`. Dispatch each with the Agent tool: *"Read `<skill dir>/agents/<name>.md` and
   follow it exactly"* plus its inputs, always including `PAPERFIG` written out in full. Never paste a prompt from memory.

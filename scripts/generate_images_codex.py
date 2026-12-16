@@ -10,7 +10,8 @@ feature). The generated image lands as base64 in the Codex session rollout
 (`~/.codex/sessions/.../rollout-*.jsonl`, an `image_generation_call` payload); the agent decodes it
 to the target PNG, and this script verifies it (with a rollout-extraction fallback).
 
-A drop-in alternative to generate_images_openai.py with the SAME manifest format:
+Ported from slides_maker (where a metered generate_images_openai.py sits beside it; paper-figure ships only this
+script), with the same manifest format:
     [{"slide": 1, "filename": "hero.png", "prompt": "...", "path"?: "..."}, ...]
 Every item is validated before anything is generated: a bare image file name, an output inside
 --out-dir (or the manifest's own folder), and a prompt that cannot break out of its data block —
@@ -161,14 +162,13 @@ def _why_no_image(rollout):
         m = re.search(r"try again at ([^\"]+?)\.?\"", txt)
         return ("the Codex account has hit its usage limit" + (f" (it says: try again at {m.group(1)})" if m else "")
                 + ". No render can be made until then: tell the user — wait, sign in with another plan "
-                "(`codex logout && codex login`), or, only with their explicit go-ahead (it is metered), use "
-                "scripts/generate_images_openai.py.")
+                "(`codex logout && codex login`), or draw on the engine path (`run init … --path engine`).")
     plans = _PLAN_TYPE.findall(txt)
     no_tool = "is not a function" in txt and ("image_gen" in txt or "image_generation" in txt)
     if plans and plans[-1] == "free":
         return ("the ChatGPT account codex is signed into is on the FREE plan, which gives a codex session "
-                "no image tool. Sign in with a Plus/Pro account (`codex logout && codex login`), or — only "
-                "with the user's explicit go-ahead, it is metered — use scripts/generate_images_openai.py.")
+                "no image tool. Sign in with a Plus/Pro account (`codex logout && codex login`), or draw on "
+                "the engine path (`run init … --path engine`).")
     if no_tool:
         return ("codex exposed no image tool in this session (the agent's image calls failed with \"is not "
                 "a function\"). Check `codex features list` shows image_generation enabled and the account's "
@@ -673,9 +673,8 @@ def main(argv=None):
     if not args.dry_run and not _have_codex():
         print("error: the `codex` CLI is not installed / on PATH. Install it and run `codex login` "
               "— that path is free on the user's existing subscription.\n"
-              "Do NOT silently switch to scripts/generate_images_openai.py: that path is METERED "
-              "(real money per image) and needs the user's explicit go-ahead first — see the "
-              "BILLING GATE in references/image-generation.md.", file=sys.stderr)
+              "Without it, paper-figure draws on its engine path (`run init … --path engine`); never "
+              "switch to a metered image API without the user's explicit go-ahead.", file=sys.stderr)
         return 2
 
     manifest = Path(args.manifest)
