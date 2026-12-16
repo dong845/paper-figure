@@ -568,6 +568,8 @@ def main(argv=None) -> int:
     bpa.add_argument("--runs", required=True, help="directory holding run directories")
     bpa.add_argument("--out", required=True)
     bpa.add_argument("--seed", default="", help="changes the hidden order")
+    bpa.add_argument("--print-dpi", type=int, help="show both figures at their printed width at this dpi (e.g. 150): "
+                     "small type is then as small as on paper")
     bsc = bsb.add_parser("score", help="unblind the pair judgments; compare with a baseline results.json")
     bsc.add_argument("out")
     bsc.add_argument("--baseline")
@@ -654,7 +656,7 @@ def main(argv=None) -> int:
                         print(f"{cfgp}: FAILED — {e}")
                 return 1 if bad else 0
             if a.bench_cmd == "pairs":
-                r = B.pairs(a.eval, a.runs, a.out, a.seed)
+                r = B.pairs(a.eval, a.runs, a.out, a.seed, a.print_dpi)
                 print(f"{r['pairs']} pair(s) → {a.out}/pairs; judges read {a.out}/manifest.json (never key.json)")
                 for m in r["missing"]:
                     print(f"  skipped {m}")

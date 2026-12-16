@@ -14,7 +14,9 @@ print. You never edit anything; you write one JSON file.
 in one call.
 
 ## Inputs (paths in the task message)
-- `PAIR` — one image: figure A on top, figure B below.
+- `PAIR` — one image: figure A on top, figure B below. With `PRINT_DPI`, both are shown at their printed width at
+  that resolution: text you can barely read is text a reader of the printed page can barely read. Count it so in
+  `clarity` and `information` (what cannot be read is not learned), and do not zoom in.
 - `METHOD_TEXT` — the paper's method section: **the ground truth** for what each figure should say.
 - `OUT` — where to write the JSON.
 

@@ -199,8 +199,10 @@ the same space is more to read, smaller text and more lines; past a point densit
 learns (seven unseen papers, 2026-12-16), our figures were the clearer and more faithful ones (clarity 4.6 vs 3.4,
 errors 2 vs 6) but carried less (information 3.6 vs 4.1). All three losses were information. The authors had
 shown the training, the full formula structure, the stated shapes and a carried set of memories that ours left
-out. Aim the text budget at the field's median and use it: the mechanism's steps, the shapes the text states, the
-carried sets, and the training when the method has its own.
+out. Ours already carried 37–46 lines of text against a median of 31, so the gap is **what** is drawn, not how
+many words. Add it as structure and encoding, never as more labels: the two-level form, one hue per member of a
+carried set, the stated shapes in small type, glyphs for what representations are, and the training stage when
+the method has its own. The text budget still holds (aim at the median; the build warns past p75).
 Read `references/design.md` §§ From contribution to composition · Drawing vocabulary · When the lines are the
 mechanism · Against the "AI look" now, then:
 1. **Level.** Sort every component of the analysis into one of three tiers, written in the file:

@@ -229,7 +229,7 @@ def _order(paper: str, seed: str) -> str:
     return "A" if hashlib.sha256(f"{seed}:{paper}".encode()).digest()[0] % 2 == 0 else "B"
 
 
-def pairs(eval_json, runs_root, out_dir, seed: str = "") -> dict:
+def pairs(eval_json, runs_root, out_dir, seed: str = "", print_dpi: int | None = None) -> dict:
     """One blind pair sheet per evaluation paper (ours vs the authors', order hidden), the judges' manifest and the
     key, which only `score` reads."""
     from .contact import compose
@@ -249,8 +249,14 @@ def pairs(eval_json, runs_root, out_dir, seed: str = "") -> dict:
             continue
         a_is = "ours" if _order(paper, seed) == "A" else "authors"
         first, second = (ours, authors) if a_is == "ours" else (authors, ours)
-        sheet = compose([("A", first), ("B", second)], out / "pairs" / f"{paper}.png")
-        manifest.append({"paper": paper, "title": c["title"], "pair": str(sheet.resolve()), "method": str(prep / "method.txt")})
+        width = 1600
+        if print_dpi:  # both at the printed width, so small type is as small as on paper (2026-12-16: judged
+            # enlarged, a dense figure's 5 pt labels read fine and its information scored as if a reader could get it)
+            pw = 7.0 if c.get("width", "double") == "double" else 3.3
+            width = round(pw * print_dpi)
+        sheet = compose([("A", first), ("B", second)], out / "pairs" / f"{paper}.png", width=width)
+        manifest.append({"paper": paper, "title": c["title"], "pair": str(sheet.resolve()), "method": str(prep / "method.txt"),
+                         **({"print_dpi": print_dpi} if print_dpi else {})})
         key[paper] = {"A": a_is, "B": "authors" if a_is == "ours" else "ours", "run": str(found[0].parent),
                       "round": delivered.get("round")}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
