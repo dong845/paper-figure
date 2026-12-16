@@ -1155,3 +1155,33 @@ def test_zoom_tiles_cover_the_figure_enlarged(tmp_path):
     Image.new("RGB", (400, 1600), "white").save(tmp_path / "tall.png")
     t2 = zoom(tmp_path / "tall.png", tmp_path / "z2", tiles=2)
     assert all(Image.open(t).size[1] >= Image.open(t).size[0] for t in t2)  # cut along the long side
+
+
+# ---- 2026-12-16: GroupMedSAM blind run findings ----
+def test_unstated_skips_an_undrawn_part_inside_a_drawn_panel(tmp_path):
+    an = {"components": [{"id": "grp"}, {"id": "mem"}, {"id": "panel_m"}, {"id": "phi", "parent": "panel_m"}],
+          "data_flow": [{"from": "grp", "to": "phi"}, {"from": "phi", "to": "mem"}]}
+    (tmp_path / "a.json").write_text(json.dumps(an))
+    scene = {"elements": [{"id": "panel_m", "kind": "panel", "box": [0, 0, 300, 200]},
+                          {"id": "grp", "kind": "box", "box": [10, 10, 50, 30], "in": "panel_m"},
+                          {"id": "mem", "kind": "box", "box": [200, 10, 50, 30], "in": "panel_m"}],
+             "edges": [{"from": "grp", "to": "mem"}], "facts": {}}
+    assert RB._unstated_problems(scene, tmp_path / "a.json", None, None) == []  # phi is not drawn: it may be skipped
+
+
+def test_invisible_boxes_warn_and_pale_ones_do_not(tmp_path):
+    from PIL import Image as _I
+    _I.new("RGB", (800, 400), "white").save(tmp_path / "r.png")
+    s = {"render": "r.png", "print_width_in": 7.0, "elements": [
+        {"id": "ghost", "kind": "box", "box": [40, 100, 150, 80], "text": "ghost", "snap": False},
+        {"id": "pale", "kind": "box", "box": [300, 100, 150, 80], "text": "pale", "fill": "#e8e8ea", "snap": False},
+        {"id": "given", "kind": "box", "box": [560, 100, 150, 80], "text": "given", "stroke": "#1d4ed8", "snap": False}]}
+    (tmp_path / "s.json").write_text(json.dumps(s))
+    rb = RB.Rebuild(tmp_path / "s.json")
+    hits = [m for _, c, m in rb._outline_checks()]
+    assert len(hits) == 1 and "'ghost'" in hits[0]
+
+
+def test_type_raise_never_rounds_under_the_goal(tmp_path):
+    rb = RB.Rebuild(_scene(tmp_path, print_width_in=7.31))  # an awkward width: goal_px has a long fraction
+    assert rb.t["label"] * rb.k >= 7.0 and rb.t["small"] * rb.k >= 7.0

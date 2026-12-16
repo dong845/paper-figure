@@ -368,7 +368,7 @@ class Rebuild:
         for role in ("label", "small"):
             if self.t[role] < goal_px - 0.05:
                 self.raised.append(f"{role} {self.t[role]:.0f} → {goal_px:.1f} px")
-                self.t[role] = round(goal_px, 1)
+                self.t[role] = math.ceil(goal_px * 10) / 10  # never round under the goal (21.7 px printed 6.99 pt)
         self.t["title"] = max(self.t["title"], round(self.t["label"] * 1.15, 1))
         self.cells: list[str] = []
         self.min_pt: list[tuple[float, str]] = []
@@ -428,6 +428,8 @@ class Rebuild:
         return s
 
     ALIGN_PX, PEER_H = 6.0, 0.08
+    VIA_SNAP = 6.0  # a bend this close to the previous point's line is put on it (render-measured near misses);
+    # 10 swallowed an intended 8 px offset beside a column (2026-12-16); 6 changed no check on eight real figures
 
     def _align(self) -> list[str]:
         """Neighbours a reader expects in line are put in line, by construction (2026-12-15). Boxes are measured
@@ -589,7 +591,7 @@ class Rebuild:
             value += (f'<br><span style="font-size:{sub:.1f}px;font-weight:normal;color:{sp.get("subtitle_color", "#374151")}">'
                       f'{self._text_html(sp["subtitle"])}</span>')
             need = measure(sp.get("text", ""), size, sp.get("bold", True), fam)[1] + measure(sp["subtitle"], sub, False, fam)[1]
-            if band and band < need + 6:
+            if band and band < need + 6 - 0.5:  # (half a px of measuring noise: "need 92, has 92")
                 self.band_short.append(f"'{el.id}': its title and subtitle need a {need + 6:.0f} px band, it has {band:.0f}")
         self._cell(el.id, value, style + _style(fk), el)
 
@@ -879,9 +881,9 @@ class Rebuild:
         fixed = [pts[0]]
         for p in pts[1:]:
             q = fixed[-1]
-            if abs(p[0] - q[0]) < 10:
+            if abs(p[0] - q[0]) < self.VIA_SNAP:
                 p = (q[0], p[1])
-            elif abs(p[1] - q[1]) < 10:
+            elif abs(p[1] - q[1]) < self.VIA_SNAP:
                 p = (p[0], q[1])
             fixed.append(p)
         # the end point is on the target: slide it along the target's side to the last bend when the bend faces
@@ -1220,6 +1222,34 @@ class Rebuild:
                     break
         return out
 
+    def _outline_checks(self) -> list[tuple[str, str, str]]:
+        """A box whose colours were sampled from blank render reads as no box at all: its fill and outline come back
+        the colour of what it sits on. That happens when a scene moves a box off where the render drew it without
+        giving `fill` / `stroke` or `sample_at` (2026-12-16: five boxes lost their outlines; only the 100 % tiles
+        showed it)."""
+        from . import color
+        out = []
+        for el in self.els.values():
+            if el.kind not in ("box", "chip") or "stroke" in el.spec or el.spec.get("sample_at"):
+                continue
+            under = "#ffffff"
+            x = self.els.get(el.parent) if el.parent else None
+            while x is not None:
+                if x.kind in ("panel", "lane", "box", "chip") and str(x.fill).startswith("#"):
+                    under = x.fill
+                    break
+                x = self.els.get(x.parent) if x.parent else None
+            try:
+                # invisible, not merely pale: a light-grey block with no outline (ΔE 4.8) still reads as a block
+                edge = color.de2000(el.stroke, under) if str(el.stroke).startswith("#") else 0.0  # "none": no ring found
+                if edge < 3 and color.de2000(el.fill, under) < 2.5:
+                    out.append(("warn", "outline-lost", f"'{el.id}' has no visible edge: its colours were sampled where "
+                                "it now sits, not where the render drew it — give it `stroke` (and `fill`), or "
+                                "`sample_at` = its box on the render"))
+            except (ValueError, TypeError):
+                continue
+        return out
+
     def _type_checks(self) -> list[tuple[str, str, str]]:
         """Type hierarchy beyond the 7 pt floor (2026-12-13). Peers — parts of one kind and role in one container —
         print at one size: the fit shrinks a long label alone, and a row of boxes in three sizes reads as careless (an
@@ -1530,6 +1560,10 @@ class Rebuild:
                 x, y, w, h = el.box
                 if x < px - 2 or y < py - 2 or x + w > px + pw + 2 or y + h > py + ph + 2:
                     found.append(("warn", "outside-parent", f"'{el.id}' sticks out of its container '{el.parent}'"))
+        if self.aligned:
+            found.append(("info", "aligned", "put in line with their neighbours (by construction): "
+                          + ", ".join(self.aligned)))
+        found.extend(self._outline_checks())
         found.extend(self._print_checks())
         found.extend(self._type_checks())
         found.extend(self._ga_checks(res))
@@ -1694,7 +1728,6 @@ def _unstated_problems(scene: dict, analysis_path, facts_path, text) -> list[tup
             if el in els:
                 comps_of.setdefault(el, set()).update(i for i in m.get("ids", []) if i in parent)
     drawn = set().union(*comps_of.values()) if comps_of else set()
-    drawn_fam = set().union(*(fam(x) for x in drawn)) if drawn else set()
     lines: dict = {}
     grounded = set()
     for e in scene.get("edges", []):
@@ -1718,7 +1751,8 @@ def _unstated_problems(scene: dict, analysis_path, facts_path, text) -> list[tup
             for y in adj.get(x, ()):
                 if y in goal:
                     return True
-                if y not in seen and y not in drawn_fam:  # an undrawn detail may be skipped, a drawn part not
+                if y not in seen and y not in drawn:  # an undrawn detail may be skipped, a drawn part not (a drawn
+                    # panel does not draw its parts: grouping → φ_mem → M was refused inside a drawn panel, 2026-12-16)
                     seen.add(y)
                     todo.append(y)
         return False

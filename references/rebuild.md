@@ -128,6 +128,8 @@ the concept prompts' STYLE paragraph.
   one centre line (columns likewise), and boxes of one kind in a row whose heights differ by under 8 % share the
   largest. Boxes measured on the render came back 1–5 px apart (24 such pairs in one figure). A move that would make
   two parts overlap is undone; `"align": false` keeps a part where the scene put it.
+- `outline-lost`: a box with no visible edge: its colours were sampled where it now sits, not where the render
+  drew it (a scene moved it). Give `stroke` / `fill`, or `sample_at`. `aligned` (info) lists what alignment moved.
 - `line-on-border`: a run within 4 px of a box's or panel's edge reads as its border. `fork-stem`: lines from one
   source that split before a 6 pt stem read as separate lines growing out of it. `head-near-text`: an arrowhead
   within 4 pt of a label it does not point at (its own label, beside its last segment, is fine). `aspect-off`: the

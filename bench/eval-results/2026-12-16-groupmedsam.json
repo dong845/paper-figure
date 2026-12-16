@@ -1,0 +1,32 @@
+{
+ "date": "2026-12-16",
+ "paper": "groupmedsam",
+ "run": "/Users/donghanglyu/.cache/paper-figure/runs/bench-groupmedsam-20261216-1146",
+ "round": 2,
+ "ours_is": "B",
+ "preferred": "ours",
+ "judgment": {
+  "paper": "GroupMedSAM: Lightweight Text-Guided Medical Image Segmentation via Group Fusion",
+  "preferred": "B",
+  "scores": {
+   "A": {
+    "clarity": 3,
+    "faithfulness": 4,
+    "design": 4
+   },
+   "B": {
+    "clarity": 5,
+    "faithfulness": 5,
+    "design": 4
+   }
+  },
+  "errors": {
+   "A": [
+    "(b3) the Content score takes the raw memories M, with LN applied only on the 'Memory values' branch; the text computes both key and value from the normalized memory: 'Let M~_j = LN_M(M_j) denote the normalized visual memory ... a_cj = <psi_Q(LN(q_c)), psi_K(M~_j)>/sqrt(d)' and 'z_c = q_c + psi_O(sum_j alpha_cj psi_V(M~_j))'"
+   ],
+   "B": []
+  },
+  "why": "B maps one-to-one onto the paper's G/R/H formulation (Eq. 1): text-independent grouping 64->32->16->5 producing M and V, a readout where the learned content score a (from q_c, M) and the parameter-free cosine bias b (from V, t_c) are summed before the softmax, a residual add with q_c giving r_c, and a shared head over [M; r_c; q_c] feeding the frozen decoder together with F and P. A reader gets the method and what is frozen or trainable in seconds, and nothing drawn is wrong. A is faithful and shows more mechanism (the per-stage grouping loop and the pooled-position memory), but its two dense panels and small type take much longer to read. It also wires the content score to the un-normalized M. That cost in clarity, on top of the small error, decides it for B."
+ },
+ "note": "Seventh evaluation paper (arXiv 2612.14050, Dec 2026), method text only (its repository holds no code). Renders from the OpenAI images API (gpt-image-2, 1536x1024, ~$0.51 for three) because the Codex account hit its usage limit; everything else unchanged. One judge, same model family, method text only. Cost: subagents 380,268 tokens + runner ~356k tokens; 55.5 min wall clock including the wait for the user's decision on renders."
+}
