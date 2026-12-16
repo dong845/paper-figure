@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-16",
+ "paper": "eado",
+ "rater": "user",
+ "protocol": "blind pair at print size (150 dpi), order hidden",
+ "ours_run": "bench-eado-20261216-1400",
+ "A": "ours",
+ "B": "authors",
+ "preferred": "ours",
+ "comment": "说实话A，B都不错，我更喜欢A (both good; prefers A)",
+ "note": "First human rating, for calibrating the AI pair judge. The redraw followed guidance partly learned from this paper's earlier comparison, so it is not a fully independent test."
+}

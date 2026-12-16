@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-16",
+ "paper": "ct-navigator",
+ "rater": "user",
+ "protocol": "blind pair at print size (150 dpi), order hidden",
+ "ours_run": "bench-ct-navigator-20261216-1444",
+ "preferred": "tie",
+ "comment": "我觉得平局吧，因为B的一些细节做得更好，但是原图c的一些实例看起来也不错，另外最好说明下，比如上面是overview，可以用a表示，这样整体也可以更明确清晰 (tie: B's details better, the original's panel (c) worked examples also good; label panels (a) overview etc.)",
+ "note": "Not fully blind: SKILL.md carried an anonymised lesson from this paper's earlier run (retrieval pictures that looked like the input scan).",
+ "A": "authors",
+ "B": "ours"
+}

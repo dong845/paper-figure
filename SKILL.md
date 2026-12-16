@@ -298,7 +298,13 @@ mechanism · Against the "AI look" now, then:
    in reading order with the mechanism in an inset; C: built on the data, the input and output as large pictures).
    When the contribution has two or more mechanisms, one of the three is **two-level**: (a) the whole method as a
    compact overview, and (b) the mechanisms' detail panels beside or below it. Each opened block and its panel share
-   tint and title. Published figures often take this form, and a blind comparison found it conveyed more of the
+   tint and title. The overview keeps the carried sets' hues too: a two-level render whose overview shrank the
+   mechanisms to equal blank boxes ranked below single-level ones twice. For a method that is a procedure (an agent
+   loop, a training recipe), a **worked example** — one instance the paper describes, followed through the steps —
+   can be its own panel; the user singled one out in a published figure.
+   **A figure in separate parts letters them** — "(a) Overview", "(b) …" in each part's title — and the caption
+   names each letter (user, 2026-12-16: "上面是 overview，可以用 a 表示，这样整体也可以更明确清晰"). A letter is
+   structure, not extra text: never drop it to save density. Published figures often take this form, and a blind comparison found it conveyed more of the
    method than our single level.
    For a figure in a **family** (Start), every render's STYLE paragraph describes the earlier figure instead — its colours from `$PAPERFIG rebuild palette EARLIER/deliver/fig.drawio`, its shapes and typeface, with `"style_ref": "family"` — so the paper's figures read as one set. Otherwise close every prompt with **`STYLE:`** — the look of one picked style reference, written while looking at its
    crop: its measured colours as hex (from `style.json`) and what each is used for, the panel and box shapes, how

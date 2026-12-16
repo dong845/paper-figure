@@ -373,6 +373,7 @@ class Rebuild:
         self.cells: list[str] = []
         self.min_pt: list[tuple[float, str]] = []
         self.badge_misses: list[str] = []  # boxes too small for their state icons
+        self.vertical_state: list[str] = []  # boxes with upright text whose state icon is not drawn
         self.band_short: list[str] = []  # panel bands too short for title + subtitle
         self.lines: list[tuple[str, list, tuple]] = []  # (edge id, points, (from id, to id)) for the line checks
 
@@ -604,6 +605,8 @@ class Rebuild:
         if vertical:  # fit against the swapped box: the text runs bottom-to-top
             el.box = [el.box[0], el.box[1], el.box[3], el.box[2]]
         icons = () if el.kind == "lane" or vertical else STATE_ICONS.get(sp.get("state"), ())
+        if vertical and STATE_ICONS.get(sp.get("state")):  # a tall box's state was dropped with no word (2026-12-16)
+            self.vertical_state.append(el.id)
         room, full = self._badge_room(el, icons, sp.get("text", ""), self._size(role, sp), bold, fam), el.box
         if room:
             el.box = room["fit"]
@@ -1644,6 +1647,9 @@ class Rebuild:
             found.append(("info", "snapped", n))
         for b in self.band_short:
             found.append(("warn", "band-short", b + " — raise `band`"))
+        for b in self.vertical_state:
+            found.append(("warn", "state-room", f"'{b}' has upright text, so its state icon is not drawn — put a `key` "
+                          "with the state inside the box, or set the text level"))
         for b in self.badge_misses:
             found.append(("warn", "state-room", f"'{b}' is too small for its {self.els[b].spec.get('state')} icons — "
                           "widen or heighten the box (they are not drawn)"))
