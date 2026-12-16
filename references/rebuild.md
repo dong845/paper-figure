@@ -137,7 +137,10 @@ the concept prompts' STYLE paragraph.
   or lands within 12 % of a side's end — it should enter square-on, near the side's middle. `line-end-invisible`: a
   line meeting a group with no fill and no outline more than 4 pt from anything visible in it (it seems to stop in
   empty space). `void`: the largest empty square is larger than on 90 % of published method figures (the message
-  says where); move the parts beside it into it, or fit the figure to its content.
+  says where); move the parts beside it into it, or fit the figure to its content. `fill-dark`: parts filled
+  near-black or grey-black — the heaviest mark on the page; a light tint of their colour with a darker outline (a
+  deep chromatic accent on the contribution is not flagged). `op-symbol` (info): a step the analysis names, titled by
+  a symbol alone; name it in words and put the symbol on its output, unless the paper's own figures name it so.
 - `type-peers`: parts of one kind and role in one container print at sizes more than 0.6 pt apart. The fit shrank a
   long label alone; shorten it or widen its box so peers share one size. `type-title`: a panel's title prints no
   larger than text inside it, so lead with the title (about 1.2× the labels).

@@ -1280,6 +1280,48 @@ class Rebuild:
                     break
         return out
 
+    def _weight_checks(self, analysis_path=None) -> list[tuple[str, str, str]]:
+        """Weight follows importance (SKILL ③). The eye goes to the darkest fill first: a near-black, grey-black fill
+        on a part is the heaviest mark on the page, and it belongs to nothing but text and lines (2026-12-16: a blind
+        redraw drew a text query as 25 near-black tokens while the new modules stayed pale; the user: "配色也不好…使用
+        黑色表达"). A chromatic deep fill (the contribution's main block in its accent) is not flagged: that is weight
+        on purpose. Also (info): an operation the analysis names, titled by a symbol alone — a reader must know the
+        equation to read it (the authors' figure the user preferred named every step in words)."""
+        from . import color
+        out, dark = [], []
+        for el in self.els.values():
+            if el.kind in ("text", "picture", "icon", "key", "op") or el.spec.get("depicts") == "data" and el.kind == "stack":
+                continue
+            f = str(el.fill)
+            if not f.startswith("#") or len(f) != 7:
+                continue
+            rgb = color.hex_rgb(f)
+            if color.lab(f)[0] < 32 and max(rgb) - min(rgb) < 40:
+                dark.append(el.id)
+        if dark:
+            out.append(("warn", "fill-dark", f"{len(dark)} part(s) filled near-black ({', '.join(dark[:6])}"
+                        f"{', …' if len(dark) > 6 else ''}) — the heaviest mark on the page, on what is rarely the most "
+                        "important thing: give them a light tint of their colour with a darker outline (black is for "
+                        "text and lines)"))
+        if analysis_path and Path(analysis_path).is_file():
+            try:
+                comps = json.loads(Path(analysis_path).read_text(encoding="utf-8")).get("components", [])
+            except (OSError, ValueError):
+                comps = []
+            role = {c.get("id"): c.get("role") for c in comps}
+            sym = []
+            for el in self.els.values():
+                t = str(el.spec.get("text") or "")
+                if el.kind == "box" and t and role.get(el.id) in ("op", "reused", "proposed") and not el.children:
+                    bare = re.sub(r"<(sub|sup)>.*?</\1>", "", t, flags=re.S)
+                    if not re.findall(r"[A-Za-z]{3,}", re.sub(r"<[^>]+>|\$[^$]*\$|\\\(.*?\\\)", " ", bare)):
+                        sym.append(el.id)
+            if sym:
+                out.append(("info", "op-symbol", f"step(s) titled by a symbol alone: {', '.join(sym[:6])} — a reader "
+                            "must know the equation to read them; name the step in words (Linear, Pooling, Cosine score) "
+                            "and put the symbol on its output, unless the paper's own figures name it so"))
+        return out
+
     def _outline_checks(self) -> list[tuple[str, str, str]]:
         """A box whose colours were sampled from blank render reads as no box at all: its fill and outline come back
         the colour of what it sits on. That happens when a scene moves a box off where the render drew it without
@@ -1672,6 +1714,7 @@ class Rebuild:
         if res.get("png"):
             found.extend(_void_check(res["png"]))
         found.extend(self._outline_checks())
+        found.extend(self._weight_checks(analysis))
         found.extend(self._print_checks())
         found.extend(self._type_checks())
         found.extend(self._ga_checks(res))

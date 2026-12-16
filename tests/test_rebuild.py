@@ -1279,3 +1279,31 @@ def test_the_leak_check_finds_a_papers_numbers_without_its_name(tmp_path):
     hits = guidance_citing("2699.00001", root=tmp_path, name="toynet", signatures=["64→32→16", "4.6M"])
     assert len(hits) == 1
     assert not guidance_citing("2699.00001", root=tmp_path, name="toynet", signatures=["4.6"])  # whole tokens only
+
+
+def test_near_black_fills_warn_and_a_deep_accent_does_not(tmp_path):
+    nos = {"snap": False}
+    p = _scene(tmp_path, elements=[
+        {"id": "tok0", "kind": "box", "box": [40, 100, 30, 20], "fill": "#1f2937", **nos},
+        {"id": "tok1", "kind": "box", "box": [80, 100, 30, 20], "fill": "#3a4556", **nos},
+        {"id": "core", "kind": "box", "box": [300, 80, 200, 80], "text": "new module", "fill": "#1d5e9e",
+         "color": "#ffffff", **nos}], edges=[])
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "o", formats=())
+    w = [m for s, c, m in rb._weight_checks() if c == "fill-dark"]
+    assert len(w) == 1 and "tok0" in w[0] and "tok1" in w[0] and "core" not in w[0]
+
+
+def test_a_step_titled_by_a_symbol_alone_is_noted(tmp_path):
+    nos = {"snap": False}
+    p = _scene(tmp_path, elements=[
+        {"id": "proj", "kind": "box", "box": [40, 100, 100, 50], "text": "ϕ<sub>mem</sub>", **nos},
+        {"id": "pool", "kind": "box", "box": [200, 100, 100, 50], "text": "Pooling", **nos},
+        {"id": "x", "kind": "box", "box": [360, 100, 100, 50], "text": "x<sub>t</sub>", **nos}], edges=[])
+    an = tmp_path / "analysis.json"
+    an.write_text(json.dumps({"components": [{"id": "proj", "role": "reused"}, {"id": "pool", "role": "op"},
+                                             {"id": "x", "role": "data"}]}))
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "o", formats=())
+    notes = [m for s, c, m in rb._weight_checks(an) if c == "op-symbol"]
+    assert len(notes) == 1 and "proj" in notes[0] and "pool" not in notes[0] and " x" not in notes[0]
