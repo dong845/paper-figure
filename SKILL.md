@@ -202,7 +202,8 @@ shown the training, the full formula structure, the stated shapes and a carried 
 out. Ours already carried 37–46 lines of text against a median of 31, so the gap is **what** is drawn, not how
 many words. Add it as structure and encoding, never as more labels: the two-level form, one hue per member of a
 carried set, the stated shapes in small type, glyphs for what representations are, and the training stage when
-the method has its own. The text budget still holds (aim at the median; the build warns past p75).
+the method has its own. The text budget still holds: aim at the median; the build warns when text per area passes
+the field's p75 (crowding), and only notes a high count at a readable density.
 **Layer the information; never spread it on one plane** — when the method has more than one new module (one module
 fits one plane). The user preferred an authors' figure that carried *more*
 detail than ours and still read easier — "每一个模块更好理解" (2026-12-16). It answered the reader's questions in
@@ -222,7 +223,15 @@ mechanism · Against the "AI look" now, then:
    - **contribution**: each new module, drawn as one named unit that shows its defining idea in 2–4 small steps or
      pictures (*error map → opacity → visibility*), not its internal wiring;
    - **detail**: everything else — operators inside a unit, heads, projections, losses that are not new, training
-     schedules, hyper-parameters, intermediate symbols the text does not need. Not drawn; the text has them.
+     schedules, hyper-parameters, intermediate symbols the text does not need. Not drawn; the text has them —
+     except in a two-level figure, whose detail panels exist to draw the opened modules' inner steps.
+   **Draw a step; never describe it.** A detail panel shows each mechanism as a row of pictures — the structure the
+   step acts on (the graph, grid, map, set it reads), the step named in words, what it produces — so the reader sees
+   what a phrase would only tell. A box whose text is a description (*"nodes within k hops"*, *"pixels near the
+   boundary"*) is a picture not drawn: draw that neighbourhood (native glyphs: `graph`, `graph_neighbourhood`,
+   `pair_matrix`, `heatmap`, `patches`). Two blind pairs on unseen papers, 2026-12-16: the authors' detail rows drew
+   each branch's structure through its operations and read "更充实"; ours wrote the same facts as phrases in boxes,
+   and a reviewer found a rebuild weaker than its render where it turned glyphs into words.
    At most one mechanism opens in an inset, and only when the 2-minute reader cannot get it from the unit's steps.
    A method with many parts (the analysis has more than ~15 components or ~30 facts) does not squeeze its detail
    into one level: it gets the two-level form (④: a compact overview plus detail panels for the mechanisms), or a
@@ -235,7 +244,7 @@ mechanism · Against the "AI look" now, then:
    their aspect and number of colours. Follow it unless the paper gives a reason (a loss is drawn when it is new and
    the field draws losses; the render's aspect is the field's median when no page share is given).
    `$PAPERFIG kb density --type FIGURE_TYPE --width COLUMN` prints how many lines of text published
-   figures of this kind carry: aim at the median, never past the p75 (the build warns there). Count as you write —
+   figures of this kind carry: aim at the median; past the p75 per area the build warns (crowded). Count as you write —
    if the tiers overflow, move units from contribution to detail, not into smaller type.
 3. **How to say more with less** (the moves published figures use):
    - colour says where a thing comes from, so arrows can go: one token shape for every representation, its colour
@@ -248,7 +257,11 @@ mechanism · Against the "AI look" now, then:
      reader then sees which output comes from which item, and that there are K of them, with no line drawn. A blind
      comparison found an authors' figure carried its set of items this way where ours drew one uniform column.
      Members are **light tints, each with a darker outline of its own hue** — full-strength hues on many small
-     glyphs outweigh the modules that make them;
+     glyphs outweigh the modules that make them. Light tints merge for colour-blind readers (light green and light
+     orange are one colour to a deutan), so the **outlines** carry the difference, alternating dark and mid. A tested
+     set (every pair apart under protan, deutan and tritan by fill or outline; fills L* 86–92), in this order — fill /
+     outline: blue `#d0dff1`/`#193d66`, orange `#f1e0d0`/`#664019`, green `#d0f1db`/`#3bce6c`, rose
+     `#f1d0d8`/`#ce3b60`, violet `#e0d0f1`/`#853bce`;
    - a module as a strip of small steps under one title; a repeated or iterated block drawn once with ×N;
    - a variable only where the text uses it; a loss only when it is new; inputs and outputs as one picture each;
    - **space follows content**: each panel just big enough for the parts it keeps, the main line the most room, no
@@ -275,15 +288,16 @@ mechanism · Against the "AI look" now, then:
      skip, loss marked.
    - **Groups**, **colour semantics** (one meaning per colour), **data pictures** (each, and where its real image
      comes from — ⑥).
-   - **Weight follows importance** — write in the colour semantics which element gets the heaviest mark: the eye
-     goes to the darkest, most saturated fill first, so that is the contribution's main block (or nothing). Data,
-     tokens, queries and a carried set's members are light tints with a darker outline of their hue; black or
-     near-black is for text and lines, never a data fill (a filled-vs-empty code uses a mid tone of its hue; a
-     picture of dark data — a scan, a mask — stays as it is). Panels are tinted by role (the overview, each detail
-     panel, the frozen backbone, the new modules), light enough that their parts stay legible. A blind run drew a
-     text query as near-black tokens and the set members at full strength while the new modules stayed one pale
-     tint: the eye went to the query, the least new thing on the page (user: "配色也不好…比如使用黑色表达").
-     Colour-blind safety comes from lightness steps and order, not from saturating every hue.
+   - **Light fills; dark only for lines, text and small marks** — write it into the colour semantics. Every block,
+     band, panel and data glyph is a light tint (L* about 75 or more) with an outline a step darker in its own hue;
+     the contribution is marked by its accent outline and title colour, its size and its place, never by a dark or
+     saturated fill, and never by a dark title band with white type. Dark is for lines, text, arrowheads and small
+     marks (a filled-vs-empty cell uses a mid tone of its hue; a picture of dark data — a scan, a mask — stays as it
+     is). Panels are tinted by role (the overview, each detail panel, the frozen backbone, the new modules). Measured
+     on 491 published figures: a median 76 % of their coloured area is light and 5 % dark. The user, on two blind
+     pairs: near-black tokens — "配色也不好…使用黑色表达"; deep title bands — "不要使用深色，都采用浅色"
+     (`fill-dark` warns on both). Colour-blind safety comes from lightness steps, the outlines and order — the
+     build's `cvd-confusable` counts a member's outline — not from saturating every hue.
    - **Parameter states**, when the method mixes frozen, partly tuned or parameter-free parts with trained ones
      (the analysis' `params`): frozen and tuned units carry a snowflake (and a flame) inside the block,
      parameter-free ones a dashed border; unmarked reads as trained (⑥ `state`). One paper's authors marked their
@@ -320,7 +334,8 @@ mechanism · Against the "AI look" now, then:
    different arrangements (e.g. A: the first picked reference's arrangement, described in words; B: stages or lanes
    in reading order with the mechanism in an inset; C: built on the data, the input and output as large pictures).
    When the contribution has two or more mechanisms, one of the three is **two-level**: (a) the whole method as a
-   compact overview, and (b) the mechanisms' detail panels beside or below it. Each opened block and its panel share
+   compact overview, and (b) the mechanisms' detail panels beside or below it — the overview may be a narrow column
+   at the side with the panels filling the rest (the compact form a user singled out). Each opened block and its panel share
    tint and title. Each module block in the overview names its job and shows one small picture of what it produces
    (the carried set's hues included): a two-level render whose overview shrank the mechanisms to equal blank boxes
    ranked below single-level ones twice — the blank boxes lost, not the two levels. For a method that is a procedure (an agent
@@ -331,14 +346,16 @@ mechanism · Against the "AI look" now, then:
    structure, not extra text: never drop it to save density. Published figures often take this form, and a blind comparison found it conveyed more of the
    method than our single level.
    For a figure in a **family** (Start), every render's STYLE paragraph describes the earlier figure instead — its colours from `$PAPERFIG rebuild palette EARLIER/deliver/fig.drawio`, its shapes and typeface, with `"style_ref": "family"` — so the paper's figures read as one set. Otherwise close every prompt with **`STYLE:`** — the look of one picked style reference, written while looking at its
-   crop: its measured colours as hex (from `style.json`) and what each is used for, the panel and box shapes, how
+   crop: its measured colours as hex (from `style.json`) and what each is used for — fills always as light tints of
+   them, the deep ones only for lines, text and outlines (a style reference's navy or steel-blue block came back as
+   dark bands and was kept by the rebuild) — the panel and box shapes, how
    networks, data and tokens are drawn, the typeface (serif or sans, weight), line and arrow style, density — and
    then the limits: *"A method figure for <venue>, white background, wide (aspect about <w:h>). Spell every label
    exactly as given; the smallest text at least 1/<N> of the image width tall, about <P> px on a 1,800 px wide image (few words, large type); no equations inside blocks; every connector is straight — horizontal and vertical runs with
    right-angle elbows, no diagonal lines, no line crossing a block or a label; each panel just large enough for its parts and no empty
    areas; each input enters beside the block it feeds, with a short line (inputs stacked at the side, each at its
    block's height, never one input run along the whole figure); one reading direction within each panel; black or
-   near-black only for text and lines, never as a fill; a loop is a short return arrow beside its row or a pair of matching small tags, never a line around the figure; an opened block is matched to its
+   only light fills — dark for lines and text, never a dark fill or a dark title band; a loop is a short return arrow beside its row or a pair of matching small tags, never a line around the figure; an opened block is matched to its
    detail panel by the same tint and title, never by slanted zoom lines; add no other text, no numbers, no charts,
    no results, no title above the figure, no logos."* Each render takes a different picked reference (fewer picks than renders: reuse one with a
    different composition); record it as the item's `"style_ref": <number>`. `<N>` = 70 for a double-column figure,

@@ -39,8 +39,9 @@ in one call.
      what is trained and what is frozen;
    - `design`: hierarchy, layout, typography, colour, craft, against figures printed at top venues. Look at the
      whole page before the details: is space used evenly (an empty side or quadrant is a flaw), does each input
-     enter beside what it feeds, is the palette coordinated with the heaviest marks on the contribution (black or
-     saturated fills on secondary data are a flaw), are boxes named in words a reader can follow? Neat lines do not
+     enter beside what it feeds, is the palette light and coordinated (dark or saturated fills, dark title bands,
+     are a flaw), are boxes named in words a reader can follow, are detail steps drawn rather than described in
+     phrases? Neat lines do not
      outweigh these: our judges scored a figure's design above the authors' where a user, looking at the same pair,
      saw an empty side and poor colour and preferred the authors'.
 5. **Preference:** which figure would you rather see in the paper? `tie` only when you would truly take either.

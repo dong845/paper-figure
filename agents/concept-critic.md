@@ -35,13 +35,15 @@ the JSON in one call.
    it produces? A render that layers the method — an overview whose module blocks name their job in words and show
    what they output, then how each works — beats one that spreads every operation of every module on one plane,
    even when the flat one carries more hues or shapes: a user preferred a layered authors' figure over our flat one
-   that held the same mechanism. A two-level render loses only if its overview blocks are blank.
+   that held the same mechanism. A two-level render loses if its overview blocks are blank, or if it draws the same
+   steps twice (once in the overview, once in the panel): the overview shows what each module produces, the panel
+   how. In a detail panel, a step drawn as a picture of the structure it acts on beats a box describing it in words.
    Then count what the reader learns: a set of parallel items carried through stages (K slots, heads, streams)
    keeps one hue per member at every stage; the shapes the text states are shown on the main intermediates; a
    mechanism the text spells out is drawn, not hidden in one box. Clean is not the goal; a render that hides the
    mechanism to look clean loses to one that shows it legibly.
-   **Weight and space are structural here** (the rebuild keeps the composition): where do the darkest, most
-   saturated marks sit — on the contribution, or on data, tokens or a query? Is there an empty quadrant? Does each
+   **Weight and space are structural here** (the rebuild keeps the composition): is any block, band or data glyph
+   filled dark or saturated (fills stay light; the contribution is marked by outline, title colour, size, place)? Is there an empty quadrant? Does each
    input enter beside the block it feeds, or run along the figure? Does a panel's flow change direction (down, up,
    down)? Name each as a change.
 3. **Structure, not spelling.** Note only errors the rebuild cannot fix by relabelling: a missing branch or stage,

@@ -1,0 +1,22 @@
+{
+ "paper": "mastr",
+ "title": "MASTR: Multi-Relational Adaptive Spatial-Temporal Graph Reasoning for 3D Human Pose Estimation",
+ "arxiv_id": "2612.24963",
+ "venue": "cvpr",
+ "width": "double",
+ "figure": 2,
+ "figure_type": "overview",
+ "focus": null,
+ "blind": true,
+ "path": "render",
+ "draft_only": true,
+ "domain": "computer-vision",
+ "note": "unseen-paper test (arXiv 2612.24963, Dec 2026); never used for lessons; 'figure' set from caption text only",
+ "signatures": [
+  "MRSTE",
+  "ASTER",
+  "joint-time token",
+  "same frame",
+  "one hop across"
+ ]
+}

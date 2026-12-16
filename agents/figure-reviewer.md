@@ -45,8 +45,10 @@ then judge and write the JSON in one call.
    concrete change. Space: a panel with an empty half, a gap between parts, a loop drawn around the whole figure or
    two long lines running side by side are issues (fix: fit the panel, move parts together, a short return arrow or
    a pair of matching tags).
-   Then **weight and space**: name what the darkest, most saturated fills sit on — near-black or full-strength fills
-   on data, tokens or a query outweigh the contribution (fix: a light tint with a darker outline of its hue); an
+   Then **weight and space**: every dark or saturated fill — a block, a title band with white type, data, tokens —
+   is an issue (fix: a light tint with a darker outline of its hue; the contribution keeps its accent outline and
+   title colour); a box that *describes* a step in a phrase where the render or the text gives something to draw
+   (a neighbourhood, a graph, a field) is an issue (fix: the native glyph, the step named in words beside it); an
    empty region of the figure (the lint's `void` names it) or a pocket inside a panel; an input that runs along the
    figure instead of entering beside the block it feeds; a panel whose flow changes direction. A user rejected a
    figure for an empty left side and black data fills that two reviews had passed.

@@ -1291,7 +1291,8 @@ def test_near_black_fills_warn_and_a_deep_accent_does_not(tmp_path):
     rb = RB.Rebuild(p)
     rb.build(tmp_path / "o", formats=())
     w = [m for s, c, m in rb._weight_checks() if c == "fill-dark"]
-    assert len(w) == 1 and "tok0" in w[0] and "tok1" in w[0] and "core" not in w[0]
+    # 2026-12-16 (user: "不要使用深色，都采用浅色"): a deep accent block warns too; fills stay light
+    assert len(w) == 1 and "tok0" in w[0] and "tok1" in w[0] and "core" in w[0]
 
 
 def test_a_step_titled_by_a_symbol_alone_is_noted(tmp_path):
@@ -1307,3 +1308,42 @@ def test_a_step_titled_by_a_symbol_alone_is_noted(tmp_path):
     rb.build(tmp_path / "o", formats=())
     notes = [m for s, c, m in rb._weight_checks(an) if c == "op-symbol"]
     assert len(notes) == 1 and "proj" in notes[0] and "pool" not in notes[0] and " x" not in notes[0]
+
+
+def test_a_dark_title_band_warns_and_a_light_one_does_not(tmp_path):
+    nos = {"snap": False}
+    p = _scene(tmp_path, elements=[
+        {"id": "dk", "kind": "panel", "box": [20, 20, 300, 200], "band": 40, "band_fill": "#3b3f8f", "text": "(b) Experts", **nos},
+        {"id": "lt", "kind": "panel", "box": [360, 20, 300, 200], "band": 40, "band_fill": "#dfe3f6", "text": "(c) Router", **nos}],
+        edges=[])
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "o", formats=())
+    w = [m for s, c, m in rb._weight_checks() if c == "fill-dark"]
+    assert len(w) == 1 and "dk" in w[0] and "lt" not in w[0]
+
+
+def test_light_members_told_apart_by_their_outlines_pass_the_colour_blind_check(tmp_path):
+    nos = {"snap": False}
+    els = lambda strokes: [{"id": f"m{i}", "kind": "solid", "box": [40 + 60 * i, 100, 40, 40], "fill": f, "stroke": st, **nos}
+                           for i, (f, st) in enumerate(zip(("#d0f1db", "#f1e0d0"), strokes))]  # light green / orange
+    for strokes, want in ((("#d0f1db", "#f1e0d0"), True), (("#3bce6c", "#664019"), False)):  # SKILL's tested outlines
+        rb = RB.Rebuild(_scene(tmp_path, elements=els(strokes), edges=[]))
+        rb.build(tmp_path / "o", formats=())
+        assert any(c == "cvd-confusable" for _, c, _ in rb._print_checks()) == want, strokes
+
+
+def test_a_junction_line_into_an_operator_with_a_form_does_not_crash(tmp_path):
+    from paperfig.rebuild import _form_problems
+    an = tmp_path / "a.json"
+    an.write_text(json.dumps({"equations": [{"id": "eq1", "form": {"op": "+", "terms": [{"from": "a"}, {"from": "b"}]}}]}))
+    sc = {"elements": [{"id": "a", "kind": "box"}, {"id": "b", "kind": "box"}, {"id": "s", "kind": "op", "symbol": "+", "eq": "eq1"}],
+          "edges": [{"from": [10, 10], "of": ["a"], "to": "s"}, {"from": "b", "to": "s"}]}
+    _form_problems(sc, an)  # a line from a junction point ("from": [x, y]) once raised TypeError
+
+
+def test_conventions_for_an_unknown_domain_names_the_known_ones():
+    import subprocess
+    import sys
+    r = subprocess.run([sys.executable, "-m", "paperfig", "kb", "conventions", "--domain", "no-such-domain", "--type", "overview"],
+                       capture_output=True, text=True)
+    assert r.returncode == 1 and "use one of" in r.stderr and "Traceback" not in r.stderr

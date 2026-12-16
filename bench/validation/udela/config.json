@@ -1,0 +1,22 @@
+{
+ "paper": "udela",
+ "title": "UDeLA: Uncertainty-Guided Deformation Learning Under Appearance Changes",
+ "arxiv_id": "2612.24865",
+ "venue": "cvpr",
+ "width": "double",
+ "figure": 2,
+ "figure_type": "overview",
+ "focus": null,
+ "blind": true,
+ "path": "render",
+ "draft_only": true,
+ "domain": "medical-imaging",
+ "note": "unseen-paper test (arXiv 2612.24865, Dec 2026); never used for lessons; 'figure' set from caption text only",
+ "signatures": [
+  "UDeLA",
+  "exclusion field",
+  "Exclusion field",
+  "pathological pairs",
+  "BraTSReg"
+ ]
+}

@@ -128,6 +128,12 @@ def _kb(a) -> int:
     if a.kb_cmd == "conventions":
         from .kb import conventions
         c = conventions(a.domain, a.type, exclude_paper=a.exclude_paper)
+        if not c["n"]:  # an unknown domain: say so instead of crashing on empty statistics (a blind run, 2026-12-16)
+            from .kb import load_kb
+            known = sorted({d for card in load_kb().cards.values() for d in (card.get("domains") or [])})
+            print(f"paperfig: no published figures carry domain '{a.domain}' — use one of: {', '.join(known)}",
+                  file=sys.stderr)
+            return 1
         print(f"{c['scope']} (n={c['n']}): inputs as real pictures {c['real_pictures']:.0%}, losses drawn {c['losses_drawn']:.0%}, "
               f"a legend {c['legend']:.0%}; aspect {c['aspect']['p25']}–{c['aspect']['p75']} (median {c['aspect']['p50']}); "
               f"chromatic colours median {c['colours']['p50']}, p75 {c['colours']['p75']}; ink median {c['ink']['p50']}, p75 {c['ink']['p75']}")

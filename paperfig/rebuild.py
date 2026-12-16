@@ -422,6 +422,7 @@ class Rebuild:
         self.cells: list[str] = []
         self.min_pt: list[tuple[float, str]] = []
         self.badge_misses: list[str] = []  # boxes too small for their state icons
+        self.band_fills: dict = {}  # panel id → its title band's fill as drawn
         self.vertical_state: list[str] = []  # boxes with upright text whose state icon is not drawn
         self.band_short: list[str] = []  # panel bands too short for title + subtitle
         self.lines: list[tuple[str, list, tuple]] = []  # (edge id, points, (from id, to id)) for the line checks
@@ -619,6 +620,7 @@ class Rebuild:
             bx = [el.src[0], el.src[1], el.src[2], band]
             bf, _ = _colors(self.a, [bx[0] + 4, bx[1] + 3, bx[2] - 8, max(6, band - 6)])
             of = self._margin_color(el.src, band)
+            self.band_fills[el.id] = sp.get("band_fill", bf)  # sampled from the render when not given: checked too
             st = {"swimlane": None, "rounded": 1, "arcSize": r, "absoluteArcSize": 1, "startSize": f"{band:.1f}",
                   "fillColor": sp.get("band_fill", bf), "swimlaneFillColor": sp.get("fill", of),
                   "strokeColor": el.stroke, "strokeWidth": f"{self._w(sp, 1.6, OUTLINE_PT):.2f}", "horizontal": 1,
@@ -1143,12 +1145,15 @@ class Rebuild:
             out.append(("info", "type-raised", f"type raised to {self.goal:g} pt at the print width: " + ", ".join(self.raised)))
         # colour codes: line colours, legend-key colours, block fills — where colour alone tells things apart
         codes: dict = {}
+        outline: dict = {}
         for i, e in enumerate(self.s.get("edges", [])):
             if str(e.get("color", "")).startswith("#"):
                 codes.setdefault(e["color"].lower(), ("line", e.get("id", f"e{i}")))
         for el in self.els.values():
             if el.kind == "solid" and str(el.fill).startswith("#"):
                 codes.setdefault(el.fill.lower(), ("block", el.id))
+                if str(el.stroke).startswith("#") and color.de2000(el.stroke, el.fill) >= TONE_DE:
+                    outline[el.fill.lower()] = el.stroke  # light tint + a darker outline of its hue (SKILL ③)
             if el.kind == "key" and str(el.spec.get("color", "")).startswith("#"):
                 codes.setdefault(el.spec["color"].lower(), ("line", el.id))
         cl = list(codes.items())
@@ -1158,8 +1163,10 @@ class Rebuild:
                 (c1, (k1, i1)), (c2, (k2, i2)) = cl[a], cl[b]
                 if color.de2000(c1, c2) < TONE_DE:
                     continue  # one colour twice: not a code
+                o1, o2 = outline.get(c1), outline.get(c2)
                 bad = [(k, color.de2000(color.simulate(c1, k), color.simulate(c2, k))) for k in ("protan", "deutan", "tritan")]
-                bad = [f"{k} ΔE {d:.0f}" for k, d in bad if d < TONE_DE]
+                bad = [f"{k} ΔE {d:.0f}" for k, d in bad if d < TONE_DE and not (
+                    o1 and o2 and color.de2000(color.simulate(o1, k), color.simulate(o2, k)) >= TONE_DE)]
                 if bad:
                     cvd.append(f"{i1} {c1} / {i2} {c2} ({', '.join(bad)})")
                 if "line" in (k1, k2) and color.de2000(color.simulate(c1, "gray"), color.simulate(c2, "gray")) < TONE_DE:
@@ -1281,28 +1288,28 @@ class Rebuild:
         return out
 
     def _weight_checks(self, analysis_path=None) -> list[tuple[str, str, str]]:
-        """Weight follows importance (SKILL ③). The eye goes to the darkest fill first: a near-black, grey-black fill
-        on a part is the heaviest mark on the page, and it belongs to nothing but text and lines (2026-12-16: a blind
-        redraw drew a text query as 25 near-black tokens while the new modules stayed pale; the user: "配色也不好…使用
-        黑色表达"). A chromatic deep fill (the contribution's main block in its accent) is not flagged: that is weight
-        on purpose. Also (info): an operation the analysis names, titled by a symbol alone — a reader must know the
+        """Light fills (SKILL ③). The eye goes to the darkest fill first. Near-black or grey-black on any part, and any
+        dark fill on a block, band or panel (L* < 55), warn: 491 published figures keep a median 76 % of their coloured
+        area light (L* >= 75) and 5 % dark; the user, on two blind pairs (2026-12-16): black tokens "配色也不好", then
+        deep-indigo title bands "不要使用深色，都采用浅色". Also (info): an operation the analysis names, titled by a symbol alone — a reader must know the
         equation to read it (the authors' figure the user preferred named every step in words)."""
         from . import color
         out, dark = [], []
         for el in self.els.values():
             if el.kind in ("text", "picture", "icon", "key", "op") or el.spec.get("depicts") == "data" and el.kind == "stack":
                 continue
-            f = str(el.fill)
-            if not f.startswith("#") or len(f) != 7:
-                continue
-            rgb = color.hex_rgb(f)
-            if color.lab(f)[0] < 32 and max(rgb) - min(rgb) < 40:
-                dark.append(el.id)
+            for f in (str(el.fill), str(self.band_fills.get(el.id, ""))):
+                if not f.startswith("#") or len(f) != 7:
+                    continue
+                rgb, L = color.hex_rgb(f), color.lab(f)[0]
+                big = el.box[2] * self.k >= 10 and el.box[3] * self.k >= 10  # not a dot or a cell: a block, band, panel
+                if (L < 32 and max(rgb) - min(rgb) < 40 or L < 55 and big) and el.id not in dark:
+                    dark.append(el.id)  # a panel's title band (band_fill) counts: a dark band with white type
         if dark:
-            out.append(("warn", "fill-dark", f"{len(dark)} part(s) filled near-black ({', '.join(dark[:6])}"
-                        f"{', …' if len(dark) > 6 else ''}) — the heaviest mark on the page, on what is rarely the most "
-                        "important thing: give them a light tint of their colour with a darker outline (black is for "
-                        "text and lines)"))
+            out.append(("warn", "fill-dark", f"{len(dark)} part(s) with a dark fill ({', '.join(dark[:6])}"
+                        f"{', …' if len(dark) > 6 else ''}) — published figures keep three quarters of their coloured area "
+                        "light and use dark only for lines, text and small marks: give them a light tint of their colour "
+                        "with a darker outline, and mark the contribution by its outline, title colour, size and place"))
         if analysis_path and Path(analysis_path).is_file():
             try:
                 comps = json.loads(Path(analysis_path).read_text(encoding="utf-8")).get("components", [])
@@ -2159,7 +2166,7 @@ def _form_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str]
             if not src:
                 continue  # a term the figure leaves out (a detail) — the facts gate judges omissions
             cands = [k for k, e in enumerate(incoming) if k not in used and
-                     (e.get("from") in src or (e.get("of") or [None])[0] in src)]
+                     (isinstance(e.get("from"), str) and e["from"] in src or (e.get("of") or [None])[0] in src)]
             if not cands:
                 out.append(("error", "op-form", f"op '{op['id']}': the term from '{t['from']}' ({eq['id']}) has no line into it"))
                 continue

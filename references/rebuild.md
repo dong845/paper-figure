@@ -42,7 +42,8 @@ overrides them.
   reverse (a decoder); `down`: the top edge is full width, the bottom narrower (an encoder in a top-down flow);
   `up`: the bottom edge full width, the top narrower. `stroke_width` (px, default 1.4) on a box, chip, panel or
   op — give the render's weight where its outlines are strong (a toolkit frame, the policy block).
-  A panel's header colour is sampled from its band; `band_fill` sets it. `subtitle` puts a second, lighter line
+  A panel's header colour is sampled from its band; `band_fill` sets it (a light tint: a dark band warns
+  `fill-dark`). `subtitle` (`<br>` breaks a long one) puts a second, lighter line
   under the title in the band (`subtitle_size`, default the small size); the build warns `band-short` when the band
   cannot hold both — raise `band`, never write `<br><small>` into the title. **Moved an element** (a panel, box or
   block placed elsewhere than the render drew it)? Give `sample_at`: its box in the render — colours are sampled
@@ -53,10 +54,13 @@ overrides them.
   **`port`**: one end of a connection drawn as a small dashed tag instead of a line across the figure; `joins` names
   its twin (*→ next chunk* on the output, *next chunk →* at the start). The facts gate follows the pair as one
   connection; a port without its twin fails (`port-unpaired`).
-  **`op`**: a circle with `symbol` (`+`, `C`, `×`) and **`eq`** — the id of the analysis equation it draws. When
+  **`op`**: a circle with `symbol` (`+`, `C`, `×`) and **`eq`** — the id of the analysis equation it draws. An
+  operation named in words (SKILL ③) that draws an equation stays an `op` with a word `text` beside it: a `box`
+  titled "Weighted sum" skips the form check below. When
   that equation has a `form` (`--analysis`), the build checks the operator against it: the symbol fits the
   operation (`op-form`), every term has a line into it, each weighted term's line carries its weight (an edge
-  `label`, or a `text` beside the line or on the bundle — `w` is not `1 − w`), and a detached term is drawn in the
+  `label` written as a factor, `× ω`, by the operator end, or a `text` beside the line or on the bundle — `w` is
+  not `1 − w`; a bare `ω` on a line reads as the data it carries), and a detached term is drawn in the
   scene's stop-gradient style — declare it once: `"codes": {"stop_gradient": "dash"}` — and only detached
   terms are. Without an analysis equation, `grounds: {ref, quote}` quotes the equation (the build fails without
   one or the other). Draw what the equation says: which inputs it adds,
@@ -137,9 +141,9 @@ the concept prompts' STYLE paragraph.
   or lands within 12 % of a side's end — it should enter square-on, near the side's middle. `line-end-invisible`: a
   line meeting a group with no fill and no outline more than 4 pt from anything visible in it (it seems to stop in
   empty space). `void`: the largest empty square is larger than on 90 % of published method figures (the message
-  says where); move the parts beside it into it, or fit the figure to its content. `fill-dark`: parts filled
-  near-black or grey-black — the heaviest mark on the page; a light tint of their colour with a darker outline (a
-  deep chromatic accent on the contribution is not flagged). `op-symbol` (info): a step the analysis names, titled by
+  says where); move the parts beside it into it, or fit the figure to its content. `fill-dark`: a near-black part,
+  or a dark fill (L* < 55) on a block, band, panel or title band — light tints with a darker outline instead (SKILL
+  ③); dots and cells under 10 pt may be mid tones. `op-symbol` (info): a step the analysis names, titled by
   a symbol alone; name it in words and put the symbol on its output, unless the paper's own figures name it so.
 - `type-peers`: parts of one kind and role in one container print at sizes more than 0.6 pt apart. The fit shrank a
   long label alone; shorten it or widen its box so peers share one size. `type-title`: a panel's title prints no
