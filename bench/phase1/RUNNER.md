@@ -45,6 +45,10 @@ and put its output in the reply. Your own (the runner's) tokens are not visible 
 - References (②) run in full on every paper — never skipped or shortened for budget.
 - The run takes SKILL.md's path: render by default (`run init` without `--path`); `--path engine` only when the
   config says `"path": "engine"`.
+- Renders that cannot be made (the script prints `WHY:` — a Codex usage limit, a plan without image generation)
+  void a render-path benchmark: stop, keep RUN resumable, and report the reason. Never fall back to the engine
+  path or the metered OpenAI script on your own: the user decides. `paperfig doctor` at the start shows a
+  usage limit still in force (`codex quota`) — then stop before spending agent tokens.
 - Style references (render path ②): `kb style … --exclude-paper <arxiv_id>`; picked = the first two candidates.
 - Level (render path ③): as SKILL ③ auto says (clean overview when the method has many parts).
 - `concept` (render path): as SKILL ④ auto says; the prompts are written from `content.md` alone — never name this

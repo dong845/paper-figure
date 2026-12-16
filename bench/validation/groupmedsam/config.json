@@ -1,0 +1,15 @@
+{
+ "paper": "groupmedsam",
+ "title": "GroupMedSAM: Lightweight Text-Guided Medical Image Segmentation via Group Fusion",
+ "arxiv_id": "2612.14050",
+ "venue": "cvpr",
+ "width": "double",
+ "figure": 2,
+ "figure_type": "overview",
+ "focus": null,
+ "domain": "medical-imaging",
+ "blind": true,
+ "path": "render",
+ "note": "unseen-paper test (arXiv 2612.14050 v2, 10 Dec 2026, after the model's training data); the linked repository holds no code, so the run uses the method text only; venue unknown -> cvpr double. 'figure' is set after prepare from caption text read by the orchestrator only; the drawing agent never sees it.",
+ "draft_only": true
+}

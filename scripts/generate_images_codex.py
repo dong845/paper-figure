@@ -62,6 +62,8 @@ def _default_concurrency():
 #   * the only file name the sub-agent ever sees is `_WORK_NAME` — the manifest's file name never
 #     reaches it, so it cannot carry instructions or a path either.
 _WORK_NAME = "plate.png"
+import threading as _threading
+_QUOTA_HIT = _threading.Event()  # set when a job reports the account's usage limit: no retries, no further jobs
 INSTR = (
     "Generate ONE image using your hosted image_generation tool (the 'image_generation' feature is "
     "enabled — it is NOT a local model and NOT PIL). The image prompt is the text between the two "
@@ -155,6 +157,12 @@ def _why_no_image(rollout):
         txt = Path(rollout).read_text(encoding="utf-8", errors="replace")
     except OSError:
         return None
+    if "usage_limit_exceeded" in txt:  # 2026-12-16: a blind run burned 6 calls into a hard quota, told nothing
+        m = re.search(r"try again at ([^\"]+?)\.?\"", txt)
+        return ("the Codex account has hit its usage limit" + (f" (it says: try again at {m.group(1)})" if m else "")
+                + ". No render can be made until then: tell the user — wait, sign in with another plan "
+                "(`codex logout && codex login`), or, only with their explicit go-ahead (it is metered), use "
+                "scripts/generate_images_openai.py.")
     plans = _PLAN_TYPE.findall(txt)
     no_tool = "is not a function" in txt and ("image_gen" in txt or "image_generation" in txt)
     if plans and plans[-1] == "free":
@@ -447,6 +455,8 @@ def _generate_one(prompt, out_path, *, orientation, timeout, refs=(), ref_intent
             why = _why_no_image(_rollout_for_thread(_thread_id(stdout)))
             if why:
                 print("  WHY: " + why, file=sys.stderr)
+                if "usage limit" in why:
+                    _QUOTA_HIT.set()  # every other job would hit the same wall: stop the batch now
             return False
         out_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(produced), str(out_path))
@@ -759,6 +769,9 @@ def main(argv=None):
 
     def _work(item, out_path):                              # independent per item (own file, own subprocess)
         for attempt in range(1 + max(0, args.retries)):     # a run that returns no image is retried (a lost render
+            if _QUOTA_HIT.is_set():                         # the account's limit: retrying only burns calls
+                print(f"  skipped {out_path}: the Codex usage limit was hit", file=sys.stderr)
+                return False
             if attempt:                                     # cost the MARS blind run its third concept)
                 print(f"  retry {attempt}: {out_path} — the last attempt produced no image", file=sys.stderr)
             if _generate_one(item["prompt"], out_path, orientation=_orientation_for(item, args.orientation),

@@ -29,4 +29,41 @@ def check() -> list[dict]:
         out.append({"name": "draw.io", "ok": True, "detail": find_drawio()})
     except ExportError as e:
         out.append({"name": "draw.io", "ok": False, "detail": f"{e} — install draw.io desktop from https://www.drawio.com"})
+    out.extend(codex_quota())
     return out
+
+
+def codex_quota(sessions=None, now=None) -> list[dict]:
+    """A Codex usage limit still in force, from the newest session logs (`~/.codex/sessions`). `codex login status`
+    says "logged in" while the quota is exhausted: one blind run found out only after 15 minutes and 220k tokens
+    (2026-12-16). Nothing is sent anywhere; no Codex call is made."""
+    import datetime as dt
+    import re
+    from pathlib import Path
+
+    root = Path(sessions) if sessions else Path.home() / ".codex" / "sessions"
+    if not root.is_dir():
+        return []
+    now = now or dt.datetime.now()
+    logs = sorted(root.rglob("rollout-*.jsonl"), key=lambda f: f.stat().st_mtime, reverse=True)[:20]
+    for f in logs:
+        try:
+            txt = f.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if "usage_limit_exceeded" not in txt:
+            continue
+        m = re.findall(r"try again at ([A-Z][a-z]{2} \d{1,2})(?:st|nd|rd|th)?, (\d{4}) (\d{1,2}:\d{2} [AP]M)", txt)
+        if not m:
+            return [{"name": "codex quota", "ok": False, "detail": f"a recent session hit the usage limit ({f.name}) "
+                     "— check before rendering"}]
+        day, year, clock = m[-1]
+        try:
+            until = dt.datetime.strptime(f"{day} {year} {clock}", "%b %d %Y %I:%M %p")
+        except ValueError:
+            continue
+        if until > now:
+            return [{"name": "codex quota", "ok": False, "detail": f"usage limit hit; Codex renders resume {until:%Y-%m-%d %H:%M} "
+                     "— wait, sign in with another plan, or (metered, ask first) generate_images_openai.py"}]
+        return [{"name": "codex quota", "ok": True, "detail": f"the last usage limit lapsed {until:%Y-%m-%d %H:%M}"}]
+    return []
