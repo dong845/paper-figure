@@ -168,6 +168,14 @@ agents 71 % icons / 38 % role characters; robotics 63 % / 74 %; MRI reconstructi
   figure, a protocol between actors. A digit `marker` on the part (a disc before a box's name, on the corner of an
   icon or a role) or `step` on the arrow (a numbered bead on the line, its label beside it); one sequence 1…n
   (lint `step-sequence`). A straight left-to-right pipeline needs no numbers.
+- **What a representation is, drawn** (data, not icons): learnable queries or group tokens as a small cluster of
+  dots, and grouping as clusters merging (64 → 32 → 16 → 5 dots); a feature map as a cube with its shape; a text
+  or class embedding as a short token strip; a concatenation as its parts' coloured segments side by side, with
+  the total width (`768 D`); a small MLP or linear layer that changes a dimension as a mini network glyph (a row of
+  nodes, lines, a narrower row) with its sizes, when that change is part of the mechanism.
+- **Labels that carry facts**: the trainable parameter count when the paper states it (a parameter-efficient
+  method: "Trainable: 4.6M"), a concrete instance beside the data it acts on (the class "Liver" in, the liver
+  mask out) rather than a template string.
 - **Box** — everything else; most networks and operators stay boxes.
 Do not decorate a low-icon field to match a high-icon one: the priors calibrate, the reader decides.
 

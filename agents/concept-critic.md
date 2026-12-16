@@ -31,6 +31,8 @@ the JSON in one call.
 2. **Contribution.** Where does the eye land first? Is the new mechanism the visual centre, with the room and
    salience its role deserves, or is it one more box in a row of equals? A composition that makes the reader hunt
    for the idea loses to a plainer one that shows it.
+   Count what the reader learns, too: a set of parallel items carried through stages (K memories, heads, streams) keeps one hue per member at every stage; the shapes the text states are shown on the main intermediates; a mechanism the text spells out is drawn, not hidden in one box. Clean is not the goal; a render that hides the mechanism to look
+   clean loses to one that shows it legibly.
 3. **Structure, not spelling.** Note only errors the rebuild cannot fix by relabelling: a missing branch or stage,
    a composition that needs a wire to cross the figure, a mechanism drawn as the familiar textbook pattern instead
    of this paper's. Misspelt labels, invented small glyphs and wrong arrowheads are corrected later; do not list

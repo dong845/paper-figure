@@ -195,6 +195,12 @@ important design decision. A figure is judged by what a reader takes from it, no
 holds: a blind run on an unseen paper drew 40 of the paper's 48 facts with 67 lines of text and read worse than the
 authors' figure of the same method with 35 (published double-column overviews carry a median of 31). More detail in
 the same space is more to read, smaller text and more lines; past a point density costs more than it explains.
+**And leaving out is not the goal.** Re-judged with a rubric that also scores how much of the method a reader
+learns (seven unseen papers, 2026-12-16), our figures were the clearer and more faithful ones (clarity 4.6 vs 3.4,
+errors 2 vs 6) but carried less (information 3.6 vs 4.1). All three losses were information. The authors had
+shown the training, the full formula structure, the stated shapes and a carried set of memories that ours left
+out. Aim the text budget at the field's median and use it: the mechanism's steps, the shapes the text states, the
+carried sets, and the training when the method has its own.
 Read `references/design.md` §§ From contribution to composition · Drawing vocabulary · When the lines are the
 mechanism · Against the "AI look" now, then:
 1. **Level.** Sort every component of the analysis into one of three tiers, written in the file:
@@ -204,8 +210,9 @@ mechanism · Against the "AI look" now, then:
    - **detail**: everything else — operators inside a unit, heads, projections, losses that are not new, training
      schedules, hyper-parameters, intermediate symbols the text does not need. Not drawn; the text has them.
    At most one mechanism opens in an inset, and only when the 2-minute reader cannot get it from the unit's steps.
-   A method with many parts (the analysis has more than ~15 components or ~30 facts) gets a clean overview by
-   default; its detail belongs in a module figure of its own, not squeezed into this one. The user's *detail*
+   A method with many parts (the analysis has more than ~15 components or ~30 facts) does not squeeze its detail
+   into one level: it gets the two-level form (④: a compact overview plus detail panels for the mechanisms), or a
+   clean overview with the detail in a module figure of its own. The user's *detail*
    answer (Start) overrides this default:
    - *dense* moves the named blocks' inner steps from detail into the contribution tier;
    - *overview + detail row* keeps this overview and draws those blocks afterwards as ⑧'s detail row.
@@ -221,6 +228,11 @@ mechanism · Against the "AI look" now, then:
      the source (LightGlue colours each image's features red and blue through every layer —
      the reader follows provenance without a single extra line);
    - one glyph per kind of representation, repeated (a token column, a feature stack): rhythm instead of labels;
+   - **a set carried through stages keeps its members' colours**: when the method moves a small fixed set of
+     parallel items through several stages (K memories, N heads, experts, streams, slots), each member gets its own
+     hue, the same at every stage (the memories → their weights → the values read → the prompts they become). The
+     reader then sees which output comes from which item, and that there are K of them, with no line drawn. A blind
+     comparison found an authors' figure carried five memories this way where ours drew one uniform column;
    - a module as a strip of small steps under one title; a repeated or iterated block drawn once with ×N;
    - a variable only where the text uses it; a loss only when it is new; inputs and outputs as one picture each;
    - **space follows content**: each panel just big enough for the parts it keeps, the main line the most room, no
@@ -237,7 +249,12 @@ mechanism · Against the "AI look" now, then:
      and notation; formulas stay out of blocks) · how it is drawn (block, step strip, data picture, token column,
      icon, glyph) · its group. Proposed modules carry their exact names.
    - **Representations**: how each kept intermediate is drawn *as itself* (a token column coloured by source, a
-     sparse row of cells, an image) — only those the reader needs to follow the flow.
+     sparse row of cells, an image) — only those the reader needs to follow the flow. With each, the **shape the
+     text states** (`F: 256×64×64`, `t_c` 512-D, `M` 5×256) in small type: dimensions tell the reader more than
+     another label does, and published figures show them.
+   - **Carried sets** — required, `none` when there is none: each set of parallel items the figure follows through
+     stages, its count, the stages it passes, and its members' hues (one per member, kept at every stage).
+     `run check` requires the section.
    - **Flows**: the lines that remain once colour carries provenance, `from → to`; training-only, inference-only,
      skip, loss marked.
    - **Groups**, **colour semantics** (one meaning per colour), **data pictures** (each, and where its real image
@@ -277,6 +294,10 @@ mechanism · Against the "AI look" now, then:
    although their compositions differed). The three compositions are genuinely
    different arrangements (e.g. A: the first picked reference's arrangement, described in words; B: stages or lanes
    in reading order with the mechanism in an inset; C: built on the data, the input and output as large pictures).
+   When the contribution has two or more mechanisms, one of the three is **two-level**: (a) the whole method as a
+   compact overview, and (b) the mechanisms' detail panels beside or below it. Each opened block and its panel share
+   tint and title. Published figures often take this form, and a blind comparison found it conveyed more of the
+   method than our single level.
    For a figure in a **family** (Start), every render's STYLE paragraph describes the earlier figure instead — its colours from `$PAPERFIG rebuild palette EARLIER/deliver/fig.drawio`, its shapes and typeface, with `"style_ref": "family"` — so the paper's figures read as one set. Otherwise close every prompt with **`STYLE:`** — the look of one picked style reference, written while looking at its
    crop: its measured colours as hex (from `style.json`) and what each is used for, the panel and box shapes, how
    networks, data and tokens are drawn, the typeface (serif or sans, weight), line and arrow style, density — and

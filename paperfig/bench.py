@@ -137,7 +137,7 @@ def prepare(config_path) -> dict:
     draft = extract_draft(pdf, blind=bool(c.get("blind", True)))
     method = method_section(draft)
     (d / "method.txt").write_text(method, encoding="utf-8")
-    crop = crop_figures(pdf, d / "original", numbers={int(c["figure"])})[0]
+    crop = crop_figures(pdf, d / "original", numbers={int(c["figure"])}, dpi=300)[0]  # ours is 300 dpi: same footing
     sha, files = _fetch_code(c["code"], d / "code") if c.get("code") else (None, [])
     rec = {"paper": c["paper"], "pdf": str(pdf), "method": str(d / "method.txt"), "method_words": len(method.split()),
            "warnings": draft.warnings, "original": str(crop.png), "original_page": crop.page,
@@ -159,9 +159,11 @@ def _find_run(runs_root: Path, arxiv_id: str):
         except ValueError:
             continue
         if _strip_version(str((rec.get("paper") or {}).get("arxiv_id") or "")) == _strip_version(arxiv_id):
-            if best is None or rj.stat().st_mtime > best[0].stat().st_mtime:
-                best = (rj, rec)
-    return best
+            # the full tier is the one evaluated (a fast-tier run of the same paper is a cost comparison); then latest
+            key = (rec.get("tier", "full") == "full", rj.stat().st_mtime)
+            if best is None or key > best[2]:
+                best = (rj, rec, key)
+    return best[:2] if best else None
 
 
 def report(bench_dir, runs_root, out_dir) -> dict:
@@ -285,7 +287,7 @@ def score(out_dir, baseline=None) -> dict:
                "losses": sum(p["outcome"] == "loss" for p in papers.values()),
                "errors_ours": sum(p["errors_ours"] for p in papers.values()),
                "errors_authors": sum(p["errors_authors"] for p in papers.values()),
-               **{f"{f}_{w}": mean(f, w) for f in ("clarity", "faithfulness", "design") for w in ("ours", "authors")}}
+               **{f"{f}_{w}": mean(f, w) for f in ("clarity", "faithfulness", "information", "design") for w in ("ours", "authors")}}
     try:
         sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
                              cwd=Path(__file__).resolve().parent).stdout.strip()

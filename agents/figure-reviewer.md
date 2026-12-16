@@ -52,6 +52,7 @@ then judge and write the JSON in one call.
    apart (unmarked reads as trained); is any structure (a block, tensor, stack of frames) a pasted picture rather
    than drawn shapes whose lines line up? Each miss is an issue.
 5. **Design**: is the contribution the most salient thing; is the mechanism drawn as its lines, not a box with words;
+   does the figure carry what a reader needs (a set of parallel items carried through stages (K memories, heads, streams) keeps one hue per member at every stage; the shapes the text states are shown on the main intermediates; a mechanism the text spells out is drawn, not hidden in one box);
    is data drawn as data; are peers alike; would a published figure at this venue do this?
 6. **Density — what would you take out?** Name first what the figure could lose without the reader losing the
    method (operators inside a unit, symbols the text does not need, losses that are not new, lines that colour could

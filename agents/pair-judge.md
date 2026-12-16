@@ -30,15 +30,21 @@ in one call.
 4. **Scores, 1–5 each:**
    - `clarity`: how quickly a reader gets the method and its contribution;
    - `faithfulness`: what is drawn is what the text says;
+   - `information`: how much of the method a reader correctly learns from the figure alone — the mechanism's
+     steps, which parts correspond (one item tracked through stages), the shapes and dimensions the text states,
+     what is trained and what is frozen;
    - `design`: hierarchy, layout, typography, colour, craft, against figures printed at top venues.
 5. **Preference:** which figure would you rather see in the paper? `tie` only when you would truly take either.
-   Judge what is on the page, not how much effort it shows. A simpler figure that is clear and right beats a dense
-   one, and a polished figure that is wrong loses.
+   Judge what is on the page, not how much effort it shows. Neither sparse nor dense wins by itself: prefer the
+   figure from which a reader learns more of the method, correctly, for a reasonable reading effort. A figure that
+   hides the mechanism to look clean loses to one that shows it legibly, a dense figure a reader cannot get through
+   loses to a clear one, and a polished figure that is wrong loses.
 
 ## Output — write `OUT` (JSON), nothing else
 ```json
 {"paper": "…", "preferred": "A|B|tie",
- "scores": {"A": {"clarity": 0, "faithfulness": 0, "design": 0}, "B": {"clarity": 0, "faithfulness": 0, "design": 0}},
+ "scores": {"A": {"clarity": 0, "faithfulness": 0, "information": 0, "design": 0},
+            "B": {"clarity": 0, "faithfulness": 0, "information": 0, "design": 0}},
  "errors": {"A": ["what is wrong — quote from METHOD_TEXT"], "B": []},
  "why": "two or three sentences: what decided it"}
 ```

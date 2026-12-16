@@ -534,6 +534,10 @@ def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
     for rel in ("content.md", "render_check.md", "scene.json"):
         if not (d / rel).is_file():
             out.append(f"missing {rel}")
+    cm = d / "content.md"
+    if cm.is_file() and "carried sets" not in cm.read_text(encoding="utf-8", errors="replace").lower():
+        out.append("content.md: no **Carried sets** section — list each set of parallel items the figure follows "
+                   "through stages (count, stages, one hue per member) or write `none` (SKILL ③4)")
     man = d / "concepts" / "manifest.json"
     if man.is_file():
         from .rebuild import check_concepts

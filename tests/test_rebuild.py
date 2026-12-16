@@ -1185,3 +1185,12 @@ def test_invisible_boxes_warn_and_pale_ones_do_not(tmp_path):
 def test_type_raise_never_rounds_under_the_goal(tmp_path):
     rb = RB.Rebuild(_scene(tmp_path, print_width_in=7.31))  # an awkward width: goal_px has a long fraction
     assert rb.t["label"] * rb.k >= 7.0 and rb.t["small"] * rb.k >= 7.0
+
+
+def test_content_spec_must_say_what_sets_it_carries(tmp_path):
+    from paperfig import run
+    d = _render_run(tmp_path)
+    (d / "content.md").write_text("## Takeaway\nx\n")
+    assert any("Carried sets" in p for p in run.check(d))
+    (d / "content.md").write_text("## Takeaway\nx\n## Carried sets\nnone\n")
+    assert not any("Carried sets" in p for p in run.check(d))

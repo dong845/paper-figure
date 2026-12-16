@@ -1,0 +1,158 @@
+{
+ "version": "63e12d6",
+ "date": "2026-12-16",
+ "papers": {
+  "istanet": {
+   "outcome": "win",
+   "scores_ours": {
+    "clarity": 4,
+    "faithfulness": 5,
+    "information": 4,
+    "design": 4
+   },
+   "scores_authors": {
+    "clarity": 4,
+    "faithfulness": 5,
+    "information": 3,
+    "design": 3
+   },
+   "errors_ours": 0,
+   "errors_authors": 0,
+   "why": "Both are faithful to the text. A unrolls the phases well and gives the Nf channel counts and conv-ReLU-conv structure of F(k)/F~(k), but its r(k) module is a bare arrow: the gradient step 'r(k) = x(k-1) - rho(k) Phi^T(Phi x(k-1) - y)' and y feeding every phase are missing, as are the loss and the Q_init initialization. B shows the whole method legibly: x(0) = Q_init y, y into every phase, the r(k) module equation, the F(k) -> soft(.,theta(k)) -> F~(k) x(k) module, and the training loss L_discrepancy + gamma L_constraint with F~(k) o F(k) = I, so a reader learns more of the mechanism correctly, in a cleaner layout."
+  },
+  "rememsplat": {
+   "outcome": "win",
+   "scores_ours": {
+    "clarity": 5,
+    "faithfulness": 4,
+    "information": 4,
+    "design": 4
+   },
+   "scores_authors": {
+    "clarity": 3,
+    "faithfulness": 3,
+    "information": 4,
+    "design": 4
+   },
+   "errors_ours": 2,
+   "errors_authors": 3,
+   "why": "A gives the whole streaming pipeline in five seconds: render-based spatial memory, coverage-weighted k-means with 1−A_k, top-R token memory, decoder, head, refiner loop ×N_iter, union, and the next-chunk feedback. It labels everything in the paper's notation and has a colour legend. B shows more of the refiner's internals (error encoder, type embeddings, grid-sample/self/cross-attention blocks, keeping only Z_k's decoder outputs, view-based scoring), but it has many unlabelled token boxes, no legend, and mislabels the coverage map and the k-means operator. A reader learns the method faster and more correctly from A."
+  },
+  "mars": {
+   "outcome": "win",
+   "scores_ours": {
+    "clarity": 4,
+    "faithfulness": 5,
+    "information": 5,
+    "design": 4
+   },
+   "scores_authors": {
+    "clarity": 4,
+    "faithfulness": 5,
+    "information": 3,
+    "design": 3
+   },
+   "errors_ours": 0,
+   "errors_authors": 0,
+   "why": "Both figures follow the text without a clear wiring error: a frozen shared encoder (blocks 1-12 for the residual path, all 24 with tuned LN on 16 frames for the semantic path), a gate fed by stop-gradient e_sem and z_res, and a weighted fusion leading to P(fake|X). B shows much more of the core mechanism. It breaks out the seven parameter-free streams ('three spatial and three temporal DoG streams' plus the frame difference), the appearance F̄ W_a added to the LN_j W_j stream sum, the per-patch temporal transformer, the standardization of both margins, and the w / 1-w weights followed by a sigmoid, all in clean, consistent panels. A is compact and adds trainable/frozen markers and the CE losses, but it shrinks the residual computation to one 'Multiscale Residuals' box with small icons, leaves out the standardization step, and its typography is uneven (overlapping flame icons, a tiny 'Weighted Fusion' label)."
+  },
+  "ct-navigator": {
+   "outcome": "loss",
+   "scores_ours": {
+    "clarity": 5,
+    "faithfulness": 5,
+    "information": 3,
+    "design": 4
+   },
+   "scores_authors": {
+    "clarity": 3,
+    "faithfulness": 4,
+    "information": 5,
+    "design": 3
+   },
+   "errors_ours": 0,
+   "errors_authors": 1,
+   "why": "B is a clean, faithful drawing of the inference ReAct loop (q, 64-slice montage M, history h_{t-1}, policy pi_theta, a_t=(T_t,u_t), o_t, A_answer) and gives each of the six tools a concrete visual, with window drawn as an argument into slice selection as the text says. But it shows nothing of the training, which is half the method: A shows the cold-start SFT, the 4x high-temperature sampling and filtering by correct count, the multi-turn GSPO rollouts with format and answer rewards summed, and a worked trajectory that makes the tool calls concrete. A is denser and its toolkit count is off by one (measurement split in two), but a reader learns far more of the method from it correctly, so A wins."
+  },
+  "eado": {
+   "outcome": "loss",
+   "scores_ours": {
+    "clarity": 4,
+    "faithfulness": 4,
+    "information": 3,
+    "design": 4
+   },
+   "scores_authors": {
+    "clarity": 3,
+    "faithfulness": 5,
+    "information": 5,
+    "design": 4
+   },
+   "errors_ours": 0,
+   "errors_authors": 0,
+   "why": "Both figures are free of outright wiring or operator errors. A teaches much more of the mechanism correctly. It shows the graph built from the PSF and coil maps ('q_e = c_ij(1 - ζ_e) + ζ_e p(δ)'), the six complex carriers (current, initial and residual, each with its transported partner), the residual form 'd = (Dx)_e + scaled mixing', the κ_e/n_e-scaled sigmoid weights, and the exact Hv = A*ȳ + λD*Wd + ηx solve. B reads faster and has nice data thumbnails and a trained/parameter-free legend, but it leaves the coil sensitivities out of the graph, so transport and strength look as if they come from the mask alone. It also omits the (Dx)_e + Δd structure and the final rescale, and feeds only x^t into the carriers. A's density is still readable, so the extra correct information decides it."
+  },
+  "mambasplat4d": {
+   "outcome": "win",
+   "scores_ours": {
+    "clarity": 5,
+    "faithfulness": 5,
+    "information": 3,
+    "design": 4
+   },
+   "scores_authors": {
+    "clarity": 3,
+    "faithfulness": 3,
+    "information": 4,
+    "design": 3
+   },
+   "errors_ours": 0,
+   "errors_authors": 2,
+   "why": "A shows the whole four-stage pipeline faithfully and makes the paper's single key idea (equivariant until the VN-In bridge's frame projection, scalar/invariant after) legible in seconds, with the per-frame pool, PE, Mamba x4 and mean-over-T head all in place. B adds useful shapes and the bridge's frame MLP in detail, but it mislabels the lifting (v1 = p, wrong tensor shape), leaves out the per-frame pooling, the positional encoding and the mean over T, and gives space to generic Mamba internals in a cramped layout with mixed type. So a reader learns more correctly from A for less effort."
+  },
+  "groupmedsam": {
+   "outcome": "loss",
+   "scores_ours": {
+    "clarity": 5,
+    "faithfulness": 5,
+    "information": 3,
+    "design": 4
+   },
+   "scores_authors": {
+    "clarity": 4,
+    "faithfulness": 5,
+    "information": 5,
+    "design": 4
+   },
+   "errors_ours": 0,
+   "errors_authors": 0,
+   "why": "Both figures are faithful to the text: A's main line G -> R -> H -> D is correct, with content score a from q_c and M, cosine bias b from V and t_c, a residual add with q_c, and a concat of [M; r_c; q_c] into a shared head. B is also correct in its detailed panels: an MLP, cross-attention, FFN and assignment/pooling step with an LN residual, repeated 3 times; LN + Linear 512->256 for M; and a shared LN+MLP 768->256->256. A is the cleaner, faster read, but it treats grouping as a black box (only 32/16/5) and gives no shapes. From B a reader also learns how grouping works, how positions are pooled into memories, the stated dimensions (256x64x64, 512D, 5x256, 768D) and the 4.64M trainable parameters. B's dense, small-type detail panels cost some reading effort, but it shows more of the mechanism, correctly."
+  }
+ },
+ "summary": {
+  "papers": 7,
+  "wins": 4,
+  "ties": 0,
+  "losses": 3,
+  "errors_ours": 2,
+  "errors_authors": 6,
+  "clarity_ours": 4.57,
+  "clarity_authors": 3.43,
+  "faithfulness_ours": 4.71,
+  "faithfulness_authors": 4.29,
+  "information_ours": 3.57,
+  "information_authors": 4.14,
+  "design_ours": 4.0,
+  "design_authors": 3.43
+ },
+ "missing": [],
+ "vs_baseline": {
+  "baseline": "034dee9",
+  "worse": [
+   "WORSE ct-navigator: win → loss",
+   "WORSE eado: win → loss",
+   "WORSE rememsplat: faithfulness errors 1 → 2"
+  ]
+ },
+ "note": "Re-judged 2026-12-16 with a fairer rubric: the judge now scores `information` (how much of the method a reader correctly learns) and no longer favours sparse over dense; authors' figures re-cropped at 300 dpi (were 200, ours 300). Same delivered figures as the 2026-12-12 baseline (plus mambasplat4d, groupmedsam). 4 of 7 preferred (was 7/7 under the old rubric); ours lead clarity 4.57/3.43, faithfulness 4.71/4.29, errors 2/6, design 4.0/3.43, and trail information 3.57/4.14 — all three losses are information (ours 3, authors 5). Caveats: one judge per pair, same model family as the drawing agent, method text only."
+}
