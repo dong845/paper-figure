@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/readme/banner.png" alt="paper-figure: your method section in, a camera-ready, fully editable method figure out" width="100%"></p>
 
-<p align="center"><b>Method figures for AI papers that look like the field's best, say exactly what your paper says,<br>and stay editable down to every cell.</b></p>
+<p align="center"><b>Method figures for AI papers that say exactly what your paper says,<br>drawn to published standards and editable down to every cell.</b></p>
 
 <p align="center">A Claude Code skill · <b>English</b> · <a href="README.zh-CN.md">中文</a></p>
 
@@ -18,21 +18,32 @@ Ask the way you would ask a co-author:
 >
 > *"帮我画论文的方法图，草稿在 main.tex，代码在 ./model"*
 
-## Drawn blind, on papers it had never seen
+## Blind-tested against the authors' own figures
 
-Each figure below was drawn from the paper's **method text** (MARS also had its code). All three papers appeared
-in November 2026, after Claude's training data. The authors' own figures were not opened while drawing, and the
-image prompts never named the paper. Each shows the final figure as delivered: open it in draw.io and every block, cell, label and line
-is a shape you can move, recolour or retype.
+Each figure was drawn from the paper's **method text only**, on papers that appeared after Claude's training data.
+The authors' figure was not opened while drawing, and the image prompts never named the paper. Then a researcher
+compared it with the authors' figure at print size (150 dpi), without knowing which was which.
 
-<p align="center"><img src="docs/readme/gallery-mars.png" alt="MARS overview drawn by paper-figure" width="100%"></p>
-<p align="center"><sub><b>MARS</b>, video forgery detection (<a href="https://arxiv.org/abs/2611.12508">arXiv 2611.12508</a>), from its method text and code. The contribution, three parameter-free difference-of-Gaussians comparisons on frozen features, is drawn on the features themselves. Every legend code is used, and every operator traces to its equation (Eqs. 4–6, 14, 15). The face is a generated stand-in.</sub></p>
+| Paper | Preferred | What decided it |
+|---|---|---|
+| [UDeLA](https://arxiv.org/abs/2612.24865), MRI registration · *unseen* | **paper-figure**, clearly | |
+| [MASTR](https://arxiv.org/abs/2612.24963), 3D pose estimation · *unseen* | authors | ours used dark fills; the authors' detail panel was fuller and their layout more compact |
+| [EADO](https://arxiv.org/abs/2611.35147), MRI reconstruction | **paper-figure** | |
+| [CT-Navigator](https://arxiv.org/abs/2611.29305), agentic CT reading | tie | ours had better detail; the authors' worked examples were good |
+| [GroupMedSAM](https://arxiv.org/abs/2612.14050), medical segmentation | authors | ours left an empty area and used black fills; the authors' was easier to read module by module |
 
-<p align="center"><img src="docs/readme/gallery-ct-navigator.png" alt="CT-Navigator overview drawn by paper-figure" width="100%"></p>
-<p align="center"><sub><b>CT-Navigator</b>, agentic CT interpretation (<a href="https://arxiv.org/abs/2611.29305">arXiv 2611.29305</a>), from its method text only. The policy loop (history → MLLM → action → radiology toolkit → observation) reads in one pass, and each of the six tools is shown doing its job. The CT images are schematic.</sub></p>
+*Unseen* papers were never used to tune the skill. The other three were: an earlier comparison on each fed the
+skill's guidance before these figures were drawn. So far that is two wins, one tie and two losses. Each loss became
+a general rule (light fills only, steps drawn rather than described, no large empty areas), backed by a build check
+where a program can decide it. Those rules have not yet been re-tested on new papers.
+
+The two figures that won, as delivered (every block, label and line is an editable draw.io shape):
+
+<p align="center"><img src="docs/readme/gallery-udela.png" alt="UDeLA overview drawn by paper-figure" width="100%"></p>
+<p align="center"><sub><b>UDeLA</b>, registration of brain MRI across appearance changes such as tumours, from its method text only. The uncertainty-guided correspondence steps are drawn in order, with the exclusion field they share. The MR slices are schematic pictures. This figure was drawn before the light-fills rule; its dark title band would now be flagged.</sub></p>
 
 <p align="center"><img src="docs/readme/gallery-eado.png" alt="EADO overview drawn by paper-figure" width="100%"></p>
-<p align="center"><sub><b>EADO</b>, MRI reconstruction (<a href="https://arxiv.org/abs/2611.35147">arXiv 2611.35147</a>), from its method text only. The images are computed from one real IXI slice: its k-space, a simulated 4× mask, the zero-filled image and the point-spread function. The offset glyph shows that mask's actual three strongest alias offsets.</sub></p>
+<p align="center"><sub><b>EADO</b>, MRI reconstruction, from its method text only. Every MR picture that can be computed comes from one real IXI slice (k-space, mask, point-spread function); the offset glyph's edges are computed from the shown mask. The other images are schematic.</sub></p>
 
 ## Every part is editable
 

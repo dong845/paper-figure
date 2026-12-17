@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/readme/banner.png" alt="paper-figure：输入方法章节，输出可直接投稿、完全可编辑的方法图" width="100%"></p>
 
-<p align="center"><b>为 AI 论文画方法图：好看得像领域里最好的图，准确得和论文逐字一致，<br>并且每一个小格子都能在 draw.io 里继续编辑。</b></p>
+<p align="center"><b>为 AI 论文画方法图：内容和论文逐字一致，按已发表论文的标准来画，<br>并且每一个小格子都能在 draw.io 里继续编辑。</b></p>
 
 <p align="center">一个 Claude Code skill · <a href="README.md">English</a> · <b>中文</b></p>
 
@@ -20,18 +20,27 @@
 >
 > *"Draw the method figure for my paper. The draft is `paper/`, we're submitting to CVPR."*
 
-## 盲测：从没见过的论文
+## 盲测：和作者原图对比
 
-下面三张图都只根据论文的**方法章节**画出（MARS 另有代码）。三篇论文都发表于 2026 年 11 月，晚于 Claude 的训练数据。画图过程中没有打开作者的原图，给图像模型的提示词也从未提到论文名称。展示的都是最终交付的图：在 draw.io 里打开，每个方块、每个小格、每个标签、每条线都是可以移动、改色、改字的形状。
+每张图都只根据论文的**方法章节**画出，论文都发表于 Claude 的训练数据之后。画图过程中没有打开作者的原图，给图像模型的提示词也从未提到论文名称。之后由研究者在印刷尺寸（150 dpi）下、不知道哪张是哪张的情况下，与作者原图对比。
 
-<p align="center"><img src="docs/readme/gallery-mars.png" alt="paper-figure 画的 MARS 方法图" width="100%"></p>
-<p align="center"><sub><b>MARS</b>，视频伪造检测（<a href="https://arxiv.org/abs/2611.12508">arXiv 2611.12508</a>），依据方法章节和代码。论文的核心贡献是在冻结特征上做三种无参数的高斯差分比较，图中直接把这三种比较画在特征块上。图例里的每个符号都在图中用到，每个运算符都能对应到公式（式 4–6、14、15）。人脸为生成的示意图。</sub></p>
+| 论文 | 更好的一方 | 判断理由 |
+|---|---|---|
+| [UDeLA](https://arxiv.org/abs/2612.24865)，MRI 配准 · *未见过* | **paper-figure**，明显更好 | |
+| [MASTR](https://arxiv.org/abs/2612.24963)，三维姿态估计 · *未见过* | 作者 | 我们用了深色填充；作者的细节面板更充实，布局更紧凑 |
+| [EADO](https://arxiv.org/abs/2611.35147)，MRI 重建 | **paper-figure** | |
+| [CT-Navigator](https://arxiv.org/abs/2611.29305)，智能体 CT 解读 | 平局 | 我们的细节更好；作者的实例面板也不错 |
+| [GroupMedSAM](https://arxiv.org/abs/2612.14050)，医学图像分割 | 作者 | 我们留了一块空白、用了黑色填充；作者的图逐个模块更好理解 |
 
-<p align="center"><img src="docs/readme/gallery-ct-navigator.png" alt="paper-figure 画的 CT-Navigator 方法图" width="100%"></p>
-<p align="center"><sub><b>CT-Navigator</b>，基于智能体的 CT 解读（<a href="https://arxiv.org/abs/2611.29305">arXiv 2611.29305</a>），只依据方法章节。智能体的循环（历史 → 多模态大模型 → 动作 → 放射工具箱 → 观察）一眼就能读完，六个工具各自画出了它在做的事。CT 图像为示意图。</sub></p>
+*未见过*的论文从未用来调整这个技能；另外三篇在画这些图之前，各自早先的一次对比已经反馈进了技能的指导。目前是两胜、一平、两负。每次输掉都变成了一条通用规则（只用浅色填充、把步骤画出来而不是用文字描述、不留大块空白），能由程序判断的部分都有对应的构建检查。这些规则还没有在新论文上重新测试。
+
+胜出的两张图，均为最终交付版本（每个方块、标签和线都是可编辑的 draw.io 形状）：
+
+<p align="center"><img src="docs/readme/gallery-udela.png" alt="paper-figure 画的 UDeLA 方法图" width="100%"></p>
+<p align="center"><sub><b>UDeLA</b>，外观变化（如肿瘤）下的脑 MRI 配准，只依据方法章节。不确定性引导对应的各个步骤按顺序画出，并标出它们共用的排除场。MR 切片为示意图。这张图画于「只用浅色填充」规则之前，其中的深色标题栏现在会被检查标出。</sub></p>
 
 <p align="center"><img src="docs/readme/gallery-eado.png" alt="paper-figure 画的 EADO 方法图" width="100%"></p>
-<p align="center"><sub><b>EADO</b>，MRI 重建（<a href="https://arxiv.org/abs/2611.35147">arXiv 2611.35147</a>），只依据方法章节。图中的 MR 图像都由一张真实的 IXI 切片计算得到：它的 k 空间、模拟的 4 倍欠采样掩码、零填充重建和点扩散函数。偏移示意图画的是这个掩码真实的三个最强混叠偏移。</sub></p>
+<p align="center"><sub><b>EADO</b>，MRI 重建，只依据方法章节。凡是能计算的 MR 图像都来自一张真实的 IXI 切片（k 空间、掩码、点扩散函数）；偏移示意图的边由图中的掩码算出。其余图像为示意图。</sub></p>
 
 ## 每一部分都能编辑
 
