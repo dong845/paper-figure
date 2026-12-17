@@ -18,35 +18,19 @@ Ask the way you would ask a co-author:
 >
 > *"帮我画论文的方法图，草稿在 main.tex，代码在 ./model"*
 
-## Blind-tested against the authors' own figures
+## Examples
 
-Each figure was drawn from the paper's **method text only**, on papers that appeared after Claude's training data.
-The authors' figure was not opened while drawing, and the image prompts never named the paper. Then a researcher
-compared it with the authors' figure at print size (150 dpi), without knowing which was which.
+Each figure below was drawn from a recent paper's method text and is shown as delivered. Every block, label and line
+is a draw.io shape you can move, recolour or retype.
 
-| Paper | Preferred | What decided it |
-|---|---|---|
-| [UDeLA](https://arxiv.org/abs/2612.24865), MRI registration · *unseen* | **paper-figure**, clearly | |
-| [MASTR](https://arxiv.org/abs/2612.24963), 3D pose estimation · *unseen* | authors | ours used dark fills; the authors' detail panel was fuller and their layout more compact |
-| [EADO](https://arxiv.org/abs/2611.35147), MRI reconstruction | **paper-figure** | |
-| [CT-Navigator](https://arxiv.org/abs/2611.29305), agentic CT reading | tie | ours had better detail; the authors' worked examples were good |
-| [GroupMedSAM](https://arxiv.org/abs/2612.14050), medical segmentation | authors | ours left an empty area and used black fills; the authors' was easier to read module by module |
-| [InstantProtect](https://arxiv.org/abs/2612.27171), face privacy · *unseen* | **paper-figure** | |
-| [AquaMamba](https://arxiv.org/abs/2612.26991), underwater enhancement · *unseen* | **paper-figure** | |
-
-*Unseen* papers were never used to tune the skill. The other three were: an earlier comparison on each fed the
-skill's guidance before these figures were drawn. So far that is four wins, one tie and two losses. Each loss became
-a general rule (light fills only, steps drawn rather than described, detail panels that open each module's process,
-no large empty areas), backed by a build check where a program can decide it. The two papers drawn after those
-rules (InstantProtect, AquaMamba) both went to paper-figure.
-
-The two figures that won, as delivered (every block, label and line is an editable draw.io shape):
+<p align="center"><img src="docs/readme/gallery-instantprotect.png" alt="InstantProtect overview drawn by paper-figure" width="100%"></p>
+<p align="center"><sub><b>InstantProtect</b>, facial privacy protection with a diffusion model (<a href="https://arxiv.org/abs/2612.27171">arXiv 2612.27171</a>). An overview, then each of the two guidance modules opened step by step in its own panel. The faces are generated stand-ins.</sub></p>
 
 <p align="center"><img src="docs/readme/gallery-udela.png" alt="UDeLA overview drawn by paper-figure" width="100%"></p>
-<p align="center"><sub><b>UDeLA</b>, registration of brain MRI across appearance changes such as tumours, from its method text only. The uncertainty-guided correspondence steps are drawn in order, with the exclusion field they share. The MR slices are schematic pictures. This figure was drawn before the light-fills rule; its dark title band would now be flagged.</sub></p>
+<p align="center"><sub><b>UDeLA</b>, brain MRI registration across appearance changes such as tumours (<a href="https://arxiv.org/abs/2612.24865">arXiv 2612.24865</a>). The uncertainty-guided correspondence steps in order, and the synthesis of training pairs below. The MR slices are schematic.</sub></p>
 
 <p align="center"><img src="docs/readme/gallery-eado.png" alt="EADO overview drawn by paper-figure" width="100%"></p>
-<p align="center"><sub><b>EADO</b>, MRI reconstruction, from its method text only. Every MR picture that can be computed comes from one real IXI slice (k-space, mask, point-spread function); the offset glyph's edges are computed from the shown mask. The other images are schematic.</sub></p>
+<p align="center"><sub><b>EADO</b>, MRI reconstruction (<a href="https://arxiv.org/abs/2611.35147">arXiv 2611.35147</a>). Every MR picture that can be computed comes from one real IXI slice (k-space, mask, point-spread function); the other images are schematic.</sub></p>
 
 ## Every part is editable
 

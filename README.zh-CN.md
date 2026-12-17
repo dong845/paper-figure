@@ -20,29 +20,18 @@
 >
 > *"Draw the method figure for my paper. The draft is `paper/`, we're submitting to CVPR."*
 
-## 盲测：和作者原图对比
+## 示例
 
-每张图都只根据论文的**方法章节**画出，论文都发表于 Claude 的训练数据之后。画图过程中没有打开作者的原图，给图像模型的提示词也从未提到论文名称。之后由研究者在印刷尺寸（150 dpi）下、不知道哪张是哪张的情况下，与作者原图对比。
+下面每张图都根据一篇近期论文的方法章节画出，展示的是最终交付版本。每个方块、标签和线都是 draw.io 形状，可以移动、改色、改字。
 
-| 论文 | 更好的一方 | 判断理由 |
-|---|---|---|
-| [UDeLA](https://arxiv.org/abs/2612.24865)，MRI 配准 · *未见过* | **paper-figure**，明显更好 | |
-| [MASTR](https://arxiv.org/abs/2612.24963)，三维姿态估计 · *未见过* | 作者 | 我们用了深色填充；作者的细节面板更充实，布局更紧凑 |
-| [EADO](https://arxiv.org/abs/2611.35147)，MRI 重建 | **paper-figure** | |
-| [CT-Navigator](https://arxiv.org/abs/2611.29305)，智能体 CT 解读 | 平局 | 我们的细节更好；作者的实例面板也不错 |
-| [GroupMedSAM](https://arxiv.org/abs/2612.14050)，医学图像分割 | 作者 | 我们留了一块空白、用了黑色填充；作者的图逐个模块更好理解 |
-| [InstantProtect](https://arxiv.org/abs/2612.27171)，人脸隐私保护 · *未见过* | **paper-figure** | |
-| [AquaMamba](https://arxiv.org/abs/2612.26991)，水下图像增强 · *未见过* | **paper-figure** | |
-
-*未见过*的论文从未用来调整这个技能；另外三篇在画这些图之前，各自早先的一次对比已经反馈进了技能的指导。目前是四胜、一平、两负。每次输掉都变成了一条通用规则（只用浅色填充、把步骤画出来而不是用文字描述、细节面板展开每个模块的过程、不留大块空白），能由程序判断的部分都有对应的构建检查。这些规则定下之后画的两篇新论文（InstantProtect、AquaMamba）都是 paper-figure 胜出。
-
-胜出的两张图，均为最终交付版本（每个方块、标签和线都是可编辑的 draw.io 形状）：
+<p align="center"><img src="docs/readme/gallery-instantprotect.png" alt="paper-figure 画的 InstantProtect 方法图" width="100%"></p>
+<p align="center"><sub><b>InstantProtect</b>，基于扩散模型的人脸隐私保护（<a href="https://arxiv.org/abs/2612.27171">arXiv 2612.27171</a>）。先是总览，再把两个引导模块分别在各自的面板里逐步展开。人脸为生成的示意图。</sub></p>
 
 <p align="center"><img src="docs/readme/gallery-udela.png" alt="paper-figure 画的 UDeLA 方法图" width="100%"></p>
-<p align="center"><sub><b>UDeLA</b>，外观变化（如肿瘤）下的脑 MRI 配准，只依据方法章节。不确定性引导对应的各个步骤按顺序画出，并标出它们共用的排除场。MR 切片为示意图。这张图画于「只用浅色填充」规则之前，其中的深色标题栏现在会被检查标出。</sub></p>
+<p align="center"><sub><b>UDeLA</b>，外观变化（如肿瘤）下的脑 MRI 配准（<a href="https://arxiv.org/abs/2612.24865">arXiv 2612.24865</a>）。不确定性引导对应的各个步骤按顺序画出，下方是训练图像对的合成。MR 切片为示意图。</sub></p>
 
 <p align="center"><img src="docs/readme/gallery-eado.png" alt="paper-figure 画的 EADO 方法图" width="100%"></p>
-<p align="center"><sub><b>EADO</b>，MRI 重建，只依据方法章节。凡是能计算的 MR 图像都来自一张真实的 IXI 切片（k 空间、掩码、点扩散函数）；偏移示意图的边由图中的掩码算出。其余图像为示意图。</sub></p>
+<p align="center"><sub><b>EADO</b>，MRI 重建（<a href="https://arxiv.org/abs/2611.35147">arXiv 2611.35147</a>）。凡是能计算的 MR 图像都来自一张真实的 IXI 切片（k 空间、掩码、点扩散函数）；其余图像为示意图。</sub></p>
 
 ## 每一部分都能编辑
 
