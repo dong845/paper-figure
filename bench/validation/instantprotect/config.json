@@ -1,0 +1,22 @@
+{
+ "paper": "instantprotect",
+ "title": "InstantProtect: Zero-Shot Facial Privacy Protection via Identity-Anchored Dual Guidance",
+ "arxiv_id": "2612.27171",
+ "venue": "cvpr",
+ "width": "double",
+ "figure": 2,
+ "figure_type": "overview",
+ "focus": null,
+ "blind": true,
+ "path": "render",
+ "draft_only": true,
+ "domain": "diffusion",
+ "note": "unseen-paper test (arXiv 2612.27171, Dec 2026); never used for lessons; 'figure' set from caption text only",
+ "signatures": [
+  "InstantProtect",
+  "LISG",
+  "S-MAG",
+  "ID-Shifting",
+  "Structural Masked Attention"
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-17",
+ "paper": "aquamamba",
+ "rater": "user",
+ "protocol": "blind pair at print size (150 dpi), unseen paper, never used for lessons; judges' verdicts recorded before the rating",
+ "ours_run": "bench-aquamamba-20261217-1348",
+ "A": "authors",
+ "B": "ours",
+ "preferred": "ours",
+ "comment": "看起来都是B更好；但aquamamba的DFM，A和B的表达感觉不太一样（问：是没有代码导致，还是都对，还是解读有问题）",
+ "judges": {
+  "reader_pass": "ours",
+  "single_pass": "ours"
+ }
+}

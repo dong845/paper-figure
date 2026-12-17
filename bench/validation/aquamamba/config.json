@@ -1,0 +1,22 @@
+{
+ "paper": "aquamamba",
+ "title": "AquaMamba: Physics-Guided Residual Learning for Underwater Image Enhancement",
+ "arxiv_id": "2612.26991",
+ "venue": "cvpr",
+ "width": "double",
+ "figure": 2,
+ "figure_type": "overview",
+ "focus": null,
+ "blind": true,
+ "path": "render",
+ "draft_only": true,
+ "domain": "image-restoration",
+ "note": "unseen-paper test (arXiv 2612.26991, Dec 2026); never used for lessons; 'figure' set from caption text only",
+ "signatures": [
+  "AquaMamba",
+  "LECSS",
+  "LREB",
+  "DFM",
+  "Edge-Conditioned State Space"
+ ]
+}

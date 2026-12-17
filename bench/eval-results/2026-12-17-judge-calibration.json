@@ -27,5 +27,20 @@
  "agreement": {
   "single_pass": "2/5 exact, step distance 5, all misses towards ours",
   "reader_pass": "3/5 exact, step distance 3, misses towards the authors"
+ },
+ "out_of_sample": {
+  "note": "verdicts recorded before the user rated (2026-12-17, after 1ee2804)",
+  "user": {
+   "instantprotect": "ours",
+   "aquamamba": "ours"
+  },
+  "reader_pass_judge": {
+   "instantprotect": "ours",
+   "aquamamba": "ours"
+  },
+  "single_pass_judge": {
+   "instantprotect": "ours",
+   "aquamamba": "ours"
+  }
  }
 }
