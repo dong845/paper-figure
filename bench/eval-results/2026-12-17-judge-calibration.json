@@ -1,0 +1,31 @@
+{
+ "date": "2026-12-17",
+ "pairs": "the exact images the user rated (print size 150 dpi)",
+ "user": {
+  "udela": "ours",
+  "groupmedsam": "authors",
+  "mastr": "authors",
+  "ct-navigator": "tie",
+  "eado": "ours"
+ },
+ "single_pass_judge": {
+  "udela": "ours",
+  "groupmedsam": "ours",
+  "mastr": "ours",
+  "ct-navigator": "ours",
+  "eado": "ours",
+  "note": "agents/pair-judge.md before 2026-12-17 (reads the method text first); groupmedsam, ct-navigator and eado verdicts from the 2026-12-16 print-size judging, udela and mastr judged 2026-12-17 with the 12-16 prompt"
+ },
+ "reader_pass_judge": {
+  "udela": "ours",
+  "groupmedsam": "authors",
+  "mastr": "authors",
+  "ct-navigator": "authors",
+  "eado": "authors",
+  "note": "agents/pair-judge.md of 2026-12-17 (no method text); the prompt was written after seeing the user's comments on all five, so this is in-sample"
+ },
+ "agreement": {
+  "single_pass": "2/5 exact, step distance 5, all misses towards ours",
+  "reader_pass": "3/5 exact, step distance 3, misses towards the authors"
+ }
+}

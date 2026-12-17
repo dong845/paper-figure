@@ -2314,6 +2314,20 @@ def check_concepts(manifest, style=None, renders: int = 3) -> list[str]:
         if not pr.lstrip().startswith("COMPOSITION:"):
             probs.append(f"{name}: start the prompt with its 'COMPOSITION:' paragraph — the arrangement comes "
                          "before the content, or the content's order decides the layout")
+        # Two-level: its detail panels need content of their own. Both blind losses on two-level figures (2026-12-16)
+        # gave the panels the overview's content ("same content, more room"): phrase boxes and an empty area, where the
+        # authors' panels drew each module's process step by step.
+        comp = pr.lstrip().split("\n\n", 1)[0]
+        if it.get("form") != "two-level" and re.search(r"two-level|detail panels?\b", comp, re.I):
+            probs.append(f"{name}: its COMPOSITION is two-level — mark the item \"form\": \"two-level\" and add its "
+                         "'DETAIL PANELS:' paragraph")
+        if it.get("form") == "two-level":
+            k = pr.find("DETAIL PANELS:")
+            body = pr[k:].split("\n\n", 1)[0] if k >= 0 else ""
+            if len(re.findall(r"→|->", body)) < 2:
+                probs.append(f"{name}: a two-level render needs a 'DETAIL PANELS:' paragraph — each opened module's rows "
+                             "as chains (what the step acts on → the step, in words → what it produces), from content.md's "
+                             "Detail panels; without it the panels can only repeat the overview larger")
     if len(prompts) >= 2:
         paras = [{" ".join(x.split()) for x in pr.split("\n\n") if x.strip()} for pr in prompts]
         shared = set.intersection(*paras) - set(styles)

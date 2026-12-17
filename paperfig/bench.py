@@ -226,7 +226,8 @@ def report(bench_dir, runs_root, out_dir) -> dict:
 
 # ---------------------------------------------------------------- blind pair evaluation (render path)
 # The fixed evaluation set (bench/eval.json): each paper's delivered figure beside the authors', in an order the judge
-# cannot know; a judge (agents/pair-judge.md) prefers one and counts faithfulness errors in each; `score` unblinds and
+# cannot know; a reader judge (agents/pair-judge.md, without the method text) prefers one, a checker
+# (agents/pair-checker.md, with it) counts faithfulness errors in each; `score` unblinds and
 # compares with the last baseline. A change to the skill is kept only if it is not worse here (CLAUDE.md, Acceptance).
 
 def _order(paper: str, seed: str) -> str:
@@ -282,6 +283,12 @@ def score(out_dir, baseline=None) -> dict:
             missing.append(paper)
             continue
         j = json.loads(jf.read_text(encoding="utf-8"))
+        ff = out / "judgments" / f"{paper}.facts.json"  # the faithfulness pass (agents/pair-checker.md), when it ran
+        if ff.is_file():
+            f = json.loads(ff.read_text(encoding="utf-8"))
+            j["errors"] = f.get("errors", {})
+            for side in ("A", "B"):
+                j.setdefault("scores", {}).setdefault(side, {}).update(f.get("scores", {}).get(side, {}))
         ours = "A" if k["A"] == "ours" else "B"
         theirs = "B" if ours == "A" else "A"
         pref = j.get("preferred")
@@ -298,7 +305,7 @@ def score(out_dir, baseline=None) -> dict:
                "losses": sum(p["outcome"] == "loss" for p in papers.values()),
                "errors_ours": sum(p["errors_ours"] for p in papers.values()),
                "errors_authors": sum(p["errors_authors"] for p in papers.values()),
-               **{f"{f}_{w}": mean(f, w) for f in ("clarity", "faithfulness", "information", "design") for w in ("ours", "authors")}}
+               **{f"{f}_{w}": mean(f, w) for f in ("clarity", "design", "seen", "faithfulness", "information") for w in ("ours", "authors")}}
     try:
         sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
                              cwd=Path(__file__).resolve().parent).stdout.strip()

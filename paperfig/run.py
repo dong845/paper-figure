@@ -527,6 +527,21 @@ def _survey_problems(d: Path, rec: dict, final: bool) -> list[str]:
     return out
 
 
+def _two_level(manifest: Path) -> bool:
+    try:
+        items = json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False  # check_concepts reports an unreadable manifest
+    return isinstance(items, list) and any(isinstance(it, dict) and it.get("form") == "two-level" for it in items)
+
+
+def _detail_rows(content: str) -> list[str]:
+    """content.md's Detail panels rows: lines under a 'Detail panels' heading (or bold lead) up to the next heading,
+    each a chain with at least two arrows."""
+    m = re.search(r"^(?:#+\s*|[-*]\s*\*\*|\*\*)detail panels\b(.*?)(?=^#+\s|\Z)", content, re.I | re.M | re.S)
+    return [ln for ln in (m.group(1).splitlines() if m else []) if len(re.findall(r"→|->", ln)) >= 2]
+
+
 def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
     """The render path's artifacts, and the scene gate run again on the last build's own scene — a lint file is not
     trusted on its word."""
@@ -539,6 +554,9 @@ def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
         out.append("content.md: no **Carried sets** section — list each set of parallel items the figure follows "
                    "through stages (count, stages, one hue per member) or write `none` (SKILL ③4)")
     man = d / "concepts" / "manifest.json"
+    if man.is_file() and cm.is_file() and _two_level(man) and not _detail_rows(cm.read_text(encoding="utf-8", errors="replace")):
+        out.append("content.md: a render is two-level but there is no **Detail panels** section — per opened module, rows "
+                   "`what the step acts on → the step → what it produces`, the process the overview does not hold (SKILL ③4)")
     if man.is_file():
         from .rebuild import check_concepts
         st = d / "refs" / "style" / "style.json"

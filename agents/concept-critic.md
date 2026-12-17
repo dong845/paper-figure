@@ -35,9 +35,10 @@ the JSON in one call.
    it produces? A render that layers the method — an overview whose module blocks name their job in words and show
    what they output, then how each works — beats one that spreads every operation of every module on one plane,
    even when the flat one carries more hues or shapes: a user preferred a layered authors' figure over our flat one
-   that held the same mechanism. A two-level render loses if its overview blocks are blank, or if it draws the same
-   steps twice (once in the overview, once in the panel): the overview shows what each module produces, the panel
-   how. In a detail panel, a step drawn as a picture of the structure it acts on beats a box describing it in words.
+   that held the same mechanism. In a two-level render, blank overview blocks are a change to name (each block shows
+   what it produces), not a reason to rank it below a flat render — a blind run lost after its critic did that; it
+   loses when its panels add nothing: the same steps twice (once in the overview, once in the panel), or phrase
+   boxes where the process should be drawn. The overview shows what each module produces, the panel how. In a detail panel, a step drawn as a picture of the structure it acts on beats a box describing it in words.
    Then count what the reader learns: a set of parallel items carried through stages (K slots, heads, streams)
    keeps one hue per member at every stage; the shapes the text states are shown on the main intermediates; a
    mechanism the text spells out is drawn, not hidden in one box. Clean is not the goal; a render that hides the

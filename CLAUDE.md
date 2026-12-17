@@ -25,15 +25,19 @@ General rules (think first, keep it simple, surgical diffs, verify on the real a
 - Blind runs (agent tokens) are separate: `bench/phase1/RUNNER.md`, configs in `bench/phase1/` and `bench/validation/`.
 - **Render path (the default) — blind pair evaluation.** Fixed inputs: the papers in `bench/eval.json`, each drawn blind
   (`bench/phase1/RUNNER.md`) from `bench/validation/<paper>/config.json`. Then
-  `paperfig bench pairs --runs ~/.cache/paper-figure/runs --out EVAL --seed <date>`, one `agents/pair-judge.md` judge
-  per pair (it reads only the pair and the method text), and `paperfig bench score EVAL --baseline <last results.json>`.
+  `paperfig bench pairs --runs ~/.cache/paper-figure/runs --out EVAL --seed <date>`; per pair, two independent agents:
+  `agents/pair-judge.md` (the reader pass: PAIR, PRINT_DPI and TITLE only, never the method text → `judgments/<paper>.json`,
+  the preference) and `agents/pair-checker.md` (PAIR + METHOD_TEXT → `judgments/<paper>.facts.json`, the errors); then
+  `paperfig bench score EVAL --baseline <last results.json>`.
   Verdict: not worse = no `WORSE` line (no paper from win to tie/loss or tie to loss, no paper with more faithfulness
   errors in ours). Results are kept in `bench/eval-results/<date>-<sha>.json`. Shipped guidance never names these
   papers nor carries their `signatures` (counts, sizes, model names; `tests/test_skill_md.py`): write a lesson
   learnt from one of them without its details.
 - **The user's blind rating decides design** (`bench/human-ratings/`); the AI judge is supporting evidence. On the
-  first three human-rated pairs (2026-12-16) the judge rated ours one step higher each time (user: win, tie, loss;
-  judge: win, win, win) — it misses empty space, colour weight and module-by-module readability.
+  five human-rated pairs (`bench/eval-results/2026-12-17-judge-calibration.json`) the single-pass judge, which read
+  the method text first, matched 2 and erred 3 times, always towards ours; the reader pass (no text) matched 3 and
+  erred twice, towards the authors (EADO two steps, CT-Navigator one). Neither replaces the user. Record both
+  judges' verdicts before the user rates a new pair, so each rating also calibrates the judge out of sample.
 
 ## Release
 - "push" / "发布" here = full suite green → push (only when said in the current request).

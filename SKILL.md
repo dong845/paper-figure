@@ -63,7 +63,10 @@ review instead of looping.
      screenshot), or "none — recommend some" → the scout's `TARGETS` (②);
    - **real images**: sample inputs or results to show (copy them to `RUN/inputs/data/`), or stand-ins for now;
    - **detail** (overview and teaser):
-     - *clean overview* (recommended for a main figure): the main line and the contribution as named units;
+     - *overview + detail panels* (recommended when the contribution has two or more new modules): a compact
+       overview of named modules, each opened in a panel of its own (③ "Layer the information", ④ two-level);
+     - *clean overview* (recommended for a main figure with one new module): the main line and the contribution
+       as named units;
      - *overview + detail row*: the same overview, plus a row under it opening the blocks the user names;
      - *dense*: the mechanism drawn inside its blocks, as the field's detailed figures do.
 
@@ -224,7 +227,8 @@ mechanism · Against the "AI look" now, then:
      pictures (*error map → opacity → visibility*), not its internal wiring;
    - **detail**: everything else — operators inside a unit, heads, projections, losses that are not new, training
      schedules, hyper-parameters, intermediate symbols the text does not need. Not drawn; the text has them —
-     except in a two-level figure, whose detail panels exist to draw the opened modules' inner steps.
+     except in a two-level render: the inner steps of each module it opens go into **Detail panels** (4.), not
+     into *Left out*.
    **Draw a step; never describe it.** A detail panel shows each mechanism as a row of pictures — the structure the
    step acts on (the graph, grid, map, set it reads), the step named in words, what it produces — so the reader sees
    what a phrase would only tell. A box whose text is a description (*"nodes within k hops"*, *"pixels near the
@@ -274,7 +278,7 @@ mechanism · Against the "AI look" now, then:
      the compositions from published figures built on it.
    - **Takeaway** (one sentence, ~5 s), **contribution** (the paper's names, what it solves, ~30 s), **mechanism**
      (what the 2-minute reader needs, if anything beyond the contribution steps).
-   - **Components** (main line and contribution tiers only): analysis id · label exactly as drawn (the paper's name
+   - **Components** (main line and contribution tiers, and the Detail panels' steps when a render is two-level): analysis id · label exactly as drawn (the paper's name
      and notation; formulas stay out of blocks) · how it is drawn (block, step strip, data picture, token column,
      icon, glyph) · its group. Proposed modules carry their exact names.
    - **Representations**: how each kept intermediate is drawn *as itself* (a token column coloured by source, a
@@ -284,6 +288,15 @@ mechanism · Against the "AI look" now, then:
    - **Carried sets** — required, `none` when there is none: each set of parallel items the figure follows through
      stages, its count, the stages it passes, and its members' hues (one per member, kept at every stage).
      `run check` requires the section.
+   - **Detail panels** — required when a render is two-level (④): per opened module, its rows, one bullet per row,
+     each a chain `what the step acts on → the step, in words → what it produces (→ next step → …)`, at least two
+     arrows. They hold what the overview does not: the module's inner process from the paper's mechanism — how
+     its structure is built, which members are kept, the operator, the result — each end drawn as a picture of
+     the data in the form the paper defines it (a graph as nodes and edges, a region as a mask, tokens as a grid).
+     *Why:* in both blind losses, the authors' panels drew each module's process step by step, while our specs
+     gave the detail panels only the overview's content ("same content, more room"): one run's two-level render
+     then showed each branch as a phrase box; the other's had nothing to add and lost the pick. `run check` requires the section when the manifest
+     has a two-level render.
    - **Flows**: the lines that remain once colour carries provenance, `from → to`; training-only, inference-only,
      skip, loss marked.
    - **Groups**, **colour semantics** (one meaning per colour), **data pictures** (each, and where its real image
@@ -312,9 +325,13 @@ mechanism · Against the "AI look" now, then:
    - When the analysis collapses parts a kept mechanism needs, add them to `analysis.draft.json` with their quotes
      and to `RUN/facts.json`, re-validate both (①3), and say so in the report.
    **Interactive:** when the method has many parts, the level is the user's call — ask it in the `references` round
-   (② step 3): *clean overview* (recommended) / *overview + one mechanism inset* / *detailed*. **auto:** clean
-   overview when the method has many parts, else overview + the one inset the contribution needs. The level is
-   recorded in the `concept` decision (④).
+   (② step 3): *overview + detail panels* (recommended with two or more new modules) / *clean overview* / *overview +
+   one mechanism inset* / *detailed*. **auto:** overview + detail panels when the contribution has two or more new
+   modules, else clean overview when the method has many parts, else overview + the one inset the contribution
+   needs. The level is recorded in the `concept` decision (④); with detail panels, ④ picks the two-level render
+   unless it misses a branch — a blank overview block or a miswire is the rebuild's to fix. *Why:* a blind run
+   whose auto level was a clean overview picked a single-level render over a two-level one with the most legible
+   mechanism panels, and lost to the authors' module-by-module figure.
 
 ## ④ Concept renders → **confirmation point `concept`**
 1. **Compositions from published figures.** `$PAPERFIG kb arrangements --relation CORE_RELATION --analysis
@@ -335,7 +352,10 @@ mechanism · Against the "AI look" now, then:
    in reading order with the mechanism in an inset; C: built on the data, the input and output as large pictures).
    When the contribution has two or more mechanisms, one of the three is **two-level**: (a) the whole method as a
    compact overview, and (b) the mechanisms' detail panels beside or below it — the overview may be a narrow column
-   at the side with the panels filling the rest (the compact form a user singled out). Each opened block and its panel share
+   at the side with the panels filling the rest (the compact form a user singled out). The panels take most of
+   the area. That item carries `"form": "two-level"` and, after the shared content, a **`DETAIL PANELS:`**
+   paragraph written from content.md's Detail panels (no positions): the panels draw those rows, which the
+   overview does not hold — the validator requires both. Each opened block and its panel share
    tint and title. Each module block in the overview names its job and shows one small picture of what it produces
    (the carried set's hues included): a two-level render whose overview shrank the mechanisms to equal blank boxes
    ranked below single-level ones twice — the blank boxes lost, not the two levels. For a method that is a procedure (an agent

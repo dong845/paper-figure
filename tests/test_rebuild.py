@@ -770,6 +770,17 @@ def test_blind_pairs_are_scored_against_the_authors_and_a_baseline(tmp_path):
     r2 = bench.score(tmp_path, base)
     assert any("WORSE p1: win → loss" in w for w in r2["vs_baseline"]["worse"])
     assert any("WORSE p1: faithfulness errors 0 → 1" in w for w in r2["vs_baseline"]["worse"])
+    # split passes: the reader's preference, the checker's errors and scores (2026-12-17)
+    (tmp_path / "judgments" / "p1.json").write_text(json.dumps({
+        "preferred": "A", "scores": {"A": {"clarity": 4, "design": 4, "seen": 4}, "B": {"clarity": 3, "design": 3, "seen": 3}},
+        "why": "-"}))
+    (tmp_path / "judgments" / "p1.facts.json").write_text(json.dumps({
+        "scores": {"A": {"faithfulness": 3, "information": 4}, "B": {"faithfulness": 5, "information": 4}},
+        "errors": {"A": ["e", "e"], "B": []}}))
+    r3 = bench.score(tmp_path)
+    p1 = r3["papers"]["p1"]
+    assert p1["outcome"] == "win" and p1["errors_ours"] == 2 and p1["scores_ours"]["faithfulness"] == 3
+    assert p1["scores_ours"]["seen"] == 4 and r3["summary"]["seen_ours"] is not None
 
 
 def test_field_conventions_and_compositions_from_published_arrangements(tmp_path):
@@ -1347,3 +1358,41 @@ def test_conventions_for_an_unknown_domain_names_the_known_ones():
     r = subprocess.run([sys.executable, "-m", "paperfig", "kb", "conventions", "--domain", "no-such-domain", "--type", "overview"],
                        capture_output=True, text=True)
     assert r.returncode == 1 and "use one of" in r.stderr and "Traceback" not in r.stderr
+
+
+# ---- 2026-12-17: both blind losses gave the detail panels only the overview's content ----
+
+def test_a_two_level_render_carries_detail_panels_of_its_own(tmp_path):
+    good = ["STYLE: salmon panels #e48967, red rules #c22120, serif type.",
+            "STYLE: blue boxes #5b8def with orange #f3a66a highlights, sans.",
+            "STYLE: olive #536c39 frames and #c22120 accents, neuron glyphs."]
+    m, s = _manifest(tmp_path, good, [1, 2, 1])
+    items = json.loads(m.read_text())
+    items[1]["prompt"] = items[1]["prompt"].replace("arrangement b.", "two-level: a compact overview and detail panels.")
+    m.write_text(json.dumps(items))
+    assert any("mark the item \"form\": \"two-level\"" in p for p in RB.check_concepts(m, s))
+    items[1]["form"] = "two-level"
+    m.write_text(json.dumps(items))
+    assert any("'DETAIL PANELS:' paragraph" in p for p in RB.check_concepts(m, s))
+    comp, rest = items[1]["prompt"].split("\n\n", 1)
+    items[1]["prompt"] = comp + "\n\nDETAIL PANELS: (b) a graph of nodes → \"Prune edges\" → the kept edges → " \
+                                "\"Aggregate\" → the updated nodes.\n\n" + rest
+    m.write_text(json.dumps(items))
+    assert RB.check_concepts(m, s) == []
+
+
+def test_content_spec_holds_detail_rows_when_a_render_is_two_level(tmp_path):
+    from paperfig import run
+    d = _render_run(tmp_path)
+    (d / "content.md").write_text("## Takeaway\nx\n## Carried sets\nnone\n")
+    assert not any("no **Detail panels** section" in p for p in run.check(d))  # no two-level render: nothing required
+    man = d / "concepts" / "manifest.json"
+    man.parent.mkdir(exist_ok=True)
+    man.write_text(json.dumps([{"filename": "concept-a.png", "prompt": "COMPOSITION: x", "form": "two-level"}]))
+    assert any("no **Detail panels** section" in p for p in run.check(d))
+    (d / "content.md").write_text("## Takeaway\nx\n## Carried sets\nnone\n## Detail panels\n"
+                                  "same content, more room\n## Flows\na → b → c\n")
+    assert any("no **Detail panels** section" in p for p in run.check(d))  # a row outside the section does not count
+    (d / "content.md").write_text("## Takeaway\nx\n## Carried sets\nnone\n## Detail panels\n"
+                                  "- (b) tokens → \"Select top-k\" → kept tokens → \"Attend\" → fused tokens\n")
+    assert not any("no **Detail panels** section" in p for p in run.check(d))
