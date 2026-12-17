@@ -51,9 +51,11 @@ overrides them.
   container makes its box its parts' extent plus `pad` (default 16 px) and the header band — the render sized its
   panels before the level dropped details, so they hold empty space; colours are still sampled where the panel sits
   in the render. After fitting, move neighbours to close the gap the panel leaves (`figure-empty` names it).
-  **`port`**: one end of a connection drawn as a small dashed tag instead of a line across the figure; `joins` names
+  **`port`**: one end of a connection drawn as a small light tag instead of a line across the figure; `joins` names
   its twin (*→ next chunk* on the output, *next chunk →* at the start). The facts gate follows the pair as one
-  connection; a port without its twin fails (`port-unpaired`).
+  connection; a port without its twin fails (`port-unpaired`). Both tags carry **the same name**
+  (`port-mismatch`: a blind run tagged one end "→ UDCP" and the other "I_in →", and the user asked what the tag
+  was), and the legend explains the tag (`legend-missing`).
   **`op`**: a circle with `symbol` (`+`, `C`, `×`) and **`eq`** — the id of the analysis equation it draws. An
   operation named in words (SKILL ③) that draws an equation stays an `op` with a word `text` beside it: a `box`
   titled "Weighted sum" skips the form check below. When
@@ -76,7 +78,8 @@ overrides them.
 - **The legend explains every code the figure uses** (user, 2026-12-12: "the ⊖ and Σ belong in the legend, not
   only the snowflake"): each operator symbol, each line style other than solid (dashed = stop-gradient, …), each
   state mark. An entry is an element of kind **`key`** — `state` (its icon, or a dashed box for `none`),
-  `symbol` (an op circle), or `line` (a short line in that style) — beside a `text` with the word; the build
+  `symbol` (an op circle), `line` (a short line in that style) or `port: true` (a hand-over tag: "continues at the
+  tag of the same name") — beside a `text` with the word; the build
   warns `legend-missing` for each code without one. One meaning per code: a style that means two things (dashed
   for an input and for a skip) cannot be explained by one entry — give one of them another style. Space the
   entries by their measured words (`paperfig.measure.measure`), not by guess.
@@ -138,7 +141,8 @@ the concept prompts' STYLE paragraph.
   source that split before a 6 pt stem read as separate lines growing out of it. `head-near-text`: an arrowhead
   within 4 pt of a label it does not point at (its own label, beside its last segment, is fine). `aspect-off`: the
   figure's shape outside the field's p10–p90. `line-end-corner`: an arrow that runs along its target's edge into it,
-  or lands within 12 % of a side's end — it should enter square-on, near the side's middle. `line-end-invisible`: a
+  or lands within 12 % of a side's end — it should enter square-on, near the side's middle. `near`: a part less
+  than 2 pt from a panel or group it is not in (they touch in print and read as one). `line-end-invisible`: a
   line meeting a group with no fill and no outline more than 4 pt from anything visible in it (it seems to stop in
   empty space). `void`: the largest empty square is larger than on 90 % of published method figures (the message
   says where); move the parts beside it into it, or fit the figure to its content. `fill-dark`: a near-black part,
@@ -157,7 +161,7 @@ the concept prompts' STYLE paragraph.
   build fails.
 - `illustration` (a scene or actor the paper describes as visual): `grounds: {ref, quote}` with a quote the method
   text contains (checked with `--text`).
-- `crop` = where the picture is in the render, `box` = where it goes (they differ when you move or resize it; keep
+- `crop` = where the picture is in the render, as `[x, y, w, h]` like a box (not two corners), `box` = where it goes (they differ when you move or resize it; keep
   the aspect; a picture you move without a `crop` is cut again at its new place, and a box moved without `fill` /
   `stroke` samples its colours there — give them when you move an element). `clear_bg` (default true) makes the background that touches the crop's border transparent — set it
   false for pictures that fill their frame (photos, k-space, MR frames). Crop tight: a crop that catches an arrow tip

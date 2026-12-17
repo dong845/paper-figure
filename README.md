@@ -31,11 +31,14 @@ compared it with the authors' figure at print size (150 dpi), without knowing wh
 | [EADO](https://arxiv.org/abs/2611.35147), MRI reconstruction | **paper-figure** | |
 | [CT-Navigator](https://arxiv.org/abs/2611.29305), agentic CT reading | tie | ours had better detail; the authors' worked examples were good |
 | [GroupMedSAM](https://arxiv.org/abs/2612.14050), medical segmentation | authors | ours left an empty area and used black fills; the authors' was easier to read module by module |
+| [InstantProtect](https://arxiv.org/abs/2612.27171), face privacy · *unseen* | **paper-figure** | |
+| [AquaMamba](https://arxiv.org/abs/2612.26991), underwater enhancement · *unseen* | **paper-figure** | |
 
 *Unseen* papers were never used to tune the skill. The other three were: an earlier comparison on each fed the
-skill's guidance before these figures were drawn. So far that is two wins, one tie and two losses. Each loss became
-a general rule (light fills only, steps drawn rather than described, no large empty areas), backed by a build check
-where a program can decide it. Those rules have not yet been re-tested on new papers.
+skill's guidance before these figures were drawn. So far that is four wins, one tie and two losses. Each loss became
+a general rule (light fills only, steps drawn rather than described, detail panels that open each module's process,
+no large empty areas), backed by a build check where a program can decide it. The two papers drawn after those
+rules (InstantProtect, AquaMamba) both went to paper-figure.
 
 The two figures that won, as delivered (every block, label and line is an editable draw.io shape):
 
@@ -94,7 +97,7 @@ shows real draw.io exports of edited copies of the MARS figure.
     - a facts gate checks that what is drawn is what the paper says;
     - every operator quotes its equation;
     - an equation-by-equation audit runs before the design pass;
-    - 47 build checks cover lines the paper does not state, lines touching borders, forks with no stem, arrows into a corner, slanted lines, lines through text, empty panels, empty areas larger than on 90 % of published figures, near-black fills, loops around the figure, legend gaps,
+    - 49 build checks cover lines the paper does not state, lines touching borders, parts touching a panel they are not in, hand-over tags whose names do not match, forks with no stem, arrows into a corner, slanted lines, lines through text, empty panels, empty areas larger than on 90 % of published figures, near-black fills, loops around the figure, legend gaps,
      text below 7 pt, peers at mismatched sizes and more.
 
 7. **Review.** An independent critic, which never saw the drawing agent's reasoning, reads the figure cold, checks it

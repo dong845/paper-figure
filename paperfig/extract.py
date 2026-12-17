@@ -194,11 +194,12 @@ def _numbered_sections(text: str) -> list[Section]:
     # the number and the title may be on separate lines (common in PDF layouts); the title may be upper case
     for m in re.finditer(r"(?m)^[ \t]*(\d+(?:\.\d+)*)\.?(?:[ \t]+|[ \t]*(?:\n[ \t]*){1,2})([A-Z][A-Za-z\-,: ]{2,70})$", text):
         parts = m.group(1).split(".")
-        if int(parts[0]) > 12 or int(parts[0]) == 0 or any(len(p) > 2 for p in parts):
-            continue  # table values such as "65.2 OK-VQA" or "0.78 Bandit" are not headings (sections start at 1)
+        if int(parts[0]) > 12 or int(parts[0]) == 0 or any(len(p) > 2 for p in parts) or any(int(p) > 20 for p in parts[1:]):
+            continue  # table values such as "65.2 OK-VQA", "0.78 Bandit" or "4.61 PGD" are not headings
         if len(m.group(2).split()) > 8:
             continue  # a sentence after a footnote number ("2 While there are efficient methods to …"), not a title
         sections.append(Section(f"{m.group(1)} {m.group(2).strip()}", m.start(), len(parts)))
+    sections = _in_order(sections)
     # IEEE style: Roman top-level numbers, the title in small caps that the PDF splits ("III. M ETHOD",
     # "II. P ROBLEM F ORMULATION"); without this the method of every IEEE paper fell back to unnumbered names and
     # could start at a results-table column called "Methods" (I-FP-INR run, 2026-11-28)
@@ -208,6 +209,25 @@ def _numbered_sections(text: str) -> list[Section]:
             continue  # small-caps headings print in capitals; a line like "I. Smith" is a reference, not a section
         sections.append(Section(f"{m.group(1)} {title.title()}", m.start(), 1))
     return sorted(sections, key=lambda x: x.start)
+
+
+def _in_order(sections: list[Section]) -> list[Section]:
+    """Real headings number upwards through the text (3, 3.1, 3.2, 4, …). Keep the longest chain that does: a
+    superscript that extracts on a line of its own ("4" of E⁴, before "The hypernetwork …") read as a second
+    section 4 between 3.2 and 3.3, and ended the method there (a blind run, 2026-12-17)."""
+    key = [tuple(int(x) for x in s.title.split()[0].split(".")) for s in sections]
+    best = [1] * len(key)
+    prev = [-1] * len(key)
+    for i in range(len(key)):
+        for j in range(i):
+            if key[j] < key[i] and best[j] + 1 > best[i]:
+                best[i], prev[i] = best[j] + 1, j
+    i = max(range(len(key)), key=best.__getitem__, default=-1)
+    keep = []
+    while i >= 0:
+        keep.append(i)
+        i = prev[i]
+    return [sections[k] for k in sorted(keep)]
 
 
 NAMED_HEADING = re.compile(r"^(introduction|background|related\s+work|preliminaries|results|experiments|discussion|"
@@ -347,7 +367,7 @@ def method_section(d: Draft) -> str:
     weak = weak or any("looks like tables" in w for w in probe.warnings)
     if weak:
         named = _named_sections(d.text)
-        if named:
+        if len(named) >= 3:  # a structure, not one table header that reads "Model" (a blind run took 215 words of it)
             alt_d = Draft(d.text, named, d.source_kind)
             alt = _method_from(alt_d)
             check_method_text(alt_d, alt)

@@ -23,7 +23,7 @@ Scene (JSON; coordinates in render pixels, [x, y, w, h]):
                   "grounds": {"ref", "quote"} (illustration),
                   "text", "role": title|label|small, "bold", "align", "band": px (panel header), "fill"/"stroke"/
                   "color" overrides, "src": file (picture), "snap": false, "symbol" + "eq" (an analysis equation with a form) or "grounds": {ref, quote} (op),
-                  "state": frozen|tuned|trainable|none (box, chip, op); key: "state" | "symbol" | "line" (a legend
+                  "state": frozen|tuned|trainable|none (box, chip, op); key: "state" | "symbol" | "line" | "port" (a legend
                   sample beside its word); dots: "n", "color";
                   solid: "depth", "grid" [c, r, l], "grid_alpha", "marks"; stack: "n", "offset", "toward",
                   "frames" (one file per sheet; else its picture repeats on every sheet)}, ...],
@@ -815,6 +815,9 @@ class Rebuild:
             self.min_pt.append((size * self.k, el.id))
             self._cell(f"{el.id}.op", sp["symbol"], "ellipse;" + _style(st), geo=(x + (w - d) / 2, y + (h - d) / 2, d, d),
                        parent=par)
+        elif sp.get("port"):  # a hand-over tag: the same pill as `_port`
+            st = {"rounded": 1, "arcSize": 50, "fillColor": "#f3f4f6", "strokeColor": LINE_COLOR, "strokeWidth": 1.2}
+            self._cell(f"{el.id}.port", "", _style(st), geo=(x, y + h * 0.2, w, h * 0.6), parent=par)
         elif sp.get("line"):
             dash = {"dash": "dashed=1;dashPattern=6 4;", "dot": "dashed=1;dashPattern=1 3;",
                     "dashdot": "dashed=1;dashPattern=6 3 1 3;"}.get(sp["line"], "")
@@ -825,6 +828,36 @@ class Rebuild:
                               f'parent="{par}"><mxGeometry relative="1" as="geometry"><mxPoint x="{x:.2f}" y="{ym:.2f}" '
                               f'as="sourcePoint"/><mxPoint x="{x + w:.2f}" y="{ym:.2f}" as="targetPoint"/></mxGeometry>'
                               "</mxCell>")
+
+    def _near(self) -> list[tuple[str, str, str]]:
+        """A part that nearly touches a panel or group it does not belong to reads as part of it, or as a slip (user,
+        2026-12-17: a hand-over tag sat 2 px above the pyramid box — "离的很近"). Overlaps are `overlap`'s; text
+        labels sit close by design; an element and its own ancestors are not neighbours."""
+        def anc(el):
+            out = set()
+            while el.parent and el.parent in self.els:
+                out.add(el.parent)
+                el = self.els[el.parent]
+            return out
+        found, seen = [], set()
+        groups = [g for g in self.els.values() if g.children and g.kind != "lane"]
+        for a in self.els.values():
+            if a.kind in ("text", "key", "lane") or not a.box:
+                continue
+            up = anc(a)
+            for g in groups:
+                if g.id == a.id or g.id in up or a.id in anc(g) or frozenset((a.id, g.id)) in seen:
+                    continue
+                ax, ay, aw, ah = a.box
+                gx, gy, gw, gh = g.box
+                dx = max(gx - (ax + aw), ax - (gx + gw))  # the gap along x (negative: they overlap in x)
+                dy = max(gy - (ay + ah), ay - (gy + gh))
+                gap = dx if dy < 0 else dy if dx < 0 else None
+                if gap is not None and 0 <= gap * self.k < 2:  # under 2 pt (0.7 mm) they touch in print
+                    seen.add(frozenset((a.id, g.id)))
+                    found.append(("warn", "near", f"'{a.id}' sits {gap * self.k:.1f} pt from '{g.id}', which it is not "
+                                  "part of: in print they touch — move it at least 3 pt away (or into it)"))
+        return found
 
     def _port(self, el: El):
         """One end of a connection drawn as a pair of matching tags (`joins`: the other end) instead of a line across
@@ -857,6 +890,11 @@ class Rebuild:
                 raise PaperFigError(f"'{el.id}': picture file not found: {p}")
             return p
         src = sp.get("crop", el.box)  # where the picture is in the render; "box" is where it goes
+        x, y, w, h = src
+        if w <= 0 or h <= 0 or x + w > self.img.width + 2 or y + h > self.img.height + 2:
+            # a blind run wrote [x0, y0, x1, y1] and got black crops with no error (2026-12-17)
+            raise PaperFigError(f"'{el.id}': crop {src} reaches past the {self.img.width}×{self.img.height} render — "
+                                "a crop is [x, y, w, h] in render pixels, like a box")
         return _crop(self.img, src, assets / f"{el.id}.png", clear_bg=sp.get("clear_bg", True))
 
     def _picture(self, el: El, assets: Path):
@@ -1740,6 +1778,7 @@ class Rebuild:
                 oy = min(ay + ah, by + bh) - max(ay, by)
                 if ox > 3 and oy > 3 and ox * oy > 0.08 * min(aw * ah, bw * bh):
                     found.append(("warn", "overlap", f"'{a.id}' and '{b.id}' overlap ({ox:.0f}×{oy:.0f} px) — look at it"))
+        found.extend(self._near())
         for n in self.notes:
             found.append(("info", "text-fit", n))
         for n in self.shrunk:
@@ -1813,7 +1852,8 @@ def as_blueprint(scene: dict):
         a = e["from"] if isinstance(e["from"], str) else of[0]
         b = e["to"] if isinstance(e["to"], str) else of[1]
         if a in els and b in els and a != b:
-            edges.append({"id": e.get("id", f"e{i}"), "src": a, "dst": b, "provenance": PV})
+            # an unnamed line's gate id must not collide with a scene id ("e1" for a picture, a blind run 2026-12-17)
+            edges.append({"id": e.get("id") or f"edge.{i}", "src": a, "dst": b, "provenance": PV})
     for e in scene.get("elements", []):  # a port pair is one connection: the tag a line enters → its twin
         if e.get("kind") == "port" and e.get("joins") in els:
             edges.append({"id": f"port.{e['id']}", "src": e["id"], "dst": e["joins"], "provenance": PV})
@@ -1958,6 +1998,13 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
         if e.get("joins") not in ports or e["joins"] == pid:
             out.append(("error", "port-unpaired", f"port '{pid}': `joins` must name its twin port (a matching tag) — "
                         "a lone port is a stub"))
+        elif pid < e["joins"]:
+            name = lambda t: re.sub(r"<[^>]+>|→|←|⟶|⟵|->|<-|\s", "", str(t or "")).lower()  # noqa: E731
+            a, b = e.get("text", ""), ports[e["joins"]].get("text", "")
+            if name(a) != name(b):
+                # a blind run tagged one end "→ UDCP" and the other "I_in →": the user could not tell what the tag was
+                out.append(("error", "port-mismatch", f"ports '{pid}' and '{e['joins']}' read “{a}” and “{b}” — a reader "
+                            "pairs tags by their name: give both the same one"))
     for e in scene.get("elements", []):
         if e.get("kind") == "op" and e.get("eq") and e["eq"] in eq_ids:
             pass  # linked to an analysis equation: its verified quote grounds it (and _form_problems checks the form)
@@ -2101,8 +2148,9 @@ def _plain(t) -> str:
 
 
 def _weight_on(label: str, w: str) -> bool:
-    """`label` names the weight `w`: "w" is not "1 − w", but "W_j" is in "LN_j W_j"."""
-    a, b = _plain(label), _plain(w)
+    """`label` names the weight `w`: "w" is not "1 − w", but "W_j" is in "LN_j W_j"; "× (1 − ω)" names 1 − ω (a
+    blind run had to write the ambiguous "× 1−ω" to pass)."""
+    a, b = (re.sub(r"[()\[\]]", "", _plain(x)) for x in (label, w))
     if not b or b not in a:
         return False
     rest = a.replace(b, "", 1) if a.endswith(b) else a
@@ -2170,7 +2218,7 @@ def _form_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str]
             if not cands:
                 out.append(("error", "op-form", f"op '{op['id']}': the term from '{t['from']}' ({eq['id']}) has no line into it"))
                 continue
-            if t.get("weight"):
+            if t.get("weight") and _plain(t["weight"]) not in ("1", "1.0"):  # a unit weight is not drawn ("× 1" is clutter)
                 hit = [k for k in cands if _weight_on(incoming[k].get("label", ""), t["weight"]) or
                        any(_weight_on(txt, t["weight"]) and near(incoming[k], b) for b, txt in texts)]
                 if not hit:
@@ -2241,6 +2289,9 @@ def _legend_problems(scene: dict) -> list[tuple[str, str, str]]:
     for ln in sorted(used_line - {k.get("line") for k in keys if k.get("line")}):
         out.append(("warn", "legend-missing", f"{ln} lines are drawn but the legend does not say what they mean "
                     f"(a key with \"line\": \"{ln}\")"))
+    if any(e.get("kind") == "port" for e in els) and not any(k.get("port") for k in keys):
+        out.append(("warn", "legend-missing", "hand-over tags are drawn but the legend does not say what they mean (a key "
+                    "with \"port\": true: “continues at the tag of the same name”; user, 2026-12-17: “这个是什么”)"))
     shown = {m for e in els if e.get("kind") in ("box", "chip") for m in _marks(e.get("state"))}
     have = {m for k in keys for m in (LEGEND_ICON.get(k.get("state"), ()) + (("dashed",) if k.get("state") == "none" else ()))}
     for m in sorted(shown - have):

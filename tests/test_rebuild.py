@@ -1396,3 +1396,53 @@ def test_content_spec_holds_detail_rows_when_a_render_is_two_level(tmp_path):
     (d / "content.md").write_text("## Takeaway\nx\n## Carried sets\nnone\n## Detail panels\n"
                                   "- (b) tokens → \"Select top-k\" → kept tokens → \"Attend\" → fused tokens\n")
     assert not any("no **Detail panels** section" in p for p in run.check(d))
+
+
+# ---- 2026-12-17: the user's review of a blind AquaMamba figure and the two runs' reports ----
+
+def test_hand_over_tags_share_a_name_and_the_legend_explains_them(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"] += [{"id": "p1", "kind": "port", "box": [100, 300, 90, 26], "in": "panel", "text": "→ UDCP", "joins": "p2"},
+                      {"id": "p2", "kind": "port", "box": [500, 300, 90, 26], "in": "panel", "text": "<i>I</i><sub>in</sub> →",
+                       "joins": "p1"}]
+    codes = _codes(tmp_path, s)
+    assert "port-mismatch" in codes and "legend-missing" in codes
+    s["elements"][-2]["text"] = "<i>I</i><sub>in</sub> →"
+    s["elements"][-1]["text"] = "→ <i>I</i><sub>in</sub>"
+    s["elements"] += [{"id": "k", "kind": "key", "port": True, "box": [600, 330, 40, 20]},
+                      {"id": "kt", "kind": "text", "box": [645, 330, 110, 20], "text": "continues at its twin"}]
+    codes = _codes(tmp_path, s)
+    assert "port-mismatch" not in codes and "legend-missing" not in codes
+
+
+def test_a_part_touching_a_group_it_is_not_in_is_flagged(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][0]["box"] = [20, 20, 761, 300]  # the panel ends at y = 320
+    s["elements"].append({"id": "tag", "kind": "box", "box": [300, 322, 120, 30], "text": "outside"})  # 2 px below it
+    assert "near" in _codes(tmp_path, s)
+    s["elements"][-1]["box"] = [300, 340, 120, 30]
+    assert "near" not in _codes(tmp_path, s)
+
+
+def test_a_crop_given_as_two_corners_fails_loudly(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][3]["crop"] = [300, 148, 721, 230]  # x0, y0, x1, y1: reaches past the 800-px render
+    (tmp_path / "scene.json").write_text(json.dumps(s))
+    rb = RB.Rebuild(tmp_path / "scene.json")
+    (tmp_path / "assets").mkdir()
+    with pytest.raises(PaperFigError, match=r"\[x, y, w, h\]"):
+        rb._picture_file(rb.els["pic"], tmp_path / "assets")
+
+
+def test_weight_labels_may_bracket_and_a_unit_weight_needs_none():
+    assert RB._weight_on("× (1 − ω)", "1 − ω") and not RB._weight_on("× (1 − ω)", "ω")
+    assert RB._weight_on("× ω", "ω") and not RB._weight_on("× 1−ω", "ω")
+
+
+def test_an_unnamed_line_never_collides_with_a_scene_id(tmp_path):
+    s = json.loads(_scene(tmp_path).read_text())
+    s["elements"][3]["id"] = "e1"  # a picture named like an auto line id
+    s["edges"] = [{"from": "a", "to": "e1"}, {"from": "e1", "to": "b"}]
+    bp = RB.as_blueprint(s)
+    ids = [e.id for e in bp.edges]
+    assert "e1" not in ids and len(set(ids)) == len(ids)
