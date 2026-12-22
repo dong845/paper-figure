@@ -381,7 +381,7 @@
     112
    ],
    "in": "def_dec",
-   "text": "Appearance-<br>guided<br>fusion (AGF)",
+   "text": "Appearance-<br>guided<br>fusion (AGF)<br><small>at each level</small>",
    "sample_at": [
     425,
     454,

@@ -57,7 +57,8 @@ shows real draw.io exports of edited copies of the MARS figure.
     flow and loss with a verified quote. A code analyst joins when the code has to carry the architecture. Where
     the paper and the code disagree (a part only one has, a flow the code takes only under a flag), each difference
     is listed with both sides' evidence and must be settled before drawing; what the paper does not settle, you
-    decide.
+    decide. Then a checker who sees only the paper judges this reading statement by statement: each part's inputs and
+    operation, each equation, what is trained. Design starts when nothing in it is wrong.
 
 2. **References.** Content references are figures of the most similar methods, found by method rather than topic, from
     a knowledge base of **518 annotated figures from top venues across 24 research areas** plus a live search. Style
@@ -86,7 +87,8 @@ shows real draw.io exports of edited copies of the MARS figure.
      text below 7 pt, peers at mismatched sizes and more.
 
 7. **Review.** An independent critic, which never saw the drawing agent's reasoning, reads the figure cold, checks it
-    against the paper and scores it. One fix build follows.
+    against the paper and scores it. The checker of step 1 judges what every box, tag and operator of the figure
+    says, and every sentence of the caption. One fix build follows, and what changed is judged again.
 
 8. **Deliver.** You get the figure and a report: what is drawn, what was left out and why, the references used, and a
     caption draft.
@@ -100,6 +102,10 @@ it takes the stated default and records why.
   `file:line` in the code. It works both ways: what the paper states must be drawn, and every line drawn must be a
   flow the paper states. A fact is left out only with a reason and where the reader finds it, and you see every
   omission.
+
+- **What it says is checked, not only what it connects.** A box that averages where the equation sums, or a tag that
+  hands a part a quantity it does not take, has every line in place and is still wrong. Each such statement needs a
+  verdict from someone who has read only the paper, with the paper's words; one that is wrong blocks delivery.
 
 - **Operators are drawn from equations, not from the render.** A weighted mix drawn as a plain sum, or a
   stop-gradient drawn as a solid line, is caught. Each operator carries its equation and the audit compares the two.

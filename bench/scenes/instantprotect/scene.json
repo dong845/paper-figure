@@ -347,7 +347,7 @@
     44,
     28
    ],
-   "text": "<b>z</b><sub>t</sub>",
+   "text": "<b>z</b><sub>t<sub>λ</sub></sub>",
    "in": "latent_init",
    "snap": false
   },
@@ -803,10 +803,10 @@
    "box": [
     748,
     94,
-    150,
+    292,
     64
    ],
-   "text": "Base<br>prediction",
+   "text": "Base prediction<br><small>ϵ<sub>θ</sub>(<b>c</b><sub>t</sub>) + <i>w</i> (ϵ<sub>θ</sub>(<b>c</b><sub>i</sub>) − ϵ<sub>θ</sub>(<b>c</b><sub>null</sub>))</small>",
    "in": "lisg_panel",
    "snap": false,
    "fill": "#ffffff",
@@ -816,7 +816,7 @@
    "id": "eps_base_c",
    "kind": "solid",
    "box": [
-    930,
+    1062,
     109,
     34,
     34
@@ -837,7 +837,7 @@
    "id": "eps_base_l",
    "kind": "text",
    "box": [
-    900,
+    1032,
     146,
     94,
     30
@@ -1089,11 +1089,11 @@
    "kind": "box",
    "box": [
     954,
-    312,
+    304,
     140,
-    50
+    66
    ],
-   "text": "Threshold τ",
+   "text": "Keep <b>d</b><sub>t</sub> ≥ τ,<br>clip at 1",
    "in": "lisg_panel",
    "snap": false,
    "fill": "#ffffff",
@@ -1334,11 +1334,11 @@
    "kind": "text",
    "box": [
     902,
-    490,
-    84,
-    52
+    482,
+    96,
+    74
    ],
-   "text": "<b>M</b><sub>attn</sub><br><small><i>h</i>×<i>w</i></small>",
+   "text": "<b>M</b><sub>attn</sub><br><small><i>h</i>×<i>w</i></small><br><small>in [0, 1]</small>",
    "in": "smag_panel",
    "snap": false,
    "align": "left"
@@ -1412,11 +1412,11 @@
    "kind": "text",
    "box": [
     1366,
-    490,
-    70,
-    52
+    482,
+    90,
+    74
    ],
-   "text": "<b>M</b><sub>f</sub><br><small><i>h</i>×<i>w</i></small>",
+   "text": "<b>M</b><sub>f</sub><br><small><i>h</i>×<i>w</i></small><br><small>in [0, 1]</small>",
    "in": "smag_panel",
    "snap": false,
    "align": "left"
@@ -2104,6 +2104,11 @@
      724,
      250
     ]
+   ],
+   "label": "−",
+   "label_at": [
+    738,
+    262
    ]
   },
   {
@@ -2138,6 +2143,11 @@
      724,
      346
     ]
+   ],
+   "label": "−",
+   "label_at": [
+    738,
+    358
    ]
   },
   {
@@ -2319,6 +2329,11 @@
      1463,
      740
     ]
+   ],
+   "label": "−",
+   "label_at": [
+    1478,
+    728
    ]
   },
   {

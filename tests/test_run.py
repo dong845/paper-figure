@@ -107,6 +107,10 @@ REPORT = "# Report\n\n## Figure\nx\n\n## References\nx\n\n## Rounds\nx\n\n## Ope
 
 def test_check_before_delivery_does_not_need_the_delivery_decision(tmp_path):
     d = _complete_run(tmp_path)
+    from test_artifacts import TEXT
+    from paperfig import claims  # the design starts from a judged understanding (tests/test_claims.py)
+    (d / "critic" / "understanding-1.json").write_text(json.dumps({"verdicts": [
+        {"id": c["id"], "verdict": "supported", "quote": TEXT} for c in claims.write(d, "understanding")]}))
     for p in ("references", "blueprint", "assets", "style"):
         run.decide(d, p, "x", by="auto", why="y")
     assert not any("decision 'delivery'" in p for p in run.check(d))

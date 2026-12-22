@@ -10,6 +10,7 @@ Steps only some runs take. SKILL.md names the section to read and when.
   paradigm as not selected and say so in the report. Style: `kb style`, as in the full tier;
 - ④ two renders (`concept-a`, `concept-b`), no concept-critic and so no `review.json` (④3's dispatch and ④5's
   resolutions are skipped; `run check` does not ask for them);
+- ①4 no claim-checker on the analysis. The one on the figure (⑦1) stays, and reads it against the paper itself;
 - ⑦ no figure-reviewer: record each round with `run round RUN --n K --lint … --note "audit: …"`, the note saying
   what your own audit (⑥5) checked and fixed;
 - the report says the figure was made on the fast tier and not independently reviewed (`run check` requires it).

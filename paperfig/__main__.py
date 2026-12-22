@@ -511,6 +511,11 @@ def main(argv=None) -> int:
                         "evidence); --check: are they all settled in RUN/consistency.resolved.json")
     cs.add_argument("dir")
     cs.add_argument("--check", action="store_true")
+    cl = sub.add_parser("claims", help="what the analysis understood / the figure says, as statements for agents/claim-checker.md "
+                        "(RUN/critic/<which>.claims.json holds the ones without a verdict); --check: is each settled")
+    cl.add_argument("dir")
+    cl.add_argument("which", choices=["understanding", "figure"])
+    cl.add_argument("--check", action="store_true")
     rp = sub.add_parser("run", help="run directory: init / decide / round / check")
     rsb = rp.add_subparsers(dest="run_cmd", required=True)
     ri = rsb.add_parser("init")
@@ -812,6 +817,18 @@ def main(argv=None) -> int:
             r = C.write(a.dir)
             print(f"{r['counts']['warn']} difference(s) to settle, {r['counts']['info']} note(s) -> "
                   f"{Path(a.dir) / 'consistency.md'}")
+            return 0
+        if a.cmd == "claims":
+            from . import claims as K
+            if a.check:
+                probs = K.check(a.dir, a.which)
+                for p in probs:
+                    print(f"problem: {p}")
+                print(f"{'FAIL' if probs else 'ok'}: {a.which} of {a.dir} ({len(probs)} to settle)")
+                return 1 if probs else 0
+            n = len(K.write(a.dir, a.which))
+            f = Path(a.dir) / "critic" / f"{a.which}.claims.json"
+            print(f"{len(json.loads(f.read_text(encoding='utf-8'))['claims'])} of {n} statement(s) to judge -> {f}")
             return 0
         if a.cmd == "validate":
             from .artifacts import validate

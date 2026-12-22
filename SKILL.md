@@ -76,7 +76,8 @@ review instead of looping.
      (it sets the render's aspect);
    - **tier**: *full* (recommended for a paper's main figure or teaser) or *fast*, for a routine module-detail or
      architecture figure. Fast skips three agents and one render: knowledge-base references only (no scout), two
-     renders, and no concept critic or independent review; every check on the figure itself still runs. Offer fast
+     renders, and no concept critic or design review; every check on the figure itself still runs, the claim-checker's
+     included. Offer fast
      first only when the user asks for speed or the figure is a module detail;
    - **another figure of this paper made with this skill** (its run folder) — the new one joins its **family**:
      same component names, shapes, colours and typeface (④ STYLE from it, ⑥ `family`);
@@ -114,7 +115,7 @@ review instead of looping.
    exists), `FIGURE_TYPE`, `FOCUS`, `BLIND`, `TAXONOMY=<this skill's directory>/kb/taxonomy.json`, `OUT_DIR=RUN`). With code, dispatch
    **code-analyst** after the draft analysis validates (`REPO`, `CODE_MAP`, `FIGURE_TYPE`, `FOCUS`,
    `DRAFT_ANALYSIS=RUN/analysis.draft.json` so both use the same ids, `OUT=RUN/analysis.code.json`), in parallel
-   with the scout. It always runs when there is code, because the paper-vs-code check (step 4) needs it.
+   with the scout. It always runs when there is code, because the paper-vs-code check (step 5) needs it.
    - **Full mode** when the code has to carry the architecture: no draft (then add `TAXONOMY=<this skill's
      directory>/kb/taxonomy.json`), a method text under ~800 words or table-heavy (`extract` warns), or a
      module-detail figure.
@@ -135,11 +136,22 @@ review instead of looping.
    as `file:line` facts so the gate checks them (with both analyses, as `run check` does).
    On problems, send them back to the same agent (SendMessage) once; if they persist, fix the file yourself from the
    method text and code — never by loosening a quote.
-4. **Paper vs code** (both analyses exist): `$PAPERFIG consistency RUN` writes `RUN/consistency.md`. Settle every
+4. **Is the method understood?** The validators prove that the quotes exist, not that they say what the analysis says,
+   and everything later is only as right as the analysis. `$PAPERFIG claims RUN understanding` writes the analysis
+   out as statements; dispatch **claim-checker** (`METHOD_TEXT`, `PAGES`, `CLAIMS=RUN/critic/understanding.claims.json`,
+   `OUT=RUN/critic/understanding-1.json`; never the analysis or your reasons), in parallel with the scout.
+   - `wrong`: re-read the passage (an equation on its page image) and correct `analysis.draft.json` and `facts.json`. If the
+     checker is the one who is wrong, dispute it in `RUN/critic/answers.json`: `{"<id>": {"why", "quote"}}`.
+   - `unstated`, `missing`: correct it, or answer in `answers.json` (`{"<id>": "why it stays"}`). What the text leaves
+     open and the figure depends on is asked at the `references` point.
+
+   Validate again, run `claims` again, and send the same agent what changed (`understanding-2.json`). `$PAPERFIG claims RUN
+   understanding --check` lists what is unsettled; `run decide --point references` refuses until nothing is.
+5. **Paper vs code** (both analyses exist): `$PAPERFIG consistency RUN` writes `RUN/consistency.md`. Settle every
    `warn` in `RUN/consistency.resolved.json` as `references/branches.md` § Paper vs code says (read it when both exist);
    `$PAPERFIG consistency RUN --check` and `run check` refuse what is unsettled. What neither side settles and the
    figure depends on is asked in **one** question at the `references` point.
-5. Code only (no draft): `references/branches.md` § Code only (the facts come from the code, checked at their lines).
+6. Code only (no draft): `references/branches.md` § Code only (the facts come from the code, checked at their lines).
 
 ## ② References → **confirmation point `references`**
 Two kinds, picked separately. **Content references** (the scout's) are figures of similar methods: how the field
@@ -491,12 +503,15 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    (`agents/figure-reviewer.md`) with `PNG=RUN/build/r1/fig.png`, `ZOOM` = those tiles, `PICTURES=RUN/build/r1/fig.pictures.png` (when the build
    wrote it), `RENDER=RUN/concepts/<chosen>.png`, `METHOD_TEXT`, `FACTS=RUN/facts.json`, `LINT=RUN/build/r1/fig.lint.md`,
    `PRINT_WIDTH_IN`, `REFS` = the chosen render's arrangement card and its style card (`cards/<id>.json`),
-   `OUT=RUN/critic/r1.json`. It works in a fresh context: pass paths, never your reasoning. Then
+   `OUT=RUN/critic/r1.json`. It works in a fresh context: pass paths, never your reasoning. At the same time
+   `$PAPERFIG claims RUN figure` and dispatch **claim-checker** (`METHOD_TEXT`, `PAGES`, `CLAIMS=RUN/critic/figure.claims.json`,
+   `PNG`, `OUT=RUN/critic/figure-1.json`): it judges what every box, tag, operator and group **says**, which the facts gate cannot
+   read. Settle its verdicts as at ①4; a `wrong` one is corrected in the scene. Then
    `$PAPERFIG run round RUN --n 1 --lint RUN/build/r1/fig.lint.json --critic RUN/critic/r1.json --note "…"`.
 2. When it reports `high` / `medium` issues: a faithfulness issue backed by a quote is a correction (fix the scene;
    a component the analysis lacks goes into `analysis.draft.json` with its quote, re-validated). A look issue is
    fixed unless the paper or the user's choice says otherwise. Build `RUN/build/r2`, open it, check each applied
-   issue yourself, and `$PAPERFIG run round RUN --n 2 --lint RUN/build/r2/fig.lint.json --critic-of 1 --note
+   issue yourself, run `claims RUN figure` again (it lists only what changed; the same checker judges it), and `$PAPERFIG run round RUN --n 2 --lint RUN/build/r2/fig.lint.json --critic-of 1 --note
    "applied: i1, i2; open: i3 (why)"`. No second review unless the user asks.
 
 ## ⑧ Deliver → **confirmation point `delivery`**
@@ -512,7 +527,7 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    paragraph the author can adapt, no list, at most about six lines at the text width: what the figure shows, the
    codes a reader cannot infer, "schematic" for illustrative pictures; symbols as `$…$` in the paper's notation; only names and numbers the method text states — audit it like the figure: every count,
    every claim about what is trained, frozen or detached, traced to a sentence; one caption stated a count the paper
-   does not). `run deliver` writes `figure.tex` beside the figure:
+   does not: `claims RUN figure` now lists its sentences for the same checker, and `run check` asks for their verdicts). `run deliver` writes `figure.tex` beside the figure:
    the LaTeX float at the column width with this caption and a label, the report's `## AI use` section (what the
    venue's policy asks and a disclosure to adapt), and `source/`: the scene, its pictures, the facts and the method text,
    from which `rebuild build` makes the same figure after `RUN` (a cache folder) is gone. End with how to edit: open `fig.drawio` in

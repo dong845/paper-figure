@@ -107,7 +107,7 @@ def init(run_dir, mode: str, figure_type: str, venue: str | None = None, draft: 
                "paper": {"title": paper_title, "arxiv_id": arxiv_id},
                "figure": {"type": figure_type, "venue": venue, "focus": focus, "page_share": page_share,
                           **({"ga": ga} if ga else {}), **({"ai_permission": ai_permission} if ai_permission else {})},
-               "inputs": {"draft": ab(draft), "code": ab(code)}, "decisions": [], "rounds": []})
+               "inputs": {"draft": ab(draft), "code": ab(code)}, "claims": True, "decisions": [], "rounds": []})
     return d
 
 
@@ -120,6 +120,13 @@ def decide(run_dir, point: str, decision: str, by: str, why: str) -> None:
         raise PaperFigError(f"by must be user or auto, got {by!r}")
     if not decision.strip() or not why.strip():
         raise PaperFigError("a decision needs both the decision and the reason")
+    from . import claims
+    if point == "references" and claims.applies(rec, "understanding") and (Path(run_dir) / "analysis.draft.json").is_file():
+        # nothing is designed on a misread method (a missing analysis is `run check`'s to report)
+        bad = claims.check(run_dir, "understanding")
+        if bad:
+            raise PaperFigError(f"the understanding of the method is not settled ({len(bad)}; `paperfig claims RUN understanding`, "
+                                "then agents/claim-checker.md):\n  " + "\n  ".join(bad[:12]))
     rec["decisions"].append({"point": point, "decision": decision, "by": by, "why": why, "at": _now()})
     _write(run_dir, rec)
 
@@ -708,6 +715,13 @@ def check(run_dir, final: bool = False) -> list[str]:
             probs.extend(resolve_problems(d, d / "inputs" / "method.txt", rec["inputs"].get("code")))
         except PaperFigError as e:
             probs.append(str(e))
+    from . import claims
+    for which in claims.KINDS:  # what was understood, and what the last build says, each statement judged against the paper
+        build = _last_build(rec)
+        scene = build / "fig.scene.json" if build else None
+        if claims.applies(rec, which) and (d / "inputs" / "method.txt").is_file() and (
+                (d / "analysis.draft.json").is_file() if which == "understanding" else scene is not None and scene.is_file()):
+            probs.extend(f"{which}: {p}" for p in claims.check(d, which, scene))
     render = rec.get("path") == "render"
     engine = not render and not survey
     if render:

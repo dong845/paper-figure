@@ -375,7 +375,7 @@
     27.3
    ],
    "snap": false,
-   "text": "trainable: 656,621 parameters",
+   "text": "all stages: 656,621 parameters",
    "role": "small",
    "in": "pb"
   },
@@ -1235,7 +1235,7 @@
     41.0
    ],
    "snap": false,
-   "text": "fit <i>d</i><sup>t</sup> (<i>λ</i><sub>t</sub><i>W</i><sup>t</sup>)",
+   "text": "fit <i>d</i><sup>t</sup> (<i>λ</i><sub>t</sub><i>W</i><sub>t</sub>)",
    "fill": "#ffffff",
    "stroke": "#6b4fa0",
    "in": "quad_solve"
@@ -1285,7 +1285,7 @@
    "fill": "#ffffff",
    "stroke": "#6b4fa0",
    "band": 38,
-   "text": "(c) Unrolled network",
+   "text": "(c) Unrolled network: <i>T</i> = 8 stages",
    "indent": 14
   },
   {
@@ -1298,7 +1298,7 @@
     54.6
    ],
    "snap": false,
-   "text": "stage 1",
+   "text": "stage 0",
    "fill": "#fdf9ef",
    "stroke": "#6b4fa0",
    "stroke_width": 2,
@@ -1327,7 +1327,7 @@
     54.6
    ],
    "snap": false,
-   "text": "stage <i>T</i> = 8",
+   "text": "stage <i>T</i> − 1",
    "fill": "#fdf9ef",
    "stroke": "#6b4fa0",
    "stroke_width": 2,
@@ -1680,7 +1680,12 @@
   {
    "from": "p_x0b_b",
    "to": "c_0",
-   "color": "#b5bcc5"
+   "color": "#b5bcc5",
+   "label": "<i>x</i><sup>0</sup>",
+   "label_at": [
+    764,
+    232
+   ]
   },
   {
    "from": "p_x0b_b",

@@ -1,0 +1,236 @@
+"""Every statement of the understanding and of the figure is judged against the paper by someone who has not seen the
+analysis (2026-12-22). The facts gate checks lines; what a box or a tag says went unread: delivered figures averaged over
+queries where the paper sums, and fed a head a quantity it does not take. And the analysis was only checked for
+quotes that exist: a misreading passed every later gate."""
+import json
+
+import pytest
+
+from paperfig import claims as C
+from paperfig import run
+from paperfig.errors import PaperFigError
+
+TEXT = ("We average the attention over heads and sum it over the query positions. The head receives the strength and the "
+        "offset embedding. The loss compares the warped image with the target image.")
+
+SCENE = {"render": "r.png", "elements": [
+    {"id": "p", "kind": "panel", "box": [0, 0, 900, 400], "band": 40, "text": "(a) Guidance"},
+    {"id": "attn_l", "kind": "text", "box": [20, 60, 120, 24], "in": "p", "text": "attention <i>A</i><sub>t</sub>"},
+    {"id": "attn", "kind": "picture", "box": [30, 90, 100, 60], "in": "p", "depicts": "data", "src": "a.png"},
+    {"id": "agg", "kind": "box", "box": [200, 90, 160, 60], "in": "p", "text": "Mean over heads,<br>queries", "state": "none"},
+    {"id": "tag_a", "kind": "port", "box": [400, 100, 90, 34], "in": "p", "text": "τ<sub>e</sub>, δ", "joins": "tag_b"},
+    {"id": "tag_b", "kind": "port", "box": [520, 100, 90, 34], "in": "p", "text": "τ<sub>e</sub>, δ", "joins": "tag_a"},
+    {"id": "head", "kind": "box", "box": [680, 90, 120, 60], "in": "p", "text": "Head", "state": "frozen"},
+    {"id": "sum", "kind": "op", "box": [720, 220, 30, 30], "in": "p", "symbol": "+"},
+    {"id": "note", "kind": "text", "box": [500, 330, 250, 24], "in": "p", "text": "656,621 parameters"},
+    {"id": "k", "kind": "key", "line": "dash", "box": [30, 330, 40, 12], "in": "p"},
+    {"id": "k_t", "kind": "text", "box": [76, 324, 120, 24], "in": "p", "text": "no gradient"}],
+    "edges": [{"from": "attn", "to": "agg"}, {"from": "agg", "to": "tag_a"}, {"from": "tag_b", "to": "head"},
+              {"from": "head", "to": "sum", "label": "× <i>w</i>"}, {"from": "agg", "to": "sum", "line": "dash"}]}
+
+
+def _by(claims):
+    return {c["id"].split("#")[0]: c["text"] for c in claims}
+
+
+def test_a_figure_states_what_each_part_says_and_takes():
+    got = _by(C.of_scene(SCENE))
+    assert "“Mean over heads, queries”" in got["agg"] and "parameter-free" in got["agg"]
+    assert "receives exactly: “attention A_t”" in got["agg"]  # a picture goes by the label beside it
+    # a pair of tags is one connection: the reader sees what the tag names arrive from the part behind it
+    assert "“τ_e, δ” from “Mean over heads, queries”" in got["head"] and "frozen" in got["head"]
+    assert "“Head” (× w)" in got["sum"] and "dashed: no gradient" in got["sum"]
+    assert "656,621 parameters" in got["note"]
+    assert "Mean over heads, queries" in got["p"]  # what a panel groups under its title is a statement too
+    assert not {"k", "k_t", "attn_l", "tag_a"} & set(got)
+
+
+def test_a_statement_names_parts_as_the_reader_sees_them():
+    sc = {"render": "r.png", "elements": [
+        {"id": "lane", "kind": "panel", "box": [0, 0, 600, 300], "band": 30, "text": "Solve"},
+        {"id": "pic_a", "kind": "picture", "box": [20, 60, 60, 60], "in": "lane", "depicts": "data", "src": "a.png"},
+        {"id": "lab_a", "kind": "text", "box": [20, 122, 60, 20], "in": "lane", "text": "x"},
+        {"id": "pic_b", "kind": "picture", "box": [20, 150, 60, 60], "in": "lane", "depicts": "data", "src": "b.png"},
+        {"id": "lab_b", "kind": "text", "box": [84, 170, 60, 20], "in": "lane", "text": "y"},
+        {"id": "stem", "kind": "solid", "box": [400, 200, 40, 40], "in": "lane"},
+        {"id": "op", "kind": "op", "box": [220, 100, 30, 30], "in": "lane", "symbol": "+"},
+        {"id": "op_l", "kind": "text", "box": [205, 134, 60, 20], "in": "lane", "text": "weighted sum"},
+        {"id": "lam", "kind": "text", "box": [700, 60, 40, 20], "text": "λ"}],
+        "edges": [{"from": "pic_a", "to": "op"}, {"from": "pic_b", "to": "op"}, {"from": "stem", "to": "op"}, {"from": "lam", "to": "lane"}]}
+    got = _by(C.of_scene(sc))
+    # a label names one part, the nearest; a part with none is unlabelled, never called by its internal id
+    assert "operator + (weighted sum)" in got["op"] and "“x”; “y”; an unlabelled block" in got["op"]
+    assert not any("stem" in t or "pic" in t for t in got.values()) and "op_l" not in got
+    # a line into a group enters the group as a whole: its parts' own inputs are their own statements
+    assert "enters it as a whole: “λ”" in got["lane"] and "receives exactly" not in got["lane"]
+
+
+def test_a_label_keeps_its_indices_apart_from_its_text():
+    assert C.words("x<sup>t+1</sup>") == "x^{t+1}" and C.words("z<sub>t<sub>λ</sub></sub>") == "z_{t_λ}" and C.words("c<sub>null</sub> y") == "c_null y"
+
+
+def test_a_part_without_words_is_a_part_of_its_named_group_and_states_nothing_alone():
+    sc = {"render": "r.png", "elements": [
+        {"id": "maps", "kind": "box", "box": [0, 0, 200, 100], "text": "marginal π"},
+        {"id": "m1", "kind": "picture", "box": [10, 40, 50, 50], "in": "maps", "depicts": "data", "src": "a.png"},
+        {"id": "fuse", "kind": "box", "box": [300, 20, 100, 50], "text": "Fusion"}], "edges": [{"from": "m1", "to": "fuse"}]}
+    got = _by(C.of_scene(sc))
+    assert "receives exactly: a part of “marginal π”." in got["fuse"] and "m1" not in got
+
+
+def test_a_group_titled_by_a_text_still_places_its_parts():
+    sc = {"render": "r.png", "elements": [
+        {"id": "dec", "kind": "box", "box": [0, 0, 400, 200]},
+        {"id": "dec_t", "kind": "text", "box": [200, 6, 190, 40], "in": "dec", "text": "Decoder D"},
+        {"id": "fuse", "kind": "box", "box": [20, 80, 100, 50], "in": "dec", "text": "Fusion"},
+        {"id": "draw", "kind": "box", "box": [250, 80, 100, 50], "in": "dec", "text": "Sample v"}],
+        "edges": [{"from": "fuse", "to": "draw", "label": "μ, b"}]}
+    got = _by(C.of_scene(sc))
+    assert got["draw"].startswith("“Sample v”, in “Decoder D”") and "groups: “Fusion”, “Sample v”" in got["dec"]
+
+
+def test_an_unnamed_group_goes_by_what_it_holds():
+    sc = {"render": "r.png", "elements": [
+        {"id": "out", "kind": "box", "box": [0, 0, 80, 220]},
+        {"id": "g", "kind": "picture", "box": [10, 40, 60, 60], "in": "out", "depicts": "data", "src": "g.png"},
+        {"id": "g_l", "kind": "text", "box": [10, 10, 60, 26], "in": "out", "text": "φ"},
+        {"id": "w", "kind": "picture", "box": [10, 140, 60, 60], "in": "out", "depicts": "data", "src": "w.png"},
+        {"id": "w_l", "kind": "text", "box": [10, 110, 60, 26], "in": "out", "text": "X ∘ φ"},
+        {"id": "loss", "kind": "box", "box": [300, 20, 100, 50], "text": "Loss"}], "edges": [{"from": "out", "to": "loss"}]}
+    assert "receives exactly: “φ”, “X ∘ φ”." in _by(C.of_scene(sc))["loss"]
+
+
+def test_labels_go_to_their_own_parts():
+    """Packed parts: the nearest label of one part may be its neighbour's (a checker found six misnamed, 2026-12-22)."""
+    from pathlib import Path
+    scene = lambda n: json.loads((Path(__file__).parent.parent / "bench" / "scenes" / n / "scene.json").read_text())  # noqa: E731
+    els = {e["id"]: e for e in scene("instantprotect")["elements"]}
+    own = {i[:-2]: i for i, e in els.items() if e.get("kind") == "text" and i.endswith("_l") and i[:-2] in els and not els[i[:-2]].get("text")}
+    got = C.labels(scene("instantprotect"))
+    assert len(own) > 20 and {i: got.get(i) for i in own} == own
+    # one label over two pictures titles their group; a text with a line of its own is a part, never a label
+    got = C.labels(scene("udela"))
+    assert {i: got.get(i) for i in ("app_dec", "pi_grp", "pip_grp", "def_dec", "xt")} == {
+        "app_dec": "app_t", "pi_grp": "pi_l", "pip_grp": "pip_l", "def_dec": "def_t", "xt": "xt_l"}
+    assert "ref_mask" not in got.values()
+
+
+def test_an_analysis_states_what_it_understood():
+    a = {"components": [{"id": "enc", "name": "Encoder", "role": "reused", "params": "frozen", "what": "encodes the image"},
+                        {"id": "head", "name": "Pointwise head", "role": "proposed", "what": "predicts weights", "parent": "enc"}],
+         "data_flow": [{"from": "enc", "to": "head", "label": "f", "kind": "data"}],
+         "losses": [{"name": "L_def", "inputs": ["head"], "positives": "none"}],
+         "equations": [{"id": "eq1", "text": "S = (1/N) Σ_h Σ_q A", "relates": ["head"]}],
+         "stages": [], "train_vs_infer": [{"what": "the loss is used in training only"}],
+         "contributions": [{"text": "a pointwise head"}]}
+    got = _by(C.of_analysis(a))
+    assert "new in this paper" in got["head"] and "not claimed as new" in got["enc"] and "receives exactly: “Encoder” (f)" in got["head"] and "frozen" in got["enc"]
+    assert "reads exactly: “Pointwise head”" in got["loss:L_def"] and "Σ_q" in got["eq1"]
+    assert any("training only" in t for t in got.values()) and any("a pointwise head" in t for t in got.values())
+
+
+def _verdicts(claims, wrong=(), **more):
+    q = "We average the attention over heads and sum it over the query positions"
+    return {"verdicts": [{"id": c["id"], "verdict": "wrong" if c["id"].split("#")[0] in wrong else "supported", "quote": q,
+                          **({"says": "sum over queries"} if c["id"].split("#")[0] in wrong else {})} for c in claims], **more}
+
+
+def test_every_statement_needs_a_sourced_verdict_and_none_may_be_wrong():
+    claims = C.of_scene(SCENE)
+    probs = lambda v, a=None: C.problems(claims, [v] if v else [], a or {}, TEXT)  # noqa: E731
+    assert len(probs(None)) == len(claims)  # nothing judged yet
+    assert probs(_verdicts(claims)) == []
+    (p,) = probs(_verdicts(claims, wrong={"agg"}))
+    assert "agg" in p and "sum over queries" in p
+    invented = _verdicts(claims)
+    invented["verdicts"][0]["quote"] = "a sentence that the paper never contains"
+    assert any("not in the method text" in p for p in probs(invented))
+
+
+def test_a_changed_statement_is_judged_again_and_the_others_are_not():
+    before = _verdicts(C.of_scene(SCENE), wrong={"agg"})
+    s = json.loads(json.dumps(SCENE))
+    s["elements"][3]["text"] = "Mean over heads,<br>sum over queries"
+    now = C.of_scene(s)
+    todo = {c["id"].split("#")[0] for c in C.unjudged(now, [before])}
+    assert "agg" in todo and "note" not in todo and len(todo) < len(now)
+
+
+def test_an_unstated_or_missing_statement_needs_an_answer_and_a_dispute_needs_a_quote():
+    claims = C.of_scene(SCENE)
+    v = _verdicts(claims, missing=[{"part": "head", "text": "the head also takes the offset embedding",
+                                    "quote": "The head receives the strength and the offset embedding"}])
+    v["verdicts"][0].update(verdict="unstated", quote="")
+    probs = C.problems(claims, [v], {}, TEXT)
+    assert len(probs) == 2 and any("offset embedding" in p for p in probs)
+    ids = [p.split(":")[0] for p in probs]
+    assert C.problems(claims, [v], {i: "named in the caption instead" for i in ids}, TEXT) == []
+    # the checker can err too: a wrong verdict is only set aside with the paper's own words
+    w = _verdicts(claims, wrong={"agg"})
+    aid = next(c["id"] for c in claims if c["id"].startswith("agg#"))
+    assert C.problems(claims, [w], {aid: "it is right"}, TEXT) != []
+    assert C.problems(claims, [w], {aid: {"why": "the figure means the first step", "quote": "We average the attention over heads"}}, TEXT) == []
+
+
+def test_an_answer_may_be_in_any_language():
+    claims = C.of_scene(SCENE)[:1]
+    v = {"verdicts": [{"id": claims[0]["id"], "verdict": "unstated", "quote": ""}]}
+    assert C.problems(claims, [v], {claims[0]["id"]: "图注里已经说明"}, TEXT) == []
+    assert C.problems(claims, [v], {claims[0]["id"]: "ok"}, TEXT) != []
+
+
+def test_a_verdict_with_an_invented_quote_is_asked_for_again(tmp_path):
+    d = _run(tmp_path)
+    claims = C.write(d, "understanding")
+    v = _verdicts(claims)
+    v["verdicts"][0]["quote"] = "a sentence that the paper never contains"
+    (d / "critic" / "understanding-1.json").write_text(json.dumps(v))
+    C.write(d, "understanding")
+    assert [c["id"] for c in json.loads((d / "critic" / "understanding.claims.json").read_text())["claims"]] == [claims[0]["id"]]
+
+
+def test_a_part_judged_again_drops_what_it_lacked_before():
+    claims = C.of_scene(SCENE)
+    lack = {"part": "head", "text": "the offset embedding is an input", "quote": "The head receives the strength and the offset embedding"}
+    first = _verdicts(claims, missing=[lack])
+    assert len(C.problems(claims, [first], {}, TEXT)) == 1
+    again = _verdicts([c for c in claims if c["id"].startswith("head#")])
+    assert C.problems(claims, [first, again], {}, TEXT) == []  # corrected; what is still missing is said again, and counts once
+    assert len(C.problems(claims, [first, dict(again, missing=[lack])], {}, TEXT)) == 1
+
+
+def test_a_caption_states_things_too():
+    got = [c["text"] for c in C.of_caption("## Caption draft\nThe head is frozen. Pictures are schematic.\n\n## Rounds\nx")]
+    assert got == ["The caption says: “The head is frozen.”", "The caption says: “Pictures are schematic.”"]
+
+
+def _run(tmp_path, **kw):
+    (tmp_path / "p.pdf").write_bytes(b"%PDF-1.4")
+    d = run.init(tmp_path / "run", "auto", "overview", draft=str(tmp_path / "p.pdf"), path="render", venue="cvpr", **kw)
+    (d / "inputs" / "method.txt").write_text(TEXT)
+    (d / "analysis.draft.json").write_text(json.dumps({"components": [
+        {"id": "head", "name": "Head", "role": "proposed", "what": "predicts weights"}], "data_flow": []}))
+    return d
+
+
+def test_the_design_starts_only_from_a_checked_understanding(tmp_path):
+    d = _run(tmp_path)
+    with pytest.raises(PaperFigError, match="understanding"):
+        run.decide(d, "references", "cards 1, 2", "auto", "closest")
+    claims = C.write(d, "understanding")
+    (d / "critic" / "understanding-1.json").write_text(json.dumps(_verdicts(claims)))
+    run.decide(d, "references", "cards 1, 2", "auto", "closest")
+
+
+def test_the_run_check_asks_for_the_figures_statements(tmp_path):
+    d = _run(tmp_path, tier="fast")
+    b = d / "build" / "r1"
+    b.mkdir(parents=True)
+    (b / "fig.scene.json").write_text(json.dumps(SCENE))
+    (b / "fig.lint.json").write_text(json.dumps({"ok": True, "counts": {"error": 0}}))
+    run.record_round(d, 1, b / "fig.lint.json", None, note="audited every line against the text")
+    assert any("agg" in p and "no verdict" in p for p in run.check(d))
+    (d / "critic" / "figure-1.json").write_text(json.dumps(_verdicts(C.write(d, "figure"))))
+    assert not any("no verdict" in p for p in run.check(d))
+    (d / "report.md").write_text("## Caption draft\nThe head has three layers.\n\n## Rounds\n")
+    assert any("three layers" in p for p in run.check(d))
