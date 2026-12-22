@@ -64,7 +64,9 @@ def _write(d: Path, rec: dict) -> None:
 
 def init(run_dir, mode: str, figure_type: str, venue: str | None = None, draft: str | None = None, code: str | None = None,
          paper_title: str | None = None, arxiv_id: str | None = None, focus: str | None = None, model: str | None = None,
-         page_share: float | None = None, path: str = "engine", tier: str = "full", ga: str | None = None) -> Path:
+         page_share: float | None = None, path: str = "engine", tier: str = "full", ga: str | None = None,
+         ai_permission: str | None = None) -> Path:
+    from . import policy
     from .kb import REPO_KB, kb_version
 
     if path not in PATHS:
@@ -97,13 +99,14 @@ def init(run_dir, mode: str, figure_type: str, venue: str | None = None, draft: 
         raise PaperFigError(f"{d} already holds a run (run.json exists) — use a new directory")
     if not draft and not code:
         raise PaperFigError("a run needs a draft or code (or both)")
+    policy.require({"venue": venue, "ga": ga, "ai_permission": ai_permission})
     for s in SUBDIRS:
         (d / s).mkdir(parents=True, exist_ok=True)
     ab = lambda p: str(Path(p).expanduser().resolve()) if p else None  # noqa: E731
     _write(d, {"created": _now(), "mode": mode, "model": model, "kb_version": kb_version(REPO_KB), "path": path, "tier": tier,
                "paper": {"title": paper_title, "arxiv_id": arxiv_id},
                "figure": {"type": figure_type, "venue": venue, "focus": focus, "page_share": page_share,
-                          **({"ga": ga} if ga else {})},
+                          **({"ga": ga} if ga else {}), **({"ai_permission": ai_permission} if ai_permission else {})},
                "inputs": {"draft": ab(draft), "code": ab(code)}, "decisions": [], "rounds": []})
     return d
 
@@ -335,6 +338,7 @@ def deliver(run_dir, out) -> list[Path]:
             shutil.copyfile(src, out / name)
             files[name] = _sha(src)
             copied.append(out / name)
+    _write_ai_use(d / "report.md" if (d / "report.md").is_file() else out / "report.md", rec, out)
     for extra in ("report.md", "compare.png"):
         for src in (d / extra, out / extra):
             if src.is_file():
@@ -350,6 +354,19 @@ def deliver(run_dir, out) -> list[Path]:
     return copied
 
 
+def _write_ai_use(report: Path, rec: dict, out: Path) -> None:
+    """The report's `## AI use`, written from the run's own record so it is never forgotten; a second delivery renews it."""
+    import re
+
+    from . import policy
+    if not report.is_file():
+        return
+    scene = out / "fig.scene.json"
+    text = re.sub(r"\n*^## AI use\s*\n.*?(?=^## |\Z)", "\n\n", report.read_text(encoding="utf-8"), flags=re.S | re.M)
+    report.write_text(text.rstrip() + "\n\n" + policy.section(rec, json.loads(scene.read_text(encoding="utf-8"))
+                                                             if scene.is_file() else {}), encoding="utf-8")
+
+
 def _latex(text: str) -> str:
     """The report's caption (Markdown + <sub>/<sup>) as LaTeX text."""
     import re
@@ -361,6 +378,11 @@ def _latex(text: str) -> str:
     t = re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", t)
     t = re.sub(r"\*(.+?)\*", r"\\textit{\1}", t)
     return re.sub(r"<[^>]+>", "", t)
+
+
+def _ai_use(report: Path) -> str:
+    text = report.read_text(encoding="utf-8")
+    return "AI use" + text.split("\n## AI use", 1)[1].split("\n## ", 1)[0] if "\n## AI use" in text else ""
 
 
 def figure_tex(out, rec) -> Path | None:
@@ -386,7 +408,8 @@ def figure_tex(out, rec) -> Path | None:
     body = (f"% paper-figure: the {kind} figure, sized for a {'double' if double else 'single'}-column page.\n"
             "% Symbols in the caption (δ, σ, ẑ …) are Unicode: replace them with your paper's macros ($\\delta$) if your\n"
             "% LaTeX setup does not take Unicode text.\n"
-            f"\\begin{{{env}}}[t]\n  \\centering\n"
+            + "".join(f"% {line}\n" for line in _ai_use(report).splitlines() if line.strip())
+            + f"\\begin{{{env}}}[t]\n  \\centering\n"
             f"  \\includegraphics[width={column}]{{fig.pdf}}\n"
             f"  \\caption{{{caption}}}\n  \\label{{fig:{slug}-{kind}}}\n\\end{{{env}}}\n")
     (out / "figure.tex").write_text(body, encoding="utf-8")

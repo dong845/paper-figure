@@ -71,7 +71,8 @@ def test_run_init_requires_a_profile_for_a_graphical_abstract(tmp_path):
         run.init(tmp_path / "b", "auto", "graphical-abstract", draft=str(tmp_path / "p.pdf"), path="engine", ga="cell")
     with pytest.raises(PaperFigError, match="graphical abstract"):
         run.init(tmp_path / "c", "auto", "overview", draft=str(tmp_path / "p.pdf"), path="render", ga="cell")
-    d = run.init(tmp_path / "d", "auto", "graphical-abstract", draft=str(tmp_path / "p.pdf"), path="render", ga="cell")
+    d = run.init(tmp_path / "d", "auto", "graphical-abstract", draft=str(tmp_path / "p.pdf"), path="render", ga="cell",
+                 ai_permission="the editor's e-mail")  # Elsevier's titles forbid AI tools here (tests/test_ai_policy.py)
     assert json.loads((d / "run.json").read_text())["figure"]["ga"] == "cell"
     t = run.init(tmp_path / "t", "auto", "taxonomy", draft=str(tmp_path / "p.pdf"))
     assert json.loads((t / "run.json").read_text())["path"] == "survey" and run.points(json.loads((t / "run.json").read_text())) == ("delivery",)

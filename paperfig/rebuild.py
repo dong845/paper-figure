@@ -2055,8 +2055,10 @@ def _unstated_problems(scene: dict, analysis_path, facts_path, text) -> list[tup
 
 def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None) -> list[tuple[str, str, str]]:
     """(severity, code, message). Errors block delivery: a fact neither drawn nor omitted, a data picture that is not a
-    real file nor marked schematic, an illustration without a quote the paper contains."""
-    out = []
+    real file nor marked schematic, an illustration without a quote the paper contains, a generated picture at a
+    publisher that takes none (policy.py)."""
+    from . import policy
+    out = policy.picture_problems(scene)
     text = _norm(Path(text_path).read_text(encoding="utf-8", errors="replace")) if text_path else None
     eq_ids = set()
     if analysis_path and Path(analysis_path).is_file():

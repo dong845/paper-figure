@@ -520,6 +520,7 @@ def main(argv=None) -> int:
                                        "timeline"], required=True)
     ri.add_argument("--ga", choices=["elsevier", "cell", "jcb"],
                     help="graphical abstract: the publisher whose size, type and font rules apply")
+    ri.add_argument("--ai-permission", help="the editor's written permission to use AI tools where the publisher forbids them: who, when, terms")
     ri.add_argument("--venue")
     ri.add_argument("--draft")
     ri.add_argument("--code")
@@ -693,7 +694,9 @@ def main(argv=None) -> int:
 
             if a.run_cmd == "init":
                 print(R.init(a.dir, a.mode, a.type, a.venue, a.draft, a.code, a.title, a.arxiv, a.focus, a.model,
-                             a.page_share, path=a.path, tier=a.tier, ga=a.ga))
+                             a.page_share, path=a.path, tier=a.tier, ga=a.ga, ai_permission=a.ai_permission))
+                from . import policy
+                print("\n".join(policy.notice({"venue": a.venue, "ga": a.ga})))
             elif a.run_cmd == "decide":
                 R.decide(a.dir, a.point, a.decision, a.by, a.why)
                 print(f"recorded {a.point}: {a.decision}")

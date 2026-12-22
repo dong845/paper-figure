@@ -1,0 +1,206 @@
+{
+ "_about": "What publishers and conferences say about figures made with generative AI, as quoted from the page named in `source` on the day in `read` (2026-12-22). `figure`: a diagram whose layout an image model drafted and which was then redrawn as vector shapes; `pictures`: AI-generated pictures still inside it. disclose = usable with a disclosure at `where`; forbid; unstated = the page was read and does not say; unread = no page was read. None of the pages speaks of a redrawn draft, so `figure` is this skill's reading of the quoted rule. `graphical_abstract` maps the publisher profiles of paperfig/ga.py. A rule changes every year: re-read the page before a submission.",
+ "policies": {
+  "cvpr": {
+   "figure": "disclose",
+   "pictures": "disclose",
+   "where": "the \"LLM Usage Statement\" section after the main text and before the references (submission), and the Acknowledgments (camera-ready)",
+   "quotes": [
+    "Every submission must include a section titled “LLM Usage Statement” after the main text and before the references.",
+    "Papers without it will be desk-rejected.",
+    "identify the parts of the paper or the research affected (for example text, figures, code, experiments, related work or ideation)"
+   ],
+   "source": "https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines",
+   "read": "2026-12-22",
+   "edition": "CVPR 2027"
+  },
+  "icml": {
+   "figure": "disclose",
+   "pictures": "disclose",
+   "where": "the AI Disclosure Statement at the end of the paper (outside the page limit)",
+   "quotes": [
+    "All submissions must include an AI Disclosure Statement at the end of the paper, before or after the references.",
+    "generating or substantially modifying scientific figures, tables, or other research artifacts"
+   ],
+   "source": "https://icml.cc/Conferences/2027/UseOfGenerativeAIByAuthors",
+   "read": "2026-12-22",
+   "edition": "ICML 2027"
+  },
+  "iclr": {
+   "figure": "disclose",
+   "pictures": "disclose",
+   "where": "the paper's mandatory AI-use section (outside the page limit) and the submission form",
+   "quotes": [
+    "we require authors to disclose AI use in a mandatory section in their paper",
+    "Recommended: Formulate questions for surveys or interviews, create or modify scientific figures or images,"
+   ],
+   "source": "https://iclr.cc/Conferences/2027/AIPolicyForAuthors",
+   "read": "2026-12-22",
+   "edition": "ICLR 2027",
+   "note": "the section is mandatory; figures are on its \"recommended\" list, not its \"required\" one"
+  },
+  "neurips": {
+   "figure": "unstated",
+   "pictures": "unstated",
+   "where": "",
+   "quotes": [
+    "including all text, figures, and references"
+   ],
+   "source": "https://neurips.cc/Conferences/2025/LLM",
+   "read": "2026-12-22",
+   "edition": "NeurIPS 2025 (no later page was found)",
+   "note": "the page makes authors responsible for the whole paper and asks for disclosure when an LLM is part of the method; it does not say what to do about figures drafted with an image model"
+  },
+  "ieee": {
+   "figure": "disclose",
+   "pictures": "disclose",
+   "where": "the acknowledgments section, naming the AI system, the figure, and the level of use",
+   "quotes": [
+    "(including but not limited to text, figures, images, and code) shall be disclosed in the acknowledgments section",
+    "The AI system used shall be identified"
+   ],
+   "source": "https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-generated-text/",
+   "read": "2026-12-22",
+   "edition": "April 16, 2024"
+  },
+  "acl": {
+   "figure": "disclose",
+   "pictures": "disclose",
+   "where": "the Acknowledgements section",
+   "quotes": [
+    "should be fully disclosed in the Acknowledgements section",
+    "Any use not listed below is considered inappropriate use."
+   ],
+   "source": "https://www.aclweb.org/adminwiki/index.php/ACL_Policy_on_Publication_Ethics",
+   "read": "2026-12-22",
+   "edition": "last edited 2026-11-12",
+   "note": "figures are not on the page's list of uses; read strictly, an unlisted use is inappropriate, so ask the chairs before submitting"
+  },
+  "acm": {
+   "figure": "disclose",
+   "pictures": "disclose",
+   "where": "the Work itself (ACM's own FAQ says where; it was not read)",
+   "quotes": [
+    "The use of generative AI tools and technologies to create content is permitted but must be fully disclosed"
+   ],
+   "source": "https://sigchi.org/news/blog/acm-publications-policy-guidance-for-sigchi-venues/",
+   "read": "2026-12-22",
+   "edition": "SIGCHI's 2023 summary of the ACM policy",
+   "note": "acm.org answered 403, so ACM's current page was not read; a 2027 ACM conference page quotes a newer version that asks for the description in the methods section when figures bear on the conclusions"
+  },
+  "springer": {
+   "figure": "unstated",
+   "pictures": "forbid",
+   "where": "",
+   "quotes": [
+    "Are generative AI images allowed in publications? Generally no.",
+    "illustration such as scientific diagrams, photo-illustrations and other collages",
+    "Not included in this policy are text-based and numerical display items, such as: tables, flow charts and other simple graphs that do not contain images.",
+    "The use of generative AI tools should be declared in your manuscript."
+   ],
+   "source": "https://group.springernature.com/gp/group/ai/ai-guidance-for-our-researchers-and-communities",
+   "read": "2026-12-22",
+   "edition": "Springer Nature group guidance (undated)",
+   "note": "a diagram redrawn as vector shapes with no generated picture left is close to the page's flow-chart exclusion, but the page does not say so: declare the tool and ask the editor"
+  },
+  "elsevier": {
+   "figure": "disclose",
+   "pictures": "disclose",
+   "where": "the caption of the image and the AI declaration section just before the references",
+   "quotes": [
+    "Authors may use AI tools to support the creation of certain types of explanatory images for publication",
+    "The use of AI tools should be disclosed in the caption of each image",
+    "AI tools must not be used to create or alter images that represent primary observed or experimental data"
+   ],
+   "source": "https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals",
+   "read": "2026-12-22",
+   "edition": "updated December 2026"
+  },
+  "elsevier-ga": {
+   "figure": "forbid",
+   "pictures": "forbid",
+   "where": "",
+   "quotes": [
+    "General-purpose generative AI tools (such as ChatGPT, DALL-E, and Midjourney) must not be used to create graphical abstracts."
+   ],
+   "source": "https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals",
+   "read": "2026-12-22",
+   "edition": "updated December 2026"
+  },
+  "cell-ga": {
+   "figure": "forbid",
+   "pictures": "forbid",
+   "where": "",
+   "quotes": [
+    "General-purpose generative AI tools (such as ChatGPT, DALL-E, and Midjourney) must not be used to create graphical abstracts."
+   ],
+   "source": "https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals",
+   "read": "2026-12-22",
+   "edition": "Elsevier's policy, updated December 2026",
+   "note": "Cell Press is part of Elsevier; its own author page answered 403 and was not read"
+  },
+  "jcb": {
+   "figure": "disclose",
+   "pictures": "disclose",
+   "where": "the Materials and methods section, with the tool and its version",
+   "quotes": [
+    "should be documented in the Materials and methods section of the manuscript"
+   ],
+   "source": "https://rupress.org/jcb/pages/editorial-policies",
+   "read": "2026-12-22",
+   "edition": "undated",
+   "note": "the sentence is about AI use in general; that it covers figures is this skill's reading"
+  },
+  "wiley": {
+   "figure": "disclose",
+   "pictures": "disclose",
+   "where": "the manuscript, and at submission",
+   "quotes": [
+    "AI Technology may be used for creating data visualizations and illustrations, however, important restrictions apply"
+   ],
+   "source": "https://authors.wiley.com/ethics-guidelines/index.html",
+   "read": "2026-12-22",
+   "edition": "undated"
+  },
+  "unread": {
+   "figure": "unread",
+   "pictures": "unread",
+   "where": "",
+   "note": "nobody has read this venue's page on AI use for this skill"
+  },
+  "eccv": {
+   "figure": "unread",
+   "pictures": "unread",
+   "where": "",
+   "note": "ECCV's own page was not read; its proceedings appear in Springer's LNCS, and Springer Nature answers \"Generally no\" to generative AI images, so plan for a figure without generated pictures"
+  }
+ },
+ "venues": {
+  "neurips": "neurips",
+  "iclr": "iclr",
+  "icml": "icml",
+  "cvpr": "cvpr",
+  "iccv": "unread",
+  "eccv": "eccv",
+  "lncs": "springer",
+  "acl": "acl",
+  "emnlp": "acl",
+  "naacl": "acl",
+  "ijcai": "unread",
+  "ieee-conference": "ieee",
+  "ieee-journal": "ieee",
+  "ieee-compsoc-journal": "ieee",
+  "ieee-compsoc-conference": "ieee",
+  "acm-sigconf": "acm",
+  "acm-tog": "acm",
+  "nature": "springer",
+  "elsevier": "elsevier",
+  "jcb": "jcb",
+  "wiley": "wiley"
+ },
+ "graphical_abstract": {
+  "elsevier": "elsevier-ga",
+  "cell": "cell-ga",
+  "jcb": "jcb"
+ }
+}
