@@ -96,6 +96,10 @@ def _draft(data, text, probs):
         for m in s["inputs"]:
             if m not in comp:
                 probs.append(f"losses[{i}]: input '{m}' is not a component id")
+            elif not any(e["from"] == m and e.get("kind") == "loss" for e in data["data_flow"]):
+                probs.append(f"losses[{i}] ({s['name']}): its input '{m}' has no data_flow edge of kind 'loss' into the "
+                             "loss's component — add it (and its fact) so the figure is checked for it, or drop it from "
+                             "`inputs` when the loss's equation does not read it")
     for i, c in enumerate(data["contributions"]):
         for m in c["components"]:
             if m not in comp:
@@ -202,6 +206,12 @@ def _facts(path, text, analysis, probs, repo=None):
             for c in a.get("components", []):
                 if c.get("parent"):
                     kids.setdefault(c["parent"], set()).add(c.get("id"))
+            inputs = {m for s in a.get("losses", []) for m in s.get("inputs", [])}
+            have = {(f["from"], f["to"]) for f in facts}
+            for (x, y), kind in nonflow.items():
+                if kind == "loss" and x in inputs and (x, y) not in have:
+                    probs.append(f"no fact for the loss input '{x}' → '{y}': the figure is checked against the facts, so a "
+                                 "loss drawn without this input would pass — add the fact (kinds: [\"loss\"]) with its quote")
     for f in facts:
         fid = f.get("id")
         if comp is not None:
@@ -885,10 +895,10 @@ def _depth(data, an, bp, probs, figure_type):
 
 
 def _load_analyses(analysis):
-    """One analysis file, or several (draft + code): their components, stages, data flows and equations merged —
+    """One analysis file, or several (draft + code): their components, stages, data flows, equations and losses merged —
     a run with both may state a flow or name a part in either (blind STORM / DreamerV3 runs crashed on the list)."""
     paths = analysis if isinstance(analysis, (list, tuple)) else [analysis]
-    merged: dict = {"components": [], "stages": [], "data_flow": [], "equations": []}
+    merged: dict = {"components": [], "stages": [], "data_flow": [], "equations": [], "losses": []}
     probs: list = []
     for one in paths:
         a, ap = _load(one)

@@ -205,3 +205,31 @@ def test_equation_quote_checked(tmp_path):
     assert any("equations[0]" in p and "not found" in p for p in probs), probs
     probs = artifacts.validate("draft-analysis", write(tmp_path, "c.json", draft(equations=[dict(eq, relates=["ghost"])])), text=text)
     assert any("ghost" in p for p in probs), probs
+
+
+LOSS_PROV = {"ref": "Eq. 1", "quote": "Restormer first applies a convolution"}
+
+
+def _with_loss(flow=True):
+    d = draft()
+    d["components"].append({"id": "l1", "name": "L1 loss", "abbrev": None, "role": "loss", "what": "loss", "provenance": PROV})
+    d["data_flow"].append({"from": "embed", "to": "l1", "label": None, "kind": "loss", "provenance": PROV})
+    if flow:
+        d["data_flow"].append({"from": "inp", "to": "l1", "label": None, "kind": "loss", "provenance": PROV})
+    d["losses"] = [{"name": "L1", "inputs": ["embed", "inp"], "positives": "none", "provenance": LOSS_PROV}]
+    return d
+
+
+def test_every_loss_input_is_a_flow_into_the_loss_and_a_fact(tmp_path):
+    """The figure is held to the facts: a loss input that stays in `losses[].inputs` alone is checked by nothing."""
+    text = write(tmp_path, "m.txt", TEXT)
+    probs = artifacts.validate("draft-analysis", write(tmp_path, "a.json", _with_loss(flow=False)), text=text)
+    assert len(probs) == 1 and "'inp'" in probs[0] and "loss" in probs[0], probs
+    ok = write(tmp_path, "b.json", _with_loss())
+    assert artifacts.validate("draft-analysis", ok, text=text) == []
+    q = {"quote": "Restormer first applies a convolution", "ref": "Eq. 1"}
+    facts = [{"id": "embed->l1", "from": "embed", "to": "l1", "kinds": ["loss"], **q}]
+    probs = artifacts.validate("facts", write(tmp_path, "f.json", {"facts": facts}), text=text, analysis=ok)
+    assert len(probs) == 1 and "inp" in probs[0] and "l1" in probs[0], probs
+    facts.append({"id": "inp->l1", "from": "inp", "to": "l1", "kinds": ["loss"], **q})
+    assert artifacts.validate("facts", write(tmp_path, "g.json", {"facts": facts}), text=text, analysis=ok) == []

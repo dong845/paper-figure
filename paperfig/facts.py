@@ -9,6 +9,8 @@ everything, so a path that goes around the loop while the figure draws the oppos
 With `scope`, every element on the path must lie inside that group (or annotation's covered set).
 A component drawn several times is reached at any copy, but each step of the path starts from the copy the step before
 reached — the path is one chain of drawn arrows, never a jump between copies.
+A loss reads its inputs themselves: a fact of kind `loss` is not covered by a path through another part the facts name
+(`fact-indirect`) — in a network every input reaches the loss somehow.
 """
 from __future__ import annotations
 
@@ -61,6 +63,15 @@ def _descendants(bp: Blueprint, eid: str) -> set[str]:
                 seen.add(c)
                 out.add(c)
                 stack.append(c)
+    return out
+
+
+def _ancestors(bp: Blueprint, eid: str) -> set[str]:
+    out = set()
+    while bp.parent.get(eid) is not None:
+        p = bp.parent[eid]
+        eid = p.id if hasattr(p, "id") else p
+        out.add(eid)
     return out
 
 
@@ -245,6 +256,10 @@ def _path(bp, f, allowed, into=None, on_edge=None):
 def check_facts(bp: Blueprint, facts: list[dict], annotations: dict | None = None, drawn_as=None) -> list[Finding]:
     annotations = annotations or {}
     into, on_edge = drawn_as_maps(bp, drawn_as)
+    parts: dict[str, str] = {}  # element → the paper's component it draws (the ids the facts name)
+    for c in dict.fromkeys(x for f in facts for x in (f["from"], *f.get("via", []), f["to"])):
+        for x in _ends(c, "from", into, on_edge):
+            parts.setdefault(x, c)
     out = []
     for f in facts:
         fid, a, b, scope = f.get("id", ""), f["from"], f["to"], f.get("scope")
@@ -271,6 +286,19 @@ def check_facts(bp: Blueprint, facts: list[dict], annotations: dict | None = Non
                                f"{' / '.join(path[1:-1])} (an agent's observation reaching the policy through its "
                                f"history, Eq.-stated), add \"via\" to the fact — the analysis component ids of those steps, not the drawn elements' ids (here drawn as "
                                f"{json.dumps(path[1:-1])}) — and cite that equation in its ref ({cite})"))
+            continue
+        between = []
+        if path is not None and "loss" in f.get("kinds", []):
+            own = {f["from"], f["to"], *f.get("via", [])}
+            near = {y for x in own for e in _ends(x, "from", into, on_edge) if e in bp.index
+                    for y in ({e} | _descendants(bp, e) | _ancestors(bp, e))}
+            between = [x for x in path[1:-1] if x in parts and parts[x] not in own and x not in near]
+        if between:
+            out.append(Finding("fact-indirect", "error", [fid, a, b], f"the paper's loss {b} reads {a} itself, but the figure "
+                               f"reaches {b} from {a} only through {' → '.join(between)}, so {a} is missing from the loss "
+                               f"a reader sees — draw it into {b} (a line, a matching tag, or a small copy beside the loss: "
+                               f"drawn_as), or omit the fact with its reason; when the paper routes it there, add \"via\" "
+                               f"to the fact ({cite})"))
             continue
         if path is not None:
             out.append(Finding("fact-covered", "info", [fid], f"{what}: {' → '.join(path)}"))

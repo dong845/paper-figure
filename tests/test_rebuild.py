@@ -1493,3 +1493,52 @@ def test_a_title_wider_than_its_panel_or_on_its_content_is_flagged(tmp_path):
     # no band: the title is drawn at the top of the panel, over whatever the scene put there
     assert "title-room" in _titled(tmp_path, text="Latent<br>Initialization", band=0, align="left")
     assert "title-room" not in _titled(tmp_path, text="Latent Initialization", band=0, align="left")
+
+
+def _group(tmp_path, inner, **outer):
+    nos = {"snap": False, "stroke": "#333333"}
+    els = [{"id": "g", "kind": "box", "box": [100, 60, 400, 260], "fill": "#eef3fb", "text": "Conditioning",
+            "role": "title", "valign": "top", **nos, **outer},
+           *[{"kind": "box", "fill": "#ffffff", "text": "", **nos, **e} for e in inner]]
+    return _codes(tmp_path, json.loads(_scene(tmp_path, elements=els, edges=[]).read_text()))
+
+
+def test_a_group_boxs_title_on_its_content_is_flagged_like_a_panels(tmp_path):
+    kid = lambda y: [{"id": "k", "box": [140, y, 300, 60], "in": "g"}]  # noqa: E731
+    assert "title-room" in _group(tmp_path, kid(80))
+    assert "title-room" not in _group(tmp_path, kid(130))
+
+
+def test_a_part_touching_the_border_of_the_group_it_is_in_is_flagged(tmp_path):
+    kid = lambda x: [{"id": "k", "box": [x, 140, 200, 60], "in": "g"}]  # noqa: E731
+    assert "near" in _group(tmp_path, kid(297))  # 3 px from the right border
+    assert "near" not in _group(tmp_path, kid(250))
+    # a frame drawn round its picture is meant to touch it: only groups with a title are held to padding
+    assert "near" not in _group(tmp_path, [{"id": "k", "box": [102, 62, 396, 256], "in": "g"}], text="")
+
+
+def test_a_label_over_the_corner_of_a_part_is_flagged(tmp_path):
+    nos = {"snap": False, "stroke": "#333333"}
+    def codes(x):
+        return _codes(tmp_path, json.loads(_scene(tmp_path, edges=[], elements=[
+            {"id": "dec", "kind": "box", "box": [100, 100, 300, 200], "fill": "#eeeeee", "text": "decoder", **nos},
+            {"id": "lab", "kind": "text", "box": [x, 285, 200, 30], "text": "Protected image", "align": "left", "tight": False}]).read_text()))
+    assert "overlap" in codes(380)  # 20 × 15 px of a 200 × 30 px label: 5 % of it, and plainly on the part
+    assert "overlap" not in codes(410)
+
+
+def test_a_drawn_loss_shows_or_omits_every_input(tmp_path):
+    """With `must_draw`, a fact with an undrawn end is a detail left out — but a loss drawn without one of its inputs
+    states a different objective."""
+    s = json.loads(_scene(tmp_path).read_text())
+    q = {"quote": "q", "ref": "Eq. 1"}
+    facts = [{"id": "a->b", "from": "a", "to": "b", "kinds": ["loss"], **q}, {"id": "gt->b", "from": "gt", "to": "b", "kinds": ["loss"], **q},
+             {"id": "side->a", "from": "side", "to": "a", **q}]
+    fp = tmp_path / "facts.json"
+    fp.write_text(json.dumps({"facts": facts}))
+    s["elements"][3]["depicts"] = "icon"
+    s["facts"] = {"must_draw": ["a"]}
+    got = [(c, m) for sev, c, m in RB.check_scene(s, fp) if sev == "error"]
+    assert [c for c, _ in got] == ["loss-input-missing"] and "gt" in got[0][1], got  # `side` stays a free choice
+    s["facts"]["omitted"] = {"gt->b": {"reason": "named in the caption", "where": "caption"}}
+    assert not [c for sev, c, m in RB.check_scene(s, fp) if sev == "error"]

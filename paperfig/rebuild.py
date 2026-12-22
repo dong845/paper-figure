@@ -425,6 +425,7 @@ class Rebuild:
         self.band_fills: dict = {}  # panel id → its title band's fill as drawn
         self.vertical_state: list[str] = []  # boxes with upright text whose state icon is not drawn
         self.band_short: list[str] = []  # panel bands too short for title + subtitle
+        self.titles: dict[str, list[float]] = {}  # panel or titled group → where its title is drawn
         self.lines: list[tuple[str, list, tuple]] = []  # (edge id, points, (from id, to id)) for the line checks
 
     # -- helpers
@@ -642,7 +643,9 @@ class Rebuild:
             self.min_pt.append((sub * self.k, el.id + " subtitle"))
             value += (f'<br><span style="font-size:{sub:.1f}px;font-weight:normal;color:{sp.get("subtitle_color", "#374151")}">'
                       f'{self._text_html(sp["subtitle"])}</span>')
-        need = self._title_box(el)[3] if sp.get("text") else 0.0
+        if sp.get("text"):
+            self.titles[el.id] = self._title_box(el)
+        need = self.titles.get(el.id, (0, 0, 0, 0.0))[3]
         if band and band < need + 6 - 0.5:  # (half a px of measuring noise: "need 92, has 92")
             self.band_short.append(f"'{el.id}': its title{' and subtitle need' if sp.get('subtitle') else ' needs'} a "
                                    f"{need + 6:.0f} px band, it has {band:.0f}")
@@ -663,25 +666,26 @@ class Rebuild:
         return [x + float(sp.get("indent", 18)) if left else x + (w - tw) / 2, y + (band - th) / 2, tw, th]
 
     def _title_problems(self) -> list[tuple[str, str, str]]:
-        """A panel title that leaves its panel, or lies on what the panel holds (README's InstantProtect figure: two-line
-        titles over the border and the boxes below; `overlap` reads leaves only, and a title is part of its panel)."""
+        """A panel's or group's title that leaves it, or lies on what it holds (README's InstantProtect figure: two-line
+        titles on the boxes below them; `overlap` reads leaves only, and a title is part of its container)."""
         out = []
-        for el in self.els.values():
-            if el.kind != "panel" or not el.spec.get("text"):
-                continue
-            tx, ty, tw, th = self._title_box(el)
+        for eid, (tx, ty, tw, th) in self.titles.items():
+            el = self.els[eid]
             x, _, w, _ = el.box
             if tx < x + 2 or tx + tw > x + w - 2:
                 out.append(("warn", "title-room", f"the title of '{el.id}' is {tw:.0f} px wide and leaves its {w:.0f} px "
-                            "panel — break it over two lines (and raise `band`), shorten it, or widen the panel"))
+                            "container — break it over two lines (and raise a panel's `band`), shorten it, or widen it"))
+            on = []
             for o in self.els.values():
-                if o.children or o.kind == "lane" or o.id == el.id:
+                if o.id == eid or o.id in self._up(eid) or o.kind == "lane" or not _drawn(o.spec):
                     continue
                 ox, oy, ow, oh = o.box
                 dx, dy = min(tx + tw, ox + ow) - max(tx, ox), min(ty + th, oy + oh) - max(ty, oy)
-                if dx > 3 and dy > 3:
-                    out.append(("warn", "title-room", f"the title of '{el.id}' lies on '{o.id}' ({dx:.0f}×{dy:.0f} px) — "
-                                "move the content down, or shorten the title"))
+                if dx > 3 and dy * self.k > -1:  # a title's descenders under 1 pt from a border read as on it
+                    on.append(o.id)
+            if on:
+                out.append(("warn", "title-room", f"the title of '{el.id}' lies on or touches {', '.join(on)} — move the "
+                            "content away from it, or shorten the title"))
         return out
 
     def _box(self, el: El):
@@ -723,6 +727,11 @@ class Rebuild:
             st["horizontal"] = 0
         if el.children:
             st["container"] = 1
+            if sp.get("text"):  # a group's own title
+                (tw, th), (x, y, w, h) = measure(sp["text"], size, bold, fam), el.box
+                ty = {"top": y + 2, "bottom": y + h - th - 2}.get(sp.get("valign", "middle"), y + (h - th) / 2)
+                tx = {"left": x + 4 + sp.get("indent", 0), "right": x + w - tw - 4}.get(sp.get("align", "center"), x + (w - tw) / 2)
+                self.titles[el.id] = [tx, ty, tw, th]
         st.update(_font_keys(fam, size, bold, sp.get("color", TEXT_COLOR)))
         self._cell(el.id, self._text_html(sp.get("text", ""), sp.get("color")), _style(st), el)
         if icons:
@@ -870,20 +879,14 @@ class Rebuild:
         """A part that nearly touches a panel or group it does not belong to reads as part of it, or as a slip (user,
         2026-12-17: a hand-over tag sat 2 px above the pyramid box — "离的很近"). Overlaps are `overlap`'s; text
         labels sit close by design; an element and its own ancestors are not neighbours."""
-        def anc(el):
-            out = set()
-            while el.parent and el.parent in self.els:
-                out.add(el.parent)
-                el = self.els[el.parent]
-            return out
-        found, seen = [], set()
+        found, seen, tight = [], set(), {}
         groups = [g for g in self.els.values() if g.children and g.kind != "lane"]
         for a in self.els.values():
             if a.kind in ("text", "key", "lane") or not a.box:
                 continue
-            up = anc(a)
+            up = self._up(a.id)
             for g in groups:
-                if g.id == a.id or g.id in up or a.id in anc(g) or frozenset((a.id, g.id)) in seen:
+                if g.id == a.id or g.id in up or a.id in self._up(g.id) or frozenset((a.id, g.id)) in seen:
                     continue
                 ax, ay, aw, ah = a.box
                 gx, gy, gw, gh = g.box
@@ -894,6 +897,18 @@ class Rebuild:
                     seen.add(frozenset((a.id, g.id)))
                     found.append(("warn", "near", f"'{a.id}' sits {gap * self.k:.1f} pt from '{g.id}', which it is not "
                                   "part of: in print they touch — move it at least 3 pt away (or into it)"))
+            # the same from inside: a part against the border of its own panel or titled group (a frame drawn round a
+            # picture has no title, and is meant to touch it)
+            g = self.els.get(a.parent)
+            if g is None or a.kind == "dots" or not _drawn(a.spec) or not _drawn(g.spec) or not (g.kind == "panel" or g.id in self.titles):
+                continue
+            (ax, ay, aw, ah), (gx, gy, gw, gh) = a.box, g.box
+            gap = min(ax - gx, ay - gy, gx + gw - ax - aw, gy + gh - ay - ah)
+            if 0 <= gap * self.k < 1.5:
+                tight.setdefault(g.id, []).append(a.id)
+        for gid, ids in tight.items():
+            found.append(("warn", "near", f"{', '.join(ids)}: under 1.5 pt inside the border of their own '{gid}' — in "
+                          "print they touch it; give them at least 3 pt of padding"))
         return found
 
     def _port(self, el: El):
@@ -1094,6 +1109,14 @@ class Rebuild:
             st2.update(fk)
             self._cell(cid + "-label", self._text_html(e["label"]), "text;" + _style(st2),
                        geo=(lx - tw / 2 - 3, ly - th / 2 - 1, tw + 6, th + 2))
+
+    def _up(self, eid: str) -> set[str]:
+        """The containers an element is in, from its own to the outermost."""
+        out, p = set(), self.els[eid].parent
+        while p in self.els and p not in out:
+            out.add(p)
+            p = self.els[p].parent
+        return out
 
     def _related(self, a: str | None, b: str) -> bool:
         """b is a or one of a's ancestors / descendants (a line may run inside its own end's container)."""
@@ -1529,10 +1552,7 @@ class Rebuild:
                         return True
             return False
 
-        titles = []
-        for el in self.els.values():
-            if el.kind == "panel" and el.spec.get("text"):
-                titles.append((el, self._title_box(el)))
+        titles = [(self.els[i], b) for i, b in self.titles.items()]
         for eid, pts, ends in self.lines:  # a line that starts at a bare point must branch off a drawn line or its source
             src = ends[0]
             if src is not None and src not in [x for x in (self._edge_from(eid),) if x]:
@@ -1820,7 +1840,8 @@ class Rebuild:
                 bx, by, bw, bh = b.box
                 ox = min(ax + aw, bx + bw) - max(ax, bx)
                 oy = min(ay + ah, by + bh) - max(ay, by)
-                if ox > 3 and oy > 3 and ox * oy > 0.08 * min(aw * ah, bw * bh):
+                label = "text" in (a.kind, b.kind)  # a label over a part's corner is a small share, and plain to see
+                if ox > 3 and oy > 3 and (ox * oy > 0.08 * min(aw * ah, bw * bh) or label and min(ox, oy) * self.k >= 2):
                     found.append(("warn", "overlap", f"'{a.id}' and '{b.id}' overlap ({ox:.0f}×{oy:.0f} px) — look at it"))
         found.extend(self._near())
         found.extend(self._title_problems())
@@ -1867,6 +1888,11 @@ STATES = ("frozen", "tuned", "trainable", "none")
 # block (the render's look), as native shapes (paperfig/solids.py). A legend entry shows one icon per state.
 STATE_ICONS = {"frozen": ("snowflake",), "tuned": ("snowflake", "flame")}
 LEGEND_ICON = {"frozen": ("snowflake",), "tuned": ("flame",)}
+
+
+def _drawn(spec: dict) -> bool:
+    """False for a wrapper with neither fill nor outline: nothing of it is seen."""
+    return any(str(spec.get(k, "")).lower() not in ("none", "transparent") for k in ("fill", "stroke"))
 
 
 def _norm(t: str) -> str:
@@ -2134,6 +2160,10 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
             ends = [f["from"], f["to"], *f.get("via", [])]
             if not must or all(drawn(x) for x in ends) or (f["from"] in must and f["to"] in must):
                 checked.append(f)  # drawn (or on the main line): it must be a path of drawn lines
+            elif "loss" in f.get("kinds", []) and drawn(f["to"]):
+                out.append(("error", "loss-input-missing", f"the figure draws the loss '{f['to']}' but nothing for its input "
+                            f"'{f['from']}' ({f.get('ref', '')}: “{f.get('quote', '')[:80]}”) — draw it into the loss (a small "
+                            "labelled copy is enough), or omit the fact with its reason"))
             else:
                 details.append(f)  # an end is not drawn: a detail left out
         keep = checked

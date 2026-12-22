@@ -144,3 +144,34 @@ def test_via_stops_chain_through_the_copy_the_previous_step_reached():
               [{"src": "q", "dst": "enc_b"}, {"src": "enc_a", "dst": "z_a"}, {"src": "enc_b", "dst": "z_b"}])
     f = check_facts(bp2, [F("q", "zz", via=["enc"])], drawn_as=da + [{"ids": ["zz"], "into": ["z_a", "z_b"]}])
     assert codes(f) == {"fact-covered"} and f[0].message.endswith("q → enc_b → z_b")
+
+
+# ---- a loss reads its inputs themselves (2026-12-21 audit) ----
+
+def _trained(extra=()):
+    return fig([leaf("x", "Pair"), leaf("enc", "Encoder"), leaf("warp", "Warp"), leaf("sym", "note"), leaf("loss", "L")],
+               [{"src": "x", "dst": "enc"}, {"src": "enc", "dst": "warp"}, {"src": "warp", "dst": "loss"}, *extra])
+
+
+NET = [F("x", "enc"), F("enc", "warp"), F("warp", "loss", kinds=["loss"])]
+
+
+def test_a_loss_input_reached_only_through_the_network_is_not_drawn():
+    """README's UDeLA figure: L_sim(X_s ∘ φ, X_t) was drawn without X_t, and the fact 'the pair enters the loss' passed
+    because the pair reaches the loss through the whole network."""
+    f = check_facts(_trained(), [*NET, F("x", "loss", kinds=["loss"])])
+    bad = [x for x in f if x.severity == "error"]
+    assert [x.code for x in bad] == ["fact-indirect"] and "enc" in bad[0].message
+    assert codes(check_facts(_trained([{"src": "x", "dst": "loss"}]), [*NET, F("x", "loss", kinds=["loss"])]), "error") == set()
+
+
+def test_a_loss_input_may_pass_parts_no_fact_names_or_the_ones_it_says():
+    bp = fig([leaf("dec", "Decoder"), leaf("dot", "×"), leaf("loss", "L")],
+             [{"src": "dec", "dst": "dot"}, {"src": "dot", "dst": "loss"}])
+    assert codes(check_facts(bp, [F("dec", "loss", kinds=["loss"])]), "error") == set()  # an operator on the line
+    via = F("x", "loss", kinds=["loss"], via=["enc", "warp"])
+    assert codes(check_facts(_trained(), [*NET, via]), "error") == set()  # the paper itself routes it there
+
+
+def test_plain_data_flow_may_still_pass_other_parts():
+    assert codes(check_facts(_trained(), [*NET, F("x", "warp")]), "error") == set()
