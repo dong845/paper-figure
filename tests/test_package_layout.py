@@ -43,6 +43,23 @@ def test_the_shipped_skill_is_at_most_one_directory_deep():
     assert "SKILL.md" in files
 
 
+def test_the_evaluation_tools_stay_in_the_repository(monkeypatch, capsys):
+    """`paperfig bench` and its judges serve maintainers: they do not ship, and the command says where they are."""
+    files = _shipped()
+    if not files:
+        pytest.skip("not a git checkout")
+    assert not {"paperfig/bench.py", "agents/pair-judge.md", "agents/pair-checker.md", "agents/quiz-writer.md",
+                "agents/quiz-reader.md"} & set(files)
+    import sys
+
+    import paperfig
+    from paperfig.__main__ import main
+    monkeypatch.delattr(paperfig, "bench", raising=False)
+    monkeypatch.setitem(sys.modules, "paperfig.bench", None)  # as in the package: the module is not there
+    assert main(["bench", "score", "x"]) != 0
+    assert "clone" in capsys.readouterr().err
+
+
 def test_the_release_archive_stays_under_three_megabytes():
     z = _archive()
     size = sum(i.compress_size + 30 + len(i.filename) * 2 + 46 for i in z.infolist())

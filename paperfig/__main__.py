@@ -657,7 +657,10 @@ def main(argv=None) -> int:
         if a.cmd == "bench":
             import json as _json
 
-            from . import bench as B
+            try:
+                from . import bench as B
+            except ImportError:
+                raise PaperFigError("the evaluation tools are not in the skill package: run this in a clone of the repository") from None
 
             if a.bench_cmd == "prepare":
                 bad = 0
