@@ -22,16 +22,16 @@
 
 ## 示例
 
-下面每张图都根据一篇近期论文的方法章节画出，展示的是最终交付版本。每个方块、标签和线都是 draw.io 形状，可以移动、改色、改字。
+下面每张图都根据一篇近期论文的方法章节画出；2026-12-22 的一次审核修正了全部三张，它们的[场景文件](bench/scenes)由测试带着全部检查重新构建。每个方块、标签和线都是 draw.io 形状，可以移动、改色、改字。
 
 <p align="center"><img src="docs/readme/gallery-instantprotect.png" alt="paper-figure 画的 InstantProtect 方法图" width="100%"></p>
-<p align="center"><sub><b>InstantProtect</b>，基于扩散模型的人脸隐私保护（<a href="https://arxiv.org/abs/2612.27171">arXiv 2612.27171</a>）。先是总览，再把两个引导模块分别在各自的面板里逐步展开。人脸为生成的示意图。</sub></p>
+<p align="center"><sub><b>InstantProtect</b>，基于扩散模型的人脸隐私保护（<a href="https://arxiv.org/abs/2612.27171">arXiv 2612.27171</a>）。先是总览，再把两个引导模块分别在各自的面板里逐步展开。两张人脸是生成的示意图，人脸掩码和注意力图是示意图；受保护的人脸是方法的输出，只用图标表示。</sub></p>
 
 <p align="center"><img src="docs/readme/gallery-udela.png" alt="paper-figure 画的 UDeLA 方法图" width="100%"></p>
-<p align="center"><sub><b>UDeLA</b>，外观变化（如肿瘤）下的脑 MRI 配准（<a href="https://arxiv.org/abs/2612.24865">arXiv 2612.24865</a>）。不确定性引导对应的各个步骤按顺序画出，下方是训练图像对的合成。MR 切片为示意图。</sub></p>
+<p align="center"><sub><b>UDeLA</b>，外观变化（如肿瘤）下的脑 MRI 配准（<a href="https://arxiv.org/abs/2612.24865">arXiv 2612.24865</a>）。不确定性引导对应的各个步骤按顺序画出，下方是训练图像对的合成。MR 切片是生成的示意图；概率图、排除场和形变后的切片都由它们计算得到。</sub></p>
 
 <p align="center"><img src="docs/readme/gallery-eado.png" alt="paper-figure 画的 EADO 方法图" width="100%"></p>
-<p align="center"><sub><b>EADO</b>，MRI 重建（<a href="https://arxiv.org/abs/2611.35147">arXiv 2611.35147</a>）。凡是能计算的 MR 图像都来自一张真实的 IXI 切片（k 空间、掩码、点扩散函数）；其余图像为示意图。</sub></p>
+<p align="center"><sub><b>EADO</b>，MRI 重建（<a href="https://arxiv.org/abs/2611.35147">arXiv 2611.35147</a>）。所有 MR 图像都由一张真实的 IXI 切片加上模拟的掩码和线圈计算得到（x<sup>t</sup> 和 g<sup>t</sup> 取自第一个 stage）；边目标图为示意图，不展示重建结果。</sub></p>
 
 ## 每一部分都能编辑
 
@@ -131,10 +131,10 @@ codex login status                                                    # 构图�
 
 ## 致谢
 
-- 示例中的 MR 图像来自 [IXI 数据集](https://brain-development.org/ixi-dataset/)（CC BY-SA 3.0）；`docs/readme/gallery-eado.png` 以相同许可证共享。
+- 示例中的 MR 图像来自 [IXI 数据集](https://brain-development.org/ixi-dataset/)（CC BY-SA 3.0）；`docs/readme/gallery-eado.png` 和 `bench/scenes/eado` 中的 MR 图像以相同许可证共享。
 - 图标来自 [Lucide](https://lucide.dev)（ISC 许可）。
 - 顶部横幅由本 skill 自己的输出拼合而成。本页所有的图都由 paper-figure 绘制。
 
 ## 许可证
 
-[Apache-2.0](LICENSE)。`docs/readme/gallery-eado.png` 含 IXI 衍生图像，采用 CC BY-SA 3.0。
+[Apache-2.0](LICENSE)。`docs/readme/gallery-eado.png` 和 `bench/scenes/eado` 含 IXI 衍生图像，采用 CC BY-SA 3.0。

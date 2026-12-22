@@ -1,0 +1,2526 @@
+{
+ "render": "concept-b.png",
+ "venue": "cvpr",
+ "width": "double",
+ "type": {
+  "family": "Helvetica",
+  "title_family": "Times New Roman",
+  "title": 26,
+  "label": 22,
+  "small": 22
+ },
+ "elements": [
+  {
+   "id": "pa",
+   "kind": "panel",
+   "box": [
+    8,
+    8,
+    480,
+    944
+   ],
+   "band": 44,
+   "text": "<i>(a) Overview</i>",
+   "indent": 12,
+   "sample_at": [
+    7,
+    6,
+    533,
+    1010
+   ]
+  },
+  {
+   "id": "tgt_l",
+   "kind": "text",
+   "box": [
+    18,
+    58,
+    128,
+    26
+   ],
+   "text": "<b>Target</b> <b>x</b><sub>t</sub>",
+   "in": "pa",
+   "snap": false,
+   "color": "#8a4f00"
+  },
+  {
+   "id": "tgt_img",
+   "kind": "picture",
+   "box": [
+    26,
+    88,
+    104,
+    112
+   ],
+   "in": "pa",
+   "depicts": "data",
+   "clear_bg": false,
+   "snap": false,
+   "crop": [
+    25,
+    265,
+    106,
+    116
+   ],
+   "illustrative": true
+  },
+  {
+   "id": "cond",
+   "kind": "box",
+   "box": [
+    154,
+    56,
+    314,
+    220
+   ],
+   "in": "pa",
+   "text": "<b>Cross-Identity<br>Facial Conditioning</b>",
+   "valign": "top",
+   "fill": "#e8f1fa",
+   "stroke": "#7aa6d6",
+   "snap": false
+  },
+  {
+   "id": "enc_t",
+   "kind": "box",
+   "box": [
+    164,
+    126,
+    152,
+    62
+   ],
+   "text": "ID Encoder",
+   "in": "cond",
+   "snap": false,
+   "shape": "trapezoid",
+   "taper": "in",
+   "state": "frozen",
+   "fill": "#eeeeee",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "enc_i",
+   "kind": "box",
+   "box": [
+    164,
+    196,
+    152,
+    62
+   ],
+   "text": "ID Encoder",
+   "in": "cond",
+   "snap": false,
+   "shape": "trapezoid",
+   "taper": "in",
+   "state": "frozen",
+   "fill": "#eeeeee",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "cset",
+   "kind": "box",
+   "box": [
+    330,
+    126,
+    128,
+    138
+   ],
+   "in": "cond",
+   "text": "",
+   "fill": "none",
+   "stroke": "#9aa5b1",
+   "dashed": true,
+   "snap": false
+  },
+  {
+   "id": "c_t",
+   "kind": "solid",
+   "box": [
+    337,
+    146,
+    68,
+    22
+   ],
+   "in": "cset",
+   "depth": 0,
+   "grid": [
+    5,
+    1,
+    1
+   ],
+   "fill": "#f1e0d0",
+   "stroke": "#ce7b0c",
+   "snap": false
+  },
+  {
+   "id": "c_t_l",
+   "kind": "text",
+   "box": [
+    409,
+    143,
+    46,
+    28
+   ],
+   "text": "<b>c</b><sub>t</sub>",
+   "in": "cset",
+   "snap": false,
+   "color": "#8a4f00"
+  },
+  {
+   "id": "c_i",
+   "kind": "solid",
+   "box": [
+    337,
+    208,
+    68,
+    22
+   ],
+   "in": "cset",
+   "depth": 0,
+   "grid": [
+    5,
+    1,
+    1
+   ],
+   "fill": "#d0dff1",
+   "stroke": "#3075b6",
+   "snap": false
+  },
+  {
+   "id": "c_i_l",
+   "kind": "text",
+   "box": [
+    409,
+    205,
+    46,
+    28
+   ],
+   "text": "<b>c</b><sub>i</sub>",
+   "in": "cset",
+   "snap": false,
+   "color": "#1f5a96"
+  },
+  {
+   "id": "c_null",
+   "kind": "solid",
+   "box": [
+    337,
+    238,
+    68,
+    18
+   ],
+   "in": "cset",
+   "depth": 0,
+   "grid": [
+    5,
+    1,
+    1
+   ],
+   "fill": "#ececec",
+   "stroke": "#6b6b6b",
+   "snap": false
+  },
+  {
+   "id": "c_null_l",
+   "kind": "text",
+   "box": [
+    406,
+    233,
+    50,
+    28
+   ],
+   "text": "<b>c</b><sub>null</sub>",
+   "in": "cset",
+   "snap": false
+  },
+  {
+   "id": "src_l",
+   "kind": "text",
+   "box": [
+    18,
+    280,
+    128,
+    26
+   ],
+   "text": "<b>Source</b> <b>x</b><sub>i</sub>",
+   "in": "pa",
+   "snap": false,
+   "color": "#1f5a96"
+  },
+  {
+   "id": "src_img",
+   "kind": "picture",
+   "box": [
+    26,
+    310,
+    104,
+    112
+   ],
+   "in": "pa",
+   "depicts": "data",
+   "clear_bg": false,
+   "snap": false,
+   "crop": [
+    25,
+    80,
+    106,
+    116
+   ],
+   "illustrative": true
+  },
+  {
+   "id": "latent_init",
+   "kind": "box",
+   "box": [
+    154,
+    288,
+    314,
+    170
+   ],
+   "in": "pa",
+   "text": "<b>Identity-Anchored<br>Latent Initialization</b>",
+   "valign": "top",
+   "fill": "#e8f1fa",
+   "stroke": "#7aa6d6",
+   "snap": false
+  },
+  {
+   "id": "vae_enc",
+   "kind": "box",
+   "box": [
+    163,
+    348,
+    152,
+    92
+   ],
+   "text": "VAE<br>Encoder $\\mathcal{E}$",
+   "in": "latent_init",
+   "snap": false,
+   "shape": "trapezoid",
+   "taper": "in",
+   "state": "frozen",
+   "fill": "#eeeeee",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "add_noise",
+   "kind": "box",
+   "box": [
+    334,
+    348,
+    122,
+    62
+   ],
+   "text": "Add noise<br>(λ)",
+   "in": "latent_init",
+   "snap": false,
+   "fill": "#ffffff",
+   "stroke": "#7a7a7a"
+  },
+  {
+   "id": "z_t",
+   "kind": "solid",
+   "box": [
+    373,
+    424,
+    42,
+    24
+   ],
+   "in": "latent_init",
+   "depth": 8,
+   "grid": [
+    5,
+    2,
+    1
+   ],
+   "marks": 0.4,
+   "fill": "#dadada",
+   "stroke": "#6b6b6b",
+   "snap": false
+  },
+  {
+   "id": "z_t_l",
+   "kind": "text",
+   "box": [
+    418,
+    418,
+    44,
+    28
+   ],
+   "text": "<b>z</b><sub>t</sub>",
+   "in": "latent_init",
+   "snap": false
+  },
+  {
+   "id": "c_bus_l",
+   "kind": "text",
+   "box": [
+    444,
+    461,
+    28,
+    26
+   ],
+   "text": "<b>C</b>",
+   "in": "pa",
+   "snap": false
+  },
+  {
+   "id": "unet",
+   "kind": "box",
+   "box": [
+    240,
+    482,
+    196,
+    56
+   ],
+   "text": "UNet ϵ<sub>θ</sub>",
+   "in": "pa",
+   "snap": false,
+   "state": "frozen",
+   "fill": "#eeeeee",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "port_in",
+   "kind": "port",
+   "box": [
+    84,
+    488,
+    136,
+    36
+   ],
+   "in": "pa",
+   "text": "next step →",
+   "joins": "port_out",
+   "snap": false
+  },
+  {
+   "id": "lisg",
+   "kind": "box",
+   "box": [
+    176,
+    572,
+    140,
+    128
+   ],
+   "in": "pa",
+   "text": "<b>LISG</b><br>shift identity<br>to target",
+   "valign": "top",
+   "fill": "#fdf0c4",
+   "stroke": "#c9a227",
+   "snap": false
+  },
+  {
+   "id": "lisg_c1",
+   "kind": "solid",
+   "box": [
+    196,
+    662,
+    26,
+    26
+   ],
+   "in": "lisg",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#f1e0d0",
+   "stroke": "#ce7b0c",
+   "snap": false
+  },
+  {
+   "id": "lisg_c2",
+   "kind": "solid",
+   "box": [
+    233,
+    662,
+    26,
+    26
+   ],
+   "in": "lisg",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#d0dff1",
+   "stroke": "#3075b6",
+   "snap": false
+  },
+  {
+   "id": "lisg_c3",
+   "kind": "solid",
+   "box": [
+    270,
+    662,
+    26,
+    26
+   ],
+   "in": "lisg",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#ececec",
+   "stroke": "#6b6b6b",
+   "snap": false
+  },
+  {
+   "id": "smag",
+   "kind": "box",
+   "box": [
+    332,
+    572,
+    140,
+    128
+   ],
+   "in": "pa",
+   "text": "<b>S-MAG</b><br>keep facial<br>structure",
+   "valign": "top",
+   "fill": "#e4f1dc",
+   "stroke": "#5a9a4a",
+   "snap": false
+  },
+  {
+   "id": "smag_pic",
+   "kind": "picture",
+   "box": [
+    389,
+    660,
+    26,
+    30
+   ],
+   "in": "smag",
+   "depicts": "data",
+   "clear_bg": false,
+   "snap": false,
+   "illustrative": true,
+   "src": "mf.png",
+   "shows": "intermediate"
+  },
+  {
+   "id": "final_sum",
+   "kind": "op",
+   "box": [
+    307,
+    710,
+    34,
+    34
+   ],
+   "in": "pa",
+   "symbol": "+",
+   "eq": "eq10_unified",
+   "snap": false
+  },
+  {
+   "id": "eps_tilde_l",
+   "kind": "text",
+   "box": [
+    256,
+    744,
+    58,
+    30
+   ],
+   "text": "ϵ̃<sub>θ</sub>",
+   "in": "pa",
+   "snap": false,
+   "align": "right"
+  },
+  {
+   "id": "z_next",
+   "kind": "solid",
+   "box": [
+    303,
+    776,
+    42,
+    26
+   ],
+   "in": "pa",
+   "depth": 8,
+   "grid": [
+    5,
+    2,
+    1
+   ],
+   "marks": 0.4,
+   "fill": "#dadada",
+   "stroke": "#6b6b6b",
+   "snap": false
+  },
+  {
+   "id": "z_next_l",
+   "kind": "text",
+   "box": [
+    150,
+    774,
+    146,
+    30
+   ],
+   "text": "updated <b>z</b><sub>t</sub>",
+   "in": "pa",
+   "snap": false,
+   "align": "right"
+  },
+  {
+   "id": "port_out",
+   "kind": "port",
+   "box": [
+    358,
+    771,
+    124,
+    36
+   ],
+   "in": "pa",
+   "text": "→ next step",
+   "joins": "port_in",
+   "snap": false
+  },
+  {
+   "id": "vae_dec",
+   "kind": "box",
+   "box": [
+    18,
+    850,
+    146,
+    62
+   ],
+   "text": "VAE<br>Decoder <i>D</i>",
+   "in": "pa",
+   "snap": false,
+   "shape": "trapezoid",
+   "taper": "out",
+   "state": "frozen",
+   "fill": "#eeeeee",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "prot_img",
+   "kind": "box",
+   "box": [
+    204,
+    850,
+    62,
+    62
+   ],
+   "in": "pa",
+   "fill": "#ffffff",
+   "stroke": "#3075b6",
+   "stroke_width": 3,
+   "snap": false
+  },
+  {
+   "id": "prot_icon",
+   "kind": "picture",
+   "depicts": "icon",
+   "box": [
+    214,
+    860,
+    42,
+    42
+   ],
+   "in": "prot_img",
+   "snap": false,
+   "clear_bg": false,
+   "src": "user-round.svg"
+  },
+  {
+   "id": "prot_l",
+   "kind": "text",
+   "box": [
+    164,
+    916,
+    142,
+    28
+   ],
+   "text": "<b>Protected</b> <b>x</b><sub>g</sub>",
+   "in": "pa",
+   "snap": false
+  },
+  {
+   "id": "fr",
+   "kind": "picture",
+   "box": [
+    318,
+    850,
+    36,
+    36
+   ],
+   "in": "pa",
+   "depicts": "icon",
+   "clear_bg": false,
+   "snap": false,
+   "src": "scan-face.svg"
+  },
+  {
+   "id": "fr_l",
+   "kind": "text",
+   "box": [
+    300,
+    892,
+    182,
+    48
+   ],
+   "text": "FR system <i>F</i>(·)<br>→ identity of <b>x</b><sub>t</sub>",
+   "in": "pa",
+   "snap": false,
+   "role": "small"
+  },
+  {
+   "id": "lisg_panel",
+   "kind": "panel",
+   "box": [
+    498,
+    8,
+    1030,
+    404
+   ],
+   "band": 44,
+   "text": "<i>(b) LISG: Latent ID-Shifting Guidance</i>",
+   "indent": 12,
+   "sample_at": [
+    551,
+    6,
+    977,
+    530
+   ]
+  },
+  {
+   "id": "pb_ct1_l",
+   "kind": "text",
+   "box": [
+    510,
+    62,
+    160,
+    34
+   ],
+   "text": "ϵ<sub>θ</sub>(<b>z</b><sub>t</sub>, <b>c</b><sub>t</sub>)",
+   "in": "lisg_panel",
+   "snap": false,
+   "align": "right"
+  },
+  {
+   "id": "pb_ct1",
+   "kind": "solid",
+   "box": [
+    676,
+    62,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#f1e0d0",
+   "stroke": "#ce7b0c",
+   "snap": false
+  },
+  {
+   "id": "pb_ci1_l",
+   "kind": "text",
+   "box": [
+    510,
+    104,
+    160,
+    34
+   ],
+   "text": "ϵ<sub>θ</sub>(<b>z</b><sub>t</sub>, <b>c</b><sub>i</sub>)",
+   "in": "lisg_panel",
+   "snap": false,
+   "align": "right"
+  },
+  {
+   "id": "pb_ci1",
+   "kind": "solid",
+   "box": [
+    676,
+    104,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#d0dff1",
+   "stroke": "#3075b6",
+   "snap": false
+  },
+  {
+   "id": "pb_cn1_l",
+   "kind": "text",
+   "box": [
+    510,
+    146,
+    160,
+    34
+   ],
+   "text": "ϵ<sub>θ</sub>(<b>z</b><sub>t</sub>, <b>c</b><sub>null</sub>)",
+   "in": "lisg_panel",
+   "snap": false,
+   "align": "right"
+  },
+  {
+   "id": "pb_cn1",
+   "kind": "solid",
+   "box": [
+    676,
+    146,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#ececec",
+   "stroke": "#6b6b6b",
+   "snap": false
+  },
+  {
+   "id": "eps_base",
+   "kind": "box",
+   "box": [
+    748,
+    94,
+    150,
+    64
+   ],
+   "text": "Base<br>prediction",
+   "in": "lisg_panel",
+   "snap": false,
+   "fill": "#ffffff",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "eps_base_c",
+   "kind": "solid",
+   "box": [
+    930,
+    109,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#ffffff",
+   "stroke": "#c9a227",
+   "snap": false
+  },
+  {
+   "id": "eps_base_l",
+   "kind": "text",
+   "box": [
+    900,
+    146,
+    94,
+    30
+   ],
+   "text": "ϵ<sub>base</sub>",
+   "in": "lisg_panel",
+   "snap": false
+  },
+  {
+   "id": "pb_ct2_l",
+   "kind": "text",
+   "box": [
+    510,
+    204,
+    160,
+    34
+   ],
+   "text": "ϵ<sub>θ</sub>(<b>c</b><sub>t</sub>)",
+   "in": "lisg_panel",
+   "snap": false,
+   "align": "right"
+  },
+  {
+   "id": "pb_ct2",
+   "kind": "solid",
+   "box": [
+    676,
+    204,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#f1e0d0",
+   "stroke": "#ce7b0c",
+   "snap": false
+  },
+  {
+   "id": "pb_cn2_l",
+   "kind": "text",
+   "box": [
+    510,
+    244,
+    160,
+    34
+   ],
+   "text": "ϵ<sub>θ</sub>(<b>c</b><sub>null</sub>)",
+   "in": "lisg_panel",
+   "snap": false,
+   "align": "right"
+  },
+  {
+   "id": "pb_cn2",
+   "kind": "solid",
+   "box": [
+    676,
+    244,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#ececec",
+   "stroke": "#6b6b6b",
+   "snap": false
+  },
+  {
+   "id": "delta_tar",
+   "kind": "box",
+   "box": [
+    748,
+    216,
+    120,
+    50
+   ],
+   "text": "Subtract",
+   "in": "lisg_panel",
+   "snap": false,
+   "fill": "#ffffff",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "delta_c",
+   "kind": "solid",
+   "box": [
+    900,
+    224,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#ffffff",
+   "stroke": "#c9a227",
+   "snap": false
+  },
+  {
+   "id": "delta_l",
+   "kind": "text",
+   "box": [
+    884,
+    260,
+    66,
+    30
+   ],
+   "text": "Δϵ<sub>tar</sub>",
+   "in": "lisg_panel",
+   "snap": false
+  },
+  {
+   "id": "pb_ct3_l",
+   "kind": "text",
+   "box": [
+    510,
+    300,
+    160,
+    34
+   ],
+   "text": "ϵ<sub>θ</sub>(<b>c</b><sub>t</sub>)",
+   "in": "lisg_panel",
+   "snap": false,
+   "align": "right"
+  },
+  {
+   "id": "pb_ct3",
+   "kind": "solid",
+   "box": [
+    676,
+    300,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#f1e0d0",
+   "stroke": "#ce7b0c",
+   "snap": false
+  },
+  {
+   "id": "pb_ci3_l",
+   "kind": "text",
+   "box": [
+    510,
+    340,
+    160,
+    34
+   ],
+   "text": "ϵ<sub>θ</sub>(<b>c</b><sub>i</sub>)",
+   "in": "lisg_panel",
+   "snap": false,
+   "align": "right"
+  },
+  {
+   "id": "pb_ci3",
+   "kind": "solid",
+   "box": [
+    676,
+    340,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#d0dff1",
+   "stroke": "#3075b6",
+   "snap": false
+  },
+  {
+   "id": "d_sub",
+   "kind": "box",
+   "box": [
+    748,
+    312,
+    120,
+    50
+   ],
+   "text": "Subtract",
+   "in": "lisg_panel",
+   "snap": false,
+   "fill": "#ffffff",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "d_c",
+   "kind": "solid",
+   "box": [
+    892,
+    320,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#ffffff",
+   "stroke": "#c9a227",
+   "snap": false
+  },
+  {
+   "id": "d_l",
+   "kind": "text",
+   "box": [
+    880,
+    356,
+    60,
+    28
+   ],
+   "text": "<b>d</b><sub>t</sub>",
+   "in": "lisg_panel",
+   "snap": false
+  },
+  {
+   "id": "thr",
+   "kind": "box",
+   "box": [
+    954,
+    312,
+    140,
+    50
+   ],
+   "text": "Threshold τ",
+   "in": "lisg_panel",
+   "snap": false,
+   "fill": "#ffffff",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "gamma",
+   "kind": "solid",
+   "box": [
+    1111,
+    320,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.25,
+   "fill": "#ffffff",
+   "stroke": "#c9a227",
+   "snap": false
+  },
+  {
+   "id": "gamma_l",
+   "kind": "text",
+   "box": [
+    1104,
+    360,
+    48,
+    28
+   ],
+   "text": "γ",
+   "in": "lisg_panel",
+   "snap": false
+  },
+  {
+   "id": "id_balance",
+   "kind": "box",
+   "box": [
+    1160,
+    302,
+    206,
+    70
+   ],
+   "text": "ID-Shifting Balance<br><small>γ ⊙ (ϵ<sub>θ</sub>(<b>c</b><sub>i</sub>) − ϵ<sub>θ</sub>(<b>c</b><sub>null</sub>))</small>",
+   "in": "lisg_panel",
+   "snap": false,
+   "fill": "#fdf0c4",
+   "stroke": "#c9a227"
+  },
+  {
+   "id": "gcs_c",
+   "kind": "solid",
+   "box": [
+    1380,
+    320,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#ffffff",
+   "stroke": "#c9a227",
+   "snap": false
+  },
+  {
+   "id": "gcs_l",
+   "kind": "text",
+   "box": [
+    1368,
+    356,
+    60,
+    28
+   ],
+   "text": "<b>g</b><sub>cs</sub>",
+   "in": "lisg_panel",
+   "snap": false
+  },
+  {
+   "id": "lisg_sum",
+   "kind": "op",
+   "box": [
+    1430,
+    224,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "symbol": "+",
+   "eq": "eq6_lisg",
+   "snap": false
+  },
+  {
+   "id": "lisg_sum_l",
+   "kind": "text",
+   "box": [
+    1280,
+    264,
+    150,
+    28
+   ],
+   "text": "weighted sum",
+   "in": "lisg_panel",
+   "snap": false,
+   "role": "small",
+   "align": "right"
+  },
+  {
+   "id": "lisg_out",
+   "kind": "solid",
+   "box": [
+    1480,
+    224,
+    34,
+    34
+   ],
+   "in": "lisg_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#ffffff",
+   "stroke": "#c9a227",
+   "snap": false
+  },
+  {
+   "id": "lisg_out_l",
+   "kind": "text",
+   "box": [
+    1452,
+    186,
+    76,
+    30
+   ],
+   "text": "ϵ̃<sub>θ,LISG</sub>",
+   "in": "lisg_panel",
+   "snap": false
+  },
+  {
+   "id": "smag_panel",
+   "kind": "panel",
+   "box": [
+    498,
+    422,
+    1030,
+    530
+   ],
+   "band": 44,
+   "text": "<i>(c) S-MAG: Structural Masked Attention Guidance</i>",
+   "indent": 12,
+   "sample_at": [
+    551,
+    549,
+    977,
+    467
+   ]
+  },
+  {
+   "id": "attn_cube",
+   "kind": "solid",
+   "box": [
+    520,
+    486,
+    66,
+    62
+   ],
+   "in": "smag_panel",
+   "depth": 14,
+   "grid": [
+    3,
+    3,
+    3
+   ],
+   "fill": "#ffffff",
+   "stroke": "#7a5fb0",
+   "snap": false
+  },
+  {
+   "id": "attn_cube_l",
+   "kind": "text",
+   "box": [
+    500,
+    552,
+    230,
+    52
+   ],
+   "text": "UNet self-attention <b>A</b><sub>t</sub><br><small><i>N</i><sub>h</sub>×<i>N</i><sub>q</sub>×<i>N</i><sub>k</sub></small>",
+   "in": "smag_panel",
+   "snap": false
+  },
+  {
+   "id": "attn_mean",
+   "kind": "box",
+   "box": [
+    626,
+    488,
+    182,
+    62
+   ],
+   "text": "Mean over heads,<br>sum over queries",
+   "in": "smag_panel",
+   "snap": false,
+   "fill": "#ffffff",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "attn_map",
+   "kind": "picture",
+   "box": [
+    834,
+    480,
+    62,
+    76
+   ],
+   "in": "smag_panel",
+   "depicts": "data",
+   "clear_bg": false,
+   "snap": false,
+   "illustrative": true,
+   "src": "attn.png",
+   "shows": "intermediate"
+  },
+  {
+   "id": "attn_map_l",
+   "kind": "text",
+   "box": [
+    902,
+    490,
+    84,
+    52
+   ],
+   "text": "<b>M</b><sub>attn</sub><br><small><i>h</i>×<i>w</i></small>",
+   "in": "smag_panel",
+   "snap": false,
+   "align": "left"
+  },
+  {
+   "id": "src_c",
+   "kind": "picture",
+   "box": [
+    1010,
+    476,
+    69,
+    84
+   ],
+   "in": "smag_panel",
+   "depicts": "data",
+   "clear_bg": false,
+   "snap": false,
+   "illustrative": true,
+   "src": "src.png"
+  },
+  {
+   "id": "src_c_l",
+   "kind": "text",
+   "box": [
+    990,
+    562,
+    110,
+    28
+   ],
+   "text": "<b>x</b><sub>i</sub>",
+   "in": "smag_panel",
+   "snap": false
+  },
+  {
+   "id": "face_parser",
+   "kind": "box",
+   "box": [
+    1110,
+    480,
+    166,
+    80
+   ],
+   "text": "FaRL<br>face parser",
+   "in": "smag_panel",
+   "snap": false,
+   "shape": "trapezoid",
+   "taper": "in",
+   "state": "frozen",
+   "fill": "#eeeeee",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "mf",
+   "kind": "picture",
+   "box": [
+    1290,
+    476,
+    69,
+    84
+   ],
+   "in": "smag_panel",
+   "depicts": "data",
+   "clear_bg": false,
+   "snap": false,
+   "illustrative": true,
+   "src": "mf.png",
+   "shows": "intermediate"
+  },
+  {
+   "id": "mf_l",
+   "kind": "text",
+   "box": [
+    1366,
+    490,
+    70,
+    52
+   ],
+   "text": "<b>M</b><sub>f</sub><br><small><i>h</i>×<i>w</i></small>",
+   "in": "smag_panel",
+   "snap": false,
+   "align": "left"
+  },
+  {
+   "id": "z_t_c",
+   "kind": "solid",
+   "box": [
+    512,
+    656,
+    52,
+    28
+   ],
+   "in": "smag_panel",
+   "depth": 8,
+   "grid": [
+    6,
+    2,
+    1
+   ],
+   "marks": 0.4,
+   "fill": "#dadada",
+   "stroke": "#6b6b6b",
+   "snap": false
+  },
+  {
+   "id": "z_t_c_l",
+   "kind": "text",
+   "box": [
+    512,
+    690,
+    52,
+    28
+   ],
+   "text": "<b>z</b><sub>t</sub>",
+   "in": "smag_panel",
+   "snap": false
+  },
+  {
+   "id": "est_clean",
+   "kind": "box",
+   "box": [
+    590,
+    640,
+    130,
+    64
+   ],
+   "text": "Estimate<br>clean latent",
+   "in": "smag_panel",
+   "snap": false,
+   "fill": "#ffffff",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "z0t",
+   "kind": "solid",
+   "box": [
+    744,
+    656,
+    52,
+    28
+   ],
+   "in": "smag_panel",
+   "depth": 8,
+   "grid": [
+    6,
+    2,
+    1
+   ],
+   "marks": 0.15,
+   "fill": "#dadada",
+   "stroke": "#6b6b6b",
+   "snap": false
+  },
+  {
+   "id": "z0t_l",
+   "kind": "text",
+   "box": [
+    744,
+    690,
+    52,
+    28
+   ],
+   "text": "<b>z̃</b><sub>0</sub>",
+   "in": "smag_panel",
+   "snap": false
+  },
+  {
+   "id": "mask_degrade",
+   "kind": "box",
+   "box": [
+    822,
+    636,
+    224,
+    72
+   ],
+   "text": "Gaussian blur $\\mathcal{G}$<br>in <b>M</b><sub>f</sub> ⊙ <b>M</b><sub>attn</sub>",
+   "in": "smag_panel",
+   "snap": false,
+   "fill": "#e4f1dc",
+   "stroke": "#5a9a4a"
+  },
+  {
+   "id": "z0h",
+   "kind": "solid",
+   "box": [
+    1070,
+    656,
+    48,
+    28
+   ],
+   "in": "smag_panel",
+   "depth": 8,
+   "grid": [
+    6,
+    2,
+    1
+   ],
+   "grid_alpha": 0.12,
+   "fill": "#dadada",
+   "stroke": "#6b6b6b",
+   "snap": false
+  },
+  {
+   "id": "z0h_l",
+   "kind": "text",
+   "box": [
+    1066,
+    690,
+    56,
+    28
+   ],
+   "text": "<b>ẑ</b><sub>0</sub>",
+   "in": "smag_panel",
+   "snap": false
+  },
+  {
+   "id": "renoise",
+   "kind": "box",
+   "box": [
+    1140,
+    640,
+    104,
+    64
+   ],
+   "text": "Re-noise<br>to <i>t</i>",
+   "in": "smag_panel",
+   "snap": false,
+   "fill": "#ffffff",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "zth",
+   "kind": "solid",
+   "box": [
+    1264,
+    656,
+    48,
+    28
+   ],
+   "in": "smag_panel",
+   "depth": 8,
+   "grid": [
+    6,
+    2,
+    1
+   ],
+   "marks": 0.3,
+   "fill": "#dadada",
+   "stroke": "#6b6b6b",
+   "snap": false
+  },
+  {
+   "id": "zth_l",
+   "kind": "text",
+   "box": [
+    1262,
+    690,
+    52,
+    28
+   ],
+   "text": "<b>ẑ</b><sub>t</sub>",
+   "in": "smag_panel",
+   "snap": false
+  },
+  {
+   "id": "unet_c",
+   "kind": "box",
+   "box": [
+    1330,
+    640,
+    100,
+    64
+   ],
+   "text": "UNet",
+   "in": "smag_panel",
+   "snap": false,
+   "state": "frozen",
+   "fill": "#eeeeee",
+   "stroke": "#8a8a8a"
+  },
+  {
+   "id": "c_i_c",
+   "kind": "solid",
+   "box": [
+    1344,
+    600,
+    72,
+    18
+   ],
+   "in": "smag_panel",
+   "depth": 0,
+   "grid": [
+    5,
+    1,
+    1
+   ],
+   "fill": "#d0dff1",
+   "stroke": "#3075b6",
+   "snap": false
+  },
+  {
+   "id": "c_i_c_l",
+   "kind": "text",
+   "box": [
+    1294,
+    594,
+    44,
+    28
+   ],
+   "text": "<b>c</b><sub>i</sub>",
+   "in": "smag_panel",
+   "snap": false,
+   "color": "#1f5a96"
+  },
+  {
+   "id": "pc_ezh",
+   "kind": "solid",
+   "box": [
+    1446,
+    655,
+    34,
+    34
+   ],
+   "in": "smag_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#d0dff1",
+   "stroke": "#3075b6",
+   "snap": false
+  },
+  {
+   "id": "pc_ezh_l",
+   "kind": "text",
+   "box": [
+    1420,
+    618,
+    106,
+    30
+   ],
+   "text": "ϵ<sub>θ</sub>(<b>ẑ</b><sub>t</sub>, <b>c</b><sub>i</sub>)",
+   "in": "smag_panel",
+   "snap": false
+  },
+  {
+   "id": "pc_ez_l",
+   "kind": "text",
+   "box": [
+    506,
+    760,
+    132,
+    34
+   ],
+   "text": "ϵ<sub>θ</sub>(<b>z</b><sub>t</sub>, <b>c</b><sub>i</sub>)",
+   "in": "smag_panel",
+   "snap": false,
+   "align": "right"
+  },
+  {
+   "id": "pc_ez",
+   "kind": "solid",
+   "box": [
+    638,
+    760,
+    34,
+    34
+   ],
+   "in": "smag_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#d0dff1",
+   "stroke": "#3075b6",
+   "snap": false
+  },
+  {
+   "id": "struct_corr",
+   "kind": "box",
+   "box": [
+    1366,
+    744,
+    146,
+    66
+   ],
+   "text": "Subtract,<br>scale α",
+   "in": "smag_panel",
+   "snap": false,
+   "fill": "#e4f1dc",
+   "stroke": "#5a9a4a"
+  },
+  {
+   "id": "gsmag_c",
+   "kind": "solid",
+   "box": [
+    1422,
+    840,
+    34,
+    34
+   ],
+   "in": "smag_panel",
+   "depth": 0,
+   "grid": [
+    4,
+    4,
+    1
+   ],
+   "marks": 0.35,
+   "fill": "#ffffff",
+   "stroke": "#5a9a4a",
+   "snap": false
+  },
+  {
+   "id": "gsmag_l",
+   "kind": "text",
+   "box": [
+    1322,
+    842,
+    94,
+    30
+   ],
+   "text": "<b>g</b><sub>S-MAG</sub>",
+   "in": "smag_panel",
+   "snap": false,
+   "align": "right"
+  },
+  {
+   "id": "lg_frozen",
+   "kind": "key",
+   "state": "frozen",
+   "box": [
+    520,
+    900,
+    26,
+    26
+   ],
+   "in": "smag_panel"
+  },
+  {
+   "id": "lg_frozen_t",
+   "kind": "text",
+   "box": [
+    552,
+    898,
+    170,
+    30
+   ],
+   "text": "frozen pre-trained",
+   "in": "smag_panel",
+   "snap": false,
+   "align": "left"
+  },
+  {
+   "id": "lg_sum",
+   "kind": "key",
+   "symbol": "+",
+   "box": [
+    740,
+    900,
+    26,
+    26
+   ],
+   "in": "smag_panel"
+  },
+  {
+   "id": "lg_sum_t",
+   "kind": "text",
+   "box": [
+    772,
+    898,
+    50,
+    30
+   ],
+   "text": "sum",
+   "in": "smag_panel",
+   "snap": false,
+   "align": "left"
+  },
+  {
+   "id": "lg_eval",
+   "kind": "key",
+   "line": "dash",
+   "box": [
+    850,
+    900,
+    46,
+    26
+   ],
+   "in": "smag_panel"
+  },
+  {
+   "id": "lg_eval_t",
+   "kind": "text",
+   "box": [
+    902,
+    898,
+    170,
+    30
+   ],
+   "text": "evaluation only",
+   "in": "smag_panel",
+   "snap": false,
+   "align": "left"
+  },
+  {
+   "id": "lg_port",
+   "kind": "key",
+   "port": true,
+   "box": [
+    1088,
+    902,
+    40,
+    22
+   ],
+   "in": "smag_panel"
+  },
+  {
+   "id": "lg_port_t",
+   "kind": "text",
+   "box": [
+    1136,
+    898,
+    260,
+    30
+   ],
+   "text": "continues at the same tag",
+   "in": "smag_panel",
+   "snap": false,
+   "align": "left"
+  }
+ ],
+ "edges": [
+  {
+   "from": "tgt_img",
+   "to": "enc_t",
+   "color": "#ce7b0c"
+  },
+  {
+   "from": "src_img",
+   "to": "enc_i",
+   "color": "#3075b6",
+   "via": [
+    [
+     144,
+     330
+    ],
+    [
+     144,
+     227
+    ]
+   ]
+  },
+  {
+   "from": "src_img",
+   "to": "vae_enc",
+   "color": "#3075b6"
+  },
+  {
+   "from": "enc_t",
+   "to": "c_t",
+   "color": "#ce7b0c"
+  },
+  {
+   "from": "enc_i",
+   "to": "c_i",
+   "color": "#3075b6"
+  },
+  {
+   "from": "vae_enc",
+   "to": "add_noise"
+  },
+  {
+   "from": "add_noise",
+   "to": "z_t",
+   "via": [
+    [
+     394,
+     414
+    ]
+   ]
+  },
+  {
+   "from": "cset",
+   "to": "unet",
+   "via": [
+    [
+     479,
+     195
+    ],
+    [
+     479,
+     507
+    ]
+   ]
+  },
+  {
+   "from": "z_t",
+   "to": "unet"
+  },
+  {
+   "from": "port_in",
+   "to": "unet"
+  },
+  {
+   "from": "unet",
+   "to": "lisg",
+   "via": [
+    [
+     345,
+     558
+    ],
+    [
+     246,
+     558
+    ]
+   ]
+  },
+  {
+   "from": "unet",
+   "to": "smag",
+   "via": [
+    [
+     345,
+     558
+    ],
+    [
+     402,
+     558
+    ]
+   ]
+  },
+  {
+   "from": "lisg",
+   "to": "final_sum",
+   "via": [
+    [
+     246,
+     727
+    ]
+   ]
+  },
+  {
+   "from": "smag",
+   "to": "final_sum",
+   "via": [
+    [
+     402,
+     727
+    ]
+   ]
+  },
+  {
+   "from": "final_sum",
+   "to": "z_next",
+   "label": "update",
+   "label_at": [
+    368,
+    756
+   ],
+   "role": "small"
+  },
+  {
+   "from": "z_next",
+   "to": "port_out"
+  },
+  {
+   "from": "z_next",
+   "to": "vae_dec",
+   "via": [
+    [
+     324,
+     814
+    ],
+    [
+     91,
+     814
+    ]
+   ],
+   "label": "after <i>t</i><sub>λ</sub> steps",
+   "label_at": [
+    212,
+    830
+   ],
+   "role": "small"
+  },
+  {
+   "from": "vae_dec",
+   "to": "prot_img"
+  },
+  {
+   "from": "prot_img",
+   "to": "fr",
+   "line": "dash"
+  },
+  {
+   "from": "pb_ct1",
+   "to": "eps_base",
+   "color": "#ce7b0c",
+   "via": [
+    [
+     720,
+     79
+    ],
+    [
+     720,
+     112
+    ]
+   ]
+  },
+  {
+   "from": "pb_ci1",
+   "to": "eps_base",
+   "color": "#3075b6"
+  },
+  {
+   "from": "pb_cn1",
+   "to": "eps_base",
+   "via": [
+    [
+     720,
+     163
+    ],
+    [
+     720,
+     140
+    ]
+   ]
+  },
+  {
+   "from": "eps_base",
+   "to": "eps_base_c"
+  },
+  {
+   "from": "pb_ct2",
+   "to": "delta_tar",
+   "color": "#ce7b0c",
+   "via": [
+    [
+     724,
+     221
+    ],
+    [
+     724,
+     232
+    ]
+   ]
+  },
+  {
+   "from": "pb_cn2",
+   "to": "delta_tar",
+   "via": [
+    [
+     724,
+     261
+    ],
+    [
+     724,
+     250
+    ]
+   ]
+  },
+  {
+   "from": "delta_tar",
+   "to": "delta_c"
+  },
+  {
+   "from": "pb_ct3",
+   "to": "d_sub",
+   "color": "#ce7b0c",
+   "via": [
+    [
+     724,
+     317
+    ],
+    [
+     724,
+     328
+    ]
+   ]
+  },
+  {
+   "from": "pb_ci3",
+   "to": "d_sub",
+   "color": "#3075b6",
+   "via": [
+    [
+     724,
+     357
+    ],
+    [
+     724,
+     346
+    ]
+   ]
+  },
+  {
+   "from": "d_sub",
+   "to": "d_c"
+  },
+  {
+   "from": "d_c",
+   "to": "thr"
+  },
+  {
+   "from": "thr",
+   "to": "gamma"
+  },
+  {
+   "from": "gamma",
+   "to": "id_balance"
+  },
+  {
+   "from": "id_balance",
+   "to": "gcs_c"
+  },
+  {
+   "from": "eps_base_c",
+   "to": "lisg_sum",
+   "via": [
+    [
+     1447,
+     126
+    ]
+   ],
+   "label": "× 1",
+   "label_at": [
+    1422,
+    180
+   ],
+   "role": "small"
+  },
+  {
+   "from": "delta_c",
+   "to": "lisg_sum",
+   "via": [
+    [
+     1300,
+     241
+    ]
+   ],
+   "label": "× <i>w</i>",
+   "label_at": [
+    1398,
+    222
+   ],
+   "role": "small"
+  },
+  {
+   "from": "gcs_c",
+   "to": "lisg_sum",
+   "via": [
+    [
+     1447,
+     337
+    ]
+   ],
+   "label": "× −<i>w</i>",
+   "label_at": [
+    1490,
+    318
+   ],
+   "role": "small"
+  },
+  {
+   "from": "lisg_sum",
+   "to": "lisg_out"
+  },
+  {
+   "from": "attn_cube",
+   "to": "attn_mean"
+  },
+  {
+   "from": "attn_mean",
+   "to": "attn_map"
+  },
+  {
+   "from": "src_c",
+   "to": "face_parser",
+   "color": "#3075b6"
+  },
+  {
+   "from": "face_parser",
+   "to": "mf"
+  },
+  {
+   "from": "attn_map",
+   "to": "mask_degrade",
+   "via": [
+    [
+     865,
+     636
+    ]
+   ]
+  },
+  {
+   "from": "mf",
+   "to": "mask_degrade",
+   "via": [
+    [
+     1324,
+     592
+    ],
+    [
+     1010,
+     592
+    ],
+    [
+     1010,
+     636
+    ]
+   ]
+  },
+  {
+   "from": "z_t_c",
+   "to": "est_clean"
+  },
+  {
+   "from": "est_clean",
+   "to": "z0t"
+  },
+  {
+   "from": "z0t",
+   "to": "mask_degrade"
+  },
+  {
+   "from": "mask_degrade",
+   "to": "z0h"
+  },
+  {
+   "from": "z0h",
+   "to": "renoise"
+  },
+  {
+   "from": "renoise",
+   "to": "zth"
+  },
+  {
+   "from": "zth",
+   "to": "unet_c"
+  },
+  {
+   "from": "c_i_c",
+   "to": "unet_c",
+   "color": "#3075b6"
+  },
+  {
+   "from": "unet_c",
+   "to": "pc_ezh"
+  },
+  {
+   "from": "pc_ez",
+   "to": "est_clean",
+   "color": "#3075b6",
+   "via": [
+    [
+     655,
+     740
+    ]
+   ]
+  },
+  {
+   "from": "pc_ez",
+   "to": "struct_corr",
+   "color": "#3075b6"
+  },
+  {
+   "from": "pc_ezh",
+   "to": "struct_corr",
+   "color": "#3075b6",
+   "via": [
+    [
+     1463,
+     740
+    ]
+   ]
+  },
+  {
+   "from": "struct_corr",
+   "to": "gsmag_c"
+  }
+ ],
+ "facts": {
+  "must_draw": [
+   "src_img",
+   "tgt_img",
+   "prot_img",
+   "fr",
+   "vae_enc",
+   "add_noise",
+   "z_t",
+   "id_enc",
+   "c_i",
+   "c_t",
+   "c_null",
+   "unet",
+   "lisg",
+   "smag",
+   "final_sum",
+   "vae_dec",
+   "eps_base",
+   "delta_tar",
+   "id_balance",
+   "lisg_sum",
+   "attn_map",
+   "face_parser",
+   "mask_degrade",
+   "struct_corr"
+  ],
+  "omitted": {},
+  "drawn_as": [
+   {
+    "ids": [
+     "src_img"
+    ],
+    "into": [
+     "src_img",
+     "src_c"
+    ]
+   },
+   {
+    "ids": [
+     "z_t"
+    ],
+    "into": [
+     "z_t",
+     "z_t_c",
+     "z_next"
+    ]
+   },
+   {
+    "ids": [
+     "id_enc"
+    ],
+    "into": [
+     "enc_i",
+     "enc_t"
+    ]
+   },
+   {
+    "ids": [
+     "c_i",
+     "c_t",
+     "c_null"
+    ],
+    "into": [
+     "cset"
+    ]
+   },
+   {
+    "ids": [
+     "c_i"
+    ],
+    "into": [
+     "c_i",
+     "c_i_c"
+    ]
+   },
+   {
+    "ids": [
+     "unet"
+    ],
+    "into": [
+     "unet",
+     "pb_ct1",
+     "pb_ci1",
+     "pb_cn1",
+     "pb_ct2",
+     "pb_cn2",
+     "pb_ct3",
+     "pb_ci3",
+     "attn_cube",
+     "unet_c",
+     "pc_ezh",
+     "pc_ez"
+    ]
+   },
+   {
+    "ids": [
+     "eps_base"
+    ],
+    "into": [
+     "eps_base",
+     "eps_base_c"
+    ]
+   },
+   {
+    "ids": [
+     "delta_tar"
+    ],
+    "into": [
+     "delta_tar",
+     "delta_c"
+    ]
+   },
+   {
+    "ids": [
+     "id_balance"
+    ],
+    "into": [
+     "d_sub",
+     "d_c",
+     "thr",
+     "gamma",
+     "id_balance",
+     "gcs_c"
+    ]
+   },
+   {
+    "ids": [
+     "lisg_sum"
+    ],
+    "into": [
+     "lisg_sum",
+     "lisg_out",
+     "lisg"
+    ]
+   },
+   {
+    "ids": [
+     "lisg"
+    ],
+    "into": [
+     "lisg",
+     "lisg_panel"
+    ]
+   },
+   {
+    "ids": [
+     "attn_map"
+    ],
+    "into": [
+     "attn_mean",
+     "attn_map"
+    ]
+   },
+   {
+    "ids": [
+     "face_parser"
+    ],
+    "into": [
+     "face_parser",
+     "mf"
+    ]
+   },
+   {
+    "ids": [
+     "mask_degrade"
+    ],
+    "into": [
+     "est_clean",
+     "z0t",
+     "mask_degrade",
+     "z0h",
+     "renoise",
+     "zth"
+    ]
+   },
+   {
+    "ids": [
+     "struct_corr"
+    ],
+    "into": [
+     "struct_corr",
+     "gsmag_c",
+     "smag"
+    ]
+   },
+   {
+    "ids": [
+     "smag"
+    ],
+    "into": [
+     "smag",
+     "smag_panel"
+    ]
+   }
+  ]
+ }
+}

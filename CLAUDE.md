@@ -22,6 +22,9 @@ General rules (think first, keep it simple, surgical diffs, verify on the real a
 - Line-layout changes (router, gaps, ports) also run `PYTHONPATH=<tree> python3 bench/route_metrics.py OUT` on the
   baseline and the change: no total may rise (short / hug / cross / crowd from the routes; head_run / parallel /
   through_label = the lint's line-reading findings).
+- Render-path fixed inputs: `bench/scenes/<paper>/` (the README figures' scenes with all they draw from);
+  `tests/test_scenes.py` rebuilds them with every check, without export. Add a scene whenever a figure enters the README
+  (`source/` in the folder `run deliver` writes), and replace the picture when its scene changes.
 - Blind runs (agent tokens) are separate: `bench/phase1/RUNNER.md`, configs in `bench/phase1/` and `bench/validation/`.
 - **Render path (the default) — blind pair evaluation.** Fixed inputs: the papers in `bench/eval.json`, each drawn blind
   (`bench/phase1/RUNNER.md`) from `bench/validation/<paper>/config.json`. Then

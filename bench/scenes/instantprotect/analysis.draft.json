@@ -1,0 +1,309 @@
+{
+  "paper": {
+    "title": "InstantProtect",
+    "task": "Given a private source face image x_i and a target face image x_t, generate (training-free, by guided latent diffusion) a protected image x_g that an FR system recognises as the target identity while it stays visually similar to x_i."
+  },
+  "components": [
+    {"id": "src_img", "name": "Source image x_i", "abbrev": null, "role": "io",
+     "what": "the private initial face image to protect",
+     "provenance": {"ref": "Methodology, Design Objective", "quote": "Given a private source image x i and a target image x t"}},
+    {"id": "tgt_img", "name": "Target image x_t", "abbrev": null, "role": "io",
+     "what": "a face of the target identity to impersonate",
+     "provenance": {"ref": "Methodology, Design Objective", "quote": "Given a private source image x i and a target image x t"}},
+    {"id": "prot_img", "name": "Protected image x_g", "abbrev": null, "role": "io",
+     "what": "output face: recognised as the target identity, visually similar to x_i",
+     "provenance": {"ref": "Methodology, Design Objective", "quote": "our goal is to generate a protected image x g that is recognized by an FR system F(·) as the target identity while remaining visually similar to x i"}},
+    {"id": "fr", "name": "FR system F(·)", "abbrev": "FR", "role": "reused",
+     "what": "the face recognition system the protected image must fool (impersonation)",
+     "details": [
+       {"text": "targeted impersonation", "quote": "We focus on targeted impersonation as a way of protecting facial privacy"}
+     ],
+     "provenance": {"ref": "Methodology, Design Objective", "quote": "recognized by an FR system F(·) as the target identity"}},
+
+    {"id": "latent_init", "name": "Identity-Anchored Latent Initialization", "abbrev": null, "role": "proposed",
+     "what": "starts reverse diffusion from a partially noised latent of the source face (source-anchored starting point)",
+     "inner_parts": 3,
+     "details": [
+       {"text": "I2I strength λ = 0.27", "quote": "We set I2I strength λ to 0.27"},
+       {"text": "identity prior from x_i", "quote": "encoded by a VAE encoder to establish a identity prior"}
+     ],
+     "provenance": {"ref": "Methodology, Identity-Anchored Latent Initialization", "quote": "Identity-Anchored Latent Initialization. Unlike prior diffusion-based protection methods"}},
+    {"id": "vae_enc", "name": "VAE encoder E", "abbrev": null, "role": "reused", "parent": "latent_init", "params": "frozen",
+     "what": "encodes the initial face x_i into the latent space",
+     "provenance": {"ref": "Methodology, Identity-Anchored Latent Initialization", "quote": "the latent that initialized from an initial face x i encoded by a VAE encoder"}},
+    {"id": "add_noise", "name": "Partial noising (strength λ)", "abbrev": null, "role": "op", "parent": "latent_init", "params": "none",
+     "what": "adds random Gaussian noise to the encoded latent up to timestep t_λ = λT (Eq. 3)",
+     "details": [
+       {"text": "starts at t_λ = λT", "quote": "the process starts at time step t λ = λT"}
+     ],
+     "provenance": {"ref": "Methodology, Identity-Anchored Latent Initialization", "quote": "the initialized latent z t λ is partially noised by adding random Gaussian noise"}},
+    {"id": "z_t", "name": "Latent z_t", "abbrev": null, "role": "data",
+     "what": "the current noisy latent, initialised from z_tλ and progressively updated during reverse diffusion",
+     "provenance": {"ref": "Methodology, LISG", "quote": "During reverse diffusion, the latent z t at the current timestep, initialized from z t λ is progressively updated"}},
+
+    {"id": "cond", "name": "Cross-Identity Facial Conditioning", "abbrev": null, "role": "proposed",
+     "what": "encodes initial and target faces into image-prompt conditions C = [c_null, c_t, c_i]",
+     "inner_parts": 5,
+     "details": [
+       {"text": "C = [c_null, c_t, c_i]", "quote": "the facial condition C = [c null , c t , c i ]"},
+       {"text": "fine-grained facial features", "quote": "which capture fine-grained facial features from both identities"}
+     ],
+     "provenance": {"ref": "Methodology, Cross-Identity Facial Conditioning", "quote": "Cross-Identity Facial Conditioning. By leveraging the identity-preservation generation capability of face generative model"}},
+    {"id": "id_enc", "name": "Image encoder (IP-Adapter-FaceID)", "abbrev": "IPA-FaceID", "role": "reused", "parent": "cond", "params": "frozen",
+     "what": "encodes the initial and the target face into image prompt conditions",
+     "details": [
+       {"text": "IP-Adapter-FaceID encoder", "quote": "with image encoder of IP-Adapter-FaceID (IPA-FaceID) for ID encoding"}
+     ],
+     "provenance": {"ref": "Methodology, Cross-Identity Facial Conditioning", "quote": "we encode both initial and target face images via encoder to generate image prompt conditions c i and c t respectively"}},
+    {"id": "c_i", "name": "c_i", "abbrev": null, "role": "data", "parent": "cond",
+     "what": "image-prompt condition of the initial (source) identity",
+     "provenance": {"ref": "Methodology, Cross-Identity Facial Conditioning", "quote": "to generate image prompt conditions c i and c t respectively"}},
+    {"id": "c_t", "name": "c_t", "abbrev": null, "role": "data", "parent": "cond",
+     "what": "image-prompt condition of the target identity",
+     "provenance": {"ref": "Methodology, Cross-Identity Facial Conditioning", "quote": "to generate image prompt conditions c i and c t respectively"}},
+    {"id": "c_null", "name": "c_null", "abbrev": null, "role": "data", "parent": "cond",
+     "what": "unconditional condition (unconditional text + image-prompt embeddings), the CFG reference branch",
+     "provenance": {"ref": "Methodology, Cross-Identity Facial Conditioning", "quote": "The unconditional condition c null combines the unconditional text and image-prompt embeddings and serves as the reference branch for CFG guidance"}},
+
+    {"id": "unet", "name": "UNet noise estimator ϵθ", "abbrev": null, "role": "reused", "params": "frozen",
+     "what": "pre-trained latent-diffusion UNet; predicts noise for z_t under c_t, c_i, c_null (and for the degraded latent under c_i); its self-attention feeds S-MAG",
+     "details": [
+       {"text": "Realistic Vision V4.0 (SD v1.5)", "quote": "We employ Realistic Vision V4.0 (a fine-tuned SD v1.5)"},
+       {"text": "not updated (training-free)", "quote": "without updating the pre-trained diffusion model"}
+     ],
+     "provenance": {"ref": "Methodology, S-MAG", "quote": "For UNet self-attention probabilities at denoising timestep t"}},
+
+    {"id": "lisg", "name": "Latent ID-Shifting Guidance", "abbrev": "LISG", "role": "proposed",
+     "what": "CFG-like guidance that shifts the initial identity toward the target identity, with disagreement-based correction",
+     "inner_parts": 6,
+     "details": [
+       {"text": "guidance scale w = 3.5", "quote": "guidance scale w to 3.5"},
+       {"text": "inspired by concept erasure", "quote": "Previous concept erasure method (Schramowski et al. 2023)"}
+     ],
+     "provenance": {"ref": "Methodology, LISG", "quote": "we introduce LISG to shift the initial identity toward target identity"}},
+    {"id": "eps_base", "name": "Base prediction ϵ_base^t(C)", "abbrev": null, "role": "data", "parent": "lisg",
+     "what": "source-anchored base noise prediction (Eq. 4)",
+     "provenance": {"ref": "Methodology, LISG, Eq. (4)", "quote": "Here, ϵ t base (C) provides the source-anchored base prediction"}},
+    {"id": "delta_tar", "name": "Target guidance direction ∆ϵ_tar^t", "abbrev": null, "role": "data", "parent": "lisg",
+     "what": "ϵθ(z_t,t,c_t) − ϵθ(z_t,t,c_null): pulls the prediction toward the target identity",
+     "provenance": {"ref": "Methodology, LISG", "quote": "we define the additional target guidance direction"}},
+    {"id": "id_balance", "name": "ID-Shifting Balance", "abbrev": null, "role": "proposed", "parent": "lisg",
+     "what": "computes the correction g_cs that attenuates initial-conditioned guidance where target and initial predictions disagree",
+     "inner_parts": 3,
+     "details": [
+       {"text": "disagreement d_t", "quote": "we use the difference between the predictions conditioned on the target and initial identities as a proxy for their local disagreement"},
+       {"text": "dynamic mask γ, threshold τ", "quote": "the scaling factor γ creates a dynamic mask to adjust the guidance by masking locations that have the most difference according to threshold τ"},
+       {"text": "correction scale g_cs", "quote": "Similar to (Schramowski et al. 2023), correction scale is com"},
+       {"text": "threshold τ = 0.5", "quote": "guidance scale w to 3.5, threshold τ to 0.5"}
+     ],
+     "provenance": {"ref": "Methodology, LISG, ID-Shifting Balance", "quote": "we propose to guide the image generation with image prompts to prevent the exact replication of the target identity x t while preserving the corresponding attributes from initial identity"}},
+    {"id": "lisg_sum", "name": "LISG prediction ϵ̃_θ,LISG^t(C)", "abbrev": null, "role": "op", "parent": "lisg",
+     "what": "ϵ_base + w(∆ϵ_tar − g_cs) (Eq. 6)",
+     "provenance": {"ref": "Methodology, LISG, Eq. (6)", "quote": "Therefore, the LISG prediction is"}},
+
+    {"id": "smag", "name": "Structural Masked Attention Guidance", "abbrev": "S-MAG", "role": "proposed",
+     "what": "structure-preserving correction: degrades facial regions of the clean-latent estimate (weighted by attention and a facial mask) and guides away from the degraded prediction",
+     "inner_parts": 9,
+     "details": [
+       {"text": "inspired by SAG", "quote": "inspired by SAG (Hong et al. 2023)"},
+       {"text": "S-MAG scale α = 0.2", "quote": "threshold τ to 0.5, α to 0.2"}
+     ],
+     "provenance": {"ref": "Methodology, S-MAG", "quote": "we introduce Structural Masked Attention Guidance (S-MAG) to provide a structure-preserving correction during reverse diffusion"}},
+    {"id": "attn_map", "name": "Continuous masked self-attention map M_attn^t", "abbrev": null, "role": "data", "parent": "smag",
+     "what": "UNet self-attention aggregated over heads and queries (Eq. 7), reshaped and normalised to [0,1]",
+     "details": [
+       {"text": "mean over heads and queries", "quote": "We aggregate the attention weights over heads and query positions"},
+       {"text": "reshaped and normalized", "quote": "The aggregated saliency map is then reshaped and normalized"},
+       {"text": "continuous, not binary (vs SAG)", "quote": "Different from the binary mask employed in SAG, M t attn retains the relative attention strength of each spatial location"}
+     ],
+     "provenance": {"ref": "Methodology, S-MAG", "quote": "obtain a continuous masked self-attention map M t attn"}},
+    {"id": "face_parser", "name": "FaRL face-parsing model", "abbrev": "FaRL", "role": "reused", "parent": "smag", "params": "frozen",
+     "what": "extracts the soft facial mask M_f from the initial face x_i",
+     "provenance": {"ref": "Experiments, Implementation Details", "quote": "The initial face mask is extracted by FaRL face-parsing model"}},
+    {"id": "mask_degrade", "name": "Facial Mask Degradation", "abbrev": null, "role": "proposed", "parent": "smag",
+     "what": "estimates the clean latent, blurs it with G inside M_f ⊙ M_attn (Eq. 8) and re-noises it to timestep t",
+     "inner_parts": 5,
+     "details": [
+       {"text": "clean-latent estimate z̃_0", "quote": "we first recover the clean latent associated with the current noisy latent z t"},
+       {"text": "Gaussian blur G", "quote": "is obtained by applying a Gaussian blur operation G"},
+       {"text": "soft facial mask M_f of x_i", "quote": "using a soft facial mask M f ∈ [0, 1] h×w of initial face image x i"},
+       {"text": "re-noised to timestep t", "quote": "is then re-noised to timestep t for next step"}
+     ],
+     "provenance": {"ref": "Methodology, S-MAG, Facial Mask Degradation", "quote": "Facial Mask Degradation. Following the blur-guidance mechanism in (Hong et al. 2023)"}},
+    {"id": "struct_corr", "name": "Structure Correction", "abbrev": null, "role": "reused", "parent": "smag",
+     "what": "g_S-MAG = α[ϵθ(z_t,t,c_i) − ϵθ(ẑ_t,t,c_i)] (Eq. 9)",
+     "details": [
+       {"text": "UNet on ẑ_t with c_i", "quote": "The re-noised degraded latent ẑ t is processed by the UNet with the initial condition c i"},
+       {"text": "sensitivity to degradation", "quote": "This term measures the sensitivity of the noise prediction conditioned on initial identity to degradation of local facial structures"}
+     ],
+     "provenance": {"ref": "Methodology, S-MAG, Structure Correction", "quote": "By subtracting noise predictions between clean latent and degraded latents, the S-MAG guidance is formulated as"}},
+
+    {"id": "final_sum", "name": "Unified noise prediction ϵ̃_θ^t(C)", "abbrev": null, "role": "op",
+     "what": "ϵ̃_θ,LISG^t(C) + g_S-MAG^t (Eq. 10)",
+     "provenance": {"ref": "Methodology, S-MAG, Eq. (10)", "quote": "By integrating LISG and S-MAG, the unified noise prediction can be rewritten as follows"}},
+    {"id": "vae_dec", "name": "Image decoder D", "abbrev": null, "role": "reused", "params": "frozen",
+     "what": "decodes the final latent into the image (x_0 = D(z_0))",
+     "provenance": {"ref": "Preliminaries, Diffusion Models", "quote": "final image can be reconstructed via an image decoder with x 0 = D(z 0 )"}}
+  ],
+
+  "data_flow": [
+    {"from": "src_img", "to": "vae_enc", "label": "x_i", "kind": "data",
+     "provenance": {"ref": "Methodology, Identity-Anchored Latent Initialization", "quote": "the latent that initialized from an initial face x i encoded by a VAE encoder"}},
+    {"from": "vae_enc", "to": "add_noise", "label": "E(x_i)", "kind": "data",
+     "provenance": {"ref": "Methodology, Identity-Anchored Latent Initialization", "quote": "the initialized latent z t λ is partially noised by adding random Gaussian noise"}},
+    {"from": "add_noise", "to": "z_t", "label": "z_tλ", "kind": "data",
+     "provenance": {"ref": "Methodology, LISG", "quote": "During reverse diffusion, the latent z t at the current timestep, initialized from z t λ is progressively updated"}},
+    {"from": "src_img", "to": "id_enc", "label": "x_i", "kind": "data",
+     "provenance": {"ref": "Methodology, Cross-Identity Facial Conditioning", "quote": "we encode both initial and target face images via encoder"}},
+    {"from": "tgt_img", "to": "id_enc", "label": "x_t", "kind": "data",
+     "provenance": {"ref": "Methodology, Cross-Identity Facial Conditioning", "quote": "we encode both initial and target face images via encoder"}},
+    {"from": "id_enc", "to": "c_i", "label": null, "kind": "data",
+     "provenance": {"ref": "Methodology, Cross-Identity Facial Conditioning", "quote": "to generate image prompt conditions c i and c t respectively"}},
+    {"from": "id_enc", "to": "c_t", "label": null, "kind": "data",
+     "provenance": {"ref": "Methodology, Cross-Identity Facial Conditioning", "quote": "to generate image prompt conditions c i and c t respectively"}},
+    {"from": "c_i", "to": "unet", "label": "c_i", "kind": "control",
+     "provenance": {"ref": "Methodology, Cross-Identity Facial Conditioning", "quote": "the goal is to guide the diffusion generation based on the facial condition C = [c null , c t , c i ]"}},
+    {"from": "c_t", "to": "unet", "label": "c_t", "kind": "control",
+     "provenance": {"ref": "Methodology, Cross-Identity Facial Conditioning", "quote": "the goal is to guide the diffusion generation based on the facial condition C = [c null , c t , c i ]"}},
+    {"from": "c_null", "to": "unet", "label": "c_null", "kind": "control",
+     "provenance": {"ref": "Methodology, Cross-Identity Facial Conditioning", "quote": "the goal is to guide the diffusion generation based on the facial condition C = [c null , c t , c i ]"}},
+    {"from": "z_t", "to": "unet", "label": "z_t", "kind": "data",
+     "provenance": {"ref": "Methodology, LISG", "quote": "we modify the generative process by utilizing facial condition C to generate target identity in generated images starting from the initial identity-anchored latent z t λ"}},
+    {"from": "unet", "to": "eps_base", "label": "ϵθ(z_t,t,c_t), ϵθ(z_t,t,c_i), ϵθ(z_t,t,c_null)", "kind": "data",
+     "provenance": {"ref": "Methodology, LISG, Eq. (4)", "quote": "ϵ t base (C) = ϵ θ (z t , t, c t )+w (ϵ θ (z t , t, c i ) − ϵ θ (z t , t, c null )) , (4)"}},
+    {"from": "unet", "to": "delta_tar", "label": "ϵθ(z_t,t,c_t), ϵθ(z_t,t,c_null)", "kind": "data",
+     "provenance": {"ref": "Methodology, LISG", "quote": "we define the additional target guidance direction ∆ϵ t tar = ϵ θ (z t , t, c t ) − ϵ θ (z t , t, c null ) to guide the overall prediction towards the target identity"}},
+    {"from": "unet", "to": "id_balance", "label": "ϵθ(z_t,t,c_t), ϵθ(z_t,t,c_i), ϵθ(z_t,t,c_null)", "kind": "data",
+     "provenance": {"ref": "Methodology, LISG, ID-Shifting Balance", "quote": "d t = ϵ θ (z t , t, c t ) − ϵ θ (z t , t, c i )"}},
+    {"from": "eps_base", "to": "lisg_sum", "label": "ϵ_base^t(C)", "kind": "data",
+     "provenance": {"ref": "Methodology, LISG, Eq. (6)", "quote": "Here, ϵ t base (C) provides the source-anchored base prediction"}},
+    {"from": "delta_tar", "to": "lisg_sum", "label": "∆ϵ_tar^t", "kind": "data",
+     "provenance": {"ref": "Methodology, LISG", "quote": "Then we subtract it from the target guidance ∆ϵ t tar at locations where the target and initial predictions strongly disagree"}},
+    {"from": "id_balance", "to": "lisg_sum", "label": "g_cs^t", "kind": "data",
+     "provenance": {"ref": "Methodology, LISG", "quote": "Then we subtract it from the target guidance ∆ϵ t tar at locations where the target and initial predictions strongly disagree"}},
+    {"from": "lisg_sum", "to": "final_sum", "label": "ϵ̃_θ,LISG^t(C)", "kind": "data",
+     "provenance": {"ref": "Methodology, Eq. (10)", "quote": "By integrating LISG and S-MAG, the unified noise prediction can be rewritten as follows"}},
+    {"from": "unet", "to": "attn_map", "label": "A_t", "kind": "data",
+     "provenance": {"ref": "Methodology, S-MAG, Eq. (7)", "quote": "For UNet self-attention probabilities at denoising timestep t"}},
+    {"from": "src_img", "to": "face_parser", "label": "x_i", "kind": "data",
+     "provenance": {"ref": "Methodology, S-MAG", "quote": "constrains it using a soft facial mask extracted from the initial face image"}},
+    {"from": "face_parser", "to": "mask_degrade", "label": "M_f", "kind": "data",
+     "provenance": {"ref": "Methodology, S-MAG, Facial Mask Degradation", "quote": "we further constrain the continuous attention map using a soft facial mask M f"}},
+    {"from": "attn_map", "to": "mask_degrade", "label": "M_attn^t", "kind": "data",
+     "provenance": {"ref": "Methodology, S-MAG, Facial Mask Degradation", "quote": "we further constrain the continuous attention map using a soft facial mask M f"}},
+    {"from": "z_t", "to": "mask_degrade", "label": "z_t", "kind": "data",
+     "provenance": {"ref": "Methodology, S-MAG, Facial Mask Degradation", "quote": "we first recover the clean latent associated with the current noisy latent z t"}},
+    {"from": "unet", "to": "mask_degrade", "label": "ϵθ(z_t,t,c_i)", "kind": "data",
+     "provenance": {"ref": "Methodology, S-MAG, Facial Mask Degradation", "quote": "Using the noise prediction conditioned"}},
+    {"from": "mask_degrade", "to": "unet", "label": "ẑ_t", "kind": "data",
+     "provenance": {"ref": "Methodology, S-MAG, Structure Correction", "quote": "The re-noised degraded latent ẑ t is processed by the UNet with the initial condition c i"}},
+    {"from": "unet", "to": "struct_corr", "label": "ϵθ(z_t,t,c_i), ϵθ(ẑ_t,t,c_i)", "kind": "data",
+     "provenance": {"ref": "Methodology, S-MAG, Eq. (9)", "quote": "By subtracting noise predictions between clean latent and degraded latents, the S-MAG guidance is formulated as"}},
+    {"from": "struct_corr", "to": "final_sum", "label": "g_S-MAG^t", "kind": "data",
+     "provenance": {"ref": "Methodology, Eq. (10)", "quote": "By integrating LISG and S-MAG, the unified noise prediction can be rewritten as follows"}},
+    {"from": "final_sum", "to": "z_t", "label": "ϵ̃_θ^t(C)", "kind": "data",
+     "provenance": {"ref": "Methodology, LISG", "quote": "During reverse diffusion, the latent z t at the current timestep, initialized from z t λ is progressively updated"}},
+    {"from": "z_t", "to": "vae_dec", "label": "z_0", "kind": "data",
+     "provenance": {"ref": "Preliminaries, Diffusion Models", "quote": "final image can be reconstructed via an image decoder with x 0 = D(z 0 )"}},
+    {"from": "vae_dec", "to": "prot_img", "label": "x_g", "kind": "data",
+     "provenance": {"ref": "Preliminaries, Diffusion Models", "quote": "final image can be reconstructed via an image decoder"}},
+    {"from": "prot_img", "to": "fr", "label": "recognised as target identity", "kind": "data",
+     "provenance": {"ref": "Methodology, Design Objective", "quote": "recognized by an FR system F(·) as the target identity"}}
+  ],
+
+  "stages": [],
+  "losses": [],
+
+  "train_vs_infer": [
+    {"what": "Training-free: both guidance mechanisms act only at inference time", "provenance": {"ref": "Introduction", "quote": "It then introduces two inference-time guidance mechanisms"}},
+    {"what": "The pre-trained diffusion model is not updated; no per-identity training", "provenance": {"ref": "Conclusion", "quote": "InstantProtect can generate protected images without updating the pre-trained diffusion model"}}
+  ],
+
+  "contributions": [
+    {"text": "InstantProtect: a training-free framework for targeted facial privacy protection without per-identity training (source-anchored latent initialization + cross-identity facial conditioning)", "components": ["latent_init", "cond"],
+     "provenance": {"ref": "Introduction", "quote": "We introduce InstantProtect, a training-free framework that supports targeted facial privacy protection without per-identity training"}},
+    {"text": "A dual-guidance scheme: LISG for targeted identity shifting and S-MAG for initial facial structure preservation", "components": ["lisg", "smag"],
+     "provenance": {"ref": "Introduction", "quote": "We develop a dual-guidance scheme for targeted identity shifting and initial facial structure preservation"}},
+    {"text": "Competitive attack success rate and inference speed versus SOTA", "components": [],
+     "provenance": {"ref": "Introduction", "quote": "InstantProtect achieves competitive performance in terms of attack success rate and inference speed"}}
+  ],
+
+  "existing_figures": [
+    {"ref": "Fig. 2", "caption": null, "shows": [],
+     "provenance": {"ref": "Introduction", "quote": "The overall pipeline of InstantProtect is shown in Figure 2"}},
+    {"ref": "Fig. 3", "caption": null, "shows": ["attn_map"],
+     "provenance": {"ref": "Methodology, S-MAG", "quote": "this may include background and treats all selected locations equally, see Figure 3"}},
+    {"ref": "Fig. 4", "caption": null, "shows": [],
+     "provenance": {"ref": "Experiments", "quote": "we compare the protection performance using Face++ and Tencent, two commercial FR APIs, as shown in Figure 4"}},
+    {"ref": "Fig. 5", "caption": null, "shows": [],
+     "provenance": {"ref": "Experiments", "quote": "As shown in Figure 5, age has significantly high modification rate compared with other attributes"}},
+    {"ref": "Fig. 6", "caption": null, "shows": [],
+     "provenance": {"ref": "Ablation", "quote": "As shown in Figure 6, only using S-MAG (w/o LISG) greatly reduces ASR"}},
+    {"ref": "Fig. 7", "caption": null, "shows": [],
+     "provenance": {"ref": "Ablation", "quote": "As shown in Figure 7, naive cross-identity IPA-FaceID conditioning alone yields the poorest performance"}}
+  ],
+
+  "equations": [
+    {"id": "eq3_init", "text": "z_tλ = √ᾱ_tλ · E(x_src) + √(1 − ᾱ_tλ) · ϵ,  ϵ ~ N(0, I)", "relates": ["add_noise", "vae_enc"],
+     "provenance": {"ref": "Preliminaries, Eq. (3)", "quote": "z t λ = ᾱ t λ E(x src ) + 1 − ᾱ t λ ϵ, ϵ ∼ N (0, I),"}},
+    {"id": "eq4_base", "text": "ϵ_base^t(C) = ϵθ(z_t, t, c_t) + w · (ϵθ(z_t, t, c_i) − ϵθ(z_t, t, c_null))", "relates": ["eps_base"],
+     "form": {"op": "weighted_sum", "output": "eps_base", "terms": [
+       {"from": "unet", "weight": "1"}, {"from": "unet", "weight": "w"}, {"from": "unet", "weight": "−w"}]},
+     "provenance": {"ref": "Methodology, LISG, Eq. (4)", "quote": "ϵ t base (C) = ϵ θ (z t , t, c t )+w (ϵ θ (z t , t, c i ) − ϵ θ (z t , t, c null )) , (4)"}},
+    {"id": "eq_delta_tar", "text": "∆ϵ_tar^t = ϵθ(z_t, t, c_t) − ϵθ(z_t, t, c_null)", "relates": ["delta_tar"],
+     "form": {"op": "difference", "output": "delta_tar", "terms": [{"from": "unet"}, {"from": "unet"}]},
+     "provenance": {"ref": "Methodology, LISG", "quote": "∆ϵ t tar = ϵ θ (z t , t, c t ) − ϵ θ (z t , t, c null )"}},
+    {"id": "eq_dt", "text": "d_t = ϵθ(z_t, t, c_t) − ϵθ(z_t, t, c_i)", "relates": ["id_balance"],
+     "provenance": {"ref": "Methodology, LISG, ID-Shifting Balance", "quote": "d t = ϵ θ (z t , t, c t ) − ϵ θ (z t , t, c i )"}},
+    {"id": "eq5_gamma", "text": "γ = min(|d_t|, 1) if d_t ≥ τ, else 0", "relates": ["id_balance"],
+     "provenance": {"ref": "Methodology, LISG, Eq. (5)", "quote": "min (|d t |, 1) if d t ≥ τ, γ = (5) 0 otherwise"}},
+    {"id": "eq_gcs", "text": "g_cs^t = γ ⊙ (ϵθ(z_t, t, c_i) − ϵθ(z_t, t, c_null))", "relates": ["id_balance"],
+     "provenance": {"ref": "Methodology, LISG", "quote": "= γ ⊙(ϵ θ (z t , t, c i )−ϵ θ (z t , t, c null ))"}},
+    {"id": "eq6_lisg", "text": "ϵ̃_θ,LISG^t(C) = ϵ_base^t(C) + w · (∆ϵ_tar^t − g_cs^t)", "relates": ["lisg_sum", "lisg"],
+     "form": {"op": "weighted_sum", "output": "lisg_sum", "terms": [
+       {"from": "eps_base", "weight": "1"}, {"from": "delta_tar", "weight": "w"}, {"from": "id_balance", "weight": "−w"}]},
+     "provenance": {"ref": "Methodology, LISG, Eq. (6)", "quote": "ϵ̃ tθ,LISG (C) = ϵ t base (C) + w ∆ϵ t tar − g cs"}},
+    {"id": "eq7_attn", "text": "S_attn^t = (1/N_h) Σ_h Σ_q A_t^{h,q,:}", "relates": ["attn_map"],
+     "provenance": {"ref": "Methodology, S-MAG, Eq. (7)", "quote": "We aggregate the attention weights over heads and query positions"}},
+    {"id": "eq_clean", "text": "z̃_0^t = (z_t − √(1 − ᾱ_t) · ϵθ(z_t, t, c_i)) / √ᾱ_t", "relates": ["mask_degrade"],
+     "provenance": {"ref": "Methodology, S-MAG, Facial Mask Degradation", "quote": "clean latent is z̃ t 0 = z t − 1 − ᾱ t ϵ θ (z t , t, c i ) / ᾱ t"}},
+    {"id": "eq8_degrade", "text": "ẑ_0^t = G(z̃_0^t) ⊙ M_f ⊙ M_attn^t + z̃_0^t ⊙ (1 − M_f ⊙ M_attn^t)", "relates": ["mask_degrade"],
+     "provenance": {"ref": "Methodology, S-MAG, Eq. (8)", "quote": "ẑ t 0 = G(z̃ t 0 ) ⊙ M f ⊙ M t attn + z̃ t 0 ⊙ (1 − M f ⊙ M t attn ),"}},
+    {"id": "eq9_smag", "text": "g_S-MAG^t = α · [ϵθ(z_t, t, c_i) − ϵθ(ẑ_t, t, c_i)]", "relates": ["struct_corr"],
+     "form": {"op": "difference", "output": "struct_corr", "terms": [{"from": "unet", "weight": "α"}, {"from": "unet", "weight": "α"}]},
+     "provenance": {"ref": "Methodology, S-MAG, Eq. (9)", "quote": "= α [ϵ θ (z t , t, c i ) − ϵ θ (ẑ t , t, c i )] ,"}},
+    {"id": "eq10_unified", "text": "ϵ̃_θ^t(C) = ϵ̃_θ,LISG^t(C) + g_S-MAG^t", "relates": ["final_sum"],
+     "form": {"op": "sum", "output": "final_sum", "terms": [{"from": "lisg_sum"}, {"from": "struct_corr"}]},
+     "provenance": {"ref": "Methodology, Eq. (10)", "quote": "ϵ̃ tθ (C) = ϵ̃ tθ,LISG (C) + g S-MAG"}}
+  ],
+
+  "taxonomy": {
+    "family": "controllable-generation",
+    "paradigm": "IP-Adapter",
+    "architecture": ["adapter-conditioning", "tokenizer-latent", "other"],
+    "training": ["training-free"],
+    "modality": ["image"],
+    "note": "Inference-time guidance in the denoising loop of a frozen latent diffusion model (SDEdit-style I2I init, CFG/SLD-like identity guidance, SAG-like structure guidance) for adversarial facial privacy protection (targeted impersonation of FR systems)."
+  },
+
+  "assets": [
+    {"what": "an example private source face image x_i", "kind": "image", "obtain": "user", "for_component": "src_img"},
+    {"what": "an example target-identity face image x_t", "kind": "image", "obtain": "user", "for_component": "tgt_img"},
+    {"what": "the protected output face x_g for that pair", "kind": "image", "obtain": "user", "for_component": "prot_img"},
+    {"what": "the soft facial mask M_f of x_i", "kind": "image", "obtain": "user", "for_component": "face_parser"},
+    {"what": "a continuous self-attention map M_attn", "kind": "image", "obtain": "user", "for_component": "attn_map"}
+  ],
+
+  "unclear": [
+    "Blind run: Fig. 2 (overall pipeline) and Fig. 3 are referenced but their captions/content are not available; Fig. 2's 'shows' is left empty because it is the overall pipeline itself.",
+    "The method text does not state explicitly that the unified prediction ϵ̃_θ^t(C) (Eq. 10) is what updates z_t at each step (only that z_t 'is progressively updated'), nor that the final latent is decoded by D into x_g; the decoder step is taken from the Preliminaries (x_0 = D(z_0)). The DDIM scheduler is named only in the Preliminaries.",
+    "Eq. 4 as printed uses ϵθ(z_t,t,c_t) + w(ϵθ(z_t,t,c_i) − ϵθ(z_t,t,c_null)) — the base term is conditioned on c_t, not c_null; recorded as written.",
+    "Eq. 5 is garbled in extraction: read as γ = min(|d_t|, 1) if d_t ≥ τ, else 0; whether the condition is on d_t or |d_t| is unclear. Eq. 6 parentheses are partly lost; read as ϵ_base + w(∆ϵ_tar − g_cs) following the sentence after it.",
+    "How c_null is produced (which encoder) is not stated beyond 'combines the unconditional text and image-prompt embeddings'; whether any text prompt c is used besides the image prompts is not stated.",
+    "Role choices: latent initialization and cross-identity conditioning are marked 'proposed' because the text says 'We propose InstantProtect to address this issue through source-anchored latent initialization and cross-identity facial conditioning', but they rest on SDEdit-style I2I (Meng et al. 2022) and IP-Adapter-FaceID. Structure Correction is marked 'reused' since its formula follows SAG; Facial Mask Degradation is marked 'proposed' because the facial-mask constraint is what S-MAG adds over SAG.",
+    "Which UNet pass (which condition) and which self-attention layer(s) provide A_t for S-MAG is not stated; whether S-MAG and LISG apply at every timestep is not stated.",
+    "The FR system F(·) is the threat model / evaluation target, not part of generation; the edge prot_img → fr is the stated goal, not a computation in the method.",
+    "Overview depth: ID-Shifting Balance internals (d_t, γ mask with threshold τ, g_cs) and S-MAG's degradation internals (clean-latent estimate, blur G, Eq. 8 mix, re-noising) are kept in details/equations rather than as components.",
+    "Parameter states 'frozen' on the VAE, IPA-FaceID encoder and FaRL parser are inferred from the method being training-free; the text states non-updating explicitly only for the pre-trained diffusion model."
+  ]
+}

@@ -1,0 +1,1330 @@
+{
+ "paper": {
+  "title": null,
+  "task": "Register a source/target brain MRI pair with pathology: from (I_s, I_t) estimate pathology probabilities for both images and a diffeomorphic transformation φ that excludes uncertain pathological regions from correspondence."
+ },
+ "components": [
+  {
+   "id": "real_pair",
+   "name": "Real image pair (I_s, I_t)",
+   "abbrev": null,
+   "role": "io",
+   "what": "real longitudinal MRI pair; the intensities serve as (X_s, X_t)",
+   "parent": null,
+   "details": [
+    {
+     "text": "BraTSReg T1ce MRIs",
+     "quote": "We use T1ce MRIs from BraTSReg"
+    },
+    {
+     "text": "140 pre-op / follow-up pairs",
+     "quote": "The dataset comprises 140 longitudinal pre-operative and follow-up MRI pairs"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 4",
+    "quote": "The proposed framework supports learning from real image pairs using image intensi- ties"
+   }
+  },
+  {
+   "id": "label_map",
+   "name": "Anatomical label map S",
+   "abbrev": null,
+   "role": "io",
+   "what": "brain label map the generator synthesizes pathology from",
+   "parent": null,
+   "details": [
+    {
+     "text": "ADNI3, 331 subjects",
+     "quote": "We use anatomical label maps of 331 subjects from ADNI3"
+    },
+    {
+     "text": "obtained with SynthSeg",
+     "quote": "obtained using SynthSeg"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3",
+    "quote": "Given an anatomical label map"
+   }
+  },
+  {
+   "id": "generator",
+   "name": "Anatomy-aware generative model",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "G(S, θ, η): synthesizes a pathological MRI, deformed label map, mask and lesion transform",
+   "parent": null,
+   "inner_parts": 18,
+   "details": [
+    {
+     "text": "(I, S_d, M, ψ) = G(S, θ, η)",
+     "quote": "The generator produces a synthesized MRI"
+    },
+    {
+     "text": "θ: lesion location, mass effect",
+     "quote": "parameterizes lesion location, morphology, infiltration, and mass effect"
+    },
+    {
+     "text": "η: intensities, acquisition",
+     "quote": "controls tissue and lesion intensities, boundary diffuseness, and acquisition variability"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3",
+    "quote": "we develop an anatomy-aware generative model that simulates pathological changes in brain anatomy"
+   }
+  },
+  {
+   "id": "anat_synth",
+   "name": "Pathological anatomy synthesis",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "lesion-induced mass-effect deformation and lesion morphology give S_d and the mask M",
+   "parent": "generator",
+   "inner_parts": 9,
+   "details": [
+    {
+     "text": "radial SVF mass effect v_m",
+     "quote": "We construct a radial stationary velocity field"
+    },
+    {
+     "text": "ψ = exp(v_m), S_d = S ∘ ψ",
+     "quote": "Integrating the SVF yields"
+    },
+    {
+     "text": "irregular lesion core M_c",
+     "quote": "we construct an irregular lesion core"
+    },
+    {
+     "text": "WM-constrained infiltration",
+     "quote": "we extend the core using a white-matter- constrained geodesic distance"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Pathological Anatomy Synthesis"
+   }
+  },
+  {
+   "id": "app_synth",
+   "name": "Pathological appearance synthesis",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "renders an MRI with controllable lesion contrast and ambiguous boundaries from (S_d, M)",
+   "parent": "generator",
+   "inner_parts": 7,
+   "details": [
+    {
+     "text": "tissue intensities μ_k ~ U(0,1)",
+     "quote": "by sampling fore- ground tissue intensities"
+    },
+    {
+     "text": "lesion contrast γ vs WM",
+     "quote": "controls lesion contrast relative to white matter"
+    },
+    {
+     "text": "spatially varying mixing w_b",
+     "quote": "we introduce spatially varying inten- sity mixing"
+    },
+    {
+     "text": "bias field, noise, blur",
+     "quote": "bias fields, noise, and anisotropic Gaussian blurring"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2",
+    "quote": "Pathological Appearance Synthesis"
+   }
+  },
+  {
+   "id": "pair_constr",
+   "name": "Pathological image pair construction",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "samples pathological configurations for intra- and inter-subject pairs",
+   "parent": "generator",
+   "inner_parts": 4,
+   "details": [
+    {
+     "text": "intra: θ1 ~ p(θ1 | θ0, S)",
+     "quote": "For intra-subject pairs, we sample an initial pathological configuration"
+    },
+    {
+     "text": "inter: distinct label maps",
+     "quote": "Inter-subject pairs are generated from distinct anatomical label maps"
+    },
+    {
+     "text": "shared / indep. intensities",
+     "quote": "tissue intensity parameters are either shared or independently sampled"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "We construct intra- and inter-subject image pairs"
+   }
+  },
+  {
+   "id": "synth_pair",
+   "name": "Synthesized pathological pair",
+   "abbrev": null,
+   "role": "data",
+   "what": "(I_s, S_s, M_s) and (I_t, S_t, M_t); label maps serve as (X_s, X_t)",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "The resulting pairs (𝐼 𝑠 , 𝑆 𝑠 , 𝑀 𝑠 ) and (𝐼 𝑡 , 𝑆 𝑡 , 𝑀 𝑡 ) provide anatomical and pathological supervision"
+   }
+  },
+  {
+   "id": "encoder",
+   "name": "Shared encoder E",
+   "abbrev": null,
+   "role": "reused",
+   "params": "trainable",
+   "what": "extracts multiscale features f_k(l) from each image of the pair",
+   "parent": null,
+   "details": [
+    {
+     "text": "multiscale features f_k(l)",
+     "quote": "encoder extracts multiscale features"
+    },
+    {
+     "text": "5 levels, channels 16–256",
+     "quote": "five-level shared encoder with channels"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "we develop a network that comprises a shared encoder E, an appearance decoder D 𝑎 , and a deformation decoder D 𝑟"
+   }
+  },
+  {
+   "id": "app_dec",
+   "name": "Appearance decoder D_a",
+   "abbrev": null,
+   "role": "proposed",
+   "params": "trainable",
+   "what": "probabilistic appearance modeling: Gaussian pathology logits per voxel and image",
+   "parent": null,
+   "inner_parts": 5,
+   "details": [
+    {
+     "text": "Gaussian over pathology logits",
+     "quote": "predicts voxel-wise Gaussian distributions over pathology logits"
+    },
+    {
+     "text": "mean μ_k, log-variance a_k",
+     "quote": "denote the mean and log-variance"
+    },
+    {
+     "text": "a_k clipped to [−8, 8]",
+     "quote": "clipped to [−8, 8] for numerical stability"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "Probabilistic appearance modeling. To represent uncertainty in pathological ex- tent"
+   }
+  },
+  {
+   "id": "gauss_logits",
+   "name": "Pathology logits h_k ~ N(μ_k, exp(a_k))",
+   "abbrev": null,
+   "role": "data",
+   "what": "voxel-wise Gaussian logit distribution for k ∈ {s, t}",
+   "parent": "app_dec",
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "predicts voxel-wise Gaussian distributions over pathology logits"
+   }
+  },
+  {
+   "id": "marg_prob",
+   "name": "Marginal pathology probability π_k",
+   "abbrev": null,
+   "role": "op",
+   "params": "none",
+   "what": "approximates E[σ(h_k)] from μ_k and a_k (Eq. 4)",
+   "parent": "app_dec",
+   "details": [
+    {
+     "text": "π_k = E[σ(h_k)], approximated",
+     "quote": "the marginal pathology probability is approxi- mated as"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 2.1, Eq. (4)",
+    "quote": "the marginal pathology probability is approxi- mated as"
+   }
+  },
+  {
+   "id": "def_dec",
+   "name": "Deformation decoder D_r",
+   "abbrev": null,
+   "role": "proposed",
+   "params": "trainable",
+   "what": "appearance-conditioned velocity modeling: predicts a velocity distribution and samples v",
+   "parent": null,
+   "inner_parts": 8,
+   "details": [
+    {
+     "text": "velocity at half resolution",
+     "quote": "predicts a velocity mean … at half resolution"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "Appearance-conditioned velocity modeling"
+   }
+  },
+  {
+   "id": "agf",
+   "name": "Appearance-guided fusion",
+   "abbrev": "AGF",
+   "role": "proposed",
+   "what": "concatenates upsampled decoder features with skips augmented by pooled pathology probabilities",
+   "parent": "def_dec",
+   "inner_parts": 4,
+   "details": [
+    {
+     "text": "[f_s, f_t, P_l(π_s), P_l(π_t)]",
+     "quote": "concatenating upsampled decoder features with augmented skip connections"
+    },
+    {
+     "text": "P_l: average pooling",
+     "quote": "denotes average pooling to resolution level"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "We condition deformation estimation on pathological appearance through appearance-guided fusion"
+   }
+  },
+  {
+   "id": "vel_dist",
+   "name": "Velocity mean μ_v, log-scale b_v",
+   "abbrev": null,
+   "role": "data",
+   "what": "D_r's prediction of the velocity distribution at half resolution",
+   "parent": "def_dec",
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "Starting from the concatenated bottleneck features, D 𝑟 predicts a velocity mean"
+   }
+  },
+  {
+   "id": "reparam",
+   "name": "Reparameterization",
+   "abbrev": null,
+   "role": "op",
+   "what": "v = μ_v + exp(b_v) ⊙ U_tril(ε): spatially correlated velocity sample (Eq. 5)",
+   "parent": "def_dec",
+   "details": [
+    {
+     "text": "ε on a 4× coarser grid",
+     "quote": "is sampled on a grid four times coarser than the velocity grid"
+    },
+    {
+     "text": "U_tril: trilinear upsampling",
+     "quote": "denotes trilinear upsampling"
+    },
+    {
+     "text": "inference: v = μ_v",
+     "quote": "At inference, we use"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 2.1, Eq. (5)",
+    "quote": "We introduce spatially correlated velocity variability through reparameterization"
+   }
+  },
+  {
+   "id": "ugcd",
+   "name": "Uncertainty-guided correspondence and deformation",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "turns logit uncertainty into an exclusion field and fills excluded regions with neighbouring motion",
+   "parent": null,
+   "inner_parts": 9,
+   "provenance": {
+    "ref": "Sec. 2.2",
+    "quote": "Uncertainty-Guided Correspondence and Deformation"
+   }
+  },
+  {
+   "id": "init_integ",
+   "name": "Initial transformation φ0 = exp(v)",
+   "abbrev": null,
+   "role": "op",
+   "params": "none",
+   "what": "integrates v into the initial transformation used to warp π_s+",
+   "parent": "ugcd",
+   "details": [
+    {
+     "text": "integrated at half resolution",
+     "quote": "For both 𝜙 0 and 𝜙, integration is performed at half resolution"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "Given an initial transformation"
+   }
+  },
+  {
+   "id": "cons_prob",
+   "name": "Conservative pathology probability π_k+",
+   "abbrev": null,
+   "role": "op",
+   "params": "none",
+   "what": "sigmoid of an upper quantile of the logit Gaussian (Eq. 6)",
+   "parent": "ugcd",
+   "details": [
+    {
+     "text": "upper quantile of logit Gaussian",
+     "quote": "we transform an upper quantile of the Gaussian logit distribution"
+    },
+    {
+     "text": "κ = 1.64",
+     "quote": "𝜆 KL = 0.01, 𝜋 0 = 0.05, and 𝜅 = 1.64"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (6)",
+    "quote": "into a conservative pathology probability"
+   }
+  },
+  {
+   "id": "excl_field",
+   "name": "Exclusion field U",
+   "abbrev": null,
+   "role": "op",
+   "params": "none",
+   "what": "U = 1 − (1 − π_t+)(1 − π_s+ ∘ φ0) in target space; 1 − U weights correspondence (Eq. 7)",
+   "parent": "ugcd",
+   "details": [
+    {
+     "text": "1 − U: correspondence weight",
+     "quote": "serves as an uncertainty-guided weight for anatomical correspondence"
+    },
+    {
+     "text": "U_h: downsampled, smoothed",
+     "quote": "denote the downsampled and Gaussian-smoothed exclusion field at the velocity resolution"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (7)",
+    "quote": "We define a continuous counter-"
+   }
+  },
+  {
+   "id": "norm_conv",
+   "name": "Normalized convolution",
+   "abbrev": null,
+   "role": "op",
+   "params": "none",
+   "what": "v_g: velocity propagated from surrounding preserved anatomy (Eq. 8)",
+   "parent": "ugcd",
+   "details": [
+    {
+     "text": "motion from preserved anatomy",
+     "quote": "using velocity estimates from surrounding pre- served anatomy"
+    },
+    {
+     "text": "Gaussian kernel σ = 15 voxels",
+     "quote": "Gaussian kernel standard deviations of 15 and 1 voxels at half resolution for motion propagation"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (8)",
+    "quote": "We estimate neighboring motion through normalized convolution"
+   }
+  },
+  {
+   "id": "eff_vel",
+   "name": "Effective velocity v_eff",
+   "abbrev": null,
+   "role": "op",
+   "params": "none",
+   "what": "v_eff = (1 − U_h) v + U_h v_g (Eq. 9)",
+   "parent": "ugcd",
+   "details": [
+    {
+     "text": "(1 − U_h) v + U_h v_g",
+     "quote": "We construct the effective velocity field as"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (9)",
+    "quote": "We construct the effective velocity field as"
+   }
+  },
+  {
+   "id": "integ",
+   "name": "Scaling and squaring",
+   "abbrev": null,
+   "role": "op",
+   "params": "none",
+   "what": "integrates v_eff into the diffeomorphism φ = exp(v_eff)",
+   "parent": "ugcd",
+   "details": [
+    {
+     "text": "7 scaling-and-squaring steps",
+     "quote": "integrated using seven scaling-and-squaring steps"
+    },
+    {
+     "text": "half res + trilinear upsampling",
+     "quote": "integration is performed at half resolution, followed by trilinear displacement upsampling"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 2.2",
+    "quote": "Integrating v eff through scaling and squaring yields the diffeomorphic transformation"
+   }
+  },
+  {
+   "id": "phi",
+   "name": "Diffeomorphic transformation φ",
+   "abbrev": null,
+   "role": "io",
+   "what": "final deformation from target to source coordinates",
+   "parent": null,
+   "details": [
+    {
+     "text": "target → source coordinates",
+     "quote": "from target to source coordinates"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 2.2",
+    "quote": "yields the diffeomorphic transformation 𝜙 = exp(v eff ) from target to source coordinates"
+   }
+  },
+  {
+   "id": "ref_mask",
+   "name": "Reference pathological mask M̄_k",
+   "abbrev": null,
+   "role": "data",
+   "what": "appearance supervision: generated masks (synthetic) or MONAI tumor masks (real)",
+   "parent": null,
+   "details": [
+    {
+     "text": "real: pretrained MONAI masks",
+     "quote": "Tumor masks are obtained using pretrained MONAI"
+    },
+    {
+     "text": "synthetic: generated masks",
+     "quote": "with appearance supervision from pathological masks in both settings"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 4",
+    "quote": "denotes the reference pathological mask"
+   }
+  },
+  {
+   "id": "l_def",
+   "name": "Deformation objective L_def",
+   "abbrev": null,
+   "role": "loss",
+   "what": "correspondence-weighted dissimilarity + smoothness of v_eff − velocity-variability term (Eq. 15)",
+   "parent": null,
+   "details": [
+    {
+     "text": "weighted by W = 1 − U",
+     "quote": "where L sim denotes a correspondence-weighted dissimilarity"
+    },
+    {
+     "text": "1−LNCC real / soft Dice synth",
+     "quote": "employing 1−LNCC (local normalized cross-correlation) within the brain for real pairs and soft Dice loss on anatomical label maps"
+    },
+    {
+     "text": "λ_def ⟨‖∇v_eff‖²⟩ regularizer",
+     "quote": "regularize the effective velocity field"
+    },
+    {
+     "text": "− λ_var ⟨(1 − U_h) b_v⟩",
+     "quote": "we additionally encourage velocity variability in regions of reliable correspondence"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 4, Eq. (15)",
+    "quote": "we optimize a correspondence-weighted dissimilarity and regularize the effective velocity field"
+   }
+  },
+  {
+   "id": "l_app",
+   "name": "Appearance objective L_app",
+   "abbrev": null,
+   "role": "loss",
+   "what": "λ_obs L_obs (BCE + Dice to reference masks) + λ_KL KL to Bern(π0) (Eq. 16)",
+   "parent": null,
+   "details": [
+    {
+     "text": "L_obs: BCE + soft Dice",
+     "quote": "are binary cross-entropy and soft Dice losses"
+    },
+    {
+     "text": "KL(Bern(π_k) ‖ Bern(π0))",
+     "quote": "weight appearance estimation and prior regularization"
+    },
+    {
+     "text": "π0 = 0.05",
+     "quote": "𝜆 obs = 1, 𝜆 KL = 0.01, 𝜋 0 = 0.05"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 4, Eq. (16)",
+    "quote": "We optimize the marginal pathology probabilities under the Bernoulli appearance prior through"
+   }
+  }
+ ],
+ "data_flow": [
+  {
+   "from": "real_pair",
+   "to": "encoder",
+   "label": "I_s, I_t",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4",
+    "quote": "The proposed framework supports learning from real image pairs using image intensi- ties"
+   }
+  },
+  {
+   "from": "label_map",
+   "to": "anat_synth",
+   "label": "S",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3",
+    "quote": "Given an anatomical label map"
+   }
+  },
+  {
+   "from": "pair_constr",
+   "to": "anat_synth",
+   "label": "θ0, θ1",
+   "kind": "control",
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "we sample an initial pathological configuration 𝜽 0 and condition the follow-up con- figuration on it"
+   }
+  },
+  {
+   "from": "anat_synth",
+   "to": "app_synth",
+   "label": "(S_d, M)",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2",
+    "quote": "Given the synthesized pathological anatomy"
+   }
+  },
+  {
+   "from": "generator",
+   "to": "synth_pair",
+   "label": "I, S_d, M",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3",
+    "quote": "The generator produces a synthesized MRI"
+   }
+  },
+  {
+   "from": "synth_pair",
+   "to": "encoder",
+   "label": "I_s, I_t",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "The resulting pairs (𝐼 𝑠 , 𝑆 𝑠 , 𝑀 𝑠 ) and (𝐼 𝑡 , 𝑆 𝑡 , 𝑀 𝑡 ) provide anatomical and pathological supervision"
+   }
+  },
+  {
+   "from": "encoder",
+   "to": "app_dec",
+   "label": "f_k(l)",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "we develop a network that comprises a shared encoder E, an appearance decoder D 𝑎 , and a deformation decoder D 𝑟"
+   }
+  },
+  {
+   "from": "encoder",
+   "to": "def_dec",
+   "label": "bottleneck features",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "Starting from the concatenated bottleneck features, D 𝑟 predicts a velocity mean"
+   }
+  },
+  {
+   "from": "encoder",
+   "to": "agf",
+   "label": "f_s(l), f_t(l)",
+   "kind": "skip",
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "concatenating upsampled decoder features with augmented skip connections"
+   }
+  },
+  {
+   "from": "gauss_logits",
+   "to": "marg_prob",
+   "label": "μ_k, a_k",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.1, Eq. (4)",
+    "quote": "the marginal pathology probability is approxi- mated as"
+   }
+  },
+  {
+   "from": "marg_prob",
+   "to": "agf",
+   "label": "P_l(π_s), P_l(π_t)",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "We condition deformation estimation on pathological appearance through appearance-guided fusion"
+   }
+  },
+  {
+   "from": "agf",
+   "to": "vel_dist",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "Starting from the concatenated bottleneck features, D 𝑟 predicts a velocity mean"
+   }
+  },
+  {
+   "from": "vel_dist",
+   "to": "reparam",
+   "label": "μ_v, b_v",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.1, Eq. (5)",
+    "quote": "We introduce spatially correlated velocity variability through reparameterization"
+   }
+  },
+  {
+   "from": "reparam",
+   "to": "init_integ",
+   "label": "v",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "Given an initial transformation"
+   }
+  },
+  {
+   "from": "gauss_logits",
+   "to": "cons_prob",
+   "label": "μ_k, a_k",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.2",
+    "quote": "we transform an upper quantile of the Gaussian logit distribution into a conservative pathology probability"
+   }
+  },
+  {
+   "from": "cons_prob",
+   "to": "excl_field",
+   "label": "π_s+, π_t+",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (7)",
+    "quote": "We define a continuous counter-"
+   }
+  },
+  {
+   "from": "init_integ",
+   "to": "excl_field",
+   "label": "φ0",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (7)",
+    "quote": "part of 𝐶 in the target space as 𝑈 = 1 − (1 − 𝜋 𝑡 + ) (1 − 𝜋 𝑠 + ◦ 𝜙 0 ),"
+   }
+  },
+  {
+   "from": "excl_field",
+   "to": "norm_conv",
+   "label": "U_h",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.2",
+    "quote": "denote the downsampled and Gaussian-smoothed exclusion field at the velocity resolution"
+   }
+  },
+  {
+   "from": "reparam",
+   "to": "norm_conv",
+   "label": "v",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (8)",
+    "quote": "We estimate neighboring motion through normalized convolution"
+   }
+  },
+  {
+   "from": "norm_conv",
+   "to": "eff_vel",
+   "label": "v_g",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (9)",
+    "quote": "We construct the effective velocity field as"
+   }
+  },
+  {
+   "from": "reparam",
+   "to": "eff_vel",
+   "label": "v",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (9)",
+    "quote": "We construct the effective velocity field as"
+   }
+  },
+  {
+   "from": "excl_field",
+   "to": "eff_vel",
+   "label": "U_h",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (9)",
+    "quote": "We construct the effective velocity field as"
+   }
+  },
+  {
+   "from": "eff_vel",
+   "to": "integ",
+   "label": "v_eff",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.2",
+    "quote": "Integrating v eff through scaling and squaring yields the diffeomorphic transformation"
+   }
+  },
+  {
+   "from": "integ",
+   "to": "phi",
+   "label": "φ",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 2.2",
+    "quote": "Integrating v eff through scaling and squaring yields the diffeomorphic transformation"
+   }
+  },
+  {
+   "from": "phi",
+   "to": "l_def",
+   "label": "X_s ∘ φ",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 4, Eq. (15)",
+    "quote": "we optimize a correspondence-weighted dissimilarity and regularize the effective velocity field"
+   }
+  },
+  {
+   "from": "real_pair",
+   "to": "l_def",
+   "label": "(X_s, X_t) = (I_s, I_t)",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 4",
+    "quote": "The proposed framework supports learning from real image pairs using image intensi- ties"
+   }
+  },
+  {
+   "from": "synth_pair",
+   "to": "l_def",
+   "label": "(X_s, X_t) = (S_s, S_t)",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 4",
+    "quote": "synthesized pairs using anatomical label maps"
+   }
+  },
+  {
+   "from": "excl_field",
+   "to": "l_def",
+   "label": "W = 1 − U",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 4, Eq. (15)",
+    "quote": "where L sim denotes a correspondence-weighted dissimilarity"
+   }
+  },
+  {
+   "from": "eff_vel",
+   "to": "l_def",
+   "label": "v_eff",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 4, Eq. (15)",
+    "quote": "we optimize a correspondence-weighted dissimilarity and regularize the effective velocity field"
+   }
+  },
+  {
+   "from": "vel_dist",
+   "to": "l_def",
+   "label": "b_v",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 4, Eq. (15)",
+    "quote": "we additionally encourage velocity variability in regions of reliable correspondence"
+   }
+  },
+  {
+   "from": "marg_prob",
+   "to": "l_app",
+   "label": "π_k",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 4, Eq. (16)",
+    "quote": "We optimize the marginal pathology probabilities under the Bernoulli appearance prior through"
+   }
+  },
+  {
+   "from": "ref_mask",
+   "to": "l_app",
+   "label": "M̄_k",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 4",
+    "quote": "denotes the reference pathological mask"
+   }
+  },
+  {
+   "from": "synth_pair",
+   "to": "ref_mask",
+   "label": "M_s, M_t",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4",
+    "quote": "with appearance supervision from pathological masks in both settings"
+   }
+  },
+  {
+   "from": "real_pair",
+   "to": "ref_mask",
+   "label": "tumor masks",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 5.1",
+    "quote": "Tumor masks are obtained using pretrained MONAI"
+   }
+  }
+ ],
+ "stages": [
+  {
+   "id": "stream_real",
+   "name": "Real image pairs",
+   "kind": "stream",
+   "members": [
+    "real_pair"
+   ],
+   "losses": [
+    "l_def",
+    "l_app"
+   ],
+   "provenance": {
+    "ref": "Sec. 4; Sec. 5.1",
+    "quote": "sampling real and synthesized pairs with equal probability"
+   }
+  },
+  {
+   "id": "stream_synth",
+   "name": "Synthesized image pairs",
+   "kind": "stream",
+   "members": [
+    "label_map",
+    "generator",
+    "synth_pair"
+   ],
+   "losses": [
+    "l_def",
+    "l_app"
+   ],
+   "provenance": {
+    "ref": "Sec. 4; Sec. 5.1",
+    "quote": "sampling real and synthesized pairs with equal probability"
+   }
+  }
+ ],
+ "losses": [
+  {
+   "name": "L_def",
+   "inputs": [
+    "phi",
+    "real_pair",
+    "synth_pair",
+    "excl_field",
+    "eff_vel",
+    "vel_dist"
+   ],
+   "positives": "none",
+   "provenance": {
+    "ref": "Sec. 4, Eq. (15)",
+    "quote": "L def = L sim (𝑋 𝑠 ◦ 𝜙, 𝑋 𝑡 ) + 𝜆 def ⟨∥∇v eff ∥ 22 ⟩ − 𝜆 var ⟨(1 − 𝑈 ℎ )b 𝑣 ⟩,"
+   }
+  },
+  {
+   "name": "L_app",
+   "inputs": [
+    "marg_prob",
+    "ref_mask"
+   ],
+   "positives": "none",
+   "provenance": {
+    "ref": "Sec. 4, Eq. (16)",
+    "quote": "⟨𝐷 KL (Bern(𝜋 𝑘 ) ∥ Bern(𝜋 0 ))⟩ , L app = 𝜆 obs L obs + 𝜆 KL"
+   }
+  }
+ ],
+ "train_vs_infer": [
+  {
+   "what": "the velocity is sampled by reparameterization during training; at inference v = μ_v",
+   "provenance": {
+    "ref": "Sec. 2.1",
+    "quote": "At inference, we use"
+   }
+  },
+  {
+   "what": "gradients of L_def are stopped through the pathology predictions and the exclusion fields",
+   "provenance": {
+    "ref": "Sec. 4",
+    "quote": "we stop gradients from L def through the pathology predictions and correspondence exclusion fields"
+   }
+  },
+  {
+   "what": "the generator only augments the training data (synthesis-augmented training, real and synthesized pairs sampled with equal probability)",
+   "provenance": {
+    "ref": "Sec. 2; Sec. 5.1",
+    "quote": "synthesizes diverse pathological conditions and their associated appearance changes to augment the training data"
+   }
+  },
+  {
+   "what": "first 5K iterations: correspondence-conditioned velocity construction disabled for real pairs; generated masks used for exclusion in synthesized pairs",
+   "provenance": {
+    "ref": "Sec. 5.1",
+    "quote": "For the first 5K iterations, we disable correspondence-conditioned velocity construction for real pairs and use generated masks for correspondence exclusion in synthesized pairs"
+   }
+  }
+ ],
+ "contributions": [
+  {
+   "text": "a probabilistic framework jointly estimating pathological appearance variations and anatomical deformations",
+   "components": [
+    "app_dec",
+    "def_dec",
+    "agf"
+   ],
+   "provenance": {
+    "ref": "Sec. 2",
+    "quote": "a probabilistic framework for jointly estimating patho- logical appearance variations and anatomical deformations"
+   }
+  },
+  {
+   "text": "an uncertainty-guided mechanism to establish reliable anatomical correspondences and construct diffeomorphic transformations",
+   "components": [
+    "ugcd"
+   ],
+   "provenance": {
+    "ref": "Sec. 2",
+    "quote": "with an incorpo- rated uncertainty-guided mechanism to establish reliable anatomical correspondences and construct diffeomorphic transformations"
+   }
+  },
+  {
+   "text": "an anatomy-aware generative model that synthesizes diverse pathological conditions and appearance changes to augment the training data",
+   "components": [
+    "generator",
+    "anat_synth",
+    "app_synth",
+    "pair_constr"
+   ],
+   "provenance": {
+    "ref": "Sec. 2",
+    "quote": "an anatomy-aware gener- ative model (Sec. 3) that synthesizes diverse pathological conditions and their associated appearance changes to augment the training data"
+   }
+  }
+ ],
+ "existing_figures": [
+  {
+   "ref": "Fig. 2",
+   "caption": null,
+   "shows": [
+    "encoder",
+    "app_dec",
+    "def_dec",
+    "agf",
+    "ugcd",
+    "generator"
+   ],
+   "provenance": {
+    "ref": "Sec. 2; Sec. 4",
+    "quote": "An overview of the proposed UDeLA framework is illustrated in Fig. 2"
+   }
+  }
+ ],
+ "equations": [
+  {
+   "id": "eq_posterior",
+   "text": "p(v, M | X_s, X_t) ∝ p(X_t | X_s, v, M) · p(v | M) · p(M)  (likelihood · deformation prior · appearance prior)",
+   "relates": [
+    "app_dec",
+    "def_dec"
+   ],
+   "provenance": {
+    "ref": "Sec. 2.1, Eq. (1)",
+    "quote": "𝑝(v, 𝑀 | 𝑋 𝑠 , 𝑋 𝑡 ) ∝ 𝑝(𝑋 𝑡 | 𝑋 𝑠 , v, 𝑀) 𝑝(v | 𝑀) 𝑝(𝑀) ."
+   }
+  },
+  {
+   "id": "eq_marg",
+   "text": "π_k(x) = E_h[σ(h_k(x))] ≈ σ( μ_k(x) / sqrt(1 + (π/8) exp(a_k(x))) )",
+   "relates": [
+    "marg_prob"
+   ],
+   "form": {
+    "op": "sigmoid",
+    "output": "marg_prob",
+    "terms": [
+     {
+      "from": "gauss_logits"
+     }
+    ]
+   },
+   "provenance": {
+    "ref": "Sec. 2.1, Eq. (4)",
+    "quote": "𝜋 𝑘 (x) = E ℎ 𝑘 [𝜎(ℎ 𝑘 (x))] ≈ 𝜎 √︁ 1 + 𝜋 8 exp(𝑎 𝑘 (x))"
+   }
+  },
+  {
+   "id": "eq_reparam",
+   "text": "v = μ_v + exp(b_v) ⊙ U_tril(ε), ε ~ N(0, I)",
+   "relates": [
+    "reparam"
+   ],
+   "provenance": {
+    "ref": "Sec. 2.1, Eq. (5)",
+    "quote": "v = 𝝁 𝑣 + exp(b 𝑣 ) ⊙ U tril (𝝐),"
+   }
+  },
+  {
+   "id": "eq_cons",
+   "text": "π_k+(x) = σ(μ_k(x) + κ exp(a_k(x)/2))",
+   "relates": [
+    "cons_prob"
+   ],
+   "form": {
+    "op": "sigmoid",
+    "output": "cons_prob",
+    "terms": [
+     {
+      "from": "gauss_logits"
+     }
+    ]
+   },
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (6)",
+    "quote": "𝜋 + 𝑘 (x) = 𝜎 (𝜇 𝑘 (x) + 𝜅 exp(𝑎 𝑘 (x)/2)) ,"
+   }
+  },
+  {
+   "id": "eq_excl",
+   "text": "U = 1 − (1 − π_t+)(1 − π_s+ ∘ φ0)",
+   "relates": [
+    "excl_field"
+   ],
+   "form": {
+    "op": "other",
+    "output": "excl_field",
+    "terms": [
+     {
+      "from": "cons_prob"
+     },
+     {
+      "from": "cons_prob"
+     },
+     {
+      "from": "init_integ"
+     }
+    ]
+   },
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (7)",
+    "quote": "part of 𝐶 in the target space as 𝑈 = 1 − (1 − 𝜋 𝑡 + ) (1 − 𝜋 𝑠 + ◦ 𝜙 0 ),"
+   }
+  },
+  {
+   "id": "eq_normconv",
+   "text": "v_g = G_σg * [(1 − U_h) v] / (G_σg * (1 − U_h) + ε)",
+   "relates": [
+    "norm_conv"
+   ],
+   "form": {
+    "op": "other",
+    "output": "norm_conv",
+    "terms": [
+     {
+      "from": "reparam",
+      "weight": "1 − U_h"
+     },
+     {
+      "from": "excl_field"
+     }
+    ]
+   },
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (8)",
+    "quote": "𝐺 𝜎 𝑔 ∗ [(1 − 𝑈 ℎ )v] , (8) v 𝑔 = 𝐺 𝜎 𝑔 ∗ (1 − 𝑈 ℎ ) + 𝜖"
+   }
+  },
+  {
+   "id": "eq_veff",
+   "text": "v_eff = (1 − U_h) v + U_h v_g",
+   "relates": [
+    "eff_vel"
+   ],
+   "form": {
+    "op": "weighted_sum",
+    "output": "eff_vel",
+    "terms": [
+     {
+      "from": "reparam",
+      "weight": "1 − U_h"
+     },
+     {
+      "from": "norm_conv",
+      "weight": "U_h"
+     }
+    ]
+   },
+   "provenance": {
+    "ref": "Sec. 2.2, Eq. (9)",
+    "quote": "v eff = (1 − 𝑈 ℎ )v + 𝑈 ℎ v 𝑔 ,"
+   }
+  },
+  {
+   "id": "eq_gen",
+   "text": "(I, S_d, M, ψ) = G(S, θ, η), θ ~ p(θ | S)",
+   "relates": [
+    "generator"
+   ],
+   "provenance": {
+    "ref": "Sec. 3, Eq. (10)",
+    "quote": "(𝐼, 𝑆 𝑑 , 𝑀, 𝜓) = G(𝑆, 𝜽, 𝜼), 𝜽 ∼ 𝑝(𝜽 | 𝑆),"
+   }
+  },
+  {
+   "id": "eq_total",
+   "text": "L = L_def(θ_e, θ_r) + L_app(θ_e, θ_a)",
+   "relates": [
+    "l_def",
+    "l_app"
+   ],
+   "form": {
+    "op": "sum",
+    "terms": [
+     {
+      "from": "l_def"
+     },
+     {
+      "from": "l_app"
+     }
+    ]
+   },
+   "provenance": {
+    "ref": "Sec. 4",
+    "quote": "L = L def (𝜃 𝑒 , 𝜃 𝑟 ) + L app (𝜃 𝑒 , 𝜃 𝑎 )"
+   }
+  },
+  {
+   "id": "eq_ldef",
+   "text": "L_def = L_sim^W(X_s ∘ φ, X_t) + λ_def ⟨‖∇v_eff‖²⟩ − λ_var ⟨(1 − U_h) b_v⟩, W = 1 − U",
+   "relates": [
+    "l_def"
+   ],
+   "provenance": {
+    "ref": "Sec. 4, Eq. (15)",
+    "quote": "L def = L sim (𝑋 𝑠 ◦ 𝜙, 𝑋 𝑡 ) + 𝜆 def ⟨∥∇v eff ∥ 22 ⟩ − 𝜆 var ⟨(1 − 𝑈 ℎ )b 𝑣 ⟩,"
+   }
+  },
+  {
+   "id": "eq_lapp",
+   "text": "L_app = λ_obs L_obs + λ_KL Σ_k ⟨D_KL(Bern(π_k) ‖ Bern(π0))⟩",
+   "relates": [
+    "l_app"
+   ],
+   "provenance": {
+    "ref": "Sec. 4, Eq. (16)",
+    "quote": "⟨𝐷 KL (Bern(𝜋 𝑘 ) ∥ Bern(𝜋 0 ))⟩ , L app = 𝜆 obs L obs + 𝜆 KL"
+   }
+  }
+ ],
+ "assets": [
+  {
+   "what": "an example source / target brain MRI pair with a lesion (pre-operative and follow-up)",
+   "kind": "image",
+   "obtain": "user",
+   "for_component": "real_pair"
+  },
+  {
+   "what": "an example anatomical label map",
+   "kind": "image",
+   "obtain": "user",
+   "for_component": "label_map"
+  },
+  {
+   "what": "an example synthesized pathological MRI with its mask",
+   "kind": "image",
+   "obtain": "user",
+   "for_component": "synth_pair"
+  },
+  {
+   "what": "pathology probability / exclusion field maps (π, U)",
+   "kind": "image",
+   "obtain": "user",
+   "for_component": "excl_field"
+  },
+  {
+   "what": "a deformation field or warped-grid visualisation of φ",
+   "kind": "image",
+   "obtain": "user",
+   "for_component": "phi"
+  }
+ ],
+ "unclear": [
+  "The shared encoder E is not claimed as novel; recorded as reused (trainable, θ_e). Whether it is a standard U-Net-style encoder is not stated.",
+  "The text does not say whether D_a also receives skip connections or only the bottleneck; recorded only as encoder → D_a.",
+  "The encoder sentence is garbled in extraction ('The … encoder extracts multiscale features {f_k(l)} = E(I_k)'); read as the encoder applied to each image of the pair.",
+  "For synthesized pairs the encoder input is taken to be the synthesized MRIs I_s, I_t (E(I)), while the label maps S_s, S_t serve as (X_s, X_t) for the similarity; the text does not spell out the encoder input for synthesized pairs separately.",
+  "Where the three generator steps sit relative to each other beyond 'first construct anatomy, simulate its MRI appearance, and generate pairs' is not stated; pair construction is recorded as supplying θ0/θ1 to anatomy synthesis (control), and only anatomy → appearance is a stated data flow.",
+  "Stop-gradient: 'we stop gradients from L_def through the pathology predictions and correspondence exclusion fields' — which exact edges (π into AGF, π+ into U, U into v_eff / L_sim) carry it is not enumerated.",
+  "How φ0 is computed at inference (from v = μ_v) is implied but not stated explicitly; the binary field C (Sec. 2.1) only enters the likelihood and the first-5K-iteration warm-up for synthesized pairs.",
+  "The role of D_r's AGF at every resolution level vs. the bottleneck is described only through g(l); the number of levels is given as five for the encoder.",
+  "Lesion morphology / necrosis / edema sub-steps (Secs. 3.1–3.2) are collapsed inside anatomy and appearance synthesis for the overview."
+ ],
+ "taxonomy": {
+  "family": "other",
+  "paradigm": "VoxelMorph",
+  "architecture": [
+   "u-shape",
+   "multi-stream"
+  ],
+  "training": [
+   "multi-objective",
+   "supervised"
+  ],
+  "modality": [
+   "image"
+  ],
+  "note": "learning-based deformable (diffeomorphic SVF) brain MRI registration with joint pathology estimation and synthetic training-pair generation; paradigm is the learning-based probabilistic diffeomorphic registration line (not named in the text)"
+ }
+}

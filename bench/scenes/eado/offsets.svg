@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="148" viewBox="0 0 332 148">
+<rect x="10" y="60" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="10" y="86" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="10" y="112" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="62" y="60" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="62" y="86" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="62" y="112" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="88" y="60" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="88" y="86" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="88" y="112" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="114" y="60" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="114" y="86" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="114" y="112" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="140" y="60" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="140" y="86" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="140" y="112" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="166" y="60" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="166" y="86" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="166" y="112" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="192" y="60" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="192" y="86" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="192" y="112" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="218" y="60" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="218" y="86" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="218" y="112" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="244" y="60" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="244" y="86" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="244" y="112" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="270" y="60" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="270" y="86" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="270" y="112" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="296" y="60" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="296" y="86" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="296" y="112" width="26" height="26" fill="white" stroke="#9aa0a6" stroke-width="1.2"/>
+<text x="49.0" y="105.0" font-family="Helvetica" font-size="18" text-anchor="middle" fill="#555">…</text>
+<path d="M 283.0 88.0 Q 257.0 43.120000000000005 231.0 88.0" fill="none" stroke="#e8871e" stroke-width="2.6"/>
+<circle cx="231.0" cy="99.0" r="5.5" fill="#e8871e"/>
+<path d="M 283.0 88.0 Q 244.0 31.68 205.0 88.0" fill="none" stroke="#e8871e" stroke-width="2.6"/>
+<circle cx="205.0" cy="99.0" r="5.5" fill="#e8871e"/>
+<path d="M 283.0 88.0 Q 231.0 20.24000000000001 179.0 88.0" fill="none" stroke="#e8871e" stroke-width="2.6"/>
+<circle cx="179.0" cy="99.0" r="5.5" fill="#e8871e"/>
+<path d="M 283.0 88.0 Q 205.0 -2.6400000000000006 127.0 88.0" fill="none" stroke="#e8871e" stroke-width="2.6"/>
+<circle cx="127.0" cy="99.0" r="5.5" fill="#e8871e"/>
+<path d="M 283.0 88.0 Q 179.0 -25.519999999999996 75.0 88.0" fill="none" stroke="#e8871e" stroke-width="2.6"/>
+<circle cx="75.0" cy="99.0" r="5.5" fill="#e8871e"/>
+<path d="M 283.0 88.0 Q 153.0 -48.400000000000006 23.0 88.0" fill="none" stroke="#e8871e" stroke-width="2.6"/>
+<circle cx="23.0" cy="99.0" r="5.5" fill="#e8871e"/>
+<line x1="283.0" y1="99.0" x2="283.0" y2="73.0" stroke="#2a9d8f" stroke-width="3"/>
+<circle cx="283.0" cy="73.0" r="5" fill="#2a9d8f"/>
+<line x1="283.0" y1="99.0" x2="257.0" y2="99.0" stroke="#2a9d8f" stroke-width="3"/>
+<circle cx="257.0" cy="99.0" r="5" fill="#2a9d8f"/>
+<line x1="283.0" y1="99.0" x2="257.0" y2="73.0" stroke="#2a9d8f" stroke-width="3"/>
+<circle cx="257.0" cy="73.0" r="5" fill="#2a9d8f"/>
+<line x1="283.0" y1="99.0" x2="309.0" y2="73.0" stroke="#2a9d8f" stroke-width="3"/>
+<circle cx="309.0" cy="73.0" r="5" fill="#2a9d8f"/>
+<rect x="276.0" y="92.0" width="14" height="14" fill="#222"/>
+</svg>

@@ -1,0 +1,1359 @@
+{
+ "render": "concept-b.png",
+ "venue": "cvpr",
+ "width": "double",
+ "type": {
+  "family": "Helvetica",
+  "title_family": "Helvetica",
+  "title": 26,
+  "label": 22,
+  "small": 22
+ },
+ "codes": {
+  "stop_gradient": "dash"
+ },
+ "elements": [
+  {
+   "id": "panel_a",
+   "kind": "panel",
+   "box": [
+    6,
+    6,
+    1524,
+    644
+   ],
+   "band": 46,
+   "text": "(a) UDeLA registration network",
+   "sample_at": [
+    6,
+    6,
+    1524,
+    733
+   ],
+   "indent": 16,
+   "snap": false
+  },
+  {
+   "id": "is_l",
+   "kind": "text",
+   "box": [
+    24,
+    52,
+    150,
+    30
+   ],
+   "in": "panel_a",
+   "text": "<i>I</i><sub>s</sub> (source)",
+   "color": "#2f5fa8"
+  },
+  {
+   "id": "is_pic",
+   "kind": "picture",
+   "box": [
+    34,
+    84,
+    132,
+    143
+   ],
+   "in": "panel_a",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "clear_bg": false,
+   "src": "src.png"
+  },
+  {
+   "id": "it_l",
+   "kind": "text",
+   "box": [
+    24,
+    232,
+    150,
+    30
+   ],
+   "in": "panel_a",
+   "text": "<i>I</i><sub>t</sub> (target)",
+   "color": "#a9520f"
+  },
+  {
+   "id": "it_pic",
+   "kind": "picture",
+   "box": [
+    34,
+    262,
+    132,
+    143
+   ],
+   "in": "panel_a",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "clear_bg": false,
+   "src": "tgt.png"
+  },
+  {
+   "id": "real_l",
+   "kind": "text",
+   "box": [
+    24,
+    408,
+    150,
+    28
+   ],
+   "in": "panel_a",
+   "text": "real pair",
+   "role": "small"
+  },
+  {
+   "id": "port_in",
+   "kind": "port",
+   "box": [
+    30,
+    442,
+    146,
+    64
+   ],
+   "in": "panel_a",
+   "joins": "port_out",
+   "text": "synthesized<br>pair",
+   "fill": "#ffffff",
+   "stroke": "#6b7280"
+  },
+  {
+   "id": "encoder",
+   "kind": "box",
+   "box": [
+    208,
+    70,
+    125,
+    462
+   ],
+   "in": "panel_a",
+   "shape": "trapezoid",
+   "taper": "in",
+   "text": "Shared<br>encoder $\\mathcal{E}$<br><small>5 levels,<br>16–256 ch</small>",
+   "sample_at": [
+    215,
+    152,
+    135,
+    375
+   ],
+   "snap": false
+  },
+  {
+   "id": "app_dec",
+   "kind": "box",
+   "box": [
+    360,
+    58,
+    725,
+    138
+   ],
+   "in": "panel_a",
+   "sample_at": [
+    432,
+    50,
+    838,
+    233
+   ],
+   "snap": false,
+   "radius": 6
+  },
+  {
+   "id": "app_t",
+   "kind": "text",
+   "box": [
+    566,
+    92,
+    318,
+    32
+   ],
+   "in": "app_dec",
+   "text": "<b>Appearance decoder</b> $\\mathcal{D}_a$",
+   "size": 24
+  },
+  {
+   "id": "app_s",
+   "kind": "text",
+   "box": [
+    566,
+    128,
+    318,
+    28
+   ],
+   "in": "app_dec",
+   "text": "probabilistic pathology",
+   "role": "small"
+  },
+  {
+   "id": "pi_grp",
+   "kind": "box",
+   "box": [
+    364,
+    72,
+    186,
+    112
+   ],
+   "in": "app_dec",
+   "fill": "none",
+   "stroke": "#b5606c",
+   "snap": false,
+   "state": "none"
+  },
+  {
+   "id": "pi_l",
+   "kind": "text",
+   "box": [
+    372,
+    78,
+    170,
+    28
+   ],
+   "in": "pi_grp",
+   "text": "marginal π"
+  },
+  {
+   "id": "pi_s",
+   "kind": "picture",
+   "box": [
+    386,
+    108,
+    65,
+    71
+   ],
+   "in": "pi_grp",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "clear_bg": false,
+   "src": "pi_s.png",
+   "shows": "intermediate"
+  },
+  {
+   "id": "pi_t",
+   "kind": "picture",
+   "box": [
+    464,
+    108,
+    65,
+    71
+   ],
+   "in": "pi_grp",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "clear_bg": false,
+   "src": "pi_t.png",
+   "shows": "intermediate"
+  },
+  {
+   "id": "pip_grp",
+   "kind": "box",
+   "box": [
+    892,
+    72,
+    186,
+    112
+   ],
+   "in": "app_dec",
+   "fill": "none",
+   "stroke": "#b5606c",
+   "snap": false,
+   "state": "none"
+  },
+  {
+   "id": "pip_l",
+   "kind": "text",
+   "box": [
+    896,
+    78,
+    178,
+    28
+   ],
+   "in": "pip_grp",
+   "text": "conservative π<sup>+</sup>"
+  },
+  {
+   "id": "pip_s",
+   "kind": "picture",
+   "box": [
+    914,
+    108,
+    65,
+    71
+   ],
+   "in": "pip_grp",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "clear_bg": false,
+   "src": "pip_s.png",
+   "shows": "intermediate"
+  },
+  {
+   "id": "pip_t",
+   "kind": "picture",
+   "box": [
+    992,
+    108,
+    65,
+    71
+   ],
+   "in": "pip_grp",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "clear_bg": false,
+   "src": "pip_t.png",
+   "shows": "intermediate"
+  },
+  {
+   "id": "l_app",
+   "kind": "box",
+   "box": [
+    575,
+    214,
+    76,
+    34
+   ],
+   "in": "panel_a",
+   "text": "$\\mathcal{L}_{\\mathrm{app}}$",
+   "sample_at": [
+    1350,
+    133,
+    72,
+    40
+   ],
+   "snap": false
+  },
+  {
+   "id": "ref_mask",
+   "kind": "text",
+   "box": [
+    668,
+    214,
+    116,
+    34
+   ],
+   "in": "panel_a",
+   "text": "Masks <i>M̄</i><sub>k</sub>"
+  },
+  {
+   "id": "def_dec",
+   "kind": "box",
+   "box": [
+    360,
+    262,
+    354,
+    238
+   ],
+   "in": "panel_a",
+   "sample_at": [
+    397,
+    368,
+    300,
+    282
+   ],
+   "snap": false,
+   "radius": 6
+  },
+  {
+   "id": "def_t",
+   "kind": "text",
+   "box": [
+    528,
+    268,
+    178,
+    60
+   ],
+   "in": "def_dec",
+   "text": "<b>Deformation<br>decoder</b> $\\mathcal{D}_r$",
+   "size": 24,
+   "align": "right"
+  },
+  {
+   "id": "agf",
+   "kind": "box",
+   "box": [
+    372,
+    330,
+    140,
+    112
+   ],
+   "in": "def_dec",
+   "text": "Appearance-<br>guided<br>fusion (AGF)",
+   "sample_at": [
+    425,
+    454,
+    110,
+    104
+   ],
+   "snap": false
+  },
+  {
+   "id": "reparam",
+   "kind": "box",
+   "box": [
+    582,
+    340,
+    120,
+    102
+   ],
+   "in": "def_dec",
+   "text": "Sample <b>v</b><br><small>½ resolution</small>",
+   "sample_at": [
+    598,
+    445,
+    76,
+    113
+   ],
+   "snap": false,
+   "state": "none"
+  },
+  {
+   "id": "ugcd",
+   "kind": "panel",
+   "box": [
+    730,
+    262,
+    668,
+    238
+   ],
+   "in": "panel_a",
+   "band": 70,
+   "indent": 300,
+   "text": "Uncertainty-guided<br>correspondence",
+   "sample_at": [
+    716,
+    389,
+    590,
+    241
+   ],
+   "snap": false,
+   "band_fill": "#cfe5e2",
+   "color": "#14504b"
+  },
+  {
+   "id": "init_integ",
+   "kind": "box",
+   "box": [
+    742,
+    335,
+    100,
+    120
+   ],
+   "in": "ugcd",
+   "text": "Integrate",
+   "sample_at": [
+    722,
+    431,
+    104,
+    136
+   ],
+   "snap": false,
+   "state": "none"
+  },
+  {
+   "id": "excl_field",
+   "kind": "box",
+   "box": [
+    872,
+    335,
+    110,
+    120
+   ],
+   "in": "ugcd",
+   "text": "Exclusion<br>field <i>U</i>",
+   "valign": "top",
+   "sample_at": [
+    722,
+    431,
+    104,
+    136
+   ],
+   "snap": false,
+   "state": "none"
+  },
+  {
+   "id": "u_map",
+   "kind": "picture",
+   "box": [
+    904,
+    394,
+    48,
+    52
+   ],
+   "in": "excl_field",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "clear_bg": false,
+   "src": "u_map.png",
+   "shows": "intermediate"
+  },
+  {
+   "id": "norm_conv",
+   "kind": "box",
+   "box": [
+    1016,
+    335,
+    125,
+    120
+   ],
+   "in": "ugcd",
+   "text": "Normalized<br>convolution",
+   "sample_at": [
+    722,
+    431,
+    104,
+    136
+   ],
+   "snap": false,
+   "state": "none"
+  },
+  {
+   "id": "eff_vel",
+   "kind": "op",
+   "box": [
+    1213,
+    373,
+    36,
+    36
+   ],
+   "in": "ugcd",
+   "symbol": "+",
+   "eq": "eq_veff",
+   "state": "none",
+   "sample_at": [
+    1138,
+    509,
+    30,
+    30
+   ],
+   "snap": false
+  },
+  {
+   "id": "integ",
+   "kind": "box",
+   "box": [
+    1294,
+    335,
+    95,
+    120
+   ],
+   "in": "ugcd",
+   "text": "Scaling<br>&amp;<br>squaring",
+   "sample_at": [
+    722,
+    431,
+    104,
+    136
+   ],
+   "snap": false,
+   "state": "none"
+  },
+  {
+   "id": "phi",
+   "kind": "box",
+   "box": [
+    1421,
+    262,
+    90,
+    246
+   ],
+   "in": "panel_a",
+   "fill": "none",
+   "stroke": "none",
+   "snap": false
+  },
+  {
+   "id": "phi_l",
+   "kind": "text",
+   "box": [
+    1421,
+    262,
+    90,
+    28
+   ],
+   "in": "phi",
+   "text": "φ",
+   "color": "#1f6f6a"
+  },
+  {
+   "id": "phi_grid",
+   "kind": "picture",
+   "box": [
+    1424,
+    292,
+    84,
+    91
+   ],
+   "in": "phi",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": false,
+   "clear_bg": false,
+   "src": "grid.png",
+   "shows": "output"
+  },
+  {
+   "id": "warp_l",
+   "kind": "text",
+   "box": [
+    1421,
+    386,
+    90,
+    27
+   ],
+   "in": "phi",
+   "text": "<i>X</i><sub>s</sub> ∘ φ",
+   "color": "#1f6f6a"
+  },
+  {
+   "id": "warped",
+   "kind": "picture",
+   "box": [
+    1424,
+    415,
+    84,
+    91
+   ],
+   "in": "phi",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "clear_bg": false,
+   "src": "warped.png",
+   "shows": "intermediate"
+  },
+  {
+   "id": "l_def",
+   "kind": "box",
+   "box": [
+    1232,
+    522,
+    86,
+    34
+   ],
+   "in": "panel_a",
+   "text": "$\\mathcal{L}_{\\mathrm{def}}$",
+   "sample_at": [
+    1269,
+    681,
+    90,
+    35
+   ],
+   "snap": false
+  },
+  {
+   "id": "xt",
+   "kind": "picture",
+   "box": [
+    1245,
+    574,
+    60,
+    65
+   ],
+   "in": "panel_a",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "src": "tgt.png"
+  },
+  {
+   "id": "xt_l",
+   "kind": "text",
+   "box": [
+    1132,
+    592,
+    108,
+    30
+   ],
+   "in": "panel_a",
+   "text": "<i>X</i><sub>t</sub> (target)",
+   "color": "#a9520f"
+  },
+  {
+   "id": "panel_b",
+   "kind": "panel",
+   "box": [
+    6,
+    662,
+    1300,
+    240
+   ],
+   "band": 44,
+   "text": "(b) Anatomy-aware synthesis of pathological pairs",
+   "sample_at": [
+    6,
+    761,
+    1242,
+    253
+   ],
+   "indent": 16,
+   "snap": false
+  },
+  {
+   "id": "label_map",
+   "kind": "box",
+   "box": [
+    26,
+    716,
+    146,
+    172
+   ],
+   "in": "panel_b",
+   "text": "Label map <i>S</i>",
+   "sample_at": [
+    40,
+    818,
+    137,
+    168
+   ],
+   "snap": false,
+   "valign": "top"
+  },
+  {
+   "id": "lm_pic",
+   "kind": "picture",
+   "box": [
+    41,
+    754,
+    116,
+    124
+   ],
+   "in": "label_map",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "clear_bg": true,
+   "src": "labels.png"
+  },
+  {
+   "id": "pair_constr",
+   "kind": "box",
+   "box": [
+    180,
+    820,
+    186,
+    66
+   ],
+   "in": "panel_b",
+   "text": "Pair construction<br><small>intra- / inter-subject</small>",
+   "sample_at": [
+    195,
+    932,
+    128,
+    56
+   ],
+   "snap": false
+  },
+  {
+   "id": "anat_synth",
+   "kind": "box",
+   "box": [
+    438,
+    716,
+    222,
+    172
+   ],
+   "in": "panel_b",
+   "text": "Pathological anatomy<br><small>mass effect ψ, mask <i>M</i></small>",
+   "sample_at": [
+    409,
+    819,
+    169,
+    170
+   ],
+   "snap": false,
+   "valign": "top"
+  },
+  {
+   "id": "pa_pic",
+   "kind": "picture",
+   "box": [
+    501,
+    780,
+    95,
+    101
+   ],
+   "in": "anat_synth",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "clear_bg": true,
+   "src": "anatomy.png",
+   "shows": "intermediate"
+  },
+  {
+   "id": "app_synth",
+   "kind": "box",
+   "box": [
+    682,
+    716,
+    184,
+    172
+   ],
+   "in": "panel_b",
+   "text": "MRI appearance",
+   "sample_at": [
+    655,
+    819,
+    138,
+    168
+   ],
+   "snap": false,
+   "valign": "top"
+  },
+  {
+   "id": "ma_pic",
+   "kind": "picture",
+   "box": [
+    711,
+    756,
+    126,
+    122
+   ],
+   "in": "app_synth",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "clear_bg": false,
+   "src": "mri.png",
+   "shows": "intermediate"
+  },
+  {
+   "id": "synth_pair",
+   "kind": "box",
+   "box": [
+    890,
+    716,
+    254,
+    172
+   ],
+   "in": "panel_b",
+   "text": "Synthesized pair",
+   "sample_at": [
+    905,
+    822,
+    276,
+    165
+   ],
+   "snap": false,
+   "valign": "top"
+  },
+  {
+   "id": "sp_s",
+   "kind": "picture",
+   "box": [
+    899,
+    758,
+    116,
+    112
+   ],
+   "in": "synth_pair",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "clear_bg": false,
+   "src": "pair_s.png",
+   "shows": "intermediate"
+  },
+  {
+   "id": "sp_t",
+   "kind": "picture",
+   "box": [
+    1020,
+    758,
+    116,
+    112
+   ],
+   "in": "synth_pair",
+   "snap": false,
+   "depicts": "data",
+   "illustrative": true,
+   "clear_bg": false,
+   "src": "pair_t.png",
+   "shows": "intermediate"
+  },
+  {
+   "id": "port_out",
+   "kind": "port",
+   "box": [
+    1168,
+    770,
+    130,
+    64
+   ],
+   "in": "panel_b",
+   "joins": "port_in",
+   "text": "synthesized<br>pair"
+  },
+  {
+   "id": "legend",
+   "kind": "box",
+   "box": [
+    1318,
+    676,
+    212,
+    218
+   ],
+   "fill": "none",
+   "stroke": "none",
+   "snap": false
+  },
+  {
+   "id": "k_none",
+   "kind": "key",
+   "state": "none",
+   "box": [
+    1324,
+    690,
+    40,
+    26
+   ],
+   "in": "legend"
+  },
+  {
+   "id": "k_none_t",
+   "kind": "text",
+   "box": [
+    1368,
+    687,
+    160,
+    32
+   ],
+   "in": "legend",
+   "text": "parameter-free",
+   "align": "left"
+  },
+  {
+   "id": "k_dash",
+   "kind": "key",
+   "line": "dash",
+   "box": [
+    1324,
+    742,
+    40,
+    12
+   ],
+   "in": "legend"
+  },
+  {
+   "id": "k_dash_t",
+   "kind": "text",
+   "box": [
+    1368,
+    720,
+    160,
+    56
+   ],
+   "in": "legend",
+   "text": "no gradient<br>from $\\mathcal{L}_{\\mathrm{def}}$",
+   "align": "left"
+  },
+  {
+   "id": "k_plus",
+   "kind": "key",
+   "symbol": "+",
+   "box": [
+    1330,
+    789,
+    28,
+    28
+   ],
+   "in": "legend"
+  },
+  {
+   "id": "k_plus_t",
+   "kind": "text",
+   "box": [
+    1368,
+    787,
+    160,
+    32
+   ],
+   "in": "legend",
+   "text": "weighted sum",
+   "align": "left"
+  },
+  {
+   "id": "k_port",
+   "kind": "key",
+   "port": true,
+   "box": [
+    1322,
+    838,
+    44,
+    24
+   ],
+   "in": "legend"
+  },
+  {
+   "id": "k_port_t",
+   "kind": "text",
+   "box": [
+    1368,
+    822,
+    162,
+    56
+   ],
+   "in": "legend",
+   "text": "continues at the<br>same tag",
+   "align": "left"
+  }
+ ],
+ "edges": [
+  {
+   "from": "is_pic",
+   "to": "encoder",
+   "y": 156
+  },
+  {
+   "from": "it_pic",
+   "to": "encoder",
+   "y": 333
+  },
+  {
+   "from": "port_in",
+   "to": "encoder",
+   "y": 470
+  },
+  {
+   "from": "encoder",
+   "to": "app_dec",
+   "y": 170
+  },
+  {
+   "from": "encoder",
+   "to": "agf",
+   "y": 386
+  },
+  {
+   "from": "pi_s",
+   "to": "agf",
+   "x": 412,
+   "line": "dash",
+   "color": "#2f5fa8"
+  },
+  {
+   "from": "pi_t",
+   "to": "agf",
+   "via": [
+    [
+     502,
+     300
+    ],
+    [
+     486,
+     300
+    ]
+   ],
+   "line": "dash",
+   "color": "#e0711c"
+  },
+  {
+   "from": "pip_s",
+   "to": "excl_field",
+   "x": 940,
+   "line": "dash",
+   "color": "#2f5fa8"
+  },
+  {
+   "from": "pip_t",
+   "to": "excl_field",
+   "via": [
+    [
+     1030,
+     240
+    ],
+    [
+     968,
+     240
+    ]
+   ],
+   "line": "dash",
+   "color": "#e0711c"
+  },
+  {
+   "from": "pi_grp",
+   "to": "l_app",
+   "via": [
+    [
+     532,
+     231
+    ]
+   ]
+  },
+  {
+   "from": "ref_mask",
+   "to": "l_app"
+  },
+  {
+   "from": "agf",
+   "to": "reparam",
+   "y": 390,
+   "label": "<b>μ</b><sub>v</sub>, <b>b</b><sub>v</sub>",
+   "label_at": [
+    547,
+    372
+   ],
+   "role": "small"
+  },
+  {
+   "from": "reparam",
+   "to": "init_integ",
+   "y": 391
+  },
+  {
+   "from": "init_integ",
+   "to": "excl_field",
+   "y": 391,
+   "label": "φ<sub>0</sub>",
+   "label_at": [
+    857,
+    372
+   ],
+   "role": "small"
+  },
+  {
+   "from": "excl_field",
+   "to": "norm_conv",
+   "y": 391,
+   "line": "dash",
+   "label": "<i>U</i><sub>h</sub>",
+   "label_at": [
+    999,
+    372
+   ],
+   "role": "small"
+  },
+  {
+   "from": "reparam",
+   "to": "norm_conv",
+   "via": [
+    [
+     642,
+     470
+    ],
+    [
+     1078,
+     470
+    ]
+   ],
+   "label": "<b>v</b>",
+   "label_at": [
+    790,
+    484
+   ],
+   "role": "small"
+  },
+  {
+   "from": "reparam",
+   "to": "eff_vel",
+   "via": [
+    [
+     642,
+     470
+    ],
+    [
+     1231,
+     470
+    ]
+   ],
+   "label": "1 − <i>U</i><sub>h</sub>",
+   "label_at": [
+    1192,
+    484
+   ],
+   "role": "small"
+  },
+  {
+   "from": "norm_conv",
+   "to": "eff_vel",
+   "y": 391,
+   "label": "<b>v</b><sub>g</sub> · <i>U</i><sub>h</sub>",
+   "label_at": [
+    1177,
+    372
+   ],
+   "role": "small"
+  },
+  {
+   "from": "eff_vel",
+   "to": "integ",
+   "y": 391,
+   "label": "<b>v</b><sub>eff</sub>",
+   "label_at": [
+    1271,
+    372
+   ],
+   "role": "small"
+  },
+  {
+   "from": "integ",
+   "to": "phi",
+   "y": 369
+  },
+  {
+   "from": "excl_field",
+   "to": "l_def",
+   "via": [
+    [
+     927,
+     539
+    ]
+   ],
+   "line": "dash",
+   "jump": false,
+   "label": "<i>W</i> = 1 − <i>U</i>",
+   "label_at": [
+    1080,
+    557
+   ],
+   "role": "small"
+  },
+  {
+   "from": [
+    1275,
+    391
+   ],
+   "of": [
+    "eff_vel",
+    "l_def"
+   ],
+   "to": "l_def",
+   "x": 1275
+  },
+  {
+   "from": "phi",
+   "to": "l_def",
+   "via": [
+    [
+     1466,
+     539
+    ]
+   ]
+  },
+  {
+   "from": "label_map",
+   "to": "anat_synth",
+   "y": 790
+  },
+  {
+   "from": "pair_constr",
+   "to": "anat_synth",
+   "y": 853,
+   "label": "θ<sub>0</sub>, θ<sub>1</sub>",
+   "label_at": [
+    401,
+    832
+   ],
+   "role": "small"
+  },
+  {
+   "from": "anat_synth",
+   "to": "app_synth",
+   "y": 802
+  },
+  {
+   "from": "app_synth",
+   "to": "synth_pair",
+   "y": 802
+  },
+  {
+   "from": "synth_pair",
+   "to": "port_out",
+   "y": 800
+  },
+  {
+   "from": "xt",
+   "to": "l_def",
+   "x": 1275
+  }
+ ],
+ "facts": {
+  "must_draw": [
+   "real_pair",
+   "synth_pair",
+   "encoder",
+   "app_dec",
+   "marg_prob",
+   "cons_prob",
+   "def_dec",
+   "agf",
+   "reparam",
+   "init_integ",
+   "excl_field",
+   "norm_conv",
+   "eff_vel",
+   "integ",
+   "phi",
+   "l_def",
+   "l_app",
+   "ref_mask",
+   "label_map",
+   "anat_synth",
+   "app_synth",
+   "pair_constr",
+   "generator"
+  ],
+  "omitted": {
+   "vel_dist->l_def": {
+    "reason": "the velocity-variability term (−λ_var⟨(1 − U_h) b_v⟩) is a training detail; L_def is drawn with its correspondence weight W = 1 − U",
+    "where": "text"
+   },
+   "real_pair->ref_mask": {
+    "reason": "the reference masks come with each pair (MONAI masks for real pairs); drawn as their own input to L_app",
+    "where": "caption"
+   },
+   "synth_pair->ref_mask": {
+    "reason": "synthesized pairs carry their generated masks (shown as insets in (b)); drawn as the masks input to L_app",
+    "where": "caption"
+   }
+  },
+  "drawn_as": [
+   {
+    "ids": [
+     "marg_prob"
+    ],
+    "into": [
+     "pi_grp",
+     "pi_s",
+     "pi_t"
+    ]
+   },
+   {
+    "ids": [
+     "cons_prob"
+    ],
+    "into": [
+     "pip_grp",
+     "pip_s",
+     "pip_t"
+    ]
+   },
+   {
+    "ids": [
+     "generator"
+    ],
+    "into": [
+     "app_synth"
+    ]
+   },
+   {
+    "ids": [
+     "real_pair",
+     "synth_pair"
+    ],
+    "into": [
+     "is_pic",
+     "it_pic",
+     "port_in",
+     "synth_pair",
+     "xt"
+    ]
+   }
+  ]
+ }
+}

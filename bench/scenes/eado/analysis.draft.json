@@ -1,0 +1,424 @@
+{
+  "paper": {
+    "title": null,
+    "task": "Reconstructs a complex image from undersampled single- or multi-coil Cartesian k-space measurements (given coil sensitivities and the sampling mask), by predicting complex differences on an encoding-induced pixel-pair graph and integrating them with the measured data over T unrolled stages; outputs the final image x̂ = s x^(T)."
+  },
+  "taxonomy": {
+    "family": "inverse-problem-reconstruction",
+    "paradigm": "MoDL",
+    "architecture": ["unrolled-iterative", "u-shape"],
+    "training": ["supervised"],
+    "modality": ["mri-kspace", "image"],
+    "note": "The text names no founding method; MoDL is the closest listed paradigm (unrolled stages whose update is a quadratic data-consistency solve by conjugate gradients). The learned part predicts edge differences/weights on a graph rather than an image prior."
+  },
+  "components": [
+    {
+      "id": "kspace", "name": "undersampled multi-coil measurements", "abbrev": null, "role": "io",
+      "what": "acquired k-space data y = Ax⋆ + ε (zero outside the acquired support)",
+      "parent": null,
+      "details": [
+        {"text": "single-coil: C = 1, s1 ≡ 1", "quote": "C = 1 and s 1 ≡ 1 give single-coil MRI"}
+      ],
+      "provenance": {"ref": "Sec. 3.1, Eq. (1)", "quote": "accelerated MRI reconstruction from undersampled multi-coil measurements"}
+    },
+    {
+      "id": "coil_sens", "name": "coil sensitivities", "abbrev": null, "role": "io",
+      "what": "S_c = diag(s_c); give the sensitivity power r_i and the coil coupling c_ij",
+      "parent": null,
+      "provenance": {"ref": "Sec. 3.1", "quote": "S c = diag(s c ) denotes coil sensitivities"}
+    },
+    {
+      "id": "mask", "name": "binary Cartesian sampling mask", "abbrev": null, "role": "io",
+      "what": "M = diag(m), shared across coils; its mean is the sampling rate ρ",
+      "parent": null,
+      "provenance": {"ref": "Sec. 3.1", "quote": "M = diag(m) is the shared binary Cartesian sampling mask"}
+    },
+    {
+      "id": "ambiguity_graph", "name": "Encoding-Induced Ambiguity Graph", "abbrev": null, "role": "proposed",
+      "what": "graph of local and alias pixel-pair edges read off the encoding normal operator, with complex transports and strengths per edge",
+      "parent": null,
+      "inner_parts": 13,
+      "details": [
+        {"text": "from encoding normal operator", "quote": "The encoding normal operator reveals sampling-dependent pixel couplings"},
+        {"text": "L = 4 + K edges per pixel", "quote": "With L = 4 + K edge directions per pixel"}
+      ],
+      "provenance": {"ref": "Sec. 3.2", "quote": "3.2. Encoding-Induced Ambiguity Graph"}
+    },
+    {
+      "id": "psf", "name": "PSF p", "abbrev": "PSF", "role": "data",
+      "what": "point-spread function of the mask, p = IDFT(ifftshift(m)); identifies candidate interactions",
+      "parent": "ambiguity_graph",
+      "details": [
+        {"text": "p = IDFT ifftshift(m)", "quote": "p = IDFT ifftshift(m) ."}
+      ],
+      "provenance": {"ref": "Sec. 3.2, Eq. (2)", "quote": "The PSF identifies candidate interactions"}
+    },
+    {
+      "id": "offset_select", "name": "offset selection", "abbrev": null, "role": "proposed",
+      "what": "four local offsets plus K alias offsets with the largest eligible |p(δ)|; each offset defines edges j = i − δ",
+      "parent": "ambiguity_graph",
+      "details": [
+        {"text": "4 local offsets", "quote": "We combine four local offsets"},
+        {"text": "K = 6 alias offsets by |p(δ)|", "quote": "K = 6 alias offsets"},
+        {"text": "edges e = (i, j), j = i − δ", "quote": "Each offset defines edges e = (i, j) with j = i − δ under periodic indexing"},
+        {"text": "ties: flattened-index order", "quote": "resolve ties by flattened-index order"}
+      ],
+      "provenance": {"ref": "Sec. 3.2", "quote": "with K alias offsets selected by the largest eligible |p(δ)|"}
+    },
+    {
+      "id": "edge_coupling", "name": "transport τe and strength κe", "abbrev": null, "role": "proposed",
+      "what": "per-edge complex transport τ_e (interaction phase, |τ_e| ≤ 1) and strength κ_e, from coil coupling on local edges and the PSF on alias edges (Eq. 4)",
+      "parent": "ambiguity_graph",
+      "details": [
+        {"text": "local edges: coil coupling c_ij", "quote": "c ij captures coil-dependent coupling"},
+        {"text": "alias edges: PSF value p(δ)", "quote": "q e = c ij (1 − ζ e ) + ζ e p(δ) ,"},
+        {"text": "ζe = 1 marks an alias edge", "quote": "ζ e ∈ {0, 1} indicate … an alias edge"},
+        {"text": "|τe| ≤ 1", "quote": "always satisfies |τ e | ≤ 1"}
+      ],
+      "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "The transport τ e carries the interaction phase when |q e | ≥ ϵ g and always satisfies |τ e | ≤ 1, while κ e controls its strength."}
+    },
+    {
+      "id": "diff_op", "name": "complex difference operator D", "abbrev": null, "role": "proposed",
+      "what": "(Dx)_e = x_i − τ_e x_j on every graph edge; D and D* applied matrix-free",
+      "parent": "ambiguity_graph",
+      "details": [
+        {"text": "(Dx)e = xi − τe xj", "quote": "complex difference operator is (Dx) e = x i − τ e x j ."},
+        {"text": "matrix-free D and D*", "quote": "Both D and its Hermitian adjoint D ∗ are applied without constructing dense matrices"},
+        {"text": "alias edges: nonlocal couplings", "quote": "Local edges capture neighborhood relationships, while alias edges expose nonlocal encoding couplings"}
+      ],
+      "provenance": {"ref": "Sec. 3.2, Eq. (5)", "quote": "The resulting complex difference operator is"}
+    },
+    {
+      "id": "init", "name": "sensitivity-power-compensated adjoint reconstruction", "abbrev": null, "role": "reused",
+      "what": "z = A*y / max(r, 1e-8), scale s, then x^0 = z/s and ȳ = y/s (Eq. 6)",
+      "parent": null,
+      "details": [
+        {"text": "x0 = z/s, ȳ = y/s", "quote": "x = z/s, ȳ = y/s."},
+        {"text": "scale s constant in gradients", "quote": "The positive scale s is treated as constant during differentiation"}
+      ],
+      "provenance": {"ref": "Sec. 3.3, Eq. (6)", "quote": "We initialize with a sensitivity-power-compensated adjoint reconstruction"}
+    },
+    {
+      "id": "stage", "name": "stage t", "abbrev": null, "role": "proposed",
+      "what": "one unrolled EADO stage, repeated T = 8 times: shared predictor, then quadratic integration with measured data",
+      "parent": null,
+      "inner_parts": 15,
+      "details": [
+        {"text": "T = 8 stages", "quote": "We use T = 8 stages"},
+        {"text": "predictor shared across stages", "quote": "We train the shared predictor and stage-specific strengths end to end"}
+      ],
+      "provenance": {"ref": "Sec. 3", "quote": "each stage uses a shared phase-covariant predictor to estimate differences and weights on the encoding-informed graph, then integrates them with measured k-space through a quadratic solve"}
+    },
+    {
+      "id": "x_t", "name": "current estimate xt", "abbrev": null, "role": "data",
+      "what": "complex image estimate entering stage t (x^0 at t = 0, x^(t+1) from the PCG iterations)",
+      "parent": "stage",
+      "provenance": {"ref": "Sec. 3.4", "quote": "and anchor the update to the current estimate"}
+    },
+    {
+      "id": "residual", "name": "measured-data residual", "abbrev": null, "role": "op",
+      "what": "g^t = b − A*A x^t with b = A*ȳ (Eq. 7)",
+      "parent": "stage",
+      "provenance": {"ref": "Sec. 3.3, Eq. (7)", "quote": "define the measured-data residual"}
+    },
+    {
+      "id": "predictor", "name": "shared phase-covariant predictor", "abbrev": null, "role": "proposed",
+      "what": "gauge-invariant network that predicts a complex target and a nonnegative weight for every edge; shared across stages",
+      "parent": "stage",
+      "params": "trainable",
+      "inner_parts": 8,
+      "details": [
+        {"text": "gauge-invariant coefficients", "quote": "its predicted coefficients and weights are gauge-invariant"}
+      ],
+      "provenance": {"ref": "Sec. 3.3", "quote": "3.3. Phase-Covariant Difference Prediction"}
+    },
+    {
+      "id": "unet", "name": "shared U-Net", "abbrev": null, "role": "reused",
+      "what": "extracts phase-invariant scalar context per pixel from magnitude and invariant features",
+      "parent": "predictor",
+      "params": "trainable",
+      "details": [
+        {"text": "U-Net width 48", "quote": "U-Net width 48"},
+        {"text": "in: |xt|, |x0|, |gt|", "quote": "phase-invariant scalar context from |x t |, |x 0 |, |g t |"},
+        {"text": "in: Re/Im xt·ḡt/(1+|xt||gt|)", "quote": "the real and imaginary parts of x t g t /(1 + |x t ||g t |)"},
+        {"text": "in: log(1+r), ρ, t/(T−1)", "quote": "log(1 + r), ρ, and t/(T − 1)"}
+      ],
+      "provenance": {"ref": "Sec. 3.3", "quote": "A shared U-Net extracts phase-invariant scalar context from"}
+    },
+    {
+      "id": "edge_head", "name": "shared pointwise head", "abbrev": null, "role": "reused",
+      "what": "per-edge head: endpoint context + κ_e, ζ_e, offset embedding, edge feature → real logit β and six complex coefficients α",
+      "parent": "predictor",
+      "params": "trainable",
+      "details": [
+        {"text": "in: κe, ζe, offset embedding", "quote": "with κ e , ζ e , a sinusoidal offset embedding"},
+        {"text": "out: logit β, 6 complex α", "quote": "It predicts a real logit β e t and six complex"},
+        {"text": "Re/Im bounded by tanh", "quote": "with real and imaginary parts separately bounded by tanh"},
+        {"text": "gauge-invariant inputs only", "quote": "Because the head receives only gauge-invariant features"}
+      ],
+      "provenance": {"ref": "Sec. 3.3", "quote": "For each edge e = (i, j), a shared pointwise head combines endpoint context with κ e"}
+    },
+    {
+      "id": "target", "name": "edge target dt", "abbrev": null, "role": "proposed",
+      "what": "transported difference (Dx^t)_e plus an α-weighted sum of six complex carriers h (Eqs. 8–9)",
+      "parent": "predictor",
+      "details": [
+        {"text": "6 carriers: xt, x0, gt pairs", "quote": "Using six complex carriers"},
+        {"text": "d = (Dxt)e + 0.25/√6 Σ α h", "quote": "0.25 X t t α eℓ h eℓ , d te = (Dx t ) e + √"}
+      ],
+      "provenance": {"ref": "Sec. 3.3, Eq. (9)", "quote": "we predict an edge target and nonnegative integration weight"}
+    },
+    {
+      "id": "weight", "name": "integration weight wt", "abbrev": null, "role": "proposed",
+      "what": "nonnegative edge weight w_e = (κ_e / n_e)(0.05 + 1.95 σ(β_e)), n_e = 4 (local) or K (alias)",
+      "parent": "predictor",
+      "details": [
+        {"text": "w = κ/n · (0.05 + 1.95σ(β))", "quote": "0.05 + 1.95σ(β e ) , w e = n e"},
+        {"text": "n = 4 local, K alias", "quote": "n e = 4 for local edges or K for alias edges"}
+      ],
+      "provenance": {"ref": "Sec. 3.3, Eq. (9)", "quote": "nonnegative integration weight"}
+    },
+    {
+      "id": "strengths", "name": "stage-specific strengths λt, ηt", "abbrev": null, "role": "data",
+      "what": "learned per-stage weights of the difference fit (λ_t) and the proximal anchor (η_t), Eq. (16)",
+      "parent": "stage",
+      "params": "trainable",
+      "details": [
+        {"text": "λt = 0.01 + 0.99σ(ℓt)", "quote": "λ t = 0.01 + 0.99σ(ℓ t ),"},
+        {"text": "ηt = 0.005 + 0.195σ(et)", "quote": "η t = 0.005 + 0.195σ(e t )."}
+      ],
+      "provenance": {"ref": "Sec. 3.5, Eq. (16)", "quote": "The stage-specific strengths are"}
+    },
+    {
+      "id": "quad_solve", "name": "Quadratic Integration with Measured Data", "abbrev": null, "role": "proposed",
+      "what": "frozen quadratic J^t: data fidelity + λ_t-weighted difference fit + η_t proximal anchor; one complex image consistent with the edge predictions and the measurements (Eqs. 10–12)",
+      "parent": "stage",
+      "inner_parts": 6,
+      "details": [
+        {"text": "data fit + diff fit + anchor", "quote": "The terms retain measured-data fidelity, fit the predicted differences, and anchor the update to the current estimate"},
+        {"text": "unique minimizer, Ht ⪰ ηt I", "quote": "Thus every frozen quadratic has a unique minimizer"},
+        {"text": "soft, not exact, data fidelity", "quote": "approximate solution with soft rather than exact data fidelity"}
+      ],
+      "provenance": {"ref": "Sec. 3.4", "quote": "EADO integrates these relationships into a single complex image while fitting acquired measurements"}
+    },
+    {
+      "id": "pcg", "name": "Jacobi-preconditioned conjugate gradients", "abbrev": "PCG", "role": "reused",
+      "what": "approximately solves H^t v = b + λ_t D*W^t d^t + η_t x^t from x^t with preconditioner diag(H^t); its iterations give x^(t+1)",
+      "parent": "quad_solve",
+      "details": [
+        {"text": "8 iterations per stage", "quote": "eight PCG iterations per stage"},
+        {"text": "rel. residual tol 1e-6", "quote": "relative-residual tolerance 10 −6"},
+        {"text": "preconditioner Pt = diag(Ht)", "quote": "initialized at x t with P t = diag(H t )"},
+        {"text": "differentiated end to end", "quote": "The executed iterations define x t+1 and are differentiated end to end"}
+      ],
+      "provenance": {"ref": "Sec. 3.4", "quote": "We approximate Eq. (11) using Jacobi-preconditioned conjugate gradients (PCG)"}
+    },
+    {
+      "id": "output", "name": "final image x̂", "abbrev": null, "role": "io",
+      "what": "x̂ = s x^(T), the reconstruction after T stages",
+      "parent": null,
+      "provenance": {"ref": "Sec. 3.3", "quote": "the final image is x b = sx (T )"}
+    },
+    {
+      "id": "gt", "name": "magnitude target a", "abbrev": null, "role": "io",
+      "what": "ground-truth magnitude image, needed only for training",
+      "parent": null,
+      "provenance": {"ref": "Sec. 3.5", "quote": "For magnitude target a and output conversion R"}
+    },
+    {
+      "id": "loss", "name": "magnitude supervision loss L(θ)", "abbrev": null, "role": "loss",
+      "what": "mean over supervised pixels Ω of sqrt((R(s x^(T))_i − a_i)² + ϵ²) (Eq. 15)",
+      "parent": null,
+      "details": [
+        {"text": "ϵ = 1e-3", "quote": "where ϵ = 10 −3 and Ω indexes supervised output pixels"},
+        {"text": "IXI: R(x) = |x|", "quote": "For single-coil IXI, R(x) = |x|"},
+        {"text": "Stanford: cropped RSS magnitude", "quote": "the center-cropped root-sum-of-squares magnitude"}
+      ],
+      "provenance": {"ref": "Sec. 3.5, Eq. (15)", "quote": "end to end using final-image magnitude supervision"}
+    }
+  ],
+  "data_flow": [
+    {"from": "kspace", "to": "init", "label": "y", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3, Eq. (6)", "quote": "adjoint reconstruction: (A ∗ y) i , max(r i , 10 −8 )"}},
+    {"from": "coil_sens", "to": "init", "label": "r", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "We initialize with a sensitivity-power-compensated adjoint reconstruction"}},
+    {"from": "mask", "to": "psf", "label": "m", "kind": "data",
+     "provenance": {"ref": "Sec. 3.2, Eq. (2)", "quote": "p = IDFT ifftshift(m) ."}},
+    {"from": "psf", "to": "offset_select", "label": "|p(δ)|", "kind": "data",
+     "provenance": {"ref": "Sec. 3.2", "quote": "with K alias offsets selected by the largest eligible |p(δ)|"}},
+    {"from": "offset_select", "to": "edge_coupling", "label": "edges e = (i, j)", "kind": "data",
+     "provenance": {"ref": "Sec. 3.2", "quote": "Each offset defines edges e = (i, j) with j = i − δ under periodic indexing"}},
+    {"from": "psf", "to": "edge_coupling", "label": "p(δ)", "kind": "data",
+     "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "q e = c ij (1 − ζ e ) + ζ e p(δ) ,"}},
+    {"from": "coil_sens", "to": "edge_coupling", "label": "c_ij, r_i", "kind": "data",
+     "provenance": {"ref": "Sec. 3.2", "quote": "The PSF identifies candidate interactions, while c ij captures coil-dependent coupling"}},
+    {"from": "edge_coupling", "to": "diff_op", "label": "τe", "kind": "data",
+     "provenance": {"ref": "Sec. 3.2, Eq. (5)", "quote": "complex difference operator is (Dx) e = x i − τ e x j ."}},
+    {"from": "init", "to": "x_t", "label": "x0", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "We initialize with a sensitivity-power-compensated adjoint reconstruction"}},
+    {"from": "init", "to": "residual", "label": "b = A*ȳ", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3, Eq. (7)", "quote": "measured-data residual b = A ∗ ȳ,"}},
+    {"from": "x_t", "to": "residual", "label": "xt", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3, Eq. (7)", "quote": "residual b = A ∗ ȳ, g t = b − A ∗ Ax t ."}},
+    {"from": "x_t", "to": "unet", "label": "|xt|", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "A shared U-Net extracts phase-invariant scalar context from |x t |"}},
+    {"from": "init", "to": "unet", "label": "|x0|", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "phase-invariant scalar context from |x t |, |x 0 |"}},
+    {"from": "residual", "to": "unet", "label": "|gt|", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "|x t |, |x 0 |, |g t |, the real and imaginary parts of x t g t"}},
+    {"from": "coil_sens", "to": "unet", "label": "log(1 + r)", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "the real and imaginary parts of x t g t /(1 + |x t ||g t |), log(1 + r), ρ, and t/(T − 1)"}},
+    {"from": "mask", "to": "unet", "label": "ρ", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "log(1 + r), ρ, and t/(T − 1)"}},
+    {"from": "unet", "to": "edge_head", "label": "endpoint context", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "a shared pointwise head combines endpoint context"}},
+    {"from": "edge_coupling", "to": "edge_head", "label": "κe, ζe, τe", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "combines endpoint context with κ e , ζ e , a sinusoidal offset embedding"}},
+    {"from": "offset_select", "to": "edge_head", "label": "offset embedding", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "a sinusoidal offset embedding"}},
+    {"from": "x_t", "to": "edge_head", "label": "Re/Im xti τe x̄tj", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "the real and imaginary parts of x ti τ e x tj /(1 +"}},
+    {"from": "edge_head", "to": "target", "label": "α", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "and six complex t coefficients α eℓ"}},
+    {"from": "edge_head", "to": "weight", "label": "β", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "It predicts a real logit β e t"}},
+    {"from": "x_t", "to": "target", "label": "carriers xt", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3, Eq. (8)", "quote": "h te = [x ti , τ e x tj , x 0 i , τ e x 0 j , g i t , τ e g j t ],"}},
+    {"from": "init", "to": "target", "label": "carriers x0", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3, Eq. (8)", "quote": "h te = [x ti , τ e x tj , x 0 i , τ e x 0 j , g i t , τ e g j t ],"}},
+    {"from": "residual", "to": "target", "label": "carriers gt", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3, Eq. (8)", "quote": "h te = [x ti , τ e x tj , x 0 i , τ e x 0 j , g i t , τ e g j t ],"}},
+    {"from": "x_t", "to": "diff_op", "label": "xt", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3, Eq. (9)", "quote": "α eℓ h eℓ , d te = (Dx t ) e + √"}},
+    {"from": "diff_op", "to": "target", "label": "(Dxt)e", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3, Eq. (9)", "quote": "α eℓ h eℓ , d te = (Dx t ) e + √"}},
+    {"from": "edge_coupling", "to": "weight", "label": "κe", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3, Eq. (9)", "quote": "κ e t t 0.05 + 1.95σ(β e ) ,"}},
+    {"from": "target", "to": "quad_solve", "label": "dt", "kind": "data",
+     "provenance": {"ref": "Sec. 3.4, Eq. (10)", "quote": "∥Av − ȳ∥ 22 + ∥W t (Dv − d t )∥ 22"}},
+    {"from": "weight", "to": "quad_solve", "label": "Wt = diag(wt)", "kind": "data",
+     "provenance": {"ref": "Sec. 3.4", "quote": "With W t = diag(w t ) and predictions fixed within stage t"}},
+    {"from": "diff_op", "to": "quad_solve", "label": "D", "kind": "data",
+     "provenance": {"ref": "Sec. 3.4, Eq. (11)", "quote": "H t = A ∗ A + λ t D ∗ W t D + η t I."}},
+    {"from": "init", "to": "quad_solve", "label": "b = A*ȳ", "kind": "data",
+     "provenance": {"ref": "Sec. 3.4, Eq. (11)", "quote": "H t v t ⋆ = b + λ t D ∗ W t d t + η t x t ,"}},
+    {"from": "x_t", "to": "quad_solve", "label": "xt (anchor)", "kind": "data",
+     "provenance": {"ref": "Sec. 3.4", "quote": "and anchor the update to the current estimate"}},
+    {"from": "strengths", "to": "quad_solve", "label": "λt, ηt", "kind": "data",
+     "provenance": {"ref": "Sec. 3.4, Eq. (11)", "quote": "H t = A ∗ A + λ t D ∗ W t D + η t I."}},
+    {"from": "x_t", "to": "pcg", "label": "init xt", "kind": "data",
+     "provenance": {"ref": "Sec. 3.4", "quote": "initialized at x t with P t = diag(H t )"}},
+    {"from": "pcg", "to": "x_t", "label": "xt+1", "kind": "data",
+     "provenance": {"ref": "Sec. 3.4", "quote": "The executed iterations define x t+1"}},
+    {"from": "pcg", "to": "output", "label": "x(T)", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "the final image is x b = sx (T )"}},
+    {"from": "init", "to": "output", "label": "s", "kind": "data",
+     "provenance": {"ref": "Sec. 3.3", "quote": "The positive scale s is treated as constant during differentiation; the final image is x b = sx (T )"}},
+    {"from": "output", "to": "loss", "label": "R(s x(T))", "kind": "loss",
+     "provenance": {"ref": "Sec. 3.5, Eq. (15)", "quote": "R(sx (T ) ) i − a i + ϵ 2 , (15)"}},
+    {"from": "gt", "to": "loss", "label": "a", "kind": "loss",
+     "provenance": {"ref": "Sec. 3.5, Eq. (15)", "quote": "For magnitude target a and output conversion R, the objective is"}},
+    {"from": "loss", "to": "predictor", "label": null, "kind": "grad",
+     "provenance": {"ref": "Sec. 3.5", "quote": "We train the shared predictor and stage-specific strengths end to end using final-image magnitude supervision"}},
+    {"from": "loss", "to": "strengths", "label": null, "kind": "grad",
+     "provenance": {"ref": "Sec. 3.5", "quote": "We train the shared predictor and stage-specific strengths end to end using final-image magnitude supervision"}}
+  ],
+  "stages": [],
+  "losses": [
+    {"name": "magnitude supervision loss L(θ)", "inputs": ["output", "gt"], "positives": "none",
+     "provenance": {"ref": "Sec. 3.5, Eq. (15)", "quote": "end to end using final-image magnitude supervision"}}
+  ],
+  "train_vs_infer": [
+    {"what": "ground-truth magnitude images (and the loss) are used only during training",
+     "provenance": {"ref": "Sec. 3.5", "quote": "Ground-truth images are required only during training."}},
+    {"what": "at inference the learned parameters are fixed; edge targets and weights are still recomputed at every stage",
+     "provenance": {"ref": "Sec. 3.5", "quote": "At inference, the learned parameters remain fixed while edge targets and weights are recomputed at every stage."}},
+    {"what": "training backpropagates through the executed PCG iterations; the scale s is held constant in differentiation",
+     "provenance": {"ref": "Sec. 3.4", "quote": "The executed iterations define x t+1 and are differentiated end to end"}}
+  ],
+  "contributions": [
+    {"text": "Reconstruct by learning complex differences across encoding-selected pixel pairs instead of directly predicting image corrections",
+     "components": ["ambiguity_graph", "predictor", "quad_solve"],
+     "provenance": {"ref": "Sec. 3", "quote": "EADO reconstructs undersampled MRI by learning complex differences across encoding-selected pixel pairs rather than directly predicting image corrections"}},
+    {"text": "Encoding-induced ambiguity graph: local + PSF-selected alias edges with complex transports; PSF-tail certificate bounds omitted interactions",
+     "components": ["ambiguity_graph", "offset_select", "edge_coupling", "diff_op"],
+     "provenance": {"ref": "Sec. 3.2, Prop. 3.1", "quote": "Proposition 3.1 (PSF-tail certificate)"}},
+    {"text": "Gauge covariance: the predictor sees only gauge-invariant features, so coefficients and weights are invariant and the reconstruction is covariant",
+     "components": ["predictor", "edge_head", "target", "weight"],
+     "provenance": {"ref": "Sec. 3.3, Prop. 3.2", "quote": "Because the head receives only gauge-invariant features, its predicted coefficients and weights are gauge-invariant."}},
+    {"text": "Quadratic integration with measured data; joint identifiability and error bound for measurements plus weighted differences",
+     "components": ["quad_solve", "pcg"],
+     "provenance": {"ref": "Sec. 3.4, Prop. 3.3", "quote": "Proposition 3.3 (Joint identifiability and error bound)"}},
+    {"text": "Three established properties: PSF-tail control, gauge covariance, joint identifiability",
+     "components": [],
+     "provenance": {"ref": "Sec. 3", "quote": "We establish three properties of this formulation: PSF-tail control, gauge covariance, and joint identifiability."}}
+  ],
+  "existing_figures": [
+    {"ref": "Fig. 2", "caption": null,
+     "shows": ["stage", "predictor", "ambiguity_graph", "quad_solve", "kspace"],
+     "provenance": {"ref": "Sec. 3", "quote": "As shown in Fig. 2, each stage uses a shared phase-covariant predictor to estimate differences and weights on the encoding-informed graph, then integrates them with measured k-space through a quadratic solve."}}
+  ],
+  "equations": [
+    {"id": "eq_psf", "text": "p = IDFT(ifftshift(m));  (A*A)_ij = p(i − j) c_ij", "relates": ["psf"],
+     "provenance": {"ref": "Sec. 3.2, Eq. (2)", "quote": "p = IDFT ifftshift(m) ."}},
+    {"id": "eq_transport", "text": "q_e = c_ij (1 − ζ_e) + ζ_e p(δ);  τ_e = q_e / max(|q_e|, ϵ_g)", "relates": ["edge_coupling"],
+     "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "q e = c ij (1 − ζ e ) + ζ e p(δ) ,"}},
+    {"id": "eq_kappa", "text": "κ_e = χ_ij (1 − ζ_e) + ζ_e ω_δ", "relates": ["edge_coupling"],
+     "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "κ e = χ ij (1 − ζ e ) + ζ e ω δ ."}},
+    {"id": "eq_diff", "text": "(Dx)_e = x_i − τ_e x_j", "relates": ["diff_op"],
+     "provenance": {"ref": "Sec. 3.2, Eq. (5)", "quote": "complex difference operator is (Dx) e = x i − τ e x j ."}},
+    {"id": "eq_residual", "text": "b = A*ȳ,  g^t = b − A*A x^t", "relates": ["residual"],
+     "provenance": {"ref": "Sec. 3.3, Eq. (7)", "quote": "residual b = A ∗ ȳ, g t = b − A ∗ Ax t ."},
+     "form": {"op": "difference", "output": "residual",
+              "terms": [{"from": "init", "weight": "b = A ∗ ȳ"}, {"from": "x_t", "weight": "A ∗ A"}]}},
+    {"id": "eq_carriers", "text": "h^t_e = [x^t_i, τ_e x^t_j, x^0_i, τ_e x^0_j, g^t_i, τ_e g^t_j]", "relates": ["target"],
+     "provenance": {"ref": "Sec. 3.3, Eq. (8)", "quote": "h te = [x ti , τ e x tj , x 0 i , τ e x 0 j , g i t , τ e g j t ],"}},
+    {"id": "eq_target", "text": "d^t_e = (Dx^t)_e + (0.25/√6) Σ_{ℓ=1..6} α^t_eℓ h^t_eℓ", "relates": ["target", "edge_head", "diff_op"],
+     "provenance": {"ref": "Sec. 3.3, Eq. (9)", "quote": "6 0.25 X t t α eℓ h eℓ , d te = (Dx t ) e + √ 6 ℓ=1"},
+     "form": {"op": "weighted_sum", "output": "target",
+              "terms": [{"from": "diff_op"},
+                        {"from": "x_t", "weight": "0.25/√6 · α eℓ"},
+                        {"from": "init", "weight": "0.25/√6 · α eℓ"},
+                        {"from": "residual", "weight": "0.25/√6 · α eℓ"}]}},
+    {"id": "eq_weight", "text": "w^t_e = (κ_e / n_e)(0.05 + 1.95 σ(β^t_e))", "relates": ["weight", "edge_head", "edge_coupling"],
+     "provenance": {"ref": "Sec. 3.3, Eq. (9)", "quote": "κ e t t 0.05 + 1.95σ(β e ) , w e = n e"}},
+    {"id": "eq_objective", "text": "J^t(v) = ½‖Av − ȳ‖² + (λ_t/2)‖(W^t)^{1/2}(Dv − d^t)‖² + (η_t/2)‖v − x^t‖²", "relates": ["quad_solve"],
+     "provenance": {"ref": "Sec. 3.4, Eq. (10)", "quote": "∥Av − ȳ∥ 22 + ∥W t (Dv − d t )∥ 22"}},
+    {"id": "eq_normal", "text": "H^t v^t⋆ = b + λ_t D*W^t d^t + η_t x^t", "relates": ["quad_solve"],
+     "provenance": {"ref": "Sec. 3.4, Eq. (11)", "quote": "H t v t ⋆ = b + λ t D ∗ W t d t + η t x t ,"},
+     "form": {"op": "weighted_sum", "output": "quad_solve",
+              "terms": [{"from": "init"}, {"from": "target", "weight": "λ t D ∗ W t"}, {"from": "x_t", "weight": "η t"}]}},
+    {"id": "eq_hessian", "text": "H^t = A*A + λ_t D*W^t D + η_t I", "relates": ["quad_solve", "pcg"],
+     "provenance": {"ref": "Sec. 3.4, Eq. (11)", "quote": "H t = A ∗ A + λ t D ∗ W t D + η t I."}},
+    {"id": "eq_update", "text": "v^t⋆ − x^t = (H^t)^{-1} [g^t + λ_t D*W^t (d^t − Dx^t)]", "relates": ["quad_solve", "residual", "target"],
+     "provenance": {"ref": "Sec. 3.4, Eq. (12)", "quote": "v t ⋆ − x t = H t −1 g t + λ t D ∗ W t (d t − Dx t ) ."}},
+    {"id": "eq_identifiability", "text": "x is uniquely determined iff A*A + λD*WD ≻ 0", "relates": ["quad_solve"],
+     "provenance": {"ref": "Sec. 3.4, Eq. (13)", "quote": "determine x uniquely if and only if A ∗ A+λD ∗ W D ≻ 0."}},
+    {"id": "eq_loss", "text": "L(θ) = E[(1/|Ω|) Σ_{i∈Ω} sqrt((R(s x^(T))_i − a_i)² + ϵ²)]", "relates": ["loss"],
+     "provenance": {"ref": "Sec. 3.5, Eq. (15)", "quote": "R(sx (T ) ) i − a i + ϵ 2 , (15)"}},
+    {"id": "eq_lambda", "text": "λ_t = 0.01 + 0.99 σ(ℓ_t)", "relates": ["strengths"],
+     "provenance": {"ref": "Sec. 3.5, Eq. (16)", "quote": "λ t = 0.01 + 0.99σ(ℓ t ),"}},
+    {"id": "eq_eta", "text": "η_t = 0.005 + 0.195 σ(e_t)", "relates": ["strengths"],
+     "provenance": {"ref": "Sec. 3.5, Eq. (16)", "quote": "η t = 0.005 + 0.195σ(e t )."}}
+  ],
+  "assets": [
+    {"what": "an example undersampled input (adjoint / initial image x0)", "kind": "image", "obtain": "user", "for_component": "init"},
+    {"what": "the Cartesian sampling mask", "kind": "image", "obtain": "user", "for_component": "mask"},
+    {"what": "the PSF magnitude |p| of the mask, with the selected alias offsets", "kind": "image", "obtain": "user", "for_component": "psf"},
+    {"what": "coil sensitivity maps (multi-coil case)", "kind": "image", "obtain": "user", "for_component": "coil_sens"},
+    {"what": "an example k-space measurement", "kind": "image", "obtain": "user", "for_component": "kspace"},
+    {"what": "the final reconstruction x̂ (magnitude)", "kind": "image", "obtain": "user", "for_component": "output"},
+    {"what": "the ground-truth magnitude target", "kind": "image", "obtain": "user", "for_component": "gt"}
+  ],
+  "unclear": [
+    "Eq. (3) (PSF-tail certificate bound), the definitions of r_i / ζ_e / ϵ_g (lines placed after Prop. 3.1), Eq. (6) and Eq. (14) are badly garbled and partly out of order in the extracted text; they are recorded by name or from their legible fragments only.",
+    "Whether the graph (offsets, τ_e, κ_e, D) is built once per scan or per stage is not stated; it depends only on the mask and sensitivities, and the text says only that edge targets and weights are recomputed every stage.",
+    "The encoding operator A = M F S_c (mask, Fourier, coil sensitivities) is used inside the residual (A*A x^t) and the quadratic (A*A in H^t); I did not record mask/coil → residual/quad_solve as separate data flows — the plan can decide whether to show A as an operator.",
+    "The stage index t/(T − 1) is an input of the U-Net; no component carries it (recorded only as a U-Net detail).",
+    "Role choices: the shared U-Net and the pointwise head are recorded as reused (standard network types, trainable) under the proposed predictor — the novelty the text claims is their gauge-invariant inputs; the sensitivity-power-compensated initialization is recorded as reused because the text neither claims it nor calls it standard.",
+    "Depth: 'stage t' is the repeated unrolled unit (T = 8, recorded once); its parts (predictor, quadratic integration) and their direct parts (U-Net, pointwise head, edge target, integration weight; PCG) are recorded — nothing inside the U-Net or head.",
+    "The final-image scale: x̂ = s x^(T) uses s from the initialization; s is held constant in differentiation.",
+    "The 656,621 trainable-parameter count is given for the whole model (predictor plus stage strengths); not attached to any one component.",
+    "Sec. 3.5 is interrupted by the Table 1 caption; the multicoil Stanford output conversion R (center-cropped root-sum-of-squares magnitude) continues after it."
+  ]
+}

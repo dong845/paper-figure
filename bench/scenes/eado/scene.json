@@ -1,0 +1,2097 @@
+{
+ "render": "concept-c.png",
+ "venue": "cvpr",
+ "width": "double",
+ "type": {
+  "family": "Helvetica",
+  "title_family": "Helvetica",
+  "title": 26,
+  "label": 22,
+  "small": 22
+ },
+ "elements": [
+  {
+   "id": "pa",
+   "kind": "panel",
+   "box": [
+    8.5,
+    8.5,
+    465.1,
+    809.1
+   ],
+   "snap": false,
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "band": 40,
+   "text": "(a) From acquisition to graph",
+   "indent": 14
+  },
+  {
+   "id": "t_y",
+   "kind": "text",
+   "box": [
+    15.4,
+    63.0,
+    128.0,
+    27.3
+   ],
+   "snap": false,
+   "text": "k-space <i>y</i>",
+   "in": "pa"
+  },
+  {
+   "id": "kspace",
+   "kind": "stack",
+   "box": [
+    27.3,
+    100.6,
+    85.3,
+    85.3
+   ],
+   "snap": false,
+   "n": 4,
+   "offset": 7,
+   "frames": [
+    "y1.png",
+    "y2.png",
+    "y3.png",
+    "y4.png"
+   ],
+   "depicts": "data",
+   "stroke": "#333333",
+   "in": "pa"
+  },
+  {
+   "id": "t_m",
+   "kind": "text",
+   "box": [
+    198.0,
+    63.0,
+    93.9,
+    27.3
+   ],
+   "snap": false,
+   "text": "mask <i>M</i>",
+   "in": "pa"
+  },
+  {
+   "id": "mask",
+   "kind": "picture",
+   "box": [
+    204.8,
+    98.9,
+    85.3,
+    85.3
+   ],
+   "snap": false,
+   "depicts": "data",
+   "src": "mask.png",
+   "clear_bg": false,
+   "in": "pa"
+  },
+  {
+   "id": "t_s",
+   "kind": "text",
+   "box": [
+    294.4,
+    63.0,
+    174.9,
+    27.3
+   ],
+   "snap": false,
+   "text": "sensitivities <i>S</i><sub>c</sub>",
+   "in": "pa"
+  },
+  {
+   "id": "coil_sens",
+   "kind": "stack",
+   "box": [
+    341.3,
+    100.6,
+    85.3,
+    85.3
+   ],
+   "snap": false,
+   "n": 4,
+   "offset": 7,
+   "frames": [
+    "s1.png",
+    "s2.png",
+    "s3.png",
+    "s4.png"
+   ],
+   "depicts": "data",
+   "stroke": "#333333",
+   "in": "pa"
+  },
+  {
+   "id": "ambiguity_graph",
+   "kind": "box",
+   "box": [
+    32.4,
+    214.9,
+    411.3,
+    413
+   ],
+   "snap": false,
+   "fill": "#f3effa",
+   "stroke": "#6b4fa0",
+   "dashed": true,
+   "text": "<b>Encoding-Induced Ambiguity Graph</b>",
+   "valign": "bottom",
+   "in": "pa"
+  },
+  {
+   "id": "t_psf",
+   "kind": "text",
+   "box": [
+    59.7,
+    257.6,
+    128.0,
+    29.0
+   ],
+   "snap": false,
+   "text": "PSF <i>p</i>",
+   "align": "right",
+   "in": "ambiguity_graph"
+  },
+  {
+   "id": "psf",
+   "kind": "picture",
+   "box": [
+    204.8,
+    230.3,
+    85.3,
+    85.3
+   ],
+   "snap": false,
+   "depicts": "data",
+   "src": "psf_vis.png",
+   "clear_bg": false,
+   "in": "ambiguity_graph"
+  },
+  {
+   "id": "psf_stem",
+   "kind": "picture",
+   "box": [
+    300.4,
+    252.5,
+    133.1,
+    41.8
+   ],
+   "snap": false,
+   "depicts": "data",
+   "src": "psf_profile.png",
+   "clear_bg": false,
+   "in": "ambiguity_graph"
+  },
+  {
+   "id": "t_off",
+   "kind": "text",
+   "box": [
+    34.1,
+    357.6,
+    162.1,
+    52.9
+   ],
+   "snap": false,
+   "text": "4 local +<br><i>K</i> alias offsets",
+   "align": "right",
+   "in": "ambiguity_graph"
+  },
+  {
+   "id": "offset_select",
+   "kind": "picture",
+   "box": [
+    201.4,
+    333.7,
+    232.1,
+    102.4
+   ],
+   "snap": false,
+   "depicts": "glyph",
+   "src": "offsets.svg",
+   "in": "ambiguity_graph"
+  },
+  {
+   "id": "edge_coupling",
+   "kind": "box",
+   "box": [
+    194.6,
+    451.0,
+    242.3,
+    63.1
+   ],
+   "snap": false,
+   "text": "transport <i>τ</i><sub>e</sub>,<br>strength <i>κ</i><sub>e</sub>",
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "state": "none",
+   "in": "ambiguity_graph"
+  },
+  {
+   "id": "diff_op",
+   "kind": "box",
+   "box": [
+    194.6,
+    532.4,
+    242.3,
+    63.1
+   ],
+   "snap": false,
+   "text": "complex difference<br>operator <i>D</i>",
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "state": "none",
+   "in": "ambiguity_graph"
+  },
+  {
+   "id": "p_tkz_a",
+   "kind": "port",
+   "box": [
+    50,
+    465.5,
+    122,
+    34.1
+   ],
+   "snap": false,
+   "text": "<i>κ</i><sub>e</sub>, <i>ζ</i><sub>e</sub>, <i>δ</i>",
+   "joins": "p_tkz_b",
+   "fill": "#ffffff",
+   "in": "ambiguity_graph"
+  },
+  {
+   "id": "p_D_a",
+   "kind": "port",
+   "box": [
+    94,
+    546.9,
+    68.3,
+    34.1
+   ],
+   "snap": false,
+   "text": "<i>D</i>",
+   "joins": "p_D_b",
+   "fill": "#ffffff",
+   "in": "ambiguity_graph"
+  },
+  {
+   "id": "init",
+   "kind": "box",
+   "box": [
+    27.3,
+    686.6,
+    157.9,
+    59.7
+   ],
+   "snap": false,
+   "text": "adjoint<br>initialization",
+   "fill": "#eeeeee",
+   "stroke": "#8a8a8a",
+   "state": "none",
+   "in": "pa"
+  },
+  {
+   "id": "x0box",
+   "kind": "box",
+   "box": [
+    223.6,
+    675.5,
+    81.9,
+    81.9
+   ],
+   "snap": false,
+   "fill": "none",
+   "stroke": "#b5bcc5",
+   "stroke_width": 3,
+   "in": "pa"
+  },
+  {
+   "id": "x0_pic",
+   "kind": "picture",
+   "box": [
+    225.3,
+    677.3,
+    78.5,
+    78.5
+   ],
+   "snap": false,
+   "depicts": "data",
+   "src": "x0.png",
+   "clear_bg": false,
+   "in": "x0box"
+  },
+  {
+   "id": "t_x0",
+   "kind": "text",
+   "box": [
+    223.6,
+    760,
+    81.9,
+    25.6
+   ],
+   "snap": false,
+   "text": "<i>x</i><sup>0</sup>",
+   "in": "pa"
+  },
+  {
+   "id": "p_x0b_a",
+   "kind": "port",
+   "box": [
+    337.1,
+    770,
+    110.9,
+    34.1
+   ],
+   "snap": false,
+   "text": "<i>x</i><sup>0</sup>, <i>b</i>",
+   "joins": "p_x0b_b",
+   "fill": "#ffffff",
+   "in": "pa"
+  },
+  {
+   "id": "pb",
+   "kind": "panel",
+   "box": [
+    490.7,
+    8.5,
+    1036.8,
+    625
+   ],
+   "snap": false,
+   "fill": "#fdf9ef",
+   "stroke": "#6b4fa0",
+   "band": 44,
+   "text": "(b) Stage <i>t</i>",
+   "indent": 14
+  },
+  {
+   "id": "t_train",
+   "kind": "text",
+   "box": [
+    1214,
+    20,
+    300,
+    27.3
+   ],
+   "snap": false,
+   "text": "trainable: 656,621 parameters",
+   "role": "small",
+   "in": "pb"
+  },
+  {
+   "id": "t_xt",
+   "kind": "text",
+   "box": [
+    508.6,
+    64.6,
+    109.2,
+    25.6
+   ],
+   "snap": false,
+   "text": "<i>x</i><sup>t</sup> ∈ ℂ<sup><i>N</i></sup>",
+   "in": "pb"
+  },
+  {
+   "id": "x_t",
+   "kind": "box",
+   "box": [
+    520.5,
+    95.6,
+    85.3,
+    88.7
+   ],
+   "snap": false,
+   "fill": "none",
+   "stroke": "#1d4ea6",
+   "stroke_width": 3,
+   "in": "pb"
+  },
+  {
+   "id": "x_t_pic",
+   "kind": "picture",
+   "box": [
+    522.2,
+    97.3,
+    81.9,
+    85.3
+   ],
+   "snap": false,
+   "depicts": "data",
+   "clear_bg": false,
+   "in": "x_t",
+   "src": "x0.png"
+  },
+  {
+   "id": "t_gt",
+   "kind": "text",
+   "box": [
+    628.1,
+    64.6,
+    136.5,
+    25.6
+   ],
+   "snap": false,
+   "text": "residual <i>g</i><sup>t</sup>",
+   "in": "pb"
+  },
+  {
+   "id": "residual",
+   "kind": "box",
+   "box": [
+    653.7,
+    95.6,
+    85.3,
+    88.7
+   ],
+   "snap": false,
+   "fill": "none",
+   "stroke": "#c45a9e",
+   "stroke_width": 3,
+   "in": "pb"
+  },
+  {
+   "id": "g_pic",
+   "kind": "picture",
+   "box": [
+    655.4,
+    97.3,
+    81.9,
+    85.3
+   ],
+   "snap": false,
+   "depicts": "data",
+   "clear_bg": false,
+   "in": "residual",
+   "src": "g0.png"
+  },
+  {
+   "id": "p_x0b_b",
+   "kind": "port",
+   "box": [
+    515.4,
+    232,
+    95.6,
+    32.4
+   ],
+   "snap": false,
+   "text": "<i>x</i><sup>0</sup>, <i>b</i>",
+   "joins": "p_x0b_a",
+   "fill": "#ffffff",
+   "in": "pb"
+  },
+  {
+   "id": "predictor",
+   "kind": "box",
+   "box": [
+    844.8,
+    56,
+    669.9,
+    266
+   ],
+   "snap": false,
+   "fill": "#f3effa",
+   "stroke": "#6b4fa0",
+   "stroke_width": 2,
+   "text": "<b>shared phase-covariant predictor</b>",
+   "valign": "top",
+   "in": "pb"
+  },
+  {
+   "id": "t_inv",
+   "kind": "text",
+   "box": [
+    853.3,
+    98.7,
+    162.1,
+    25.6
+   ],
+   "snap": false,
+   "text": "phase-invariant",
+   "role": "small",
+   "align": "left",
+   "in": "predictor"
+  },
+  {
+   "id": "c_g",
+   "kind": "chip",
+   "box": [
+    857.6,
+    138.0,
+    85.3,
+    32.4
+   ],
+   "snap": false,
+   "text": "|<i>g</i><sup>t</sup>|",
+   "fill": "#f7e1ef",
+   "stroke": "#c45a9e",
+   "in": "predictor"
+  },
+  {
+   "id": "c_x",
+   "kind": "chip",
+   "box": [
+    857.6,
+    184.9,
+    85.3,
+    32.4
+   ],
+   "snap": false,
+   "text": "|<i>x</i><sup>t</sup>|",
+   "fill": "#dfe8fb",
+   "stroke": "#1d4ea6",
+   "in": "predictor"
+  },
+  {
+   "id": "c_0",
+   "kind": "chip",
+   "box": [
+    857.6,
+    231.9,
+    85.3,
+    32.4
+   ],
+   "snap": false,
+   "text": "|<i>x</i><sup>0</sup>|",
+   "fill": "#eceef1",
+   "stroke": "#b5bcc5",
+   "in": "predictor"
+  },
+  {
+   "id": "c_p",
+   "kind": "chip",
+   "box": [
+    857.6,
+    279,
+    108,
+    34
+   ],
+   "snap": false,
+   "text": "$\\bar{x}_i^t\\,\\tau_e x_j^t$",
+   "fill": "#dfe8fb",
+   "stroke": "#1d4ea6",
+   "in": "predictor"
+  },
+  {
+   "id": "unet",
+   "kind": "box",
+   "box": [
+    981.3,
+    134.6,
+    140.8,
+    128.0
+   ],
+   "snap": false,
+   "fill": "none",
+   "stroke": "none",
+   "in": "predictor"
+  },
+  {
+   "id": "unet_bar0",
+   "kind": "solid",
+   "box": [
+    988.2,
+    144.0,
+    11.9,
+    109.2
+   ],
+   "snap": false,
+   "depth": 0,
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "stroke_width": 2,
+   "in": "unet"
+  },
+  {
+   "id": "unet_bar1",
+   "kind": "solid",
+   "box": [
+    1004.8,
+    155.9,
+    11.9,
+    85.3
+   ],
+   "snap": false,
+   "depth": 0,
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "stroke_width": 2,
+   "in": "unet"
+  },
+  {
+   "id": "unet_bar2",
+   "kind": "solid",
+   "box": [
+    1021.4,
+    167.9,
+    11.9,
+    61.4
+   ],
+   "snap": false,
+   "depth": 0,
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "stroke_width": 2,
+   "in": "unet"
+  },
+  {
+   "id": "unet_bar3",
+   "kind": "solid",
+   "box": [
+    1038.1,
+    179.0,
+    11.9,
+    39.3
+   ],
+   "snap": false,
+   "depth": 0,
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "stroke_width": 2,
+   "in": "unet"
+  },
+  {
+   "id": "unet_bar4",
+   "kind": "solid",
+   "box": [
+    1054.7,
+    179.0,
+    11.9,
+    39.3
+   ],
+   "snap": false,
+   "depth": 0,
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "stroke_width": 2,
+   "in": "unet"
+  },
+  {
+   "id": "unet_bar5",
+   "kind": "solid",
+   "box": [
+    1071.4,
+    167.9,
+    11.9,
+    61.4
+   ],
+   "snap": false,
+   "depth": 0,
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "stroke_width": 2,
+   "in": "unet"
+  },
+  {
+   "id": "unet_bar6",
+   "kind": "solid",
+   "box": [
+    1088.0,
+    155.9,
+    11.9,
+    85.3
+   ],
+   "snap": false,
+   "depth": 0,
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "stroke_width": 2,
+   "in": "unet"
+  },
+  {
+   "id": "unet_bar7",
+   "kind": "solid",
+   "box": [
+    1104.6,
+    144.0,
+    11.9,
+    109.2
+   ],
+   "snap": false,
+   "depth": 0,
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "stroke_width": 2,
+   "in": "unet"
+  },
+  {
+   "id": "t_unet",
+   "kind": "text",
+   "box": [
+    981.3,
+    262.6,
+    140.8,
+    25.6
+   ],
+   "snap": false,
+   "text": "shared U-Net",
+   "in": "predictor"
+  },
+  {
+   "id": "t_head",
+   "kind": "text",
+   "box": [
+    1143.5,
+    98.7,
+    153.6,
+    25.6
+   ],
+   "snap": false,
+   "text": "pointwise head",
+   "in": "predictor"
+  },
+  {
+   "id": "edge_head",
+   "kind": "picture",
+   "box": [
+    1156.3,
+    146.5,
+    119.5,
+    95.6
+   ],
+   "snap": false,
+   "depicts": "glyph",
+   "src": "mlp.svg",
+   "in": "predictor"
+  },
+  {
+   "id": "p_tkz_b",
+   "kind": "port",
+   "box": [
+    1318,
+    205,
+    140,
+    32.4
+   ],
+   "snap": false,
+   "text": "<i>κ</i><sub>e</sub>, <i>ζ</i><sub>e</sub>, <i>δ</i>",
+   "joins": "p_tkz_a",
+   "fill": "#ffffff",
+   "in": "predictor"
+  },
+  {
+   "id": "t_beta",
+   "kind": "text",
+   "box": [
+    1331.2,
+    138.0,
+    110.9,
+    25.6
+   ],
+   "snap": false,
+   "text": "<i>β</i>: 1 real",
+   "in": "predictor"
+  },
+  {
+   "id": "t_alpha",
+   "kind": "text",
+   "box": [
+    1223.7,
+    262,
+    145.1,
+    25.6
+   ],
+   "snap": false,
+   "text": "<i>α</i>: 6 complex",
+   "in": "predictor"
+  },
+  {
+   "id": "t_car",
+   "kind": "text",
+   "box": [
+    699.7,
+    344.1,
+    153.6,
+    29.0
+   ],
+   "snap": false,
+   "text": "carriers <i>h</i><sup>t</sup><sub>e</sub>",
+   "align": "right",
+   "in": "pb"
+  },
+  {
+   "id": "carriers",
+   "kind": "box",
+   "box": [
+    870.4,
+    341.5,
+    225.3,
+    34.1
+   ],
+   "snap": false,
+   "fill": "none",
+   "stroke": "#555555",
+   "in": "pb"
+  },
+  {
+   "id": "seg0",
+   "kind": "box",
+   "box": [
+    870.4,
+    341.5,
+    37.5,
+    34.1
+   ],
+   "snap": false,
+   "fill": "#d0dff1",
+   "stroke": "#1d4ea6",
+   "in": "carriers"
+  },
+  {
+   "id": "seg1",
+   "kind": "box",
+   "box": [
+    907.9,
+    341.5,
+    37.5,
+    34.1
+   ],
+   "snap": false,
+   "fill": "#d0dff1",
+   "stroke": "#1d4ea6",
+   "in": "carriers"
+  },
+  {
+   "id": "seg2",
+   "kind": "box",
+   "box": [
+    945.5,
+    341.5,
+    37.5,
+    34.1
+   ],
+   "snap": false,
+   "fill": "#e9ebee",
+   "stroke": "#8a929c",
+   "in": "carriers"
+  },
+  {
+   "id": "seg3",
+   "kind": "box",
+   "box": [
+    983.0,
+    341.5,
+    37.5,
+    34.1
+   ],
+   "snap": false,
+   "fill": "#e9ebee",
+   "stroke": "#8a929c",
+   "in": "carriers"
+  },
+  {
+   "id": "seg4",
+   "kind": "box",
+   "box": [
+    1020.6,
+    341.5,
+    37.5,
+    34.1
+   ],
+   "snap": false,
+   "fill": "#f1d0e6",
+   "stroke": "#c45a9e",
+   "in": "carriers"
+  },
+  {
+   "id": "seg5",
+   "kind": "box",
+   "box": [
+    1058.1,
+    341.5,
+    37.5,
+    34.1
+   ],
+   "snap": false,
+   "fill": "#f1d0e6",
+   "stroke": "#c45a9e",
+   "in": "carriers"
+  },
+  {
+   "id": "t_seg0",
+   "kind": "text",
+   "box": [
+    870.4,
+    377.3,
+    75.1,
+    23.9
+   ],
+   "snap": false,
+   "text": "<i>x</i><sup>t</sup>",
+   "role": "small",
+   "in": "pb"
+  },
+  {
+   "id": "t_seg1",
+   "kind": "text",
+   "box": [
+    945.5,
+    377.3,
+    75.1,
+    23.9
+   ],
+   "snap": false,
+   "text": "<i>x</i><sup>0</sup>",
+   "role": "small",
+   "in": "pb"
+  },
+  {
+   "id": "t_seg2",
+   "kind": "text",
+   "box": [
+    1020.6,
+    377.3,
+    75.1,
+    23.9
+   ],
+   "snap": false,
+   "text": "<i>g</i><sup>t</sup>",
+   "role": "small",
+   "in": "pb"
+  },
+  {
+   "id": "op_mul",
+   "kind": "op",
+   "box": [
+    1200.6,
+    343.2,
+    30.7,
+    30.7
+   ],
+   "snap": false,
+   "symbol": "×",
+   "grounds": {
+    "ref": "Sec. 3.3, Eq. (9)",
+    "quote": "Using six complex carriers"
+   },
+   "in": "pb"
+  },
+  {
+   "id": "p_D_b",
+   "kind": "port",
+   "box": [
+    887.5,
+    418.3,
+    68.3,
+    34.1
+   ],
+   "snap": false,
+   "text": "<i>D</i>",
+   "joins": "p_D_a",
+   "fill": "#ffffff",
+   "in": "pb"
+  },
+  {
+   "id": "dxt",
+   "kind": "box",
+   "box": [
+    1006.9,
+    414.9,
+    119.5,
+    41.0
+   ],
+   "snap": false,
+   "text": "(<i>Dx</i><sup>t</sup>)<sub>e</sub>",
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "in": "pb"
+  },
+  {
+   "id": "op_add",
+   "kind": "op",
+   "box": [
+    1200.6,
+    420.0,
+    30.7,
+    30.7
+   ],
+   "snap": false,
+   "symbol": "+",
+   "grounds": {
+    "ref": "Sec. 3.3, Eq. (9)",
+    "quote": "we predict an edge target and nonnegative integration weight"
+   },
+   "in": "pb"
+  },
+  {
+   "id": "t_dt",
+   "kind": "text",
+   "box": [
+    1247.6,
+    322.7,
+    155.3,
+    25.6
+   ],
+   "snap": false,
+   "text": "edge target <i>d</i><sup>t</sup>",
+   "in": "pb"
+  },
+  {
+   "id": "t_L",
+   "kind": "text",
+   "box": [
+    1239.0,
+    356.9,
+    180.9,
+    22.2
+   ],
+   "snap": false,
+   "text": "<i>L</i> = 4 + <i>K</i> per pixel",
+   "role": "small",
+   "in": "pb"
+  },
+  {
+   "id": "target",
+   "kind": "box",
+   "box": [
+    1254.4,
+    387.6,
+    141.7,
+    88.7
+   ],
+   "snap": false,
+   "fill": "none",
+   "stroke": "#9a9a9a",
+   "radius": 6,
+   "in": "pb"
+  },
+  {
+   "id": "d_loc",
+   "kind": "stack",
+   "box": [
+    1261.2,
+    399.5,
+    54.6,
+    64.9
+   ],
+   "snap": false,
+   "n": 4,
+   "offset": 6,
+   "frames": [
+    "local_0.png",
+    "local_1.png",
+    "local_2.png",
+    "local_3.png"
+   ],
+   "depicts": "data",
+   "illustrative": true,
+   "stroke": "#2a9d8f",
+   "in": "target"
+  },
+  {
+   "id": "d_ali",
+   "kind": "stack",
+   "box": [
+    1324.4,
+    396.1,
+    47.8,
+    59.7
+   ],
+   "snap": false,
+   "n": 6,
+   "offset": 5,
+   "frames": [
+    "alias_0.png",
+    "alias_1.png",
+    "alias_2.png",
+    "alias_3.png",
+    "alias_4.png",
+    "alias_5.png"
+   ],
+   "depicts": "data",
+   "illustrative": true,
+   "stroke": "#e8871e",
+   "in": "target"
+  },
+  {
+   "id": "t_wt",
+   "kind": "text",
+   "box": [
+    1416.5,
+    476.3,
+    106.7,
+    25.6
+   ],
+   "snap": false,
+   "text": "weight <i>w</i><sup>t</sup>",
+   "in": "pb"
+  },
+  {
+   "id": "weight",
+   "kind": "box",
+   "box": [
+    1414.8,
+    387.6,
+    102.4,
+    88.7
+   ],
+   "snap": false,
+   "fill": "none",
+   "stroke": "#9a9a9a",
+   "radius": 6,
+   "in": "pb"
+  },
+  {
+   "id": "w_loc",
+   "kind": "stack",
+   "box": [
+    1421.7,
+    401.2,
+    39.3,
+    59.7
+   ],
+   "snap": false,
+   "n": 4,
+   "offset": 5,
+   "fill": "#d4ece8",
+   "stroke": "#2a9d8f",
+   "in": "weight"
+  },
+  {
+   "id": "w_ali",
+   "kind": "stack",
+   "box": [
+    1467.7,
+    396.1,
+    34.1,
+    54.6
+   ],
+   "snap": false,
+   "n": 6,
+   "offset": 4,
+   "fill": "#fbe3c8",
+   "stroke": "#e8871e",
+   "in": "weight"
+  },
+  {
+   "id": "strengths",
+   "kind": "chip",
+   "box": [
+    508.6,
+    548,
+    100,
+    41
+   ],
+   "snap": false,
+   "text": "<i>λ</i><sub>t</sub>, <i>η</i><sub>t</sub>",
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "in": "pb"
+  },
+  {
+   "id": "quad_solve",
+   "kind": "box",
+   "box": [
+    625.7,
+    525.8,
+    814.9,
+    100.7
+   ],
+   "snap": false,
+   "fill": "#f3effa",
+   "stroke": "#6b4fa0",
+   "stroke_width": 2,
+   "text": "<b>Quadratic Integration with Measured Data</b>",
+   "valign": "bottom",
+   "in": "pb"
+  },
+  {
+   "id": "q_anchor",
+   "kind": "chip",
+   "box": [
+    636.8,
+    536.1,
+    146.8,
+    41.0
+   ],
+   "snap": false,
+   "text": "anchor to <i>x</i><sup>t</sup>",
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "in": "quad_solve"
+  },
+  {
+   "id": "q_fid",
+   "kind": "chip",
+   "box": [
+    795.5,
+    536.1,
+    238.9,
+    41.0
+   ],
+   "snap": false,
+   "text": "measured-data fidelity",
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "in": "quad_solve"
+  },
+  {
+   "id": "q_fit",
+   "kind": "chip",
+   "box": [
+    1046.4,
+    536.1,
+    201.4,
+    41.0
+   ],
+   "snap": false,
+   "text": "fit <i>d</i><sup>t</sup> (<i>λ</i><sub>t</sub><i>W</i><sup>t</sup>)",
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "in": "quad_solve"
+  },
+  {
+   "id": "pcg",
+   "kind": "chip",
+   "box": [
+    1259.8,
+    536.1,
+    174.1,
+    41.0
+   ],
+   "snap": false,
+   "text": "Jacobi-PCG × 8",
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "state": "none",
+   "in": "quad_solve"
+  },
+  {
+   "id": "xt1",
+   "kind": "box",
+   "box": [
+    1458,
+    537.5,
+    58,
+    58
+   ],
+   "snap": false,
+   "fill": "#dfe8fb",
+   "stroke": "#1d4ea6",
+   "stroke_width": 3,
+   "in": "pb",
+   "text": "<i>x</i><sup>t+1</sup>"
+  },
+  {
+   "id": "pc",
+   "kind": "panel",
+   "box": [
+    490.7,
+    643.6,
+    1036.8,
+    174
+   ],
+   "snap": false,
+   "fill": "#ffffff",
+   "stroke": "#6b4fa0",
+   "band": 38,
+   "text": "(c) Unrolled network",
+   "indent": 14
+  },
+  {
+   "id": "s1",
+   "kind": "box",
+   "box": [
+    546.1,
+    689.2,
+    128,
+    54.6
+   ],
+   "snap": false,
+   "text": "stage 1",
+   "fill": "#fdf9ef",
+   "stroke": "#6b4fa0",
+   "stroke_width": 2,
+   "in": "pc"
+  },
+  {
+   "id": "dots_c",
+   "kind": "dots",
+   "box": [
+    692.9,
+    709.7,
+    47.8,
+    13.7
+   ],
+   "snap": false,
+   "n": 3,
+   "in": "pc"
+  },
+  {
+   "id": "sT",
+   "kind": "box",
+   "box": [
+    759.5,
+    689.2,
+    128,
+    54.6
+   ],
+   "snap": false,
+   "text": "stage <i>T</i> = 8",
+   "fill": "#fdf9ef",
+   "stroke": "#6b4fa0",
+   "stroke_width": 2,
+   "in": "pc"
+  },
+  {
+   "id": "xhat",
+   "kind": "box",
+   "box": [
+    921.6,
+    686.5,
+    60,
+    60
+   ],
+   "snap": false,
+   "fill": "#dfe8fb",
+   "stroke": "#1d4ea6",
+   "stroke_width": 3,
+   "in": "pc",
+   "text": "<i>x̂</i>"
+  },
+  {
+   "id": "trainbox",
+   "kind": "box",
+   "box": [
+    1058.1,
+    670.5,
+    452.3,
+    92
+   ],
+   "snap": false,
+   "fill": "none",
+   "stroke": "none",
+   "in": "pc"
+  },
+  {
+   "id": "loss",
+   "kind": "box",
+   "box": [
+    1076.9,
+    690.9,
+    170.7,
+    51.2
+   ],
+   "snap": false,
+   "text": "magnitude loss",
+   "fill": "#ffffff",
+   "stroke": "#8a8a8a",
+   "state": "none",
+   "in": "trainbox"
+  },
+  {
+   "id": "gt",
+   "kind": "box",
+   "box": [
+    1306,
+    675.5,
+    82,
+    82
+   ],
+   "snap": false,
+   "fill": "none",
+   "stroke": "#333333",
+   "stroke_width": 2,
+   "in": "trainbox"
+  },
+  {
+   "id": "gt_pic",
+   "kind": "picture",
+   "box": [
+    1308,
+    677.5,
+    78,
+    78
+   ],
+   "snap": false,
+   "depicts": "data",
+   "src": "image.png",
+   "clear_bg": false,
+   "in": "gt"
+  },
+  {
+   "id": "t_gt2",
+   "kind": "text",
+   "box": [
+    1396,
+    702.9,
+    102.4,
+    27.3
+   ],
+   "snap": false,
+   "text": "target <i>a</i>",
+   "in": "trainbox"
+  },
+  {
+   "id": "k_none",
+   "kind": "key",
+   "box": [
+    512.0,
+    780.3,
+    42.7,
+    25.6
+   ],
+   "snap": false,
+   "state": "none",
+   "in": "pc"
+  },
+  {
+   "id": "k_none_t",
+   "kind": "text",
+   "box": [
+    561.5,
+    780.3,
+    153.6,
+    25.6
+   ],
+   "snap": false,
+   "text": "parameter-free",
+   "role": "small",
+   "align": "left",
+   "in": "pc"
+  },
+  {
+   "id": "k_dash",
+   "kind": "key",
+   "box": [
+    742.4,
+    780.3,
+    51.2,
+    25.6
+   ],
+   "snap": false,
+   "line": "dash",
+   "in": "pc"
+  },
+  {
+   "id": "k_dash_t",
+   "kind": "text",
+   "box": [
+    800.4,
+    780.3,
+    128.0,
+    25.6
+   ],
+   "snap": false,
+   "text": "training only",
+   "role": "small",
+   "align": "left",
+   "in": "pc"
+  },
+  {
+   "id": "k_mul",
+   "kind": "key",
+   "box": [
+    955.7,
+    778.6,
+    29.0,
+    29.0
+   ],
+   "snap": false,
+   "symbol": "×",
+   "in": "pc"
+  },
+  {
+   "id": "k_mul_t",
+   "kind": "text",
+   "box": [
+    991.6,
+    780.3,
+    145.1,
+    25.6
+   ],
+   "snap": false,
+   "text": "weight by <i>α</i>",
+   "role": "small",
+   "align": "left",
+   "in": "pc"
+  },
+  {
+   "id": "k_add",
+   "kind": "key",
+   "box": [
+    1160.5,
+    778.6,
+    29.0,
+    29.0
+   ],
+   "snap": false,
+   "symbol": "+",
+   "in": "pc"
+  },
+  {
+   "id": "k_add_t",
+   "kind": "text",
+   "box": [
+    1196.4,
+    780.3,
+    51.2,
+    25.6
+   ],
+   "snap": false,
+   "text": "sum",
+   "role": "small",
+   "align": "left",
+   "in": "pc"
+  },
+  {
+   "id": "k_port",
+   "kind": "key",
+   "port": true,
+   "box": [
+    1262.0,
+    783.0,
+    36.0,
+    20.0
+   ],
+   "in": "pc"
+  },
+  {
+   "id": "k_port_t",
+   "kind": "text",
+   "box": [
+    1304.0,
+    780.3,
+    215.0,
+    25.6
+   ],
+   "text": "continues at same tag",
+   "in": "pc"
+  }
+ ],
+ "edges": [
+  {
+   "from": "kspace",
+   "to": "init",
+   "via": [
+    [
+     17.1,
+     143.2
+    ],
+    [
+     17.1,
+     716.5
+    ]
+   ],
+   "color": "#333333"
+  },
+  {
+   "from": "coil_sens",
+   "to": "init",
+   "via": [
+    [
+     460.8,
+     143.2
+    ],
+    [
+     460.8,
+     653
+    ],
+    [
+     105.8,
+     653
+    ]
+   ]
+  },
+  {
+   "from": [
+    460.8,
+    482.6
+   ],
+   "to": "edge_coupling",
+   "of": [
+    "coil_sens",
+    "edge_coupling"
+   ]
+  },
+  {
+   "from": "mask",
+   "to": "psf"
+  },
+  {
+   "from": "psf",
+   "to": "psf_stem"
+  },
+  {
+   "from": "psf",
+   "to": "offset_select"
+  },
+  {
+   "from": "offset_select",
+   "to": "edge_coupling"
+  },
+  {
+   "from": "edge_coupling",
+   "to": "diff_op"
+  },
+  {
+   "from": "edge_coupling",
+   "to": "p_tkz_a"
+  },
+  {
+   "from": "diff_op",
+   "to": "p_D_a"
+  },
+  {
+   "from": "init",
+   "to": "x0box"
+  },
+  {
+   "from": "init",
+   "to": "p_x0b_a",
+   "via": [
+    [
+     105.8,
+     787
+    ]
+   ]
+  },
+  {
+   "from": "x0box",
+   "to": "s1"
+  },
+  {
+   "from": "x_t",
+   "to": "residual",
+   "color": "#1d4ea6"
+  },
+  {
+   "from": "residual",
+   "to": "c_g",
+   "via": [
+    [
+     797.9,
+     154.2
+    ]
+   ],
+   "color": "#c45a9e"
+  },
+  {
+   "from": "x_t",
+   "to": "c_x",
+   "via": [
+    [
+     563.2,
+     201.1
+    ]
+   ],
+   "color": "#1d4ea6"
+  },
+  {
+   "from": "p_x0b_b",
+   "to": "c_0",
+   "color": "#b5bcc5"
+  },
+  {
+   "from": "p_x0b_b",
+   "to": "residual",
+   "via": [
+    [
+     696.3,
+     248.2
+    ]
+   ],
+   "color": "#b5bcc5",
+   "label": "<i>b</i>",
+   "label_at": [
+    712.5,
+    220
+   ]
+  },
+  {
+   "from": "c_g",
+   "to": "unet"
+  },
+  {
+   "from": "c_x",
+   "to": "unet"
+  },
+  {
+   "from": "c_0",
+   "to": "unet"
+  },
+  {
+   "from": "unet",
+   "to": "edge_head"
+  },
+  {
+   "from": "p_tkz_b",
+   "to": "edge_head",
+   "via": [
+    [
+     1300,
+     221.2
+    ]
+   ]
+  },
+  {
+   "from": "edge_head",
+   "to": "op_mul",
+   "via": [
+    [
+     1216,
+     300
+    ]
+   ]
+  },
+  {
+   "from": "carriers",
+   "to": "op_mul"
+  },
+  {
+   "from": "op_mul",
+   "to": "op_add"
+  },
+  {
+   "from": "p_D_b",
+   "to": "dxt"
+  },
+  {
+   "from": "dxt",
+   "to": "op_add"
+  },
+  {
+   "from": "op_add",
+   "to": "target"
+  },
+  {
+   "from": "edge_head",
+   "to": "weight",
+   "via": [
+    [
+     1501.9,
+     172.1
+    ],
+    [
+     1501.9,
+     394.4
+    ]
+   ]
+  },
+  {
+   "from": "p_tkz_b",
+   "to": "weight",
+   "via": [
+    [
+     1444,
+     240
+    ],
+    [
+     1444,
+     394.4
+    ]
+   ],
+   "label": "<i>κ</i><sub>e</sub>",
+   "label_at": [
+    1464,
+    342
+   ]
+  },
+  {
+   "from": "target",
+   "to": "q_fit",
+   "via": [
+    [
+     1326.1,
+     501.9
+    ],
+    [
+     1148.8,
+     501.9
+    ]
+   ]
+  },
+  {
+   "from": "weight",
+   "to": "q_fit",
+   "via": [
+    [
+     1405.4,
+     431.9
+    ],
+    [
+     1405.4,
+     519
+    ],
+    [
+     1218.8,
+     519
+    ]
+   ]
+  },
+  {
+   "from": "p_D_b",
+   "to": "q_fit",
+   "via": [
+    [
+     921.6,
+     510.5
+    ],
+    [
+     1078,
+     510.5
+    ]
+   ]
+  },
+  {
+   "from": "strengths",
+   "to": "quad_solve"
+  },
+  {
+   "from": "p_x0b_b",
+   "to": "q_fid",
+   "via": [
+    [
+     563.2,
+     475.5
+    ],
+    [
+     843.3,
+     475.5
+    ]
+   ],
+   "color": "#b5bcc5",
+   "label": "<i>b</i>",
+   "label_at": [
+    580,
+    437
+   ]
+  },
+  {
+   "from": "x_t",
+   "to": "q_anchor",
+   "via": [
+    [
+     503.5,
+     140
+    ],
+    [
+     503.5,
+     509.6
+    ],
+    [
+     715.3,
+     509.6
+    ]
+   ],
+   "color": "#1d4ea6"
+  },
+  {
+   "from": "pcg",
+   "to": "xt1"
+  },
+  {
+   "from": "s1",
+   "to": "dots_c"
+  },
+  {
+   "from": "dots_c",
+   "to": "sT"
+  },
+  {
+   "from": "sT",
+   "to": "xhat"
+  },
+  {
+   "from": "xhat",
+   "to": "loss",
+   "line": "dash"
+  },
+  {
+   "from": "gt",
+   "to": "loss",
+   "line": "dash"
+  },
+  {
+   "from": [
+    824,
+    201.1
+   ],
+   "of": [
+    "x_t",
+    "c_p"
+   ],
+   "to": "c_p",
+   "via": [
+    [
+     824,
+     296
+    ]
+   ],
+   "color": "#1d4ea6"
+  },
+  {
+   "from": "c_p",
+   "to": "edge_head",
+   "via": [
+    [
+     1178,
+     296
+    ]
+   ]
+  }
+ ],
+ "facts": {
+  "must_draw": [
+   "kspace",
+   "mask",
+   "coil_sens",
+   "ambiguity_graph",
+   "psf",
+   "offset_select",
+   "edge_coupling",
+   "diff_op",
+   "init",
+   "x_t",
+   "residual",
+   "predictor",
+   "unet",
+   "edge_head",
+   "target",
+   "weight",
+   "strengths",
+   "quad_solve",
+   "pcg",
+   "output"
+  ],
+  "drawn_as": [
+   {
+    "ids": [
+     "psf"
+    ],
+    "into": [
+     "psf",
+     "psf_stem"
+    ]
+   },
+   {
+    "ids": [
+     "init"
+    ],
+    "into": [
+     "init",
+     "x0box",
+     "p_x0b_a"
+    ]
+   },
+   {
+    "ids": [
+     "x_t"
+    ],
+    "into": [
+     "x_t",
+     "xt1",
+     "c_x",
+     "s1",
+     "sT"
+    ]
+   },
+   {
+    "ids": [
+     "pcg"
+    ],
+    "into": [
+     "pcg",
+     "s1",
+     "sT"
+    ]
+   },
+   {
+    "ids": [
+     "unet"
+    ],
+    "into": [
+     "unet",
+     "c_g",
+     "c_0"
+    ]
+   },
+   {
+    "ids": [
+     "target"
+    ],
+    "into": [
+     "target",
+     "carriers"
+    ]
+   },
+   {
+    "ids": [
+     "diff_op"
+    ],
+    "into": [
+     "diff_op",
+     "dxt"
+    ]
+   },
+   {
+    "ids": [
+     "output"
+    ],
+    "into": [
+     "xhat"
+    ]
+   },
+   {
+    "ids": [
+     "quad_solve"
+    ],
+    "into": [
+     "quad_solve",
+     "q_anchor",
+     "q_fid",
+     "q_fit"
+    ]
+   },
+   {
+    "ids": [
+     "edge_head"
+    ],
+    "into": [
+     "edge_head",
+     "t_alpha",
+     "t_beta",
+     "c_p"
+    ]
+   }
+  ],
+  "omitted": {
+   "mask->unet": {
+    "reason": "scalar side feature ρ into the U-Net — a detail of its inputs",
+    "where": "caption"
+   },
+   "coil_sens->unet": {
+    "reason": "scalar side feature log(1 + r) into the U-Net — a detail of its inputs",
+    "where": "caption"
+   },
+   "init->output": {
+    "reason": "the scale s in x̂ = s x^(T) — normalisation detail",
+    "where": "text"
+   },
+   "loss->predictor": {
+    "reason": "end-to-end training of the shared predictor; gradient lines would cross the figure",
+    "where": "caption"
+   },
+   "loss->strengths": {
+    "reason": "end-to-end training of λ_t, η_t; gradient lines would cross the figure",
+    "where": "caption"
+   },
+   "x_t->target": {
+    "reason": "carried by colour: the blue carrier segments are x^t_i, τ_e x^t_j (Eq. 8)",
+    "where": "caption"
+   },
+   "init->target": {
+    "reason": "carried by colour: the slate carrier segments are x^0_i, τ_e x^0_j (Eq. 8)",
+    "where": "caption"
+   },
+   "residual->target": {
+    "reason": "carried by colour: the magenta carrier segments are g^t_i, τ_e g^t_j (Eq. 8)",
+    "where": "caption"
+   },
+   "x_t->pcg": {
+    "reason": "PCG is initialized at x^t; the x^t line enters the integration once (its anchor)",
+    "where": "caption"
+   }
+  }
+ }
+}

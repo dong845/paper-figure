@@ -1,0 +1,275 @@
+{
+ "facts": [
+  {
+   "id": "real_pair->encoder",
+   "from": "real_pair",
+   "to": "encoder",
+   "quote": "The proposed framework supports learning from real image pairs using image intensi- ties",
+   "ref": "Sec. 4"
+  },
+  {
+   "id": "synth_pair->encoder",
+   "from": "synth_pair",
+   "to": "encoder",
+   "quote": "provide anatomical and pathological supervision for contrast-agnostic, uncertainty-guided deformation learning",
+   "ref": "Sec. 3.3"
+  },
+  {
+   "id": "label_map->anat_synth",
+   "from": "label_map",
+   "to": "anat_synth",
+   "quote": "Given an anatomical label map",
+   "ref": "Sec. 3"
+  },
+  {
+   "id": "pair_constr->anat_synth",
+   "from": "pair_constr",
+   "to": "anat_synth",
+   "quote": "we sample an initial pathological configuration 𝜽 0 and condition the follow-up con- figuration on it",
+   "ref": "Sec. 3.3",
+   "kinds": [
+    "control"
+   ]
+  },
+  {
+   "id": "anat_synth->app_synth",
+   "from": "anat_synth",
+   "to": "app_synth",
+   "quote": "Given the synthesized pathological anatomy",
+   "ref": "Sec. 3.2",
+   "direct": true
+  },
+  {
+   "id": "generator->synth_pair",
+   "from": "generator",
+   "to": "synth_pair",
+   "quote": "The generator produces a synthesized MRI",
+   "ref": "Sec. 3"
+  },
+  {
+   "id": "encoder->app_dec",
+   "from": "encoder",
+   "to": "app_dec",
+   "quote": "we develop a network that comprises a shared encoder E, an appearance decoder",
+   "ref": "Sec. 2.1"
+  },
+  {
+   "id": "encoder->def_dec",
+   "from": "encoder",
+   "to": "def_dec",
+   "quote": "Starting from the concatenated bottleneck features",
+   "ref": "Sec. 2.1"
+  },
+  {
+   "id": "encoder->agf",
+   "from": "encoder",
+   "to": "agf",
+   "quote": "concatenating upsampled decoder features with augmented skip connections",
+   "ref": "Sec. 2.1",
+   "kinds": [
+    "skip"
+   ]
+  },
+  {
+   "id": "gauss_logits->marg_prob",
+   "from": "gauss_logits",
+   "to": "marg_prob",
+   "quote": "Under the conditional Bernoulli model … the marginal pathology probability is approxi- mated as",
+   "ref": "Sec. 2.1, Eq. (4)"
+  },
+  {
+   "id": "marg_prob->agf",
+   "from": "marg_prob",
+   "to": "agf",
+   "quote": "While the marginal pathology probabilities inform velocity estimation",
+   "ref": "Sec. 2.1; Sec. 2.2"
+  },
+  {
+   "id": "agf->vel_dist",
+   "from": "agf",
+   "to": "vel_dist",
+   "quote": "Starting from the concatenated bottleneck features, D 𝑟 predicts a velocity mean",
+   "ref": "Sec. 2.1"
+  },
+  {
+   "id": "vel_dist->reparam",
+   "from": "vel_dist",
+   "to": "reparam",
+   "quote": "We introduce spatially correlated velocity variability through reparameterization",
+   "ref": "Sec. 2.1, Eq. (5)"
+  },
+  {
+   "id": "reparam->init_integ",
+   "from": "reparam",
+   "to": "init_integ",
+   "quote": "Given an initial transformation 𝜙 0 = exp(v)",
+   "ref": "Sec. 2.1"
+  },
+  {
+   "id": "gauss_logits->cons_prob",
+   "from": "gauss_logits",
+   "to": "cons_prob",
+   "quote": "we transform an upper quantile of the Gaussian logit distribution into a conservative pathology probability",
+   "ref": "Sec. 2.2, Eq. (6)"
+  },
+  {
+   "id": "cons_prob->excl_field",
+   "from": "cons_prob",
+   "to": "excl_field",
+   "quote": "part of 𝐶 in the target space as 𝑈 = 1 − (1 − 𝜋 𝑡 + ) (1 − 𝜋 𝑠 + ◦ 𝜙 0 ),",
+   "ref": "Sec. 2.2, Eq. (7)"
+  },
+  {
+   "id": "init_integ->excl_field",
+   "from": "init_integ",
+   "to": "excl_field",
+   "quote": "part of 𝐶 in the target space as 𝑈 = 1 − (1 − 𝜋 𝑡 + ) (1 − 𝜋 𝑠 + ◦ 𝜙 0 ),",
+   "ref": "Sec. 2.2, Eq. (7)"
+  },
+  {
+   "id": "excl_field->norm_conv",
+   "from": "excl_field",
+   "to": "norm_conv",
+   "quote": "Let 𝑈 ℎ denote the downsampled and Gaussian-smoothed exclusion field at the velocity resolution",
+   "ref": "Sec. 2.2, Eq. (8)"
+  },
+  {
+   "id": "reparam->norm_conv",
+   "from": "reparam",
+   "to": "norm_conv",
+   "quote": "we constrain motion within these regions using velocity estimates from surrounding pre- served anatomy",
+   "ref": "Sec. 2.2, Eq. (8)"
+  },
+  {
+   "id": "norm_conv->eff_vel",
+   "from": "norm_conv",
+   "to": "eff_vel",
+   "quote": "v eff = (1 − 𝑈 ℎ )v + 𝑈 ℎ v 𝑔 ,",
+   "ref": "Sec. 2.2, Eq. (9)"
+  },
+  {
+   "id": "reparam->eff_vel",
+   "from": "reparam",
+   "to": "eff_vel",
+   "quote": "v eff = (1 − 𝑈 ℎ )v + 𝑈 ℎ v 𝑔 ,",
+   "ref": "Sec. 2.2, Eq. (9)"
+  },
+  {
+   "id": "excl_field->eff_vel",
+   "from": "excl_field",
+   "to": "eff_vel",
+   "quote": "v eff = (1 − 𝑈 ℎ )v + 𝑈 ℎ v 𝑔 ,",
+   "ref": "Sec. 2.2, Eq. (9)"
+  },
+  {
+   "id": "eff_vel->integ",
+   "from": "eff_vel",
+   "to": "integ",
+   "quote": "Integrating v eff through scaling and squaring",
+   "ref": "Sec. 2.2",
+   "direct": true
+  },
+  {
+   "id": "integ->phi",
+   "from": "integ",
+   "to": "phi",
+   "quote": "through scaling and squaring yields the diffeomorphic transformation",
+   "ref": "Sec. 2.2",
+   "direct": true
+  },
+  {
+   "id": "phi->l_def",
+   "from": "phi",
+   "to": "l_def",
+   "quote": "L def = L sim (𝑋 𝑠 ◦ 𝜙, 𝑋 𝑡 )",
+   "ref": "Sec. 4, Eq. (15)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "excl_field->l_def",
+   "from": "excl_field",
+   "to": "l_def",
+   "quote": "For both real and synthe- sized pairs, we use 𝑊 = 1−𝑈",
+   "ref": "Sec. 4, Eq. (15)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "eff_vel->l_def",
+   "from": "eff_vel",
+   "to": "l_def",
+   "quote": "we optimize a correspondence-weighted dissimilarity and regularize the effective velocity field",
+   "ref": "Sec. 4, Eq. (15)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "vel_dist->l_def",
+   "from": "vel_dist",
+   "to": "l_def",
+   "quote": "we additionally encourage velocity variability in regions of reliable correspondence",
+   "ref": "Sec. 4, Eq. (15)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "real_pair->l_def",
+   "from": "real_pair",
+   "to": "l_def",
+   "quote": "employing 1−LNCC (local normalized cross-correlation) within the brain for real pairs",
+   "ref": "Sec. 4",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "synth_pair->l_def",
+   "from": "synth_pair",
+   "to": "l_def",
+   "quote": "soft Dice loss on anatomical label maps for synthesized pairs",
+   "ref": "Sec. 4",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "marg_prob->l_app",
+   "from": "marg_prob",
+   "to": "l_app",
+   "quote": "We optimize the marginal pathology probabilities under the Bernoulli appearance prior through",
+   "ref": "Sec. 4, Eq. (16)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "ref_mask->l_app",
+   "from": "ref_mask",
+   "to": "l_app",
+   "quote": "For both real and synthesized pairs, we define L obs … denotes the reference pathological mask",
+   "ref": "Sec. 4",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "synth_pair->ref_mask",
+   "from": "synth_pair",
+   "to": "ref_mask",
+   "quote": "with appearance supervision from pathological masks in both settings",
+   "ref": "Sec. 4"
+  },
+  {
+   "id": "real_pair->ref_mask",
+   "from": "real_pair",
+   "to": "ref_mask",
+   "quote": "Tumor masks are obtained using pretrained MONAI",
+   "ref": "Sec. 5.1"
+  }
+ ]
+}

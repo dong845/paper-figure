@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="120" viewBox="0 0 150 120">
+<line x1="15.0" y1="21.0" x2="75.0" y2="34.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="15.0" y1="21.0" x2="75.0" y2="60.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="15.0" y1="21.0" x2="75.0" y2="86.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="15.0" y1="47.0" x2="75.0" y2="34.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="15.0" y1="47.0" x2="75.0" y2="60.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="15.0" y1="47.0" x2="75.0" y2="86.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="15.0" y1="73.0" x2="75.0" y2="34.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="15.0" y1="73.0" x2="75.0" y2="60.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="15.0" y1="73.0" x2="75.0" y2="86.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="15.0" y1="99.0" x2="75.0" y2="34.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="15.0" y1="99.0" x2="75.0" y2="60.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="15.0" y1="99.0" x2="75.0" y2="86.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="75.0" y1="34.0" x2="135.0" y2="47.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="75.0" y1="34.0" x2="135.0" y2="73.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="75.0" y1="60.0" x2="135.0" y2="47.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="75.0" y1="60.0" x2="135.0" y2="73.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="75.0" y1="86.0" x2="135.0" y2="47.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<line x1="75.0" y1="86.0" x2="135.0" y2="73.0" stroke="#6b4fa0" stroke-width="1.4"/>
+<circle cx="15.0" cy="21.0" r="8" fill="white" stroke="#6b4fa0" stroke-width="2.2"/>
+<circle cx="15.0" cy="47.0" r="8" fill="white" stroke="#6b4fa0" stroke-width="2.2"/>
+<circle cx="15.0" cy="73.0" r="8" fill="white" stroke="#6b4fa0" stroke-width="2.2"/>
+<circle cx="15.0" cy="99.0" r="8" fill="white" stroke="#6b4fa0" stroke-width="2.2"/>
+<circle cx="75.0" cy="34.0" r="8" fill="white" stroke="#6b4fa0" stroke-width="2.2"/>
+<circle cx="75.0" cy="60.0" r="8" fill="white" stroke="#6b4fa0" stroke-width="2.2"/>
+<circle cx="75.0" cy="86.0" r="8" fill="white" stroke="#6b4fa0" stroke-width="2.2"/>
+<circle cx="135.0" cy="47.0" r="8" fill="white" stroke="#6b4fa0" stroke-width="2.2"/>
+<circle cx="135.0" cy="73.0" r="8" fill="white" stroke="#6b4fa0" stroke-width="2.2"/>
+</svg>

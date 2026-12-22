@@ -20,17 +20,18 @@ Ask the way you would ask a co-author:
 
 ## Examples
 
-Each figure below was drawn from a recent paper's method text and is shown as delivered. Every block, label and line
-is a draw.io shape you can move, recolour or retype.
+Each figure below was drawn from a recent paper's method text; a later review corrected all three (2026-12-22), and
+their [scenes](bench/scenes) are rebuilt with every check by the tests. Every block, label and line is a draw.io shape
+you can move, recolour or retype.
 
 <p align="center"><img src="docs/readme/gallery-instantprotect.png" alt="InstantProtect overview drawn by paper-figure" width="100%"></p>
-<p align="center"><sub><b>InstantProtect</b>, facial privacy protection with a diffusion model (<a href="https://arxiv.org/abs/2612.27171">arXiv 2612.27171</a>). An overview, then each of the two guidance modules opened step by step in its own panel. The faces are generated stand-ins.</sub></p>
+<p align="center"><sub><b>InstantProtect</b>, facial privacy protection with a diffusion model (<a href="https://arxiv.org/abs/2612.27171">arXiv 2612.27171</a>). An overview, then each of the two guidance modules opened step by step in its own panel. The two faces are generated stand-ins, the face mask and attention map are schematic, and the protected face, the method's output, is an icon.</sub></p>
 
 <p align="center"><img src="docs/readme/gallery-udela.png" alt="UDeLA overview drawn by paper-figure" width="100%"></p>
-<p align="center"><sub><b>UDeLA</b>, brain MRI registration across appearance changes such as tumours (<a href="https://arxiv.org/abs/2612.24865">arXiv 2612.24865</a>). The uncertainty-guided correspondence steps in order, and the synthesis of training pairs below. The MR slices are schematic.</sub></p>
+<p align="center"><sub><b>UDeLA</b>, brain MRI registration across appearance changes such as tumours (<a href="https://arxiv.org/abs/2612.24865">arXiv 2612.24865</a>). The uncertainty-guided correspondence steps in order, and the synthesis of training pairs below. The MR slices are generated stand-ins; the probability maps, the exclusion field and the warped slice are computed from them.</sub></p>
 
 <p align="center"><img src="docs/readme/gallery-eado.png" alt="EADO overview drawn by paper-figure" width="100%"></p>
-<p align="center"><sub><b>EADO</b>, MRI reconstruction (<a href="https://arxiv.org/abs/2611.35147">arXiv 2611.35147</a>). Every MR picture that can be computed comes from one real IXI slice (k-space, mask, point-spread function); the other images are schematic.</sub></p>
+<p align="center"><sub><b>EADO</b>, MRI reconstruction (<a href="https://arxiv.org/abs/2611.35147">arXiv 2611.35147</a>). Every MR picture is computed from one real IXI slice with a simulated mask and coils (x<sup>t</sup> and g<sup>t</sup> are those of the first stage); the edge-target pictures are schematic, and the reconstruction is not shown.</sub></p>
 
 ## Every part is editable
 
@@ -172,11 +173,11 @@ the figure type, figures you'd like it to follow, and any real images to show.
 ## Credits
 
 - Gallery MR images derive from the [IXI dataset](https://brain-development.org/ixi-dataset/) (CC BY-SA 3.0);
-  `docs/readme/gallery-eado.png` is shared under the same licence.
+  `docs/readme/gallery-eado.png` and the MR pictures in `bench/scenes/eado` are shared under the same licence.
 
 - Icons from [Lucide](https://lucide.dev) (ISC).
 - The banner is composed from this skill's own outputs. Every figure on this page was drawn by paper-figure.
 
 ## License
 
-[Apache-2.0](LICENSE). `docs/readme/gallery-eado.png` contains IXI-derived images and is CC BY-SA 3.0.
+[Apache-2.0](LICENSE). `docs/readme/gallery-eado.png` and `bench/scenes/eado` contain IXI-derived images and are CC BY-SA 3.0.
