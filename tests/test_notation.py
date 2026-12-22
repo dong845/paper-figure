@@ -25,6 +25,13 @@ def test_words_in_a_bold_heading_and_unicode_math_letters():
     assert got["D"] == {"calligraphic": 1} and got["x"] == {"bold": 1} and got["L"] == {"calligraphic": 1}
 
 
+def test_a_bold_letter_from_the_text_font_is_a_vector():
+    """Times papers set \\mathbf in the text font's bold: v beside math is a symbol, a bold word is not."""
+    got = N.from_chars(_chars(("where ", "TeXGyreTermesX-Regular"), ("v", "TeXGyreTermesX-Bold"), ("𝑔", "NewTXMI7"),
+                              ("Loss term.", "TeXGyreTermesX-Bold"), ("x", "ABCDEF+NimbusRomNo9L-Medi"), ("=", "CMR10")))
+    assert got["v"] == {"bold": 1} and got["x"] == {"bold": 1} and "L" not in got and "t" not in got
+
+
 def test_styles_are_read_from_latex_macros_too():
     got = N.from_tex(r"\newcommand{\vx}{\mathbf{x}} \def\loss{\mathcal L} We set $\loss = \| \bm{\theta} y \|$ in $\mathbb{R}^{N}$.")
     assert got["x"]["bold"] == 1 and got["L"]["calligraphic"] == 1 and got["θ"]["bold italic"] == 1

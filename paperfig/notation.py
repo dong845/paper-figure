@@ -10,7 +10,7 @@ STYLES = ("calligraphic", "fraktur", "blackboard", "bold italic", "bold", "itali
 _FONTS = (  # first match wins; TeX's math fonts and their Times/Libertine counterparts
     ("fraktur", r"EUFM|EUFB|FRAKTUR"), ("blackboard", r"MSBM|BBM|DSROM|BBOLD"), ("bold italic", r"CMMIB|TXBMI|TXBMIA|BMATHIT"),
     ("calligraphic", r"CMSY|CMBSY|EUSM|EUSB|RSFS|TXSY|PZCMI|MATHSCR"), ("italic", r"CMMI|TXMI|LIBERTINUSMATH.*ITALIC"),
-    ("bold", r"CMBX|CMB1"))
+    ("bold", r"CMBX|CMB1|(TERMES|TIMES|STIX|XITS|LIBERTIN)\w*-?\w*BOLD(?!.*ITALIC)|NIMBUSROMNO9L-MEDI$|LINLIBERTINET?B$"))
 _TEX = {"mathcal": "calligraphic", "mathscr": "calligraphic", "mathfrak": "fraktur", "mathbb": "blackboard",
         "bm": "bold italic", "boldsymbol": "bold italic", "mathbf": "bold"}
 _GREEK = {n: c for n, c in zip("alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi pi rho sigma tau phi "
@@ -49,7 +49,7 @@ def from_chars(chars: list) -> dict:
         if style in ("calligraphic", "blackboard") and not ("A" <= c <= "Z"):
             continue  # the symbol fonts' other places are operators
         if style == "bold" and any(0 <= j < len(seen) and seen[j][1] == font for j in (i - 1, i + 1)):
-            continue  # a word of a heading: CMBX sets both headings and bold symbols
+            continue  # a word: the font sets headings as well as bold symbols
         if style:
             _add(got, c, style)
     return got
