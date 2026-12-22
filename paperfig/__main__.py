@@ -620,7 +620,10 @@ def main(argv=None) -> int:
             print(rep.to_markdown())
             return 0 if rep.ok else 1
         if a.cmd == "extract":
-            from .extract import extract_draft, method_section
+            import json
+
+            from . import notation
+            from .extract import extract_draft, method_pages, method_section
 
             d = extract_draft(a.draft, blind=a.blind)
             text = method_section(d) if a.method_only else d.text
@@ -628,6 +631,15 @@ def main(argv=None) -> int:
             for w in d.warnings:
                 print(f"warning: {w}", file=sys.stderr)
             print(f"{a.out}: {len(text.split())} words, {len(d.sections)} sections ({d.source_kind}{', blind' if a.blind else ''})")
+            letters = notation.read(a.draft)
+            if letters:
+                f = Path(a.out).with_name("notation.json")
+                f.write_text(json.dumps({"letters": letters}, indent=1, ensure_ascii=False), encoding="utf-8")
+                print(f"{f}: the paper's letter styles — {notation.summary(letters) or 'italics only'}")
+            if a.method_only and d.source_kind == "pdf" and not a.blind:  # a page shows the paper's own figure
+                pages = method_pages(Path(a.draft), text, Path(a.out).with_name("pages"))
+                print(f"{Path(a.out).with_name('pages')}: " + ", ".join(p.name for p in pages)
+                      + " — read an equation from its page when the text garbles it")
             return 0
         if a.cmd == "codemap":
             import json

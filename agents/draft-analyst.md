@@ -19,6 +19,9 @@ invented connection becomes a wrong arrow. You do not design the figure.
 - `FIGURE_TYPE` — `overview`, `teaser` or `module-detail`; `FOCUS` — for module-detail, the module to expand.
 - Optional `CODE_ANALYSIS` — the code analyst's report; use it only to spell names and ids consistently, never as
   evidence (your quotes come from `METHOD_TEXT`).
+- `PAGES` (optional) — the draft's method pages as images. PDF text garbles equations (lost bars, hats, sub- and
+  superscripts, bold and calligraphic letters): open the page of **every equation you record** and read it there.
+- `NOTATION` (optional) — `notation.json`, how often the paper sets each letter calligraphic, bold, blackboard or italic.
 - `TAXONOMY` — `kb/taxonomy.json`, the controlled vocabulary for `taxonomy` below (read it; it is one of the files
   given).
 - `OUT_DIR` — where you write `analysis.draft.json` and `facts.json`. Any helper script or scratch file you make
@@ -112,7 +115,8 @@ invented connection becomes a wrong arrow. You do not design the figure.
   {"from": "norm", "weight": "1 − w", "detached": true}]}`. The build checks the drawn operator against it — a
   mix drawn as a plain sum with *w* as a third input, or a detached term drawn solid, is caught there.
   For every equation, `text` is
-  your clean reading, `provenance.quote` the equation's words or symbols *verbatim as they appear in the method text*
+  your clean reading — from its page when `PAGES` is given — with the paper's letter styles written out
+  (`\mathcal{L}_{app}`, `\mathbf{x}_t`; `NOTATION` says which letters have one) and every accent, index and argument kept, `provenance.quote` the equation's words or symbols *verbatim as they appear in the method text*
   (PDF text may be garbled — quote it as it is; the validator checks it), `relates` the component ids it defines. The
   figure's mechanism panel is checked against these. `[]` when the text gives none.
 - **existing_figures** — each figure the text refers to ("as illustrated in Fig. 3"), its caption if present (never

@@ -108,6 +108,9 @@ overrides them.
   Text that would not fit is shrunk: up to 15 % quietly (an info line), more warns `text-shrunk` — widen the box. A
   box given as an estimate snaps to the render's edges; when that moves it more than 4 px the lint says so
   (`snapped`) — a box that shrank under its label is often a snap: set `"snap": false`.
+  **Letters keep the paper's styles**: `$\mathcal{L}$` for a calligraphic letter, `<b>x</b>` for a bold vector, `ℝ`
+  for a blackboard set. The build reads `inputs/notation.json` and warns `notation` where a label sets one in plain
+  italics; `notation-two` (info) names a letter the paper uses both ways — check which one the label means.
   `<small>` takes the element's `color` (white on a saturated block), else a muted grey.
 - **Type scale** (`type`: `title`, `label`, `small` in render px, `family`, `title_family`): read it off the render —
   the panel-title and box-label heights there — then keep it: a rebuild with lighter or smaller type than the render
@@ -159,6 +162,11 @@ the concept prompts' STYLE paragraph.
   Give the real file (`src`: `RUN/inputs/data/…`, a repo demo, a licensed dataset sample — SKILL.md ⑥ source
   order) or set `"illustrative": true` (then the caption says "schematic"; the build warns). Without either the
   build fails.
+  A generated picture that a line enters says what it `shows` (`input` / `intermediate` / `output`; `picture-role`); one
+  that stands for the method's output is an error (`output-generated`): the author's real output, or an icon or plain
+  shape of its type. At a venue that takes no AI-generated pictures every one is an error (`ai-picture`).
+- Two or more data pictures: the build writes `fig.pictures.png`, all of them at one size. Pictures of one subject
+  must agree there (side, shape, count of what they mark); the review records the comparison.
 - `illustration` (a scene or actor the paper describes as visual): `grounds: {ref, quote}` with a quote the method
   text contains (checked with `--text`).
 - `crop` = where the picture is in the render, as `[x, y, w, h]` like a box (not two corners), `box` = where it goes (they differ when you move or resize it; keep
@@ -216,6 +224,10 @@ the concept prompts' STYLE paragraph.
   id can make a fact read reversed; give the panel its own id and make the element inside the copy of the component.
 - `omitted`: `{fact id: {"reason", "where"}}` — where = caption / text / other-figure. Every omission is shown to the
   user at the concept point; omitting the main line is an error.
+- **A loss's inputs** (facts of kind `loss`): each input the equation reads is drawn with its own line to the loss.
+  `fact-indirect`: the line passes another part the facts name, so the reader sees the wrong input;
+  `loss-input-missing`: the loss is drawn and an input is not — draw it (a small tile beside the loss is enough) or
+  omit the fact with a reason. A loss that compares a warped image with a target shows the target.
 - The gate quotes the paper on every miss (`fact-missing … Eq. (9): “φ′f = φf + linear(φp)”`): fix the wiring, never
   the fact.
 

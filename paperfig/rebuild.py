@@ -2066,6 +2066,10 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
     publisher that takes none (policy.py)."""
     from . import policy
     out = policy.picture_problems(scene)
+    if text_path and Path(text_path).with_name("notation.json").is_file():  # written by `extract` beside the text
+        from . import notation
+        out.extend(notation.problems(scene, json.loads(Path(text_path).with_name("notation.json").read_text(
+            encoding="utf-8"))["letters"]))
     text = _norm(Path(text_path).read_text(encoding="utf-8", errors="replace")) if text_path else None
     eq_ids = set()
     if analysis_path and Path(analysis_path).is_file():

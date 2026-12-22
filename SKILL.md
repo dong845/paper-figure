@@ -110,9 +110,12 @@ review instead of looping.
 ## ① Read the materials
 1. Draft → `$PAPERFIG extract DRAFT --method-only --out RUN/inputs/method.txt` (.tex file or directory, .pdf, .md, .txt,
    .docx; add `--blind` only when the config says `blind: true`). Under ~300 words usually means the method chapter was
-   not found: extract without `--method-only` and cut the method part yourself. Code → `$PAPERFIG codemap REPO --out
+   not found: extract without `--method-only` and cut the method part yourself. Beside it, `extract` writes
+   `notation.json` (the paper's letter styles: calligraphic, bold, blackboard) and, from a PDF, `pages/` (the method's
+   pages as images). Code → `$PAPERFIG codemap REPO --out
    RUN/inputs/code_map.json`.
-2. Dispatch **draft-analyst** (`METHOD_TEXT`, `FIGURE_TYPE`, `FOCUS`, `BLIND`, `TAXONOMY=<this skill's directory>/kb/taxonomy.json`, `OUT_DIR=RUN`). With code, dispatch
+2. Dispatch **draft-analyst** (`METHOD_TEXT`, `PAGES=RUN/inputs/pages`, `NOTATION=RUN/inputs/notation.json` (each when it
+   exists), `FIGURE_TYPE`, `FOCUS`, `BLIND`, `TAXONOMY=<this skill's directory>/kb/taxonomy.json`, `OUT_DIR=RUN`). With code, dispatch
    **code-analyst** after the draft analysis validates (`REPO`, `CODE_MAP`, `FIGURE_TYPE`, `FOCUS`,
    `DRAFT_ANALYSIS=RUN/analysis.draft.json` so both use the same ids, `OUT=RUN/analysis.code.json`), in parallel
    with the scout. It always runs when there is code, because the paper-vs-code check (step 4) needs it.

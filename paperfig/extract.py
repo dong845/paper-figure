@@ -189,6 +189,27 @@ def _pdf(path: Path, blind: bool) -> Draft:
     return Draft(text, sections_for(text), "pdf")
 
 
+def method_pages(path: Path, text: str, out_dir: Path, dpi: int = 130) -> list[Path]:
+    """The PDF pages ``text`` comes from, as images: an equation the text layer damages is read from its page."""
+    import subprocess
+
+    from . import refs
+    flat = lambda t: re.sub(r"[^a-z0-9]+", "", t.lower())  # noqa: E731
+    body, out = flat(text), []
+    for i, page in enumerate(refs._layout(path).pages, 1):
+        lines = [flat(ln.text) for b in page.blocks for ln in b.lines]
+        lines = [t for t in lines if len(t) >= 25]
+        if not lines or sum(t in body for t in lines) < 0.25 * len(lines):
+            continue
+        Path(out_dir).mkdir(parents=True, exist_ok=True)
+        r = subprocess.run([refs._tool("pdftoppm"), "-f", str(i), "-l", str(i), "-r", str(dpi), "-png", "-singlefile",
+                            str(path), str(Path(out_dir) / f"p{i}")], capture_output=True, timeout=120)
+        if r.returncode:
+            raise PaperFigError(f"pdftoppm failed on page {i}: {r.stderr.decode(errors='replace').strip()[:300]}")
+        out.append(Path(out_dir) / f"p{i}.png")
+    return out
+
+
 def _numbered_sections(text: str) -> list[Section]:
     sections = []
     # the number and the title may be on separate lines (common in PDF layouts); the title may be upper case
