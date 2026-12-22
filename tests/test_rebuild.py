@@ -1446,3 +1446,50 @@ def test_an_unnamed_line_never_collides_with_a_scene_id(tmp_path):
     bp = RB.as_blueprint(s)
     ids = [e.id for e in bp.edges]
     assert "e1" not in ids and len(set(ids)) == len(ids)
+
+
+# ---- 2026-12-21 audit: what a reader saw and no check reported ----
+
+def _lines(tmp_path, edges):
+    nos = {"snap": False, "fill": "#ffffff", "stroke": "#333333"}
+    p = _scene(tmp_path, elements=[{"id": "src", "kind": "box", "box": [500, 30, 200, 50], **nos},
+                                   {"id": "wt", "kind": "box", "box": [480, 200, 240, 120], **nos}], edges=edges)
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "o", formats=())
+    return {i: pts for i, pts, _ in rb.lines}, rb.els["wt"].box, rb.els["src"].box
+
+
+@pytest.mark.parametrize("via", [[[640, 207]], [[650, 140], [650, 207]], [[640, 207], [640, 260]]])
+def test_a_bend_inside_the_target_never_turns_the_arrowhead_round(tmp_path, via):
+    """README's EADO figure: a last bend 7 px under the box's top edge made the last leg run back up and out."""
+    lines, (bx, by, bw, bh), _ = _lines(tmp_path, [{"id": "e", "from": "src", "to": "wt", "via": via}])
+    a, b = lines["e"][-2:]
+    assert b[1] == pytest.approx(by) and a[1] < b[1], lines["e"]  # comes down onto the top edge
+    assert b[0] == pytest.approx(via[-1][0])  # where the bend asked
+
+
+def test_a_bend_inside_the_source_never_runs_back_into_it(tmp_path):
+    lines, _, (bx, by, bw, bh) = _lines(tmp_path, [{"id": "e", "from": "src", "to": "wt", "via": [[560, 70], [560, 150]]}])
+    a, b = lines["e"][:2]
+    assert a == (560, by + bh) and b[1] > a[1], lines["e"]
+
+
+def _titled(tmp_path, **panel):
+    nos = {"snap": False}
+    return _codes(tmp_path, json.loads(_scene(tmp_path, edges=[], elements=[
+        {"id": "p", "kind": "panel", "box": [30, 60, 500, 260], "band": 50, "fill": "#ffffff", **nos, **panel},
+        {"id": "k", "kind": "box", "box": [60, 130, 200, 60], "in": "p", "text": "encoder", **nos}]).read_text()))
+
+
+def test_a_title_taller_than_its_band_is_flagged_without_a_subtitle_too(tmp_path):
+    """README's InstantProtect figure: two-line titles in one-line bands crossed the border and the boxes below."""
+    assert "band-short" in _titled(tmp_path, text="Identity-Anchored<br>Latent Initialization")
+    assert "band-short" not in _titled(tmp_path, text="Latent Initialization")
+    assert "band-short" not in _titled(tmp_path, text="Identity-Anchored<br>Latent Initialization", band=90)
+
+
+def test_a_title_wider_than_its_panel_or_on_its_content_is_flagged(tmp_path):
+    assert "title-room" in _titled(tmp_path, text="Identity-anchored latent initialization", box=[30, 60, 300, 260])
+    # no band: the title is drawn at the top of the panel, over whatever the scene put there
+    assert "title-room" in _titled(tmp_path, text="Latent<br>Initialization", band=0, align="left")
+    assert "title-room" not in _titled(tmp_path, text="Latent Initialization", band=0, align="left")

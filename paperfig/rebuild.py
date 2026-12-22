@@ -642,10 +642,47 @@ class Rebuild:
             self.min_pt.append((sub * self.k, el.id + " subtitle"))
             value += (f'<br><span style="font-size:{sub:.1f}px;font-weight:normal;color:{sp.get("subtitle_color", "#374151")}">'
                       f'{self._text_html(sp["subtitle"])}</span>')
-            need = measure(sp.get("text", ""), size, sp.get("bold", True), fam)[1] + measure(sp["subtitle"], sub, False, fam)[1]
-            if band and band < need + 6 - 0.5:  # (half a px of measuring noise: "need 92, has 92")
-                self.band_short.append(f"'{el.id}': its title and subtitle need a {need + 6:.0f} px band, it has {band:.0f}")
+        need = self._title_box(el)[3] if sp.get("text") else 0.0
+        if band and band < need + 6 - 0.5:  # (half a px of measuring noise: "need 92, has 92")
+            self.band_short.append(f"'{el.id}': its title{' and subtitle need' if sp.get('subtitle') else ' needs'} a "
+                                   f"{need + 6:.0f} px band, it has {band:.0f}")
         self._cell(el.id, value, style + _style(fk), el)
+
+    def _title_box(self, el: El) -> list[float]:
+        """Where a panel's title (and subtitle) is drawn: centred in its header band, or at the panel's top left."""
+        sp = el.spec
+        x, y, w, _ = el.box
+        tw, th = measure(sp.get("text", ""), self._size("title", sp), sp.get("bold", True), self.t["title_family"])
+        if sp.get("subtitle"):
+            sw, sh = measure(sp["subtitle"], float(sp.get("subtitle_size", self.t["small"])), False, self.t["title_family"])
+            tw, th = max(tw, sw), th + sh
+        band = float(sp.get("band", 0))
+        if not band:
+            return [x + 12, y + 4, tw, th]
+        left = sp.get("align", "left") == "left"
+        return [x + float(sp.get("indent", 18)) if left else x + (w - tw) / 2, y + (band - th) / 2, tw, th]
+
+    def _title_problems(self) -> list[tuple[str, str, str]]:
+        """A panel title that leaves its panel, or lies on what the panel holds (README's InstantProtect figure: two-line
+        titles over the border and the boxes below; `overlap` reads leaves only, and a title is part of its panel)."""
+        out = []
+        for el in self.els.values():
+            if el.kind != "panel" or not el.spec.get("text"):
+                continue
+            tx, ty, tw, th = self._title_box(el)
+            x, _, w, _ = el.box
+            if tx < x + 2 or tx + tw > x + w - 2:
+                out.append(("warn", "title-room", f"the title of '{el.id}' is {tw:.0f} px wide and leaves its {w:.0f} px "
+                            "panel — break it over two lines (and raise `band`), shorten it, or widen the panel"))
+            for o in self.els.values():
+                if o.children or o.kind == "lane" or o.id == el.id:
+                    continue
+                ox, oy, ow, oh = o.box
+                dx, dy = min(tx + tw, ox + ow) - max(tx, ox), min(ty + th, oy + oh) - max(ty, oy)
+                if dx > 3 and dy > 3:
+                    out.append(("warn", "title-room", f"the title of '{el.id}' lies on '{o.id}' ({dx:.0f}×{dy:.0f} px) — "
+                                "move the content down, or shorten the title"))
+        return out
 
     def _box(self, el: El):
         sp = el.spec
@@ -953,11 +990,24 @@ class Rebuild:
 
     def _edge(self, i, e):
         via = [tuple(map(float, p)) for p in e.get("via", [])]
-        first = via[0] if via else self._center(e["to"])
-        last = via[-1] if via else self._center(e["from"])
+        # a line starts where it leaves its source and ends where it first meets its target: a bend inside either box
+        # sent the last leg back out, its arrowhead reversed (README's EADO figure, a bend 7 px under the top edge)
+        nested = isinstance(e["from"], str) and isinstance(e["to"], str) and self._related(e["from"], e["to"])
+        def inside(p, end):
+            if nested or not isinstance(end, str):
+                return False
+            x, y, w, h = self.els[end].box
+            return x < p[0] < x + w and y < p[1] < y + h
+        aim = None  # a dropped bend still says where the line should meet the box
+        while via and inside(via[0], e["from"]):
+            aim = via.pop(0)
+        while via and inside(via[-1], e["to"]):
+            aim = via.pop()
+        first = via[0] if via else aim or self._center(e["to"])
         sid, sp, sc = self._attach(e["from"], first)
+        last = via[-1] if via else sp if aim else self._center(e["from"])
         tid, tp, tc = self._attach(e["to"], last)
-        if not via:  # a straight run when the two ends share a span
+        if not via and not aim:  # a straight run when the two ends share a span
             if sid and tid:
                 a, b = self.els[e["from"]].box, self.els[e["to"]].box
                 lo, hi = max(a[1], b[1]), min(a[1] + a[3], b[1] + b[3])
@@ -1482,13 +1532,7 @@ class Rebuild:
         titles = []
         for el in self.els.values():
             if el.kind == "panel" and el.spec.get("text"):
-                band = float(el.spec.get("band", 0)) or 40.0
-                tw, th = measure(el.spec["text"], self._size("title", el.spec), el.spec.get("bold", True),
-                                 self.t["title_family"])
-                x, y, w, _ = el.box
-                ind = float(el.spec.get("indent", 18))
-                tx = x + ind if el.spec.get("align", "left") == "left" else x + (w - tw) / 2
-                titles.append((el, [tx, y + (band - th) / 2, min(tw, w), th]))
+                titles.append((el, self._title_box(el)))
         for eid, pts, ends in self.lines:  # a line that starts at a bare point must branch off a drawn line or its source
             src = ends[0]
             if src is not None and src not in [x for x in (self._edge_from(eid),) if x]:
@@ -1779,6 +1823,7 @@ class Rebuild:
                 if ox > 3 and oy > 3 and ox * oy > 0.08 * min(aw * ah, bw * bh):
                     found.append(("warn", "overlap", f"'{a.id}' and '{b.id}' overlap ({ox:.0f}×{oy:.0f} px) — look at it"))
         found.extend(self._near())
+        found.extend(self._title_problems())
         for n in self.notes:
             found.append(("info", "text-fit", n))
         for n in self.shrunk:
