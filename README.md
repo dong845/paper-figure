@@ -20,9 +20,10 @@ Ask the way you would ask a co-author:
 
 ## Examples
 
-Each figure below was drawn from a recent paper's method text; a later review corrected all three (2026-12-22), and
-their [scenes](bench/scenes) are rebuilt with every check by the tests. Every block, label and line is a draw.io shape
-you can move, recolour or retype.
+Each figure below was drawn from a recent paper's method text. A statement-by-statement check against the papers then
+found mistakes in them, which are corrected here (2026-12-22); that check is now part of every full run. The tests
+rebuild their [scenes](bench/scenes) with every build check. Every block, label and line is a draw.io shape you can
+move, recolour or retype.
 
 <p align="center"><img src="docs/readme/gallery-instantprotect.png" alt="InstantProtect overview drawn by paper-figure" width="100%"></p>
 <p align="center"><sub><b>InstantProtect</b>, facial privacy protection with a diffusion model (<a href="https://arxiv.org/abs/2612.27171">arXiv 2612.27171</a>). An overview, then each of the two guidance modules opened step by step in its own panel. The two faces are generated stand-ins, the face mask and attention map are schematic, and the protected face, the method's output, is an icon.</sub></p>
@@ -35,7 +36,7 @@ you can move, recolour or retype.
 
 ## Every part is editable
 
-<p align="center"><img src="docs/readme/editable.gif" alt="Editing the MARS figure in draw.io: one cell recoloured, a whole path rethemed, a module renamed" width="100%"></p>
+<p align="center"><img src="docs/readme/editable.gif" alt="Editing one panel of the InstantProtect figure in draw.io: single cells recoloured, the panel rethemed, two labels retyped" width="100%"></p>
 
 Image models draw beautiful figures, but you cannot edit a PNG. paper-figure keeps the render's composition and
 palette and **draws it again natively**:
@@ -46,7 +47,7 @@ palette and **draws it again natively**:
 - every operator, legend entry and line as real draw.io shapes, with lines attached to their boxes.
 
 Only real data stays a picture: your input images, sample outputs, or a clearly marked stand-in. The animation above
-shows real draw.io exports of edited copies of the MARS figure.
+is made of real draw.io exports of the InstantProtect figure's panel (b) before and after each edit.
 
 ## How it works
 
@@ -83,15 +84,17 @@ shows real draw.io exports of edited copies of the MARS figure.
     - a facts gate checks that what is drawn is what the paper says;
     - every operator quotes its equation;
     - an equation-by-equation audit runs before the design pass;
-    - 49 build checks cover lines the paper does not state, lines touching borders, parts touching a panel they are not in, hand-over tags whose names do not match, forks with no stem, arrows into a corner, slanted lines, lines through text, empty panels, empty areas larger than on 90 % of published figures, near-black fills, loops around the figure, legend gaps,
-     text below 7 pt, peers at mismatched sizes and more.
+    - more than 60 build checks cover what the paper does not state (a line, a loss without its input), what a reader
+      would misread (hand-over tags whose names do not match, codes the legend does not explain, letters in the wrong
+      style) and how it prints (lines through text or into a corner, empty panels, near-black fills, text below 7 pt,
+      peers at mismatched sizes).
 
 7. **Review.** An independent critic, which never saw the drawing agent's reasoning, reads the figure cold, checks it
     against the paper and scores it. The checker of step 1 judges what every box, tag and operator of the figure
     says, and every sentence of the caption. One fix build follows, and what changed is judged again.
 
 8. **Deliver.** You get the figure and a report: what is drawn, what was left out and why, the references used, and a
-    caption draft.
+    caption draft. The figure is also set on a page at your venue's column width, beside body text, and read there.
 
 In interactive mode it stops three times for your choice: the references, the concept and the delivery. In auto mode
 it takes the stated default and records why.
@@ -118,6 +121,11 @@ it takes the stated default and records why.
   error maps, coil images) are computed from a real image with `paperfig mri`, and the caption names what is
   simulated.
 
+- **Your venue's rules on AI images come first.** Before anything is drawn, it quotes what your venue says about
+  figures made with an image model, with the page it was read on. Where generated pictures are not allowed, they block
+  delivery; where use must be disclosed, the report drafts the disclosure. For a venue whose page nobody has read yet
+  (ICCV and IJCAI, for example), it says so instead of guessing: check that page yourself.
+
 ## What you get
 
 | File | What it is |
@@ -127,6 +135,8 @@ it takes the stated default and records why.
 | `fig.pdf` | vector, one page, sized to the column, no Type 3 fonts, for `\includegraphics` |
 | `report.md` | what the figure shows, omissions with reasons, references, review rounds, open issues, a caption draft |
 | `compare.png` | the chosen concept render beside the final figure |
+| `figure.tex`, `page.png` | the LaTeX float at your venue's column width with its caption, and that page compiled (needs LaTeX) |
+| `source/` | the scene, its pictures and the facts, from which the same figure can be built again |
 
 Edited the figure in draw.io? `paperfig recheck fig.drawio --run RUN` lists what changed and checks the edited
 file against the paper again.
@@ -136,7 +146,7 @@ file against the paper again.
 **Requirements**
 
 - Claude Code.
-- Python ≥ 3.10 with `Pillow`, `jsonschema` and `pypdf`.
+- Python ≥ 3.10 with `Pillow`, `jsonschema`, `pypdf`, `numpy` and `scipy`.
 - [poppler](https://poppler.freedesktop.org/) (`brew install poppler` / `apt install poppler-utils`).
 - [draw.io desktop](https://www.drawio.com) for export (on headless Linux, `xvfb-run`).
 - The [Codex CLI](https://github.com/openai/codex), logged in with a ChatGPT plan that includes image generation, for
@@ -161,14 +171,16 @@ the figure type, figures you'd like it to follow, and any real images to show.
 
 ## Scope and limits
 
-- It draws **method figures**: overviews, teasers and module details. It also draws **graphical abstracts** to
-  Elsevier's, Cell Press's or JCB's stated size, type and font rules, and a survey's **taxonomy tree** or
-  **timeline**. Survey figures are laid out from a spec whose every name, year and category is checked against
+- It draws **method figures**: overviews, teasers and module details. It also draws **graphical abstracts**
+  to JCB's stated size, type and font rules, and a survey's **taxonomy tree** or **timeline**. Elsevier's journals,
+  Cell Press included, forbid general-purpose AI tools for graphical abstracts, so for them it stops unless you have
+  the editor's written permission. Survey figures are laid out from a spec whose every name, year and category is checked against
   your draft and .bib, never drawn by an image model. It does not plot results.
 - **Cost:** a full run takes about half an hour. It uses a few hundred thousand tokens across its subagents (analyst,
-  scout, critic) and three Codex image renders on your ChatGPT plan, never a paid API. For a routine module or
-  architecture figure, the **fast tier** skips the scout, the concept critic and the independent review and makes
-  two renders; every check on the figure itself still runs.
+  scout, critic), about 100,000 more for each of the two statement checks (2 to 3 minutes each), and three Codex image
+  renders on your ChatGPT plan, never a paid API. For a routine module or architecture figure, the **fast tier** skips
+  the scout, the check of the reading, the concept critic and the independent review and makes two renders; every check
+  on the figure itself still runs.
 
 - **Pictures:** concept renders contain generated pictures. Data pictures in the final figure come from your files,
   one licensed dataset sample, or a stand-in marked schematic.
@@ -182,7 +194,8 @@ the figure type, figures you'd like it to follow, and any real images to show.
   `docs/readme/gallery-eado.png` and the MR pictures in `bench/scenes/eado` are shared under the same licence.
 
 - Icons from [Lucide](https://lucide.dev) (ISC).
-- The banner is composed from this skill's own outputs. Every figure on this page was drawn by paper-figure.
+- The banner and the animation are made from the UDeLA and InstantProtect scenes above
+  ([`docs/readme/src/build.py`](docs/readme/src/build.py)). Every figure on this page was drawn by paper-figure.
 
 ## License
 

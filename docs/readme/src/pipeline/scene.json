@@ -1,0 +1,1115 @@
+{
+ "render": "concept.png",
+ "print_width_in": 9.0,
+ "jumps": false,
+ "type": {
+  "family": "Helvetica",
+  "title_family": "Helvetica",
+  "title": 34,
+  "label": 30,
+  "small": 26
+ },
+ "elements": [
+  {
+   "id": "s1",
+   "kind": "box",
+   "box": [
+    232,
+    113,
+    188,
+    479
+   ],
+   "text": "",
+   "radius": 22,
+   "stroke_width": 2.2,
+   "snap": false
+  },
+  {
+   "id": "s1_n",
+   "kind": "chip",
+   "box": [
+    242,
+    122,
+    50,
+    50
+   ],
+   "in": "s1",
+   "text": "<b>1</b>",
+   "shape": "ellipse",
+   "fill": "#1e3a8a",
+   "stroke": "#1e3a8a",
+   "color": "#ffffff",
+   "size": 30,
+   "snap": false
+  },
+  {
+   "id": "s1_t",
+   "kind": "text",
+   "box": [
+    236,
+    178,
+    180,
+    52
+   ],
+   "in": "s1",
+   "text": "<b>Read</b>",
+   "size": 34
+  },
+  {
+   "id": "s1_s",
+   "kind": "text",
+   "box": [
+    238,
+    234,
+    176,
+    102
+   ],
+   "in": "s1",
+   "text": "every part<br>quoted, then<br>checked",
+   "size": 28,
+   "valign": "top"
+  },
+  {
+   "id": "s2",
+   "kind": "box",
+   "box": [
+    441,
+    113,
+    210,
+    479
+   ],
+   "text": "",
+   "radius": 22,
+   "stroke_width": 2.2,
+   "snap": false
+  },
+  {
+   "id": "s2_n",
+   "kind": "chip",
+   "box": [
+    451,
+    122,
+    50,
+    50
+   ],
+   "in": "s2",
+   "text": "<b>2</b>",
+   "shape": "ellipse",
+   "fill": "#1e3a8a",
+   "stroke": "#1e3a8a",
+   "color": "#ffffff",
+   "size": 30,
+   "snap": false
+  },
+  {
+   "id": "s2_t",
+   "kind": "text",
+   "box": [
+    445,
+    178,
+    202,
+    52
+   ],
+   "in": "s2",
+   "text": "<b>References</b>",
+   "size": 34
+  },
+  {
+   "id": "s2_s",
+   "kind": "text",
+   "box": [
+    447,
+    234,
+    198,
+    68
+   ],
+   "in": "s2",
+   "text": "518 top-venue<br>figures",
+   "size": 28,
+   "valign": "top"
+  },
+  {
+   "id": "s3",
+   "kind": "box",
+   "box": [
+    675,
+    113,
+    195,
+    479
+   ],
+   "text": "",
+   "radius": 22,
+   "stroke_width": 2.2,
+   "snap": false
+  },
+  {
+   "id": "s3_n",
+   "kind": "chip",
+   "box": [
+    685,
+    122,
+    50,
+    50
+   ],
+   "in": "s3",
+   "text": "<b>3</b>",
+   "shape": "ellipse",
+   "fill": "#1e3a8a",
+   "stroke": "#1e3a8a",
+   "color": "#ffffff",
+   "size": 30,
+   "snap": false
+  },
+  {
+   "id": "s3_t",
+   "kind": "text",
+   "box": [
+    679,
+    178,
+    187,
+    104
+   ],
+   "in": "s3",
+   "text": "<b>Level &amp;<br>budget</b>",
+   "size": 34
+  },
+  {
+   "id": "s3_s",
+   "kind": "text",
+   "box": [
+    681,
+    286,
+    183,
+    102
+   ],
+   "in": "s3",
+   "text": "main line ·<br>contribution ·<br>detail",
+   "size": 28,
+   "valign": "top"
+  },
+  {
+   "id": "s4",
+   "kind": "box",
+   "box": [
+    890,
+    113,
+    195,
+    479
+   ],
+   "text": "",
+   "radius": 22,
+   "stroke_width": 2.2,
+   "snap": false
+  },
+  {
+   "id": "s4_n",
+   "kind": "chip",
+   "box": [
+    900,
+    122,
+    50,
+    50
+   ],
+   "in": "s4",
+   "text": "<b>4</b>",
+   "shape": "ellipse",
+   "fill": "#1e3a8a",
+   "stroke": "#1e3a8a",
+   "color": "#ffffff",
+   "size": 30,
+   "snap": false
+  },
+  {
+   "id": "s4_t",
+   "kind": "text",
+   "box": [
+    894,
+    178,
+    187,
+    52
+   ],
+   "in": "s4",
+   "text": "<b>Concepts</b>",
+   "size": 34
+  },
+  {
+   "id": "s4_s",
+   "kind": "text",
+   "box": [
+    896,
+    234,
+    183,
+    34
+   ],
+   "in": "s4",
+   "text": "3 renders",
+   "size": 28,
+   "valign": "top"
+  },
+  {
+   "id": "s5",
+   "kind": "box",
+   "box": [
+    1106,
+    113,
+    196,
+    479
+   ],
+   "text": "",
+   "radius": 22,
+   "stroke_width": 2.2,
+   "snap": false
+  },
+  {
+   "id": "s5_n",
+   "kind": "chip",
+   "box": [
+    1116,
+    122,
+    50,
+    50
+   ],
+   "in": "s5",
+   "text": "<b>5</b>",
+   "shape": "ellipse",
+   "fill": "#1e3a8a",
+   "stroke": "#1e3a8a",
+   "color": "#ffffff",
+   "size": 30,
+   "snap": false
+  },
+  {
+   "id": "s5_t",
+   "kind": "text",
+   "box": [
+    1110,
+    178,
+    188,
+    52
+   ],
+   "in": "s5",
+   "text": "<b>Check</b>",
+   "size": 34
+  },
+  {
+   "id": "s5_s",
+   "kind": "text",
+   "box": [
+    1112,
+    234,
+    184,
+    102
+   ],
+   "in": "s5",
+   "text": "the render,<br>against the<br>paper",
+   "size": 28,
+   "valign": "top"
+  },
+  {
+   "id": "s6",
+   "kind": "box",
+   "box": [
+    1320,
+    113,
+    194,
+    479
+   ],
+   "text": "",
+   "radius": 22,
+   "stroke_width": 2.2,
+   "snap": false
+  },
+  {
+   "id": "s6_n",
+   "kind": "chip",
+   "box": [
+    1330,
+    122,
+    50,
+    50
+   ],
+   "in": "s6",
+   "text": "<b>6</b>",
+   "shape": "ellipse",
+   "fill": "#1e3a8a",
+   "stroke": "#1e3a8a",
+   "color": "#ffffff",
+   "size": 30,
+   "snap": false
+  },
+  {
+   "id": "s6_t",
+   "kind": "text",
+   "box": [
+    1324,
+    178,
+    186,
+    52
+   ],
+   "in": "s6",
+   "text": "<b>Rebuild</b>",
+   "size": 34
+  },
+  {
+   "id": "s6_s",
+   "kind": "text",
+   "box": [
+    1326,
+    234,
+    182,
+    68
+   ],
+   "in": "s6",
+   "text": "native<br>draw.io",
+   "size": 28,
+   "valign": "top"
+  },
+  {
+   "id": "s7",
+   "kind": "box",
+   "box": [
+    1533,
+    113,
+    193,
+    479
+   ],
+   "text": "",
+   "radius": 22,
+   "stroke_width": 2.2,
+   "snap": false
+  },
+  {
+   "id": "s7_n",
+   "kind": "chip",
+   "box": [
+    1543,
+    122,
+    50,
+    50
+   ],
+   "in": "s7",
+   "text": "<b>7</b>",
+   "shape": "ellipse",
+   "fill": "#1e3a8a",
+   "stroke": "#1e3a8a",
+   "color": "#ffffff",
+   "size": 30,
+   "snap": false
+  },
+  {
+   "id": "s7_t",
+   "kind": "text",
+   "box": [
+    1537,
+    178,
+    185,
+    52
+   ],
+   "in": "s7",
+   "text": "<b>Review</b>",
+   "size": 34
+  },
+  {
+   "id": "s7_s",
+   "kind": "text",
+   "box": [
+    1539,
+    234,
+    181,
+    102
+   ],
+   "in": "s7",
+   "text": "critic + every<br>statement<br>checked",
+   "size": 28,
+   "valign": "top"
+  },
+  {
+   "id": "s8",
+   "kind": "box",
+   "box": [
+    1742,
+    113,
+    198,
+    479
+   ],
+   "text": "",
+   "radius": 22,
+   "stroke_width": 2.2,
+   "snap": false
+  },
+  {
+   "id": "s8_n",
+   "kind": "chip",
+   "box": [
+    1752,
+    122,
+    50,
+    50
+   ],
+   "in": "s8",
+   "text": "<b>8</b>",
+   "shape": "ellipse",
+   "fill": "#1e3a8a",
+   "stroke": "#1e3a8a",
+   "color": "#ffffff",
+   "size": 30,
+   "snap": false
+  },
+  {
+   "id": "s8_t",
+   "kind": "text",
+   "box": [
+    1746,
+    178,
+    190,
+    52
+   ],
+   "in": "s8",
+   "text": "<b>Deliver</b>",
+   "size": 34
+  },
+  {
+   "id": "s8_s",
+   "kind": "text",
+   "box": [
+    1748,
+    234,
+    186,
+    68
+   ],
+   "in": "s8",
+   "text": "figure +<br>report",
+   "size": 28,
+   "valign": "top"
+  },
+  {
+   "id": "s1_ic",
+   "kind": "picture",
+   "box": [
+    250,
+    355,
+    155,
+    200
+   ],
+   "crop": [
+    250,
+    355,
+    155,
+    200
+   ],
+   "in": "s1",
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "s2_ic",
+   "kind": "picture",
+   "box": [
+    452,
+    338,
+    188,
+    225
+   ],
+   "crop": [
+    452,
+    338,
+    188,
+    225
+   ],
+   "in": "s2",
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "s4_ic",
+   "kind": "picture",
+   "box": [
+    902,
+    312,
+    182,
+    258
+   ],
+   "crop": [
+    902,
+    312,
+    182,
+    258
+   ],
+   "in": "s4",
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "s5_ic",
+   "kind": "picture",
+   "box": [
+    1113,
+    359,
+    184,
+    203
+   ],
+   "crop": [
+    1110,
+    356,
+    189,
+    209
+   ],
+   "in": "s5",
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "s6_ic",
+   "kind": "picture",
+   "box": [
+    1332,
+    365,
+    172,
+    150
+   ],
+   "crop": [
+    1332,
+    365,
+    172,
+    150
+   ],
+   "in": "s6",
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "s7_ic",
+   "kind": "picture",
+   "box": [
+    1545,
+    340,
+    170,
+    205
+   ],
+   "crop": [
+    1545,
+    340,
+    170,
+    205
+   ],
+   "in": "s7",
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "s8_ic",
+   "kind": "picture",
+   "box": [
+    1756,
+    330,
+    165,
+    230
+   ],
+   "crop": [
+    1756,
+    330,
+    165,
+    230
+   ],
+   "in": "s8",
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "s3_bar0",
+   "kind": "box",
+   "box": [
+    697,
+    397,
+    152,
+    29
+   ],
+   "in": "s3",
+   "text": "",
+   "radius": 6,
+   "snap": false
+  },
+  {
+   "id": "s3_bar1",
+   "kind": "box",
+   "box": [
+    697,
+    456,
+    113,
+    29
+   ],
+   "in": "s3",
+   "text": "",
+   "radius": 6,
+   "snap": false
+  },
+  {
+   "id": "s3_bar2",
+   "kind": "box",
+   "box": [
+    697,
+    515,
+    75,
+    29
+   ],
+   "in": "s3",
+   "text": "",
+   "radius": 6,
+   "snap": false
+  },
+  {
+   "id": "in_paper",
+   "kind": "box",
+   "box": [
+    24,
+    119,
+    157,
+    185
+   ],
+   "text": "",
+   "radius": 20,
+   "stroke_width": 2.0,
+   "snap": false
+  },
+  {
+   "id": "in_paper_ic",
+   "kind": "picture",
+   "box": [
+    70,
+    132,
+    72,
+    86
+   ],
+   "crop": [
+    70,
+    132,
+    72,
+    86
+   ],
+   "in": "in_paper",
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "in_paper_t",
+   "kind": "text",
+   "box": [
+    28,
+    224,
+    149,
+    70
+   ],
+   "in": "in_paper",
+   "text": "<b>method<br>section</b>",
+   "size": 30
+  },
+  {
+   "id": "in_code",
+   "kind": "box",
+   "box": [
+    24,
+    372,
+    158,
+    187
+   ],
+   "text": "",
+   "radius": 20,
+   "stroke_width": 2.0,
+   "snap": false
+  },
+  {
+   "id": "in_code_ic",
+   "kind": "picture",
+   "box": [
+    62,
+    386,
+    84,
+    86
+   ],
+   "crop": [
+    62,
+    386,
+    84,
+    86
+   ],
+   "in": "in_code",
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "in_code_t",
+   "kind": "text",
+   "box": [
+    28,
+    479,
+    150,
+    70
+   ],
+   "in": "in_code",
+   "text": "<b>code<br>(optional)</b>",
+   "size": 30
+  },
+  {
+   "id": "out_drawio",
+   "kind": "box",
+   "box": [
+    1998,
+    119,
+    151,
+    135
+   ],
+   "text": "",
+   "radius": 18,
+   "stroke_width": 2.0,
+   "snap": false
+  },
+  {
+   "id": "out_drawio_ic",
+   "kind": "picture",
+   "box": [
+    2036,
+    128,
+    74,
+    76
+   ],
+   "crop": [
+    2036,
+    128,
+    74,
+    76
+   ],
+   "in": "out_drawio",
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "out_drawio_t",
+   "kind": "text",
+   "box": [
+    2002,
+    204,
+    143,
+    44
+   ],
+   "in": "out_drawio",
+   "text": "<b>fig.drawio</b>",
+   "size": 30
+  },
+  {
+   "id": "out_png",
+   "kind": "box",
+   "box": [
+    2000,
+    285,
+    151,
+    135
+   ],
+   "text": "",
+   "radius": 18,
+   "stroke_width": 2.0,
+   "snap": false
+  },
+  {
+   "id": "out_png_ic",
+   "kind": "picture",
+   "box": [
+    2036,
+    294,
+    78,
+    76
+   ],
+   "crop": [
+    2036,
+    294,
+    78,
+    76
+   ],
+   "in": "out_png",
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "out_png_t",
+   "kind": "text",
+   "box": [
+    2004,
+    370,
+    143,
+    44
+   ],
+   "in": "out_png",
+   "text": "<b>fig.png</b>",
+   "size": 30
+  },
+  {
+   "id": "out_pdf",
+   "kind": "box",
+   "box": [
+    2001,
+    450,
+    151,
+    136
+   ],
+   "text": "",
+   "radius": 18,
+   "stroke_width": 2.0,
+   "snap": false
+  },
+  {
+   "id": "out_pdf_ic",
+   "kind": "picture",
+   "box": [
+    2036,
+    458,
+    78,
+    76
+   ],
+   "crop": [
+    2036,
+    458,
+    78,
+    76
+   ],
+   "in": "out_pdf",
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "out_pdf_t",
+   "kind": "text",
+   "box": [
+    2005,
+    536,
+    143,
+    44
+   ],
+   "in": "out_pdf",
+   "text": "<b>fig.pdf</b>",
+   "size": 30
+  },
+  {
+   "id": "pick2_av",
+   "kind": "picture",
+   "box": [
+    440,
+    620,
+    62,
+    82
+   ],
+   "crop": [
+    440,
+    620,
+    62,
+    82
+   ],
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "pick2",
+   "kind": "chip",
+   "box": [
+    512,
+    624,
+    148,
+    62
+   ],
+   "text": "<b>you pick</b>",
+   "radius": 16,
+   "size": 32,
+   "snap": false,
+   "fill": "#ffffff",
+   "stroke": "#1e293b",
+   "stroke_width": 2.0
+  },
+  {
+   "id": "pick4_av",
+   "kind": "picture",
+   "box": [
+    880,
+    620,
+    62,
+    82
+   ],
+   "crop": [
+    880,
+    620,
+    62,
+    82
+   ],
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "pick4",
+   "kind": "chip",
+   "box": [
+    952,
+    624,
+    148,
+    62
+   ],
+   "text": "<b>you pick</b>",
+   "radius": 16,
+   "size": 32,
+   "snap": false,
+   "fill": "#ffffff",
+   "stroke": "#1e293b",
+   "stroke_width": 2.0
+  },
+  {
+   "id": "pick8_av",
+   "kind": "picture",
+   "box": [
+    1740,
+    620,
+    62,
+    82
+   ],
+   "crop": [
+    440,
+    620,
+    62,
+    82
+   ],
+   "depicts": "icon",
+   "snap": false
+  },
+  {
+   "id": "pick8",
+   "kind": "chip",
+   "box": [
+    1812,
+    624,
+    196,
+    62
+   ],
+   "text": "<b>you approve</b>",
+   "radius": 16,
+   "size": 32,
+   "snap": false,
+   "fill": "#ffffff",
+   "stroke": "#1e293b",
+   "stroke_width": 2.0
+  }
+ ],
+ "edges": [
+  {
+   "from": "s1",
+   "to": "s2",
+   "y": 350
+  },
+  {
+   "from": "s2",
+   "to": "s3",
+   "y": 350
+  },
+  {
+   "from": "s3",
+   "to": "s4",
+   "y": 350
+  },
+  {
+   "from": "s4",
+   "to": "s5",
+   "y": 350
+  },
+  {
+   "from": "s5",
+   "to": "s6",
+   "y": 350
+  },
+  {
+   "from": "s6",
+   "to": "s7",
+   "y": 350
+  },
+  {
+   "from": "s7",
+   "to": "s8",
+   "y": 350
+  },
+  {
+   "from": "s2",
+   "to": "pick2",
+   "x": 570,
+   "arrow": "none",
+   "width": 2.0
+  },
+  {
+   "from": "s4",
+   "to": "pick4",
+   "x": 1010,
+   "arrow": "none",
+   "width": 2.0
+  },
+  {
+   "from": "s8",
+   "to": "pick8",
+   "x": 1870,
+   "arrow": "none",
+   "width": 2.0
+  },
+  {
+   "from": "in_paper",
+   "to": "s1",
+   "via": [
+    [
+     207,
+     211
+    ],
+    [
+     207,
+     350
+    ]
+   ]
+  },
+  {
+   "from": "in_code",
+   "to": "s1",
+   "via": [
+    [
+     207,
+     465
+    ],
+    [
+     207,
+     350
+    ]
+   ]
+  },
+  {
+   "from": "s8",
+   "to": "out_drawio",
+   "via": [
+    [
+     1965,
+     350
+    ],
+    [
+     1965,
+     186
+    ]
+   ]
+  },
+  {
+   "from": "s8",
+   "to": "out_png",
+   "y": 350
+  },
+  {
+   "from": "s8",
+   "to": "out_pdf",
+   "via": [
+    [
+     1965,
+     350
+    ],
+    [
+     1965,
+     518
+    ]
+   ]
+  }
+ ]
+}
