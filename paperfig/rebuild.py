@@ -1784,6 +1784,11 @@ class Rebuild:
         anchored = out / f".{name}.anchored.drawio"  # the page cell pins it to the render's frame, for the overlay
         anchored.write_text(doc(self.cells), encoding="utf-8")
         res = {"drawio": str(dio), "notes": self.notes}
+        data = [e for e in self.s["elements"] if e.get("kind") == "picture" and e.get("depicts") == "data"
+                and not str(e.get("src", "")).lower().endswith(".svg")]
+        if len(data) > 1:  # side by side at one size: pictures of one subject must agree (side, shape, count)
+            from .contact import grid
+            grid([(e["id"], self._picture_file(self.els[e["id"]], assets)) for e in data], out / f"{name}.pictures.png")
         from .export import export
         from .pipeline import scale_pdf_to_width
         if "png" in formats:
@@ -1863,6 +1868,7 @@ class Rebuild:
         lint = {"ok": counts["error"] == 0, "counts": counts,
                 "findings": [{"severity": a, "code": b, "message": c} for a, b, c in found],
                 "stats": {"smallest_text_pt": res.get("min_text_pt"), "print_width_in": self.pw,
+                          **({"data_pictures": [e["id"] for e in data]} if len(data) > 1 else {}),
                           **getattr(self, "density", {})}}
         (out / f"{name}.lint.json").write_text(json.dumps(lint, indent=1, ensure_ascii=False), encoding="utf-8")
         md = [f"# {name}: {counts['error']} error(s), {counts['warn']} warning(s)", ""]
@@ -1880,6 +1886,7 @@ FLOOR_PT, GOAL_PT = 5.5, 7.0
 LINE_PT, OUTLINE_PT, HAIR_PT = 0.6, 0.5, 0.25
 TONE_DE = 10.0  # ΔE2000 below which two colours read as one (the engine's TONE_DE_MIN)
 DEPICTS = ("icon", "glyph", "illustration", "data")
+SHOWS = ("input", "intermediate", "output")  # what a generated data picture stands for
 # A part's parameters (the analysis' `params`): what is trained, what is frozen, what has none. The MARS blind run
 # (arXiv 2611.12508) marked only its two encoders; the authors' figure marked every block, and that is what tells a
 # reader which parts the method learns.
@@ -2120,6 +2127,7 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
                             "where the paper describes the scene"))
             elif text is not None and _norm(q) not in text:
                 out.append(("error", "illustration-grounds", f"'{e['id']}': the quote is not in the method text: “{q[:80]}”"))
+    out.extend(_output_problems(scene, analysis_path))
     out.extend(_state_problems(scene, analysis_path))
     out.extend(_form_problems(scene, analysis_path))
     out.extend(_legend_problems(scene))
@@ -2349,6 +2357,47 @@ def _state_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str
                             "(unmarked parts read as trained)"))
             else:
                 out.append(("error", "state-wrong", f"'{e['id']}' is drawn {got} but the analysis says {want}"))
+    return out
+
+
+def _output_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str]]:
+    """A generated picture where the method's product stands is a result nobody ran, whatever the caption says. The end
+    of the drawn flow (nothing reads it, or only a loss does) is a product; any other generated picture a line enters
+    says which it is (`shows`)."""
+    els = {e["id"]: e for e in scene.get("elements", [])}
+    pics = [e for e in els.values() if e.get("kind") == "picture" and e.get("depicts") == "data"
+            and (not e.get("src") or e.get("illustrative"))]
+    if not pics:
+        return []
+    losses = set()
+    if analysis_path and Path(analysis_path).is_file():
+        try:
+            losses = {f.get("to") for f in json.loads(Path(analysis_path).read_text(encoding="utf-8")).get("data_flow", [])
+                      if isinstance(f, dict) and f.get("kind") == "loss"}
+        except ValueError:
+            pass
+    ends = []
+    for e in scene.get("edges", []):
+        of = e.get("of") or [None, None]
+        ends.append(tuple(e[k] if isinstance(e.get(k), str) else of[i] for i, k in enumerate(("from", "to"))))
+    out = []
+    for e in pics:
+        frame = els.get(e.get("in"), {})  # the picture's own frame: a box that holds nothing else drawn but text
+        alone = frame.get("kind") in ("box", "chip") and not [
+            c for c in els.values() if c.get("in") == frame["id"] and c["id"] != e["id"] and c.get("kind") != "text"]
+        me = {e["id"], frame["id"]} if alone else {e["id"]}
+        enters = any(b in me and a not in me for a, b in ends)
+        leaves = [b for a, b in ends if a in me and b not in me]
+        shows = e.get("shows")
+        if shows == "output" or enters and all(b in losses for b in leaves):
+            sure = shows in (None, "output")  # a loop's state redrawn at its end is an intermediate: the review looks at it
+            out.append(("error" if sure else "warn", "output-generated", f"'{e['id']}' stands for what the method produces, and its picture is "
+                        "generated: a reader takes it for a result. Give the author's real output (`src`), or draw "
+                        "what cannot be read as one — an icon or a plain shape of its type with its symbol — and list "
+                        "it under the report's Placeholders. (A state the method goes on to use: `shows` \"intermediate\")"))
+        elif enters and shows not in SHOWS:
+            out.append(("error", "picture-role", f"'{e['id']}' is a generated picture the method computes: say what it "
+                        f"shows — shows: {' | '.join(SHOWS)}"))
     return out
 
 

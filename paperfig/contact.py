@@ -84,3 +84,22 @@ def zoom(png, out_dir, tiles: int = 3, view_px: int = 1500, overlap: float = 0.0
         t.save(p)
         paths.append(p)
     return paths
+
+
+def grid(pictures: list[tuple[str, Path]], out, cell: int = 300, columns: int = 5) -> Path:
+    """Small pictures, each in one square cell with its id: what a reviewer compares."""
+    rows = -(-len(pictures) // columns)
+    step, font = cell + 24, _font(20)
+    sheet = Image.new("RGB", (24 + step * min(columns, len(pictures)), 24 + rows * (step + 28)), "white")
+    d = ImageDraw.Draw(sheet)
+    for i, (label, p) in enumerate(pictures):
+        x, y = 24 + step * (i % columns), 24 + (step + 28) * (i // columns)
+        im = Image.open(p).convert("RGBA")
+        k = min(cell / im.width, cell / im.height)
+        im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+        d.text((x, y), label, fill="#111827", font=font)
+        sheet.paste(im, (x, y + 28), im)
+        d.rectangle([x - 1, y + 27, x + im.width, y + 28 + im.height], outline="#d1d5db")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out)
+    return Path(out)

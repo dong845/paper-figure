@@ -211,6 +211,7 @@ def record_round(run_dir, n: int, lint_json, critic_json, note: str = "", critic
     if any(not x for x in ids) or len(set(ids)) != len(ids):
         raise PaperFigError(f"critic report {critic_json}: every issue needs a unique `id` (i1, i2, …) — the fix "
                             "build's --note names them as applied or open")
+    _pictures_compared(crit, (lint.get("stats") or {}).get("data_pictures") or [], critic_json, ids)
     sev = {"high": 0, "medium": 0, "low": 0}
     for i in crit.get("issues", []):
         sev[i.get("severity", "low")] = sev.get(i.get("severity", "low"), 0) + 1
@@ -220,6 +221,21 @@ def record_round(run_dir, n: int, lint_json, critic_json, note: str = "", critic
                           "critic": crit.get("scores", {}), "critic_issues": sev, "critic_file": str(critic_json),
                           "reader": reader, "note": note, "at": _now()})
     _write(run_dir, rec)
+
+
+def _pictures_compared(crit: dict, pictures: list, critic_json, issues: list) -> None:
+    """The figure's data pictures, compared with each other on the build's sheet. Judged one by one at their places,
+    a lesion on the left in one and on the right in another passed two reviews (2026-12-22)."""
+    if not pictures:
+        return
+    got = [g for g in crit.get("pictures") or [] if isinstance(g, dict)]
+    seen = {i for g in got for i in g.get("ids") or []}
+    left = [p for p in pictures if p not in seen]
+    if left:
+        raise PaperFigError(f"critic report {critic_json}: `pictures` leaves out {', '.join(left)} — open the build's "
+                            "fig.pictures.png and group every data picture by its subject: {subject, ids, agree, compared}")
+    if any(g.get("agree") is not True for g in got) and not issues:
+        raise PaperFigError(f"critic report {critic_json}: pictures of one subject disagree, but no issue says so")
 
 
 def _record_user_round(run_dir, n: int, lint_json, note: str) -> None:

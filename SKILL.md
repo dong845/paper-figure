@@ -460,7 +460,11 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    archive) > **asking the author** (interactive) > a stand-in: the render's picture, or — when it is missing, too
    small or unusable — one generated with the image script showing only that data (*"one frame of a talking-head
    video, photographic, no text"*), marked `"illustrative": true` (the caption says schematic). Never leave an
-   input, output or intermediate blank or as an empty box.
+   input or intermediate blank or as an empty box.
+   **What the method produces is never generated.** A reader takes the picture at the output for a result, whatever
+   the caption says. Use the author's real output (ask for it at ①); without one draw an icon or a plain shape of its
+   type with its symbol, and list it under Placeholders. A generated picture the method computes says what it shows
+   (`"shows": "input" | "intermediate" | "output"`); the build refuses an output (`output-generated`).
    **MR data is computed, never generated.** k-space, a sampling mask, undersampled k-space, a zero-filled
    (aliased) image, a point-spread function, error maps and coil images come from one real image:
    ```
@@ -473,6 +477,10 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    - Every file in `data.json` says what it shows and what is simulated (the mask, the coil sensitivities). Its
      `caption_note` goes into the caption draft as written.
    - A generated MR picture stays the last resort, marked `illustrative`.
+   **Pictures of one subject agree.** An image, its mask, its map, its warped copy show one subject: the same side,
+   shape and count of the thing they mark, inside the anatomy or scene it belongs to. An image model draws each one
+   afresh, so crops of a render rarely agree: derive them from one picture (threshold it, warp it, crop it) or draw
+   the map as native shapes over the same outline.
    A picture that stands for *other* data — retrieved
    examples, a second patient, a reference set — never reuses the input's image (one blind run's retrieval tool
    showed slices of the input scan where the paper retrieves annotated cases from other scans). A generated
@@ -492,7 +500,8 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    scales give three differences: ×3, not "3 scales"); which inputs are detached (a stop-gradient on a
    representation *and* on a margin is two dashed lines); which tensor feeds which operator; the exact symbol (a
    normalized ẑ is not z); which parts are frozen, tuned, parameter-free. One run's first audit found four
-   such errors after the gate had passed. Then open `fig.png` and `fig.compare.png`, and the 100 % tiles of `$PAPERFIG zoom … --out …/zoom` (whole, the figure
+   such errors after the gate had passed. Then open `fig.pictures.png` (every data picture at one size) and write one
+   line per subject: what you compared (side, shape, count), and whether they agree. Then open `fig.png` and `fig.compare.png`, and the 100 % tiles of `$PAPERFIG zoom … --out …/zoom` (whole, the figure
    is shrunk to fit: a user caught a line on a border and a fork with no stem that a whole-figure look missed): a line running along or touching a box's or panel's edge; a fork whose lines split right at their source with no visible shared stem; an arrowhead crowding a label; neighbours not quite in line or peers not quite the same size; text touching its box's edge; a box much larger than its text.
    Look as a designer (`line-slanted`, `line-through`, `line-detour`,
    `line-parallel`, `line-on-border`, `fork-stem`, `head-near-text`, `line-end-corner`, `line-end-invisible`, `near`, `void`, `fill-dark`, `aspect-off`, `outline-lost`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers` and `type-title` warnings are
@@ -504,7 +513,8 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
 
 ## ⑦ One review, one fix build
 1. `$PAPERFIG zoom RUN/build/r1/fig.png --out RUN/build/r1/zoom`, then dispatch **figure-reviewer**
-   (`agents/figure-reviewer.md`) with `PNG=RUN/build/r1/fig.png`, `ZOOM` = those tiles, `RENDER=RUN/concepts/<chosen>.png`, `METHOD_TEXT`, `FACTS=RUN/facts.json`, `LINT=RUN/build/r1/fig.lint.md`,
+   (`agents/figure-reviewer.md`) with `PNG=RUN/build/r1/fig.png`, `ZOOM` = those tiles, `PICTURES=RUN/build/r1/fig.pictures.png` (when the build
+   wrote it), `RENDER=RUN/concepts/<chosen>.png`, `METHOD_TEXT`, `FACTS=RUN/facts.json`, `LINT=RUN/build/r1/fig.lint.md`,
    `PRINT_WIDTH_IN`, `REFS` = the chosen render's arrangement card and its style card (`cards/<id>.json`),
    `OUT=RUN/critic/r1.json`. It works in a fresh context: pass paths, never your reasoning. Then
    `$PAPERFIG run round RUN --n 1 --lint RUN/build/r1/fig.lint.json --critic RUN/critic/r1.json --note "…"`.

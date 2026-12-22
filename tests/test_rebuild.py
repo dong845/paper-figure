@@ -1542,3 +1542,71 @@ def test_a_drawn_loss_shows_or_omits_every_input(tmp_path):
     assert [c for c, _ in got] == ["loss-input-missing"] and "gt" in got[0][1], got  # `side` stays a free choice
     s["facts"]["omitted"] = {"gt->b": {"reason": "named in the caption", "where": "caption"}}
     assert not [c for sev, c, m in RB.check_scene(s, fp) if sev == "error"]
+
+
+def _picture_scene(tmp_path, **out):
+    from PIL import Image as I
+    I.effect_noise((1000, 400), 60).convert("RGB").save(tmp_path / "r.png")
+    s = {"render": "r.png", "print_width_in": 6.875, "elements": [
+        {"id": "inp", "kind": "picture", "box": [20, 150, 100, 100], "depicts": "data", "illustrative": True},
+        {"id": "net", "kind": "box", "box": [300, 150, 200, 100], "text": "Network", "fill": "#dbeafe", "stroke": "#1d4ed8"},
+        {"id": "res", "kind": "box", "box": [600, 130, 140, 140], "text": "", "fill": "#ffffff", "stroke": "#1d4ed8"},
+        {"id": "res_pic", "kind": "picture", "in": "res", "box": [620, 150, 100, 100], "depicts": "data",
+         "illustrative": True, **out},
+        {"id": "l_rec", "kind": "box", "box": [820, 160, 120, 60], "text": "Loss", "fill": "#ffffff", "stroke": "#64748b"}],
+        "edges": [{"from": "inp", "to": "net"}, {"from": "net", "to": "res"}, {"from": "res", "to": "l_rec"}]}
+    a = {"components": [{"id": i} for i in ("inp", "net", "res", "l_rec")], "losses": [{"name": "L_rec", "inputs": ["res"]}],
+         "data_flow": [{"from": "inp", "to": "net", "kind": "data"}, {"from": "net", "to": "res", "kind": "data"},
+                       {"from": "res", "to": "l_rec", "kind": "loss"}]}
+    (tmp_path / "a.json").write_text(json.dumps(a))
+    (tmp_path / "s.json").write_text(json.dumps(s))
+    return s, tmp_path / "a.json", tmp_path / "s.json"
+
+
+def test_a_generated_picture_never_stands_for_what_the_method_produces(tmp_path):
+    """README's InstantProtect figure showed a face from the image model as the protected output: a result no one ran."""
+    def codes(**out):
+        s, a, _ = _picture_scene(tmp_path, **out)
+        return {c for _, c, _ in RB.check_scene(s, analysis_path=a)}
+    assert "output-generated" in codes()  # only a loss reads it: it is what the method produces
+    assert "output-generated" in codes(shows="output")
+    Image.new("RGB", (100, 100), "gray").save(tmp_path / "real.png")
+    assert "output-generated" not in codes(src=str(tmp_path / "real.png"), illustrative=False)
+    s, a, _ = _picture_scene(tmp_path)
+    s["elements"].append({"id": "dec", "kind": "box", "box": [820, 20, 120, 60], "text": "Decoder"})
+    s["edges"].append({"from": "res", "to": "dec"})  # read on by the method: an intermediate — say which it is
+    got = {(c, m.split("'")[1]) for _, c, m in RB.check_scene(s, analysis_path=a) if c in ("output-generated", "picture-role")}
+    assert got == {("picture-role", "res_pic")}  # an input needs no word
+    s["elements"][3]["shows"] = "intermediate"
+    assert not {c for _, c, _ in RB.check_scene(s, analysis_path=a)} & {"output-generated", "picture-role"}
+    s["edges"].pop()  # a loop's state redrawn at its end: said to be intermediate, the review still hears of it
+    assert ("warn", "output-generated") in {(v, c) for v, c, _ in RB.check_scene(s, analysis_path=a)}
+
+
+def test_the_data_pictures_are_laid_side_by_side_and_the_review_compares_them(tmp_path):
+    """README's UDeLA figure put one lesion on the right in the image and on the left in its map; the reviewer saw each
+    picture only at its place in the figure."""
+    from paperfig import run
+    _, a, sp = _picture_scene(tmp_path, shows="intermediate")
+    rb = RB.Rebuild(sp)
+    out = tmp_path / "o"
+    rb.build(out, formats=(), analysis=a)
+    sheet = Image.open(out / "fig.pictures.png")
+    assert sheet.width > 400 and json.loads((out / "fig.lint.json").read_text())["stats"]["data_pictures"] == ["inp", "res_pic"]
+    (tmp_path / "p.pdf").write_bytes(b"%PDF-1.4")
+    d = run.init(tmp_path / "run", "auto", "overview", draft=str(tmp_path / "p.pdf"), path="render")
+    crit = {"viewed_png": True, "scores": {}, "issues": []}
+    (tmp_path / "c.json").write_text(json.dumps(crit))
+    with pytest.raises(PaperFigError, match="fig.pictures.png"):
+        run.record_round(d, 1, out / "fig.lint.json", tmp_path / "c.json")
+    crit["pictures"] = [{"subject": "one scan", "ids": ["inp"], "agree": True, "compared": "shape, side"}]
+    (tmp_path / "c.json").write_text(json.dumps(crit))
+    with pytest.raises(PaperFigError, match="res_pic"):
+        run.record_round(d, 1, out / "fig.lint.json", tmp_path / "c.json")
+    crit["pictures"][0].update(ids=["inp", "res_pic"], agree=False)
+    (tmp_path / "c.json").write_text(json.dumps(crit))
+    with pytest.raises(PaperFigError, match="disagree"):  # a disagreement is an issue, not a remark
+        run.record_round(d, 1, out / "fig.lint.json", tmp_path / "c.json")
+    crit["issues"] = [{"id": "i1", "severity": "high", "criterion": "faithfulness", "where": "res_pic"}]
+    (tmp_path / "c.json").write_text(json.dumps(crit))
+    run.record_round(d, 1, out / "fig.lint.json", tmp_path / "c.json")

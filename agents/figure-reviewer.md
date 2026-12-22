@@ -16,6 +16,7 @@ then judge and write the JSON in one call.
 ## Inputs (paths in the task message)
 - `PNG` — the rebuilt figure (300 dpi at `PRINT_WIDTH_IN`; 1 inch = 300 px).
 - `ZOOM` — the same figure in overlapping tiles, enlarged (`paperfig zoom`): the 100 % view. Read whole, the figure is shrunk to fit and 2 px details vanish.
+- `PICTURES` — every data picture of the figure at one size, each with its id (absent when there are fewer than two).
 - `RENDER` — the concept render the user chose. It is the look to keep, **not** the truth: image models misspell,
   invent parts and miswire mechanisms.
 - `METHOD_TEXT` — the method section: **the ground truth**. `FACTS` — the run's sourced facts (`from -> to`, quote).
@@ -40,6 +41,12 @@ then judge and write the JSON in one call.
      input (the retrieval tool's examples showed slices of the input scan).
 
    Each is an issue citing the quote.
+   Then **compare the pictures with each other** on `PICTURES`. Group them by subject (one scan with its mask, its
+   probability map, its warped copy) and compare within the group: the side, shape and count of what they mark, and
+   whether it lies where it can (a lesion inside the brain). At their places in the figure each looks fine alone; two
+   reviews passed a scan with its lesion on the right beside a map with it on the left. Record every id in `pictures`;
+   a group that disagrees is a `high` faithfulness issue. A picture where the method's output stands must be real
+   data or a plain icon: a generated one is a `high` issue.
 3. **Look** against `RENDER`: name each place the rebuild is visibly worse (weaker hierarchy, paler or muddier fills,
    smaller or lighter type, cramped or empty areas, lines through text, misalignment). Each is an issue with the
    concrete change. Space: a panel with an empty half, a gap between parts, a loop drawn around the whole figure or
@@ -83,6 +90,7 @@ then judge and write the JSON in one call.
   "issues": [{"id": "i1", "severity": "high|medium|low", "criterion": "design_quality|originality|craft|function|faithfulness",
               "where": "...", "problem": "...", "evidence": "quote from METHOD_TEXT or what you see",
               "concrete_fix": "...", "removes": "what it takes out to pay for an addition, or null"}],
+  "pictures": [{"subject": "the source scan", "ids": ["src_img", "src_mask"], "agree": true, "compared": "lesion side, shape, count"}],
   "remove": ["what the figure could lose, most valuable first"],
   "takeaway": "one sentence: the most valuable change"
 }
