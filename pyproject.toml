@@ -2,7 +2,7 @@
 name = "paperfig"
 version = "2.1.0"
 requires-python = ">=3.10"
-dependencies = ["Pillow>=9", "jsonschema>=4", "pypdf>=4"]
+dependencies = ["Pillow>=9", "jsonschema>=4", "pypdf>=4", "numpy>=1.23", "scipy>=1.9"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

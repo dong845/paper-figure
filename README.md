@@ -137,7 +137,7 @@ file against the paper again.
 
 ```bash
 git clone https://github.com/dong845/paper-figure ~/.claude/skills/paper-figure
-pip install Pillow jsonschema pypdf
+pip install Pillow jsonschema pypdf numpy scipy
 PYTHONPATH=~/.claude/skills/paper-figure python3 -m paperfig doctor   # checks everything above
 codex login status                                                    # concept renders use your ChatGPT plan
 ```

@@ -21,3 +21,9 @@ def test_doctor_flags_missing_tool(monkeypatch):
 def test_doctor_cli_exit_code():
     r = subprocess.run([sys.executable, "-m", "paperfig", "doctor"], capture_output=True, text=True)
     assert r.returncode in (0, 1) and "draw.io" in r.stdout
+
+
+def test_doctor_loads_the_part_of_scipy_the_builds_use(monkeypatch):
+    # scipy 1.15 on Python 3.10 / macOS 27: `import scipy` worked, `scipy.ndimage` did not load, doctor said ok
+    monkeypatch.setitem(sys.modules, "scipy.ndimage", None)
+    assert not {r["name"]: r for r in doctor.check()}["scipy"]["ok"]

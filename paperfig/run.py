@@ -382,12 +382,12 @@ def figure_tex(out, rec) -> Path | None:
     title = ((rec.get("paper") or {}).get("title") or "method").split(":")[0]
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:30] or "method"
     kind = (rec.get("figure") or {}).get("type") or "overview"
-    env = "figure*" if double else "figure"
+    env, column = ("figure*", "\\textwidth") if double else ("figure", "\\linewidth")
     body = (f"% paper-figure: the {kind} figure, sized for a {'double' if double else 'single'}-column page.\n"
             "% Symbols in the caption (δ, σ, ẑ …) are Unicode: replace them with your paper's macros ($\\delta$) if your\n"
             "% LaTeX setup does not take Unicode text.\n"
             f"\\begin{{{env}}}[t]\n  \\centering\n"
-            f"  \\includegraphics[width={'\\textwidth' if double else '\\linewidth'}]{{fig.pdf}}\n"
+            f"  \\includegraphics[width={column}]{{fig.pdf}}\n"
             f"  \\caption{{{caption}}}\n  \\label{{fig:{slug}-{kind}}}\n\\end{{{env}}}\n")
     (out / "figure.tex").write_text(body, encoding="utf-8")
     return out / "figure.tex"

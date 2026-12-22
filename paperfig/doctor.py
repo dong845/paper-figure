@@ -11,12 +11,16 @@ def check() -> list[dict]:
     out = [{"name": "python", "ok": sys.version_info >= (3, 10), "detail": sys.version.split()[0] + " (needs >= 3.10)"}]
     from importlib import metadata
 
-    for mod, pip in (("PIL", "Pillow"), ("jsonschema", "jsonschema"), ("pypdf", "pypdf")):
+    for mod, pip in (("PIL", "Pillow"), ("jsonschema", "jsonschema"), ("pypdf", "pypdf"),
+                     ("numpy", "numpy"), ("scipy.ndimage", "scipy")):
         try:
             __import__(mod)
             out.append({"name": pip, "ok": True, "detail": metadata.version(pip)})
-        except ImportError:
+        except ModuleNotFoundError:
             out.append({"name": pip, "ok": False, "detail": f"missing — pip install {pip}"})
+        except ImportError as e:
+            out.append({"name": pip, "ok": False, "detail": f"installed but does not load ({str(e)[:90]}…) — install "
+                        f"another version of {pip}, or use a newer Python"})
         except metadata.PackageNotFoundError:
             out.append({"name": pip, "ok": True, "detail": "installed (version unknown)"})
     for tool in ("pdftotext", "pdftoppm", "pdfinfo"):

@@ -108,7 +108,7 @@
 
 ```bash
 git clone https://github.com/dong845/paper-figure ~/.claude/skills/paper-figure
-pip install Pillow jsonschema pypdf
+pip install Pillow jsonschema pypdf numpy scipy
 PYTHONPATH=~/.claude/skills/paper-figure python3 -m paperfig doctor   # 检查以上所有依赖
 codex login status                                                    # 构图草图使用你的 ChatGPT 套餐
 ```
