@@ -27,16 +27,22 @@ General rules (think first, keep it simple, surgical diffs, verify on the real a
   (`bench/phase1/RUNNER.md`) from `bench/validation/<paper>/config.json`. Then
   `paperfig bench pairs --runs ~/.cache/paper-figure/runs --out EVAL --seed <date>`; per pair, two independent agents:
   `agents/pair-judge.md` (the reader pass: PAIR, PRINT_DPI and TITLE only, never the method text → `judgments/<paper>.json`,
-  the preference) and `agents/pair-checker.md` (PAIR + METHOD_TEXT → `judgments/<paper>.facts.json`, the errors); then
+  the preference) and `agents/pair-checker.md` (PAIR + METHOD_TEXT → `judgments/<paper>.facts.json`, the errors).
+  The reading test, per paper: `agents/quiz-writer.md` (METHOD_TEXT → `quiz/<paper>.json`; reuse an earlier one, so
+  versions answer the same questions), then three fresh `agents/quiz-reader.md` on the questions without their answers:
+  the manifest's `single` A, `single` B, and no figure (`quiz/<paper>.A|B|none.json`). Then
   `paperfig bench score EVAL --baseline <last results.json>`.
   Verdict: not worse = no `WORSE` line (no paper from win to tie/loss or tie to loss, no paper with more faithfulness
-  errors in ours). Results are kept in `bench/eval-results/<date>-<sha>.json`. Shipped guidance never names these
+  errors or more misled answers in ours). Results are kept in `bench/eval-results/<date>-<sha>.json`. Shipped guidance never names these
   papers nor carries their `signatures` (counts, sizes, model names; `tests/test_skill_md.py`): write a lesson
   learnt from one of them without its details.
 - **The user's blind rating decides design** (`bench/human-ratings/`); the AI judge is supporting evidence. On the
   five human-rated pairs (`bench/eval-results/2026-12-17-judge-calibration.json`) the single-pass judge, which read
   the method text first, matched 2 and erred 3 times, always towards ours; the reader pass (no text) matched 3 and
-  erred twice, towards the authors (EADO two steps, CT-Navigator one). Neither replaces the user. Record both
+  erred twice, towards the authors (EADO two steps, CT-Navigator one). Neither replaces the user. All seven ratings
+  are one rater's, and three were not fully blind: treat a win rate from them as a direction, not a result. Before a
+  claim about quality leaves this repo, two or three more researchers rate the same blind sheets (`rater` in the file).
+  Record both
   judges' verdicts before the user rates a new pair, so each rating also calibrates the judge out of sample.
 
 ## Release

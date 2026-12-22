@@ -261,13 +261,41 @@ def pairs(eval_json, runs_root, out_dir, seed: str = "", print_dpi: int | None =
             pw = 7.0 if c.get("width", "double") == "double" else 3.3
             width = round(pw * print_dpi)
         sheet = compose([("A", first), ("B", second)], out / "pairs" / f"{paper}.png", width=width)
-        manifest.append({"paper": paper, "title": c["title"], "pair": str(sheet.resolve()), "method": str(prep / "method.txt"),
+        single = {}
+        for side, f in (("A", first), ("B", second)):  # the quiz's readers see one figure each
+            single[side] = str(compose([("", f)], out / "pairs" / f"{paper}-{side}.png", width=width).resolve())
+        manifest.append({"paper": paper, "title": c["title"], "pair": str(sheet.resolve()), "single": single, "method": str(prep / "method.txt"),
                          **({"print_dpi": print_dpi} if print_dpi else {})})
         key[paper] = {"A": a_is, "B": "authors" if a_is == "ours" else "ours", "run": str(found[0].parent),
                       "round": delivered.get("round")}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
     (out / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
     return {"pairs": len(manifest), "missing": missing}
+
+
+def _quiz(out: Path, paper: str, ours: str) -> dict | None:
+    """What a reader learns from each figure alone: questions written from the method text (agents/quiz-writer.md),
+    answered by fresh readers of one figure each (agents/quiz-reader.md). A question answered right with no figure
+    tests what the reader already knew and is left out."""
+    qf = out / "quiz" / f"{paper}.json"
+    if not qf.is_file():
+        return None
+    key = {q["id"]: q["answer"] for q in json.loads(qf.read_text(encoding="utf-8"))["questions"]}
+    got = {}
+    for who in ("none", "A", "B"):
+        f = out / "quiz" / f"{paper}.{who}.json"
+        if not f.is_file():
+            raise PaperFigError(f"the quiz of {paper} is incomplete: {f.name} is missing (one reader per figure, one with none)")
+        got[who] = json.loads(f.read_text(encoding="utf-8")).get("answers", {})
+        if set(got[who]) != set(key):
+            raise PaperFigError(f"{f.name}: answers {', '.join(sorted(set(key) ^ set(got[who])))} do not match the questions")
+    asked = [q for q in key if got["none"][q] != key[q]]
+
+    def tally(side):
+        a = [got[side][q] for q in asked]
+        right, blank = sum(x == key[q] for x, q in zip(a, asked)), a.count("not shown")
+        return {"right": right, "misled": len(asked) - right - blank, "not_shown": blank}
+    return {"questions": len(asked), "ours": tally(ours), "authors": tally("B" if ours == "A" else "A")}
 
 
 def score(out_dir, baseline=None) -> dict:
@@ -296,6 +324,9 @@ def score(out_dir, baseline=None) -> dict:
                          "scores_ours": j.get("scores", {}).get(ours, {}), "scores_authors": j.get("scores", {}).get(theirs, {}),
                          "errors_ours": len(j.get("errors", {}).get(ours, [])),
                          "errors_authors": len(j.get("errors", {}).get(theirs, [])), "why": j.get("why", "")}
+        quiz = _quiz(out, paper, ours)
+        if quiz:
+            papers[paper]["quiz"] = quiz
     n = len(papers)
     def mean(field, who):
         vals = [v for p in papers.values() for v in [p[f"scores_{who}"].get(field)] if isinstance(v, (int, float))]
@@ -306,6 +337,10 @@ def score(out_dir, baseline=None) -> dict:
                "errors_ours": sum(p["errors_ours"] for p in papers.values()),
                "errors_authors": sum(p["errors_authors"] for p in papers.values()),
                **{f"{f}_{w}": mean(f, w) for f in ("clarity", "design", "seen", "faithfulness", "information") for w in ("ours", "authors")}}
+    asked = sum(p["quiz"]["questions"] for p in papers.values() if "quiz" in p)
+    for f in ("right", "misled") if asked else ():
+        for w in ("ours", "authors"):
+            summary[f"quiz_{f}_{w}"] = round(sum(p["quiz"][w][f] for p in papers.values() if "quiz" in p) / asked, 2)
     try:
         sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
                              cwd=Path(__file__).resolve().parent).stdout.strip()
@@ -319,6 +354,9 @@ def score(out_dir, baseline=None) -> dict:
                  if p in b.get("papers", {}) and rank[v["outcome"]] < rank[b["papers"][p]["outcome"]]]
         worse += [f"WORSE {p}: faithfulness errors {b['papers'][p]['errors_ours']} → {v['errors_ours']}"
                   for p, v in papers.items() if p in b.get("papers", {}) and v["errors_ours"] > b["papers"][p]["errors_ours"]]
+        misled = lambda p: p["quiz"]["ours"]["misled"]  # noqa: E731
+        worse += [f"WORSE {p}: readers misled {misled(b['papers'][p])} → {misled(v)}" for p, v in papers.items()
+                  if "quiz" in v and "quiz" in b.get("papers", {}).get(p, {}) and misled(v) > misled(b["papers"][p])]
         res["vs_baseline"] = {"baseline": b.get("version"), "worse": worse}
     (out / "results.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     return res

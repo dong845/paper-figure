@@ -1610,3 +1610,32 @@ def test_the_data_pictures_are_laid_side_by_side_and_the_review_compares_them(tm
     crit["issues"] = [{"id": "i1", "severity": "high", "criterion": "faithfulness", "where": "res_pic"}]
     (tmp_path / "c.json").write_text(json.dumps(crit))
     run.record_round(d, 1, out / "fig.lint.json", tmp_path / "c.json")
+
+
+def test_a_reader_answers_questions_from_one_figure(tmp_path):
+    """The evaluation asked which figure looks better and what is drawn wrong, never what a reader learns from it."""
+    from paperfig import bench
+    (tmp_path / "judgments").mkdir()
+    (tmp_path / "quiz").mkdir()
+    (tmp_path / "key.json").write_text(json.dumps({"p1": {"A": "authors", "B": "ours"}}))
+    (tmp_path / "judgments" / "p1.json").write_text(json.dumps({"preferred": "B", "scores": {}}))
+    q = [{"id": f"q{i}", "question": "?", "options": {"a": "1", "b": "2", "c": "3"}, "answer": "a", "quote": "x"} for i in range(1, 6)]
+    (tmp_path / "quiz" / "p1.json").write_text(json.dumps({"paper": "p1", "questions": q}))
+
+    def answers(who, *a):
+        (tmp_path / "quiz" / f"p1.{who}.json").write_text(json.dumps({"answers": {f"q{i}": x for i, x in enumerate(a, 1)}}))
+    answers("none", "a", "not shown", "b", "not shown", "not shown")  # q1 is guessed without a figure: it tests nothing
+    answers("A", "a", "a", "a", "not shown", "b")
+    answers("B", "a", "a", "a", "a", "not shown")
+    r = bench.score(tmp_path)["papers"]["p1"]["quiz"]
+    assert r == {"questions": 4, "ours": {"right": 3, "misled": 0, "not_shown": 1},
+                 "authors": {"right": 2, "misled": 1, "not_shown": 1}}
+    s = json.loads((tmp_path / "results.json").read_text())["summary"]
+    assert s["quiz_right_ours"] == 0.75 and s["quiz_misled_authors"] == 0.25
+    base = tmp_path / "base.json"
+    base.write_text((tmp_path / "results.json").read_text())
+    answers("B", "a", "a", "c", "a", "not shown")  # a reader is now misled by ours
+    assert any("WORSE p1: readers misled" in w for w in bench.score(tmp_path, base)["vs_baseline"]["worse"])
+    (tmp_path / "quiz" / "p1.B.json").unlink()
+    with pytest.raises(PaperFigError, match="p1.B.json"):  # half a quiz is no result
+        bench.score(tmp_path)
