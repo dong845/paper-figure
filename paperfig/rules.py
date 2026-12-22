@@ -15,6 +15,7 @@ from __future__ import annotations
 INVARIANTS = frozenset({
     # faithful: the figure states what the paper states, under the authors' names
     "fact-missing", "fact-reversed", "fact-unknown-id", "fact-out-of-scope", "facts-all-omitted",
+    "fact-indirect",  # a loss drawn without one of its inputs states another objective
     "coverage-missing", "coverage-extra", "proposed-name-missing", "proposed-mismatch",
     # legible: nothing hides text or another element
     "overlap", "child-outside-parent", "text-overflow", "text-contrast", "badge-overlaps-text", "stub-overlap",

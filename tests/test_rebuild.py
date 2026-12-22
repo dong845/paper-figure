@@ -1511,7 +1511,7 @@ def test_a_group_boxs_title_on_its_content_is_flagged_like_a_panels(tmp_path):
 
 def test_a_part_touching_the_border_of_the_group_it_is_in_is_flagged(tmp_path):
     kid = lambda x: [{"id": "k", "box": [x, 140, 200, 60], "in": "g"}]  # noqa: E731
-    assert "near" in _group(tmp_path, kid(297))  # 3 px from the right border
+    assert "near" in _group(tmp_path, kid(298))  # 2 px = 1.3 pt from the right border
     assert "near" not in _group(tmp_path, kid(250))
     # a frame drawn round its picture is meant to touch it: only groups with a title are held to padding
     assert "near" not in _group(tmp_path, [{"id": "k", "box": [102, 62, 396, 256], "in": "g"}], text="")
