@@ -27,7 +27,7 @@ CLIP-like neighbours and lost to the author's own draft each time; the author's 
    (z, h, soft(·, θ)); an equation is drawn as its terms (elements and edges), never typeset into a block — about
    2 % of 366 published figures put a formula in a block (lint `formula-in-block`).
 4. **Space and salience follow the reader's questions.** The 5 s / 30 s / 2 min levels decide what is big: the new
-   part is the biggest or most saturated thing, the routine part compact. Each panel has one job (teach, extend,
+   part has the most room and the accent colour (outline and title; fills stay light), the routine part compact. Each panel has one job (teach, extend,
    compare); a vocabulary is taught once and reused compactly. Method-defining detail is never dropped to save
    space — the figure grows instead, within a page.
 5. **Paths are short, straight, aligned and continuing.** A line that bends round a block says the block is in the
@@ -91,5 +91,5 @@ run: the training loss's inputs came from two rows).
 - Cover the labels: does position alone show the order, what meets what, and what is new?
 - List each colour, shape and line style with its meaning: does any carry two?
 - Is every compared representation drawn between its maker and its objective?
-- Is the biggest or most saturated element the contribution?
+- Is the element the eye reaches first the contribution?
 - Any bend, detour, near-continuation or side signal drawn as a long wire?

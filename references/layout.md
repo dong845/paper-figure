@@ -247,8 +247,9 @@ and the unreadable middle. A copy costs one box; a crossing costs the reader the
 - **Align to invisible guides.** In a `lane-grid`, the same stage shares a column in every row (use `align_x`
   between lanes). Matrices in a row share their top edge. "Our eyes are acutely aware of small misalignments;
   compositions that use guides tend to look clean and professional" (Wong, Gestalt part 2).
-- **Salience follows relevance.** The contribution is marked once (a ring or a name). The biggest or most saturated
-  element should be the one that matters, not the decoration (Wong, *Salience to relevance*).
+- **Salience follows relevance.** The contribution is marked once (a ring or a name). The element that stands
+  out most should be the one that matters, not the decoration (Wong, *Salience to relevance*); here size, place and the
+  accent outline make it stand out, never a dark or saturated fill.
 
 ## 8. Building it in the blueprint
 - **`lanes`:**

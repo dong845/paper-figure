@@ -36,7 +36,8 @@ Faithfulness is not traded against them — it is a gate (below).
    first, what meets what, what belongs together — cover the labels and check); colour, shape, line and frame each
    mean one thing everywhere; peers at one level are drawn alike (two new modules of one block opened to the same
    depth — never one inset beside one split-off figure; panels doing the same job the same size and aligned); one
-   zoom level; the contribution is the biggest or most saturated thing; the key holds only what cannot be read
+   zoom level; the contribution is what the eye reaches first (room, place, accent outline, title colour — not a dark or
+   saturated fill); the key holds only what cannot be read
    where it is drawn (line styles, operators, abbreviations, colour categories — never "ours", never a swatch for a
    labelled box).
 2. **Originality — drawn for this paper.** The form follows this method's structure (an operation on the data
@@ -84,7 +85,7 @@ when you compare a layout with it.
    the plan calls the 2-minute mechanism must be drawn, not boxed), what is left out (backed by a quote) or drawn
    needlessly — including a data dependency between branches the text states (features sampled at the coordinates,
    a mask fed across) —, a concept that is the default pipeline when the method has a structure of its own, the
-   salience (is the contribution the biggest or most saturated thing in r0?), lines that are the mechanism but are
+   salience (is the contribution what the eye reaches first in r0?), lines that are the mechanism but are
    unreadable or abstracted away (`references/design.md` § When the lines are the mechanism), a key that names
    boxes. Fine craft is not judged here.
 Output `RUN/critic/design.json`:

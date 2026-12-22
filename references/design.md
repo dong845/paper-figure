@@ -40,7 +40,8 @@ originality weigh most**: the engine and lint already secure most of craft, and 
 and tidy is the generic result to push past. Faithfulness is a gate, never traded against them.
 1. **Design quality — one argument, not a pile of boxes.** Position shows the core relation; each channel (colour,
    shape, line, frame) means one thing everywhere; peers at one level are drawn alike (siblings at one depth); one
-   zoom level; the contribution is the biggest or most saturated thing; the key holds only what cannot be read in
+   zoom level; the contribution is what the eye reaches first — by its room, its place, its accent outline and title
+   colour, never by a dark or saturated fill; the key holds only what cannot be read in
    place (§ What the key is for).
 2. **Originality — drawn for this paper.** The form follows this method's structure, data is drawn as data, the
    contribution is shown in its own way; not the template look (§ Against the "AI look"). Borrowing the field's
@@ -61,8 +62,8 @@ order; each step names the section that works it out.
 1. **Spine.** The main line runs left → right at one height: inputs at the left edge as data, outputs at the right
    edge, ≤ 8 units on it (Width and aspect). A longer line becomes two bands, each left → right, handed over by one
    `wide` arrow — never a snake or a tower.
-2. **Where the contribution sits.** On the spine, near the middle, and the largest or most saturated unit there
-   (`derive.md` principle 4). A reused backbone around it is compact and muted.
+2. **Where the contribution sits.** On the spine, near the middle, and the unit there with the most room and the accent
+   outline (`derive.md` principle 4; fills stay light). A reused backbone around it is compact and muted.
 3. **How deep each proposed module opens** — one decision per module (§ How deep the overview goes, below).
 4. **Side inputs** (conditions, queries, a target branch, training signals) enter the spine from above or below,
    perpendicular to it, at the unit that uses them.

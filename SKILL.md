@@ -57,7 +57,8 @@ review instead of looping.
    - **target conference or journal, and single or double column** — it sets the print width, the font floor and
      the venue's figure rules (the one the template names, e.g. `\usepackage{cvpr}`, is the first option);
    - figure type (and the module, for module-detail); draft and code locations. A **graphical abstract** also
-     needs the publisher (`run init … --type graphical-abstract --ga elsevier|cell|jcb`). A survey's
+     needs the publisher (`run init … --type graphical-abstract --ga elsevier|cell|jcb`); Elsevier's titles, Cell
+     Press included, forbid general AI tools for it, so `run init` stops there: tell the user why. A survey's
      **taxonomy** or **timeline** takes the survey path: read `references/survey.md` and follow it instead of ②–⑦;
    - **figures to follow**: papers whose figure this one should look or be drawn like (arXiv id, title, link or a
      screenshot), or "none — recommend some" → the scout's `TARGETS` (②);
@@ -93,18 +94,13 @@ review instead of looping.
        [--draft PATH] [--code REPO] --title "TITLE" [--arxiv ID] [--focus MODULE] [--page-share F] \
        [--tier fast] --model <your model id>
    ```
-   (`--path render` is the default; `--path engine` starts the fallback.) **Fast tier**, step by step:
-   - ② no reference-scout: content and style references come from the knowledge base alone, recorded in
-     `refs/refs.json` as usual. Content: the top `kb match` hits for the analysis' taxonomy (`method_route`) and the
-     top `kb arrangements` hits for its core relation. With no card of the method's own paradigm, record the
-     paradigm as not selected and say so in the report. Style: `kb style`, as in the full tier;
-   - ④ two renders (`concept-a`, `concept-b`), no concept-critic and so no `review.json` (④3's dispatch and ④5's
-     resolutions are skipped; `run check` does not ask for them);
-   - ⑦ no figure-reviewer: record each round with `run round RUN --n K --lint … --note "audit: …"`, the note saying
-     what your own audit (⑥5) checked and fixed;
-   - the report says the figure was made on the fast tier and not independently reviewed (`run check` requires it).
+   `run init` prints the venue's **AI-image policy**, quoted with its page. Show it to the user before anything is drawn:
+   it decides whether generated pictures may stay in the figure and where its making is disclosed. A policy it does not
+   know is read on the venue's own page, never guessed.
+   (`--path render` is the default; `--path engine` starts the fallback.) **Fast tier** (`--tier fast`): read
+   `references/branches.md` § Fast tier now; it says what ②, ④ and ⑦ leave out.
 
-   Every other step and check is unchanged. This creates `inputs/ assets/ refs/
+   This creates `inputs/ assets/ refs/
    samples/ build/ critic/` and `run.json`; everything the run produces lives in `RUN`.
 
 ## ① Read the materials
@@ -139,28 +135,11 @@ review instead of looping.
    as `file:line` facts so the gate checks them (with both analyses, as `run check` does).
    On problems, send them back to the same agent (SendMessage) once; if they persist, fix the file yourself from the
    method text and code — never by loosening a quote.
-4. **Paper vs code** (both analyses exist): `$PAPERFIG consistency RUN` writes `RUN/consistency.md`, listing each
-   difference with both sides' evidence. Differences include:
-   - a part or flow only one side has;
-   - a flow the code takes only under a flag (`if reencode:`).
-
-   It never decides which side is right. Settle every `warn` in `RUN/consistency.resolved.json` as
-   `{"<key>": {"by", "decision", "quote", "ref"}}`:
-   - `by: "paper"` when the method text settles it (`quote` from the text);
-   - `by: "code"` when the code does (`quote` at `ref` = `file:line`);
-   - `by: "user"` for what neither settles and the figure depends on. Ask all of these in **one** question, at the
-     `references` confirmation point;
-   - `by: "auto"` in auto mode: draw the paper's account, and list it under the report's Open issues.
-
-   `decision` says what the figure draws. `$PAPERFIG consistency RUN --check` (and `run check`) recomputes the
-   differences and refuses any that are unsettled, stale, or carry a quote not found where it points. *Why:* one blind
-   run's code re-encoded frames only when a flag was set; the paper describes the re-encoding as the method. That
-   difference was found by chance.
-5. Code only (no draft): write `RUN/facts.json` from the code analysis (`quote` = the code line, `ref` = `file:line`)
-   and `$PAPERFIG validate facts RUN/facts.json --repo REPO --analysis RUN/analysis.code.json` (every quote is
-   checked at its file:line). Later steps then use `RUN/analysis.code.json` wherever they name
-   `analysis.draft.json`, and the reviewer's `METHOD_TEXT` is the code map plus the code analysis — say so in the
-   report.
+4. **Paper vs code** (both analyses exist): `$PAPERFIG consistency RUN` writes `RUN/consistency.md`. Settle every
+   `warn` in `RUN/consistency.resolved.json` as `references/branches.md` § Paper vs code says (read it when both exist);
+   `$PAPERFIG consistency RUN --check` and `run check` refuse what is unsettled. What neither side settles and the
+   figure depends on is asked in **one** question at the `references` point.
+5. Code only (no draft): `references/branches.md` § Code only (the facts come from the code, checked at their lines).
 
 ## ② References → **confirmation point `references`**
 Two kinds, picked separately. **Content references** (the scout's) are figures of similar methods: how the field
@@ -385,15 +364,8 @@ mechanism · Against the "AI look" now, then:
    no results, no title above the figure, no logos."* Each render takes a different picked reference (fewer picks than renders: reuse one with a
    different composition); record it as the item's `"style_ref": <number>`. `<N>` = 70 for a double-column figure,
    33 for a single column (`<P>` = 26 px or 55 px) (7 pt in print; blind-run renders came back at 4.5–5.8 pt and
-   every label had to be re-fitted). For a **graphical abstract** (`paperfig/ga.py` holds each
-   publisher's quoted rules), the publisher sets these values:
-   - Elsevier: aspect 5 : 2 and `<N>` = 46;
-   - Cell Press: square, `<N>` = 24 (its 12 pt floor), no data items;
-   - JCB: 8 pt at the width the user gives, at most 2 bullet points, and the label "Graphical Abstract".
-
-   For any graphical abstract, the scene carries `"ga": "<publisher>"`: the build then sets the width, type floor
-   and font, pads the PNG to the publisher's exact size, and checks the heading rule. Knowledge-base queries use
-   `--type teaser`. *Why concrete words:* tested on one content
+   every label had to be re-fitted). For a **graphical abstract** the publisher sets `<N>`, the aspect and
+   the font: `references/branches.md` § Graphical abstract. *Why concrete words:* tested on one content
    prompt, a reference's look carried over when described this way and barely at all when the reference image was
    attached; a generic style line gave every paper the same look. A strong style also pulls in content of its own
    (glyphs on blocks, legend entries) — ⑤ removes it. Aspect: the page share and column width give it; without a
@@ -507,7 +479,7 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    line per subject: what you compared (side, shape, count), and whether they agree. Then open `fig.png` and `fig.compare.png`, and the 100 % tiles of `$PAPERFIG zoom … --out …/zoom` (whole, the figure
    is shrunk to fit: a user caught a line on a border and a fork with no stem that a whole-figure look missed): a line running along or touching a box's or panel's edge; a fork whose lines split right at their source with no visible shared stem; an arrowhead crowding a label; neighbours not quite in line or peers not quite the same size; text touching its box's edge; a box much larger than its text.
    Look as a designer (`line-slanted`, `line-through`, `line-detour`,
-   `line-parallel`, `line-on-border`, `fork-stem`, `head-near-text`, `line-end-corner`, `line-end-invisible`, `near`, `void`, `fill-dark`, `aspect-off`, `outline-lost`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers` and `type-title` warnings are
+   `line-parallel`, `line-on-border`, `fork-stem`, `head-near-text`, `line-end-corner`, `line-end-invisible`, `near`, `title-room`, `band-short`, `overlap`, `notation`, `void`, `fill-dark`, `aspect-off`, `outline-lost`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers` and `type-title` warnings are
    fixed, never kept — a figure is read by colour-blind reviewers and printed in greyscale): is anything worse than the render (hierarchy, type,
    fills, spacing)? *peers* — everything at one level drawn alike? *redundancy* — does an element repeat what another
    says? *precedent* — would a published figure do this? *necessity* — does each element help the reader? Edit the
@@ -555,22 +527,9 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    what it shows, and what `deliver` prints about it, before showing the user.
 5. Show `compare.png` and the open items. Options: *accept* / *revise* / *more detail*. A revision is one more build,
    recorded with `run round RUN --n N --lint … --by-user --note "<what the user asked>"`, then deliver again.
-   **More detail** (or a *detail row* asked at Start): offer the two ways, with the blocks to open named:
-   - **(a) denser, in the figure's own style**: back to ③ with those blocks' inner steps in the contribution tier.
-     Re-render from the same composition (④, the chosen render's prompt with the added content) and rebuild. The
-     density budget still applies: past its p75, prefer (b).
-   - **(b) a detail row under the overview**: the overview stays as accepted.
-     1. Draw the named blocks as a module-detail figure in the same run: ④ with `FIGURE_TYPE=module-detail` and
-        `FOCUS` = those blocks, every render's STYLE written from the accepted figure (`rebuild palette`), and ⑤–⑥
-        into `RUN/detail/scene.json`. That scene draws no legend of its own; it adds a key only for a code the
-        overview does not use.
-     2. `$PAPERFIG rebuild combine RUN/build/rN/fig.scene.json RUN/detail/scene.json --out RUN/combined --title
-        "<what the row opens>"` stacks the two into one scene. Each render is trimmed to its content, the detail is
-        scaled to the overview's width, and clashing ids are renamed and mapped back to their components, so the
-        facts gate, the unstated-line check and every other check read it as one figure.
-     3. Build `RUN/combined/scene.json` like any scene (⑥ step 4) and deliver it. Each opened block and its detail
-        panel share tint and title. Record the decision,
-   then `$PAPERFIG run check RUN --final` must print `ok` before you call the figure done. **auto:** accept and record.
+   **More detail** (or a *detail row* asked at Start): `references/branches.md` § More detail has the two ways.
+   Record the decision, then `$PAPERFIG run check RUN --final` must print `ok` before you call the figure done.
+   **auto:** accept and record.
 6. When the user comes back with a figure they edited in draw.io (a reviewer's change, a renamed module), run
    `$PAPERFIG recheck THEIR.drawio --run RUN`. Show its change list, and fix each error with them (a line moved to a
    part the paper does not feed, a must-draw part deleted, type under 7 pt) before they submit.

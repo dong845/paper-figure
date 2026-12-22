@@ -205,7 +205,7 @@ a skeleton (`RUN/concepts/<id>.json`: top-level units and main edges only, with 
    other `fact-*` error means the figure misstates the paper or leaves out something the plan did not decide to
    leave out: fix the blueprint, or add the fact to `omitted` with its reason. Never waive a fact silently.
    **Then judge r0 yourself before anyone else sees it** — the four criteria (`references/design.md` § The four
-   criteria) and the four designer questions: is the contribution the biggest, most saturated thing; is the
+   criteria) and the four designer questions: is the contribution what the eye reaches first; is the
    mechanism the 2-minute reader needs actually drawn (not a box with words); is data drawn as data; are peers
    alike; would a published figure do this? Show only an r0 you would put in a submission yourself; when the
    structure is wrong, redesign from the concept — do not patch a wiring diagram into a figure (a run showed the user
