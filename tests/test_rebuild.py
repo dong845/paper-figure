@@ -746,7 +746,7 @@ def test_delivery_writes_a_latex_float_with_the_caption(tmp_path):
                                    " & more.\n\nEdit: open `fig.drawio` in draw.io.\n")
     tex = figure_tex(out, {"paper": {"title": "ToyNet: a test"}, "figure": {"type": "overview"}}).read_text()
     assert "\\begin{figure*}" in tex and "width=\\textwidth" in tex and "\\label{fig:toynet-overview}" in tex
-    assert "\\textit{ToyNet}" in tex and "50\\%" in tex and "\\textsubscript{res}" in tex and "\\&" in tex
+    assert "\\textit{ToyNet}" in tex and "50\\%" in tex and "$\\ell_{\\mathrm{res}}$" in tex and "\\&" in tex
     assert "Edit:" not in tex
 
 

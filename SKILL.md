@@ -537,16 +537,22 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    the reader finds it), `## References` (title, venue, link, what was taken from each), `## Rounds` (lint counts,
    the review's scores and issues and how each was resolved), `## Open issues` (including each paper-vs-code difference settled `by: auto`, with both sides), `## Placeholders` (schematic pictures
    still to replace — what, where — or "none"; dataset samples with url and licence), `## Caption draft` (one
-   paragraph the author can adapt: what the figure shows, the codes a reader cannot infer, "schematic" for
-   illustrative pictures; only names and numbers the method text states — audit it like the figure: every count,
+   paragraph the author can adapt, no list, at most about six lines at the text width: what the figure shows, the
+   codes a reader cannot infer, "schematic" for illustrative pictures; symbols as `$…$` in the paper's notation; only names and numbers the method text states — audit it like the figure: every count,
    every claim about what is trained, frozen or detached, traced to a sentence; one caption stated a count the paper
    does not). `run deliver` writes `figure.tex` beside the figure:
-   the LaTeX float at the column width with this caption and a label. End with how to edit: open `fig.drawio` in
+   the LaTeX float at the column width with this caption and a label, the report's `## AI use` section (what the
+   venue's policy asks and a disclosure to adapt), and `source/`: the scene, its pictures, the facts and the method text,
+   from which `rebuild build` makes the same figure after `RUN` (a cache folder) is gone. End with how to edit: open `fig.drawio` in
    draw.io (boxes move with their lines; panels move with their contents). After editing, run
    `$PAPERFIG recheck EDITED.drawio --run RUN`: it lists what changed since the build (parts deleted, lines moved,
    text renamed) and runs the faithfulness and print checks on the edited file.
 4. `$PAPERFIG kb harvest RUN` (benchmark runners skip it); `$PAPERFIG run deliver RUN --out OUT`; then
-   `$PAPERFIG run check RUN` must print `ok` (it re-runs the facts gate on the delivered scene).
+   `$PAPERFIG run check RUN` must print `ok` (it re-runs the facts gate on the delivered scene). `deliver` also
+   compiles `figure.tex` at the venue's column width beside body text (`page.png`; it says so when there is no LaTeX
+   here). Open the page and read it as a reviewer would: the smallest label beside the body text, the figure's height
+   on the page, the caption against what the figure shows (every code explained, nothing the figure contradicts). Fix
+   what it shows, and what `deliver` prints about it, before showing the user.
 5. Show `compare.png` and the open items. Options: *accept* / *revise* / *more detail*. A revision is one more build,
    recorded with `run round RUN --n N --lint … --by-user --note "<what the user asked>"`, then deliver again.
    **More detail** (or a *detail row* asked at Start): offer the two ways, with the blocks to open named:

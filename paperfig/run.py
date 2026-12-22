@@ -362,6 +362,11 @@ def deliver(run_dir, out) -> list[Path]:
                     shutil.copyfile(src, out / extra)
                 copied.append(out / extra)
                 break
+    if (build / "fig.scene.json").is_file():  # RUN is a cache: what the figure is built from goes with the figure
+        from .rebuild import bundle
+        copied.append(bundle(build / "fig.scene.json", out / "source", [
+            d / "facts.json", d / "analysis.draft.json", d / "analysis.code.json", d / "inputs" / "method.txt",
+            d / "inputs" / "notation.json"]))
     tex = figure_tex(out, rec)
     if tex is not None:
         copied.append(tex)
@@ -384,16 +389,14 @@ def _write_ai_use(report: Path, rec: dict, out: Path) -> None:
 
 
 def _latex(text: str) -> str:
-    """The report's caption (Markdown + <sub>/<sup>) as LaTeX text."""
+    from .page import latex
+    return latex(text)
+
+
+def _plain(tex: str) -> str:
+    """The caption for a screen reader (acmart's \\Description): no markup commands."""
     import re
-    t = text.strip()
-    for a, b in (("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("#", r"\#"), ("_", r"\_")):
-        t = t.replace(a, b)
-    t = re.sub(r"<sub>(.*?)</sub>", r"\\textsubscript{\1}", t)
-    t = re.sub(r"<sup>(.*?)</sup>", r"\\textsuperscript{\1}", t)
-    t = re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", t)
-    t = re.sub(r"\*(.+?)\*", r"\\textit{\1}", t)
-    return re.sub(r"<[^>]+>", "", t)
+    return re.sub(r"\\(?:textit|textbf|textsubscript|textsuperscript)\{([^{}]*)\}", r"\1", tex)
 
 
 def _ai_use(report: Path) -> str:
@@ -411,7 +414,7 @@ def figure_tex(out, rec) -> Path | None:
         return None
     m = re.search(r"^## Caption draft\s*\n(.*?)(?=^## |\Z)", report.read_text(encoding="utf-8"), re.S | re.M)
     para = m.group(1).strip().split("\n\n")[0] if m else ""  # the caption paragraph, not the notes after it
-    caption = _latex(" ".join(para.split())) if para else "% the report has no caption draft"
+    caption = _latex(" ".join(para.split())) if para else "(the report has no caption draft)"
     width = None
     if scene.is_file():
         sc = json.loads(scene.read_text(encoding="utf-8"))
@@ -422,12 +425,12 @@ def figure_tex(out, rec) -> Path | None:
     kind = (rec.get("figure") or {}).get("type") or "overview"
     env, column = ("figure*", "\\textwidth") if double else ("figure", "\\linewidth")
     body = (f"% paper-figure: the {kind} figure, sized for a {'double' if double else 'single'}-column page.\n"
-            "% Symbols in the caption (δ, σ, ẑ …) are Unicode: replace them with your paper's macros ($\\delta$) if your\n"
-            "% LaTeX setup does not take Unicode text.\n"
+            "% The caption's symbols are math ($\\delta$, needs amssymb): replace them with your paper's macros.\n"
             + "".join(f"% {line}\n" for line in _ai_use(report).splitlines() if line.strip())
             + f"\\begin{{{env}}}[t]\n  \\centering\n"
             f"  \\includegraphics[width={column}]{{fig.pdf}}\n"
-            f"  \\caption{{{caption}}}\n  \\label{{fig:{slug}-{kind}}}\n\\end{{{env}}}\n")
+            + (f"  \\Description{{{_plain(caption)}}}\n" if str((rec.get("figure") or {}).get("venue")).startswith("acm") else "")
+            + f"  \\caption{{{caption}}}\n  \\label{{fig:{slug}-{kind}}}\n\\end{{{env}}}\n")
     (out / "figure.tex").write_text(body, encoding="utf-8")
     return out / "figure.tex"
 

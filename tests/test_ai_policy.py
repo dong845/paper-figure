@@ -67,8 +67,9 @@ def test_generated_pictures_block_a_venue_that_does_not_publish_them(tmp_path):
 
 def test_delivery_writes_the_disclosure_into_the_report_and_the_latex(tmp_path):
     d = _run(tmp_path)
-    sc = {"width": "double", "elements": [{"id": "mri", "kind": "picture", "illustrative": True, "depicts": "data"},
-                                          {"id": "real", "kind": "picture", "src": "/x.png", "depicts": "data"}]}
+    Image.new("RGB", (40, 40)).save(tmp_path / "x.png")
+    sc = {"render": str(tmp_path / "x.png"), "width": "double", "elements": [{"id": "mri", "kind": "picture", "illustrative": True, "depicts": "data"},
+                                          {"id": "real", "kind": "picture", "src": str(tmp_path / "x.png"), "depicts": "data"}]}
     text = P.section(json.loads((d / "run.json").read_text()), sc)
     assert text.startswith("## AI use") and "LLM Usage Statement" in text and "mri" in text and "real" not in text.split("mri")[1]
     assert "image" in text and "redrawn" in text

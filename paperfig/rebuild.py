@@ -347,6 +347,8 @@ class Rebuild:
         for e in self.s["elements"]:
             if e.get("src"):  # absolute, so the copy a build keeps still finds the file
                 e["src"] = str((self.path.parent / e["src"]).resolve())
+            if e.get("frames"):
+                e["frames"] = [str((self.path.parent / f).resolve()) for f in e["frames"]]
             if e["id"] in self.els:
                 raise PaperFigError(f"duplicate element id '{e['id']}'")
             if "region" in e:
@@ -2698,6 +2700,39 @@ def combine(top_scene, bottom_scene, out_dir, gap: float = 40.0, title: str | No
     if title:
         sc["elements"].append({"id": "detail_title", "kind": "text", "box": [0, round(ti.height + 4, 1), W * 0.6, gap - 8],
                                "text": title, "role": "title", "align": "left", "snap": False})
+    (out / "scene.json").write_text(json.dumps(sc, indent=1, ensure_ascii=False), encoding="utf-8")
+    return out / "scene.json"
+
+
+def bundle(scene_path, out_dir, inputs=()) -> Path:
+    """The scene with every file it draws from, paths relative: it builds the same figure anywhere. ``inputs``: the
+    facts, analyses and method text its checks read (those that exist are copied)."""
+    import shutil
+    scene_path, out = Path(scene_path), Path(out_dir)
+    sc = json.loads(scene_path.read_text(encoding="utf-8"))
+    sc.pop("built", None)
+    out.mkdir(parents=True, exist_ok=True)
+    names: dict = {}
+
+    def keep(f: str) -> str:
+        src = (scene_path.parent / f).resolve()
+        if src not in names:
+            name, n = src.name, 1
+            while name in names.values():
+                n += 1
+                name = f"{src.stem}-{n}{src.suffix}"
+            names[src] = name
+            shutil.copyfile(src, out / name)
+        return names[src]
+    sc["render"] = keep(sc["render"])
+    for e in sc["elements"]:
+        if e.get("src"):
+            e["src"] = keep(e["src"])
+        if e.get("frames"):
+            e["frames"] = [keep(f) for f in e["frames"]]
+    for f in map(Path, inputs):
+        if f.is_file():
+            shutil.copyfile(f, out / f.name)
     (out / "scene.json").write_text(json.dumps(sc, indent=1, ensure_ascii=False), encoding="utf-8")
     return out / "scene.json"
 

@@ -718,6 +718,13 @@ def main(argv=None) -> int:
             elif a.run_cmd == "deliver":
                 for f in R.deliver(a.dir, a.out):
                     print(f"delivered {f}")
+                if (Path(a.out) / "figure.tex").is_file():
+                    from .page import compile_page
+                    page, notes = compile_page(a.out, _json.loads((Path(a.dir) / "run.json").read_text(encoding="utf-8")))
+                    if page:
+                        print(f"page: {page} — the figure at its printed size beside body text; open it")
+                    for n in notes:
+                        print(f"page: {n}")
             elif a.run_cmd == "cost":
                 if a.what or a.tokens is not None or a.seconds is not None:
                     R.record_cost(a.dir, a.what or "", a.tokens, a.seconds)
