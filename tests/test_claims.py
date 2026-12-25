@@ -234,3 +234,27 @@ def test_the_run_check_asks_for_the_figures_statements(tmp_path):
     assert not any("no verdict" in p for p in run.check(d))
     (d / "report.md").write_text("## Caption draft\nThe head has three layers.\n\n## Rounds\n")
     assert any("three layers" in p for p in run.check(d))
+
+
+def test_the_claims_command_says_what_to_judge(tmp_path, capsys):
+    from paperfig.__main__ import main
+    d = _run(tmp_path)
+    assert main(["claims", str(d), "understanding"]) == 0
+    assert "statement(s) to judge" in capsys.readouterr().out
+
+
+def test_the_final_check_ignores_only_how_a_path_is_written():
+    """The build writes the files it names as absolute paths; a stack's `frames` and a set's `family` were not among those
+    the final check forgave, so a right run failed (2026-12-25)."""
+    a = {"render": "concepts/a.png", "family": "../first/fig.drawio", "elements": [
+        {"id": "s", "kind": "stack", "frames": ["assets/f1.png", "assets/f2.png"]}, {"id": "p", "src": "assets/x.png", "text": "x"}]}
+    b = json.loads(json.dumps(a))
+    b["render"], b["family"], b["built"] = "/r/concepts/a.png", "/first/fig.drawio", {"k": 1}
+    b["elements"][0]["frames"] = ["/r/assets/f1.png", "/r/assets/f2.png"]
+    b["elements"][1]["src"] = "/r/assets/x.png"
+    assert run._same_but_paths(a, b)
+    for change in (lambda s: s["elements"][0]["frames"].reverse(), lambda s: s["elements"][1].update(text="y"),
+                   lambda s: s["elements"][1].update(src="assets/y.png"), lambda s: s["elements"].pop()):
+        c = json.loads(json.dumps(a))
+        change(c)
+        assert not run._same_but_paths(c, b)

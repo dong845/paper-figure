@@ -31,7 +31,6 @@ def _l_gray(hex_: str) -> float | None:
 
 
 def _plain(v) -> str:
-    import re
     return re.sub(r"\s+", "", re.sub(r"<[^>]+>|\$|\\[a-zA-Z]+", "", str(v or "")))
 
 
@@ -47,7 +46,6 @@ SYMBOLS_MAX = 3
 
 def _bare_symbol(label: str) -> bool:
     """A label that is only a variable: TeX alone, or a short token without a word in it ('m^k', '{x_i}', 'h_t')."""
-    import re
     t = plain_text(label).strip()
     words = re.findall(r"[A-Za-z]{3,}", re.sub(r"\\[A-Za-z]+|\$[^$]*\$", " ", label))
     return bool(t) and not words

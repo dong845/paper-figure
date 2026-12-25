@@ -707,6 +707,35 @@ def test_an_operator_is_checked_against_its_equations_form(tmp_path):
     assert RB._weight_on("LN<sub>j</sub> W<sub>j</sub>", "W_j") and not RB._weight_on("1 − w", "w")
 
 
+def test_a_weight_may_multiply_its_term_in_an_operator_of_its_own(tmp_path):
+    """F = αX + (1 − α)Y drawn the textbook way — each term through a ⊗ that its weight enters, then the ⊕ — failed as
+    "no line into it", and the run passed only by calling the ⊗ a drawing of X's encoder (blind run 2026-12-25)."""
+    ana, facts = tmp_path / "analysis.json", tmp_path / "facts.json"
+    ana.write_text(json.dumps({"components": [{"id": "na"}, {"id": "nb"}, {"id": "g"}, {"id": "mix"}],
+                               "equations": [{"id": "eq_mix", "text": "d = w a + (1 - w) b", "relates": ["mix"],
+                                              "form": {"op": "weighted_sum", "output": "mix", "terms": [
+                                                  {"from": "na", "weight": "w"}, {"from": "nb", "weight": "1 − w"}]}}]}))
+    facts.write_text(json.dumps({"facts": [{"id": f"{a}->mix", "from": a, "to": "mix", "direct": True, "quote": "q", "ref": "Eq. 1"}
+                                           for a in ("na", "nb", "g")]}))
+
+    def scene(mid="op", labels=("w", "1 − w")):
+        els = [{"id": "na", "kind": "box", "box": [0, 0, 80, 40]}, {"id": "nb", "kind": "box", "box": [0, 200, 80, 40]},
+               {"id": "g", "kind": "box", "box": [200, 100, 60, 40]},
+               {"id": "m1", "kind": mid, "box": [120, 5, 30, 30], "symbol": "×"},
+               {"id": "m2", "kind": mid, "box": [120, 205, 30, 30], "symbol": "×"},
+               {"id": "mix", "kind": "op", "box": [320, 105, 30, 30], "symbol": "+", "eq": "eq_mix"}]
+        edges = [{"from": "na", "to": "m1"}, {"from": "nb", "to": "m2"}, {"from": "g", "to": "m1", "label": labels[0]},
+                 {"from": "g", "to": "m2", "label": labels[1]}, {"from": "m1", "to": "mix"}, {"from": "m2", "to": "mix"}]
+        return {"elements": els, "edges": edges, "facts": {"must_draw": ["na", "nb", "g", "mix"]}}
+
+    def found(s):
+        return [(c, m) for sev, c, m in RB.check_scene(s, facts, None, ana) if sev == "error" and c in ("op-form", "fact-missing")]
+    assert found(scene()) == []
+    assert sum("label its line" in m for _, m in found(scene(labels=("", "")))) == 2
+    assert sum("label its line" in m for _, m in found(scene(labels=("1 − w", "w")))) == 2  # the weights swapped
+    assert {c for c, _ in found(scene(mid="box"))} == {"op-form", "fact-missing"}  # a module between them is not one step
+
+
 def test_a_papers_second_figure_keeps_the_first_ones_components(tmp_path):
     """A paper's figures read as one set (user, 2026-12-12)."""
     s = json.loads(_scene(tmp_path).read_text())
@@ -1639,3 +1668,22 @@ def test_a_reader_answers_questions_from_one_figure(tmp_path):
     (tmp_path / "quiz" / "p1.B.json").unlink()
     with pytest.raises(PaperFigError, match="p1.B.json"):  # half a quiz is no result
         bench.score(tmp_path)
+
+
+def test_a_picture_takes_an_outline_and_a_stack_a_colour_per_sheet(tmp_path):
+    """`stroke` on a picture did nothing, silently, and features joined from several sources could only be a PNG: both
+    were painted into raster files by a blind run (2026-12-25)."""
+    s = json.loads(_scene(tmp_path).read_text())
+    pic = next(e for e in s["elements"] if e["kind"] == "picture")
+    pic.update(stroke="#1d4ed8", depicts="icon")
+    s["elements"].append({"id": "feat", "kind": "stack", "box": [300, 260, 120, 60], "n": 3, "offset": 8,
+                          "fill": ["#111111", "#222222", "#333333"], "stroke": ["#aa0000", "#00aa00", "#0000aa"]})
+    RB.Rebuild(_write(tmp_path, s)).build(tmp_path / "out", formats=())
+    cells = _cells(tmp_path / "out" / "fig.drawio")
+    assert "imageBorder=#1d4ed8" in cells[pic["id"]].get("style")
+    # the first colour is the front sheet, like `frames`
+    assert ["#111111" in cells["feat.sheet0"].get("style"), "#333333" in cells["feat.sheet2"].get("style")] == [True, True]
+    assert "#aa0000" in cells["feat.sheet0"].get("style") and "#0000aa" in cells["feat.sheet2"].get("style")
+    s["elements"][-1]["fill"] = ["#111111"]
+    with pytest.raises(PaperFigError, match="feat.*3 sheets"):
+        RB.Rebuild(_write(tmp_path, s)).build(tmp_path / "out2", formats=())

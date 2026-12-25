@@ -277,7 +277,6 @@ VOID_P90 = 0.080
 def largest_void(png) -> dict | None:
     """The largest square with no edge in it (any flat fill counts as empty: a bare panel interior is empty too), on
     a grid of ~160 cells across the content. Returns its share of the content area and its centre (fractions)."""
-    import numpy as np
     im = np.asarray(Image.open(png).convert("RGB")).astype(np.int16)
     ys, xs = np.where(np.abs(im - 255).max(axis=2) > 24)
     if not len(ys):
@@ -387,7 +386,7 @@ class Rebuild:
                 f, s = _colors(self.a, at)
                 if el.kind == "lane":  # content covers a lane's middle: its tint is in the margin
                     f = self._margin_color(box, 0)
-                el.fill, el.stroke = e.get("fill", f), e.get("stroke", s)
+                el.fill, el.stroke = (v[0] if isinstance(v, list) else v for v in (e.get("fill", f), e.get("stroke", s)))
             self.els[el.id] = el
         for el in self.els.values():
             if el.parent:
@@ -808,16 +807,21 @@ class Rebuild:
                                     stroke_width=self._w(sp, 1.2, OUTLINE_PT)))
 
     def _stack(self, el: El, assets: Path):
-        """`n` sheets shifted by `offset` px (a clip of frames, a stack of maps), one cell each. A stack of frames
+        """`n` sheets shifted by `offset` px (a clip of frames, a stack of maps), one cell each, `fill` / `stroke` one
+        colour or one per sheet, front first (features joined from several sources). A stack of frames
         shows a frame on every sheet (user, 2026-12-12: "只有第一张是人脸，后面全是空白的"): `frames` gives one file per
         sheet (the first is the front); otherwise the picture placed `in` the stack (on its front sheet) is repeated
         on every sheet behind it — a video with one frame given is drawn as that frame, repeated."""
         from .solids import stack_cells
         sp = el.spec
         x, y, w, h = el.box
-        sheets = stack_cells(w, h, int(sp.get("n", 4)), float(sp.get("offset", 8)), sp.get("toward", "right"),
-                             fill=sp.get("fill", "#ffffff"), stroke=el.stroke,
-                             stroke_width=self._w(sp, 1.2, OUTLINE_PT))
+        n = int(sp.get("n", 4))
+        fills, strokes = (v if isinstance(v, list) else [v] * n for v in (sp.get("fill", "#ffffff"), sp.get("stroke", el.stroke)))
+        if len(fills) != n or len(strokes) != n:
+            raise PaperFigError(f"'{el.id}': a list of colours gives one per sheet, front first — {n} sheets, "
+                                f"{len(fills)} fill(s), {len(strokes)} stroke(s)")
+        sheets = stack_cells(w, h, n, float(sp.get("offset", 8)), sp.get("toward", "right"),
+                             fill=fills, stroke=strokes, stroke_width=self._w(sp, 1.2, OUTLINE_PT))
         files = [(self.path.parent / f).resolve() for f in sp.get("frames", [])]
         for f in files:
             if not f.is_file():
@@ -953,6 +957,8 @@ class Rebuild:
 
     def _picture(self, el: El, assets: Path):
         st = {"shape": "image", "imageAspect": 0, "image": _data_uri(self._picture_file(el, assets)), "html": 1}
+        if str(el.spec.get("stroke", "none")).lower() not in ("none", "transparent"):
+            st.update(imageBorder=el.spec["stroke"], strokeWidth=f"{self._w(el.spec, 1.2, OUTLINE_PT):.2f}")
         self._cell(el.id, "", _style(st), el)
 
     def _text(self, el: El):
@@ -1905,7 +1911,6 @@ def _drawn(spec: dict) -> bool:
 
 
 def _norm(t: str) -> str:
-    import re
     return re.sub(r"\s+", " ", t).strip().lower()
 
 
@@ -2188,7 +2193,8 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
         except Exception as ex:  # noqa: BLE001 — a scene the gate cannot read is an error, never a pass
             out.append(("error", "fact-gate", f"the scene cannot be read as a graph: {ex}"))
         else:
-            for f in check_facts(bp, keep, drawn_as=decl.get("drawn_as")):
+            for f in check_facts(bp, keep, drawn_as=decl.get("drawn_as"),
+                                 ops=[e["id"] for e in scene.get("elements", []) if e.get("kind") == "op"]):
                 if f.severity in ("error", "warn"):
                     out.append((f.severity, f.code, f.message))
         missing = sum(1 for x in out if x[1] in ("fact-missing", "fact-reversed", "fact-unknown-id"))
@@ -2233,7 +2239,6 @@ def palette(path) -> list[str]:
 
 def _plain(t) -> str:
     """A label as comparable text: no markup or spaces, one minus sign, lower case."""
-    import re
     t = re.sub(r"<[^>]+>", "", str(t or "")).replace("&amp;", "&")
     return re.sub(r"[\s·⋅$\\{}_^]", "", t.replace("−", "-").replace("–", "-")).lower()
 
@@ -2283,6 +2288,13 @@ def _form_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str]
         return False
     texts = [(e.get("box"), e.get("text", "")) for e in scene.get("elements", []) if e.get("kind") == "text" and e.get("box")]
     sg = (scene.get("codes") or {}).get("stop_gradient")
+    lines = scene.get("edges", [])
+    def of_part(e, src):
+        return isinstance(e.get("from"), str) and e["from"] in src or (e.get("of") or [None])[0] in src
+    def behind(e):  # a term multiplied in a ⊗ of its own: the lines into that ⊗ (the term's and its weight's)
+        x = els.get(e.get("from")) if isinstance(e.get("from"), str) else None
+        mul = x is not None and x.get("kind") == "op" and not x.get("eq") and str(x.get("symbol", "+")) in OP_SYMBOLS["product"]
+        return [y for y in lines if y.get("to") == x["id"]] if mul else []
     out = []
     for op in [e for e in scene.get("elements", []) if e.get("kind") == "op"]:
         if not op.get("eq"):
@@ -2298,20 +2310,22 @@ def _form_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str]
         if sym not in OP_SYMBOLS.get(form["op"], {sym}):
             out.append(("error", "op-form", f"op '{op['id']}' draws '{sym}' but {eq['id']} is a {form['op'].replace('_', ' ')} "
                         f"({eq.get('text', '')[:60]}) — draw {' / '.join(sorted(OP_SYMBOLS[form['op']]))}"))
-        incoming = [e for e in scene.get("edges", []) if e.get("to") == op["id"]]
+        incoming = [e for e in lines if e.get("to") == op["id"]]
         used: set = set()
         for t in form["terms"]:
             src = drawn(t["from"])
             if not src:
                 continue  # a term the figure leaves out (a detail) — the facts gate judges omissions
             cands = [k for k, e in enumerate(incoming) if k not in used and
-                     (isinstance(e.get("from"), str) and e["from"] in src or (e.get("of") or [None])[0] in src)]
+                     (of_part(e, src) or any(of_part(y, src) for y in behind(e)))]
             if not cands:
                 out.append(("error", "op-form", f"op '{op['id']}': the term from '{t['from']}' ({eq['id']}) has no line into it"))
                 continue
             if t.get("weight") and _plain(t["weight"]) not in ("1", "1.0"):  # a unit weight is not drawn ("× 1" is clutter)
-                hit = [k for k in cands if _weight_on(incoming[k].get("label", ""), t["weight"]) or
-                       any(_weight_on(txt, t["weight"]) and near(incoming[k], b) for b, txt in texts)]
+                hit = [k for k in cands if any(
+                    _weight_on(e.get("label", ""), t["weight"]) or
+                    any(_weight_on(txt, t["weight"]) and near(e, b) for b, txt in texts)
+                    for e in [incoming[k], *behind(incoming[k])])]
                 if not hit:
                     out.append(("error", "op-form", f"op '{op['id']}': the term from '{t['from']}' is weighted by "
                                 f"{t['weight']} ({eq['id']}) — label its line with the weight"))
@@ -2319,7 +2333,8 @@ def _form_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str]
             else:
                 k = cands[0]
             used.add(k)
-            line = incoming[k].get("line", "solid")
+            own = [y for y in behind(incoming[k]) if of_part(y, src)]  # behind a ⊗, the term's own line carries the style
+            line = (own or [incoming[k]])[0].get("line", "solid")
             if t.get("detached"):
                 if not sg:
                     out.append(("warn", "op-form", f"op '{op['id']}': {eq['id']} detaches a term — declare the scene's "
@@ -2438,7 +2453,6 @@ def check_concepts(manifest, style=None, renders: int = 3) -> list[str]:
     picked style reference — it names that reference (`style_ref`) and at least two of its measured colours. The first
     blind run sent three identical generic style blocks; in the experiment that followed, a concrete description in
     words carried a reference's look over and an attached image did not."""
-    import re
     try:
         items = json.loads(Path(manifest).read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:

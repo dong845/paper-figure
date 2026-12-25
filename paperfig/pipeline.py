@@ -75,7 +75,6 @@ def with_font(recipe, font: str):
     """figure.font: sans keeps the style's family; serif sets Times New Roman everywhere text is drawn."""
     if font != "serif":
         return recipe
-    from .styles import Recipe
     d = copy.deepcopy(recipe.data)
     d["typography"]["family"] = SERIF
     d["typography"].pop("title_family", None)  # everywhere: a display face for titles would break the serif match

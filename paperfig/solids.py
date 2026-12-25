@@ -99,10 +99,10 @@ def solid_cells(w: float, h: float, depth: float, grid=(0, 0, 0), *, fill: str, 
     return out
 
 
-def stack_cells(w: float, h: float, n: int = 4, offset: float = 8.0, toward: str = "right", *, fill: str = "#ffffff",
-                stroke: str = "#374151", stroke_width: float = 1.2) -> list[dict]:
+def stack_cells(w: float, h: float, n: int = 4, offset: float = 8.0, toward: str = "right", *, fill: list[str],
+                stroke: list[str], stroke_width: float = 1.2) -> list[dict]:
     """`n` sheets, each shifted up by `offset` and toward `toward` (a clip of frames, a stack of feature maps), one
-    cell each, back to front. The front sheet is the lowest (`stack_front`), where a picture can sit; with
+    cell each, back to front; `fill` / `stroke`: a colour per sheet, front first. The front sheet is the lowest (`stack_front`), where a picture can sit; with
     `toward="left"` it is on the right, so lines leave it without crossing the sheets behind."""
     n = max(1, int(n))
     o = max(0.0, min(offset, w / (n + 1), h / (n + 1)))
@@ -113,7 +113,7 @@ def stack_cells(w: float, h: float, n: int = 4, offset: float = 8.0, toward: str
         if toward == "left":
             x = w - sw - x
         out.append({"id": f"sheet{k}", "geo": [x, y, sw, sh],
-                    "style": f"rounded=0;fillColor={fill};strokeColor={stroke};strokeWidth={stroke_width};"})
+                    "style": f"rounded=0;fillColor={fill[k]};strokeColor={stroke[k]};strokeWidth={stroke_width};"})
     return out
 
 

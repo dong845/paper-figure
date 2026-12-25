@@ -62,7 +62,8 @@ overrides them.
   that equation has a `form` (`--analysis`), the build checks the operator against it: the symbol fits the
   operation (`op-form`), every term has a line into it, each weighted term's line carries its weight (an edge
   `label` written as a factor, `× ω`, by the operator end, or a `text` beside the line or on the bundle — `w` is
-  not `1 − w`; a bare `ω` on a line reads as the data it carries), and a detached term is drawn in the
+  not `1 − w`; a bare `ω` on a line reads as the data it carries — or the term passes a `×` op of its own that the
+  labelled weight enters), and a detached term is drawn in the
   scene's stop-gradient style — declare it once: `"codes": {"stop_gradient": "dash"}` — and only detached
   terms are. Without an analysis equation, `grounds: {ref, quote}` quotes the equation (the build fails without
   one or the other). Draw what the equation says: which inputs it adds,
@@ -89,7 +90,8 @@ overrides them.
   selectable and recolourable — `depth` (px the top and side recede; 0 = a flat bar), `grid` [columns, rows,
   layers], `grid_alpha` (low = a smoothed volume), `marks` (fraction of front cells shaded: a sparse response),
   `fill` / `stroke`. **`stack`**: `n` sheets shifted by `offset` px (a clip of frames, a stack of maps), one cell
-  each; `toward: "left"` puts the front sheet on the right so lines leave it freely. A stack of frames (`depicts:
+  each, `fill` / `stroke` one colour or a list with one per sheet, front first (features joined from several
+  sources); `toward: "left"` puts the front sheet on the right so lines leave it freely. A stack of frames (`depicts:
   "data"`) shows a frame on every sheet: `frames` gives one file per sheet (the first is the front), or the
   picture placed `in` the stack on its front sheet repeats on every sheet behind it (one frame given → that frame
   on each sheet; blank back sheets read as missing data and fail `stack-blank`). **`dots`**: an ellipsis (more of the same frames or blocks). Draw a
@@ -172,7 +174,7 @@ the concept prompts' STYLE paragraph.
 - `crop` = where the picture is in the render, as `[x, y, w, h]` like a box (not two corners), `box` = where it goes (they differ when you move or resize it; keep
   the aspect; a picture you move without a `crop` is cut again at its new place, and a box moved without `fill` /
   `stroke` samples its colours there — give them when you move an element). `clear_bg` (default true) makes the background that touches the crop's border transparent — set it
-  false for pictures that fill their frame (photos, k-space, MR frames). Crop tight: a crop that catches an arrow tip
+  false for pictures that fill their frame (photos, k-space, MR frames). `stroke` on a picture draws its outline. Crop tight: a crop that catches an arrow tip
   or a letter of the render's own label carries it into the figure.
 
 ## Edges

@@ -89,11 +89,13 @@ def _scope_members(bp: Blueprint, scope: str, annotations: dict) -> set[str] | N
 FLOW_KINDS = {"data", "skip", "train_only", "infer_only"}  # gradients / losses / control are not data flow
 
 
-def _search(bp: Blueprint, src: str, dst: str, allowed: set[str] | None, kinds: set[str], direct: bool = False):
+def _search(bp: Blueprint, src: str, dst: str, allowed: set[str] | None, kinds: set[str], direct: bool = False,
+            through=frozenset()):
     """Shortest directed path (list of ids) from src (or anything inside it) to dst (or anything inside it).
     Entering a container reaches its contents as goals, but the search continues only through the
     container's own outgoing edges and its entry points (children with no incoming data edge): a
-    container is not a hub that connects unrelated children."""
+    container is not a hub that connects unrelated children. `direct`: one arrow, or arrows joined only by the
+    elements of `through` (an operator that draws part of the equation: X → ⊗ → ⊕ is X's term of the sum)."""
     adj: dict[str, list[str]] = {}
     has_in: set[str] = set()
     for e in bp.edges:
@@ -128,10 +130,13 @@ def _search(bp: Blueprint, src: str, dst: str, allowed: set[str] | None, kinds: 
     goals = {dst} | _descendants(bp, dst)
     starts = [x for x in [src, *sorted(_descendants(bp, src))] if ok(x)]
     if direct:
-        for a in starts:
-            for b in out_of(a):
+        paths = [[a] for a in starts]
+        for p in paths:  # grows while it is read: shortest first
+            for b in out_of(p[-1]):
                 if b in goals:
-                    return [a, b]
+                    return [*p, b]
+                if b in through and b not in p:
+                    paths.append([*p, b])
         return None
     parent: dict[str, str | None] = {x: None for x in starts}
 
@@ -196,7 +201,7 @@ def _ends(x, role, into, on_edge) -> list[str]:
     return into.get(x) or [x]
 
 
-def _path(bp, f, allowed, into=None, on_edge=None):
+def _path(bp, f, allowed, into=None, on_edge=None, through=frozenset()):
     """The fact's path through its stops, or None. A component drawn several times (`drawn_as` copies) may be reached
     at any copy, but the next step starts from the copy reached: the path is one chain of drawn arrows."""
     into, on_edge = into or {}, on_edge or {}
@@ -243,7 +248,7 @@ def _path(bp, f, allowed, into=None, on_edge=None):
                 for d_ in _ends(b, "to", into, on_edge):
                     if d_ not in bp.index:
                         continue
-                    cand = _search(bp, s_, d_, allowed, kinds, direct=direct)
+                    cand = _search(bp, s_, d_, allowed, kinds, direct=direct, through=through)
                     if cand is None:
                         continue
                     last = i == len(stops) - 2
@@ -253,13 +258,15 @@ def _path(bp, f, allowed, into=None, on_edge=None):
     return min(states.values(), key=len) if states else None
 
 
-def check_facts(bp: Blueprint, facts: list[dict], annotations: dict | None = None, drawn_as=None) -> list[Finding]:
+def check_facts(bp: Blueprint, facts: list[dict], annotations: dict | None = None, drawn_as=None, ops=()) -> list[Finding]:
+    """`ops`: the operator circles of the figure; one that stands for no component of the paper may sit on a direct flow."""
     annotations = annotations or {}
     into, on_edge = drawn_as_maps(bp, drawn_as)
     parts: dict[str, str] = {}  # element → the paper's component it draws (the ids the facts name)
     for c in dict.fromkeys(x for f in facts for x in (f["from"], *f.get("via", []), f["to"])):
         for x in _ends(c, "from", into, on_edge):
             parts.setdefault(x, c)
+    through = frozenset(ops) - parts.keys()
     out = []
     for f in facts:
         fid, a, b, scope = f.get("id", ""), f["from"], f["to"], f.get("scope")
@@ -276,7 +283,7 @@ def check_facts(bp: Blueprint, facts: list[dict], annotations: dict | None = Non
             out.append(Finding("fact-unknown-id", "error", [fid], f"fact {what}: ids not in the blueprint: {', '.join(unknown)} ({cite})"))
             continue
         allowed = _scope_members(bp, scope, annotations) if scope else None
-        path = _path(bp, f, allowed, into, on_edge)
+        path = _path(bp, f, allowed, into, on_edge, through)
         if path is not None and len(path) > 2 and not f.get("via") and \
                 _path(bp, {"from": b, "to": a, "direct": True, "kinds": f.get("kinds", [])}, None, into, on_edge):
             out.append(Finding("fact-reversed", "error", [fid, a, b], f"the paper says {a} -> {b}, but the figure draws "

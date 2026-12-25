@@ -14,8 +14,6 @@ def _csv(v):
 
 
 def _figure_style(path):
-    import json
-
     try:
         return json.loads(open(path, encoding="utf-8").read()).get("figure", {}).get("style")
     except (OSError, ValueError, AttributeError):
@@ -44,8 +42,6 @@ def _years(text):
 
 
 def _refs(a) -> int:
-    import json
-
     from . import refs
 
     if a.refs_cmd == "sheet":
@@ -102,8 +98,6 @@ def _refs(a) -> int:
 
 
 def _kb(a) -> int:
-    import json
-
     from . import kb
 
     if a.kb_cmd == "validate":
@@ -625,8 +619,6 @@ def main(argv=None) -> int:
             print(rep.to_markdown())
             return 0 if rep.ok else 1
         if a.cmd == "extract":
-            import json
-
             from . import notation
             from .extract import extract_draft, method_pages, method_section
 
@@ -649,8 +641,6 @@ def main(argv=None) -> int:
                       + " — read an equation from its page when the text garbles it")
             return 0
         if a.cmd == "codemap":
-            import json
-
             from .codemap import code_map
 
             m = code_map(a.repo)
@@ -761,9 +751,8 @@ def main(argv=None) -> int:
                 found = SV.evidence(SV.load(a.spec), a.text, a.bib)
             else:
                 r = SV.build(a.spec, a.out, a.print_width, a.text, a.bib)
-                import json as _js  # main() imports json locally further down: the module name is shadowed here
                 found = [(f["severity"], f["code"], f["message"]) for f in
-                         _js.loads((Path(a.out) / "fig.lint.json").read_text(encoding="utf-8"))["findings"]]
+                         json.loads((Path(a.out) / "fig.lint.json").read_text(encoding="utf-8"))["findings"]]
                 print(f"built {Path(a.out) / 'fig.drawio'} (smallest text {r.get('min_text_pt')} pt)")
             for sev, code, msg in sorted(found, key=lambda f: ("error", "warn", "info").index(f[0])):
                 if sev != "info":
@@ -843,8 +832,6 @@ def main(argv=None) -> int:
             print(f"{'FAIL' if probs else 'ok'}: {a.kind} {a.file} ({len(probs)} problems)")
             return 1 if probs else 0
         if a.cmd == "style":
-            import json
-
             from .styles import derive_style
 
             out = derive_style(a.base, a.from_cards, a.out, a.cards.split(",") if a.cards else None)

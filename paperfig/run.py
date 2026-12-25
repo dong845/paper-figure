@@ -384,8 +384,6 @@ def deliver(run_dir, out) -> list[Path]:
 
 def _write_ai_use(report: Path, rec: dict, out: Path) -> None:
     """The report's `## AI use`, written from the run's own record so it is never forgotten; a second delivery renews it."""
-    import re
-
     from . import policy
     if not report.is_file():
         return
@@ -402,7 +400,6 @@ def _latex(text: str) -> str:
 
 def _plain(tex: str) -> str:
     """The caption for a screen reader (acmart's \\Description): no markup commands."""
-    import re
     return re.sub(r"\\(?:textit|textbf|textsubscript|textsuperscript)\{([^{}]*)\}", r"\1", tex)
 
 
@@ -414,7 +411,6 @@ def _ai_use(report: Path) -> str:
 def figure_tex(out, rec) -> Path | None:
     """`figure.tex` beside the delivered figure: the LaTeX float with the PDF at its column width, the report's caption
     draft and a label, ready to \\input (user, 2026-12-12)."""
-    import re
     out = Path(out)
     report, scene = out / "report.md", out / "fig.scene.json"
     if not report.is_file() or not (out / "fig.pdf").is_file():
@@ -663,17 +659,17 @@ def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
     return out
 
 
-def _same_but_paths(a: dict, b: dict) -> bool:
-    """The build makes the render and picture `src` paths absolute; the same scene otherwise."""
-    import copy
-    a, b = copy.deepcopy(a), copy.deepcopy(b)
-    for x in (a, b):
-        x.pop("render", None)
-        x.pop("built", None)  # what the build records about itself (pt per px), not part of the scene
-        for e in x.get("elements", []):
-            if e.get("src"):
-                e["src"] = Path(e["src"]).name
-    return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+def _same_but_paths(a, b) -> bool:
+    """The same scene, whatever way a file is written: the copy a build keeps names its render, pictures, stack frames
+    and earlier figure by absolute paths, and records its own `built`."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        keys = (a.keys() | b.keys()) - {"render", "built"}
+        return all(k in a and k in b and _same_but_paths(a[k], b[k]) for k in keys)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(_same_but_paths, a, b))
+    if isinstance(a, str) and isinstance(b, str) and (Path(a).is_absolute() or Path(b).is_absolute()):
+        return Path(a).name == Path(b).name
+    return a == b
 
 
 def check(run_dir, final: bool = False) -> list[str]:
