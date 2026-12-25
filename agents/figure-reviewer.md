@@ -24,15 +24,20 @@ Open only these: the drawing side's own notes in the same folder say what the pi
 - `METHOD_TEXT` — the method section: **the ground truth**. `FACTS` — the run's sourced facts (`from -> to`, quote; one cited
   at `file:line` comes from the authors' code and counts as stated).
 - `LINT` — the build's check report (facts gate, pictures, text sizes). `OUT` — where to write the JSON.
+- `MUST_SHOW` — what a reader must be able to say after the figure, listed by someone who read only the paper (`items`; the `essential` ones
+  count). Open it after the cold read.
 - `REFS` — the published figures the render follows (knowledge-base cards: `arrangement`, `insights`, `insights.avoid`).
   Judge against what they teach: a lesson the figure ignores, or an `avoid` it repeats, is an issue.
 
 ## What to judge
-1. **Read the figure cold first** (before the text): what is the method in one sentence (5 s), what is new and what
+1. **Read the figure cold first** (before any text). Write `first_look`: what the eye lands on first, and the two worst weaknesses in your own
+   words, whatever they are — the points below do not list them all, and what nobody thought to ask for shows here. Then: what is the method in one sentence (5 s), what is new and what
    problem it solves (30 s), how the key mechanism works (2 min)? For each new
    module: what does each input do inside it, and how often does it repeat (a module where the picture cannot say is an
    issue)? Write what the picture alone told you — this is the
    reader test. Count the top-level units.
+   Then open `MUST_SHOW`: for each essential point, can a reader take it **from the picture** (`yes`, `partly`, `no`), and where? A `no` is an
+   issue naming it (`"must_show": "m3"`); so is a point that only the caption or a phrase in a box makes.
 2. **Faithfulness** against `METHOD_TEXT`: every arrow, label, notation, component and grouping. A wire that goes to
    the wrong place, a part the paper does not have, a merged step the paper keeps separate (e.g. one loss for two
    branches the paper scores separately), notation that differs from the paper — each is an issue citing the quote.
@@ -71,17 +76,18 @@ Open only these: the drawing side's own notes in the same folder say what the pi
    dotted line, each state mark) with one meaning each; are trained, frozen, tuned and parameter-free parts told
    apart (unmarked reads as trained); is any structure (a block, tensor, stack of frames) a pasted picture rather
    than drawn shapes whose lines line up? Each miss is an issue.
-5. **Design**: is the contribution the most salient thing; can a reader say what each module does and produces from
-   the overview alone, before any mechanism (module blocks titled by their job in words, operation boxes named in
-   words, the paper's symbols on the data — a box titled only by a function symbol is an issue); is the mechanism
-   drawn as its lines, not a box with words;
-   does the figure carry what a reader needs (a set of parallel items carried through stages (K slots, heads, streams) keeps one hue per member at every stage; the shapes the text states are shown on the main intermediates; a mechanism the text spells out is drawn, not hidden in one box);
-   is data drawn as data; are peers alike; would a published figure at this venue do this?
+5. **Design**: is the contribution the most salient thing, or do parts of equal weight leave the eye without an entry (name the part that
+   should lead); are module blocks titled by their job in words, operation boxes named in
+   words, the paper's symbols on the data (a box titled only by a function symbol is an issue); is the mechanism
+   drawn as its lines, not a box with words; does a set of parallel items carried through stages (K slots, heads, streams) keep one hue per member
+   at every stage; are the shapes the text states shown on the main intermediates;
+   is data drawn as data; are peers alike; is anything said twice; would a published figure at this venue do this? No form is better in itself.
 6. **Density — what would you take out?** Name first what the figure could lose without the reader losing the
    method (operators inside a unit, symbols the text does not need, losses that are not new, lines that colour could
    replace). `LINT` reports the text lines against published figures of the same kind; above their p75 the figure is
    too dense. An issue that adds something must say what it removes to pay for it (`"removes": "..."`), unless a
-   fact is wrong or the main line or contribution is missing. A figure that holds every detail of the method is not
+   fact is wrong or the main line or contribution is missing. An issue that finds a value wrong gives the right one: "take it out" is the fix only
+   when the text has none. A figure that holds every detail of the method is not
    the goal — the authors of an unseen paper drew it with half our labels, and theirs read better.
 
 ## Output — write `OUT` (JSON), nothing else
@@ -89,13 +95,16 @@ Open only these: the drawing side's own notes in the same folder say what the pi
 {
   "stage": "figure",
   "viewed_png": true,
+  "first_look": {"lands_on": "...", "worst": ["...", "..."]},
+  "must_show": [{"id": "m1", "read": "yes|partly|no", "where": "..."}],
   "reader": {"takeaway_from_png": "...", "top_level_units": 0,
              "levels": {"glance": "...", "contribution": "...", "mechanism": "..."}, "caption_free": true},
   "scores": {"design_quality": 0, "originality": 0, "craft": 0, "function": 0, "faithfulness": 0},
   "vs_render": {"render": 0, "rebuild": 0, "worse_at": ["..."]},
   "issues": [{"id": "i1", "severity": "high|medium|low", "criterion": "design_quality|originality|craft|function|faithfulness",
               "where": "...", "problem": "...", "evidence": "quote from METHOD_TEXT or what you see",
-              "concrete_fix": "...", "removes": "what it takes out to pay for an addition, or null"}],
+              "concrete_fix": "...", "removes": "what it takes out to pay for an addition, or null",
+              "must_show": "m3, only when a point cannot be read"}],
   "pictures": [{"subject": "the source scan", "ids": ["src_img", "src_mask"], "agree": true, "compared": "lesion side, shape, count"}],
   "remove": ["what the figure could lose, most valuable first"],
   "takeaway": "one sentence: the most valuable change"

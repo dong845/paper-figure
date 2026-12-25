@@ -133,12 +133,16 @@ def _kb(a) -> int:
               f"chromatic colours median {c['colours']['p50']}, p75 {c['colours']['p75']}; ink median {c['ink']['p50']}, p75 {c['ink']['p75']}")
         return 0
     if a.kb_cmd == "arrangements":
-        hits = kb.arrangements(a.partition, a.relation, kb.facets_of(a.analysis) if a.analysis else None, a.type,
-                               a.n, a.exclude_paper)
+        hits = []
+        for form in a.form or [None]:
+            hits += [dict(h, form=form) if form else h for h in kb.arrangements(
+                a.partition, a.relation, kb.facets_of(a.analysis) if a.analysis else None, a.type, a.n, a.exclude_paper, form=form)]
         if a.out:
             Path(a.out).write_text(json.dumps({"query": {k: v for k, v in vars(a).items() if k not in ("cmd", "kb_cmd", "out")},
                                                "hits": hits}, indent=1, ensure_ascii=False), encoding="utf-8")
-        for h in hits:
+        for k, h in enumerate(hits):
+            if h.get("form") and (k == 0 or hits[k - 1]["form"] != h["form"]):
+                print(f"{h['form']}:")
             print(f"{h['score']:5.1f}  {h['id']:32s} {h['arrangement'].get('partition', ''):15s} "
                   f"{', '.join(h['why'])}{'  [' + h['flag'] + ']' if h['flag'] else ''}")
         if not hits:
@@ -342,6 +346,8 @@ def main(argv=None) -> int:
     ka = ksub.add_parser("arrangements", help="published arrangements for layout.skeleton_from, any domain — after "
                          "structure is derived: same partition, then core relation, method, quality")
     ka.add_argument("--partition", choices=("single", "lanes", "stage-panels", "parallel-panels", "lane-grid"))
+    from .must_show import FORMS
+    ka.add_argument("--form", action="append", choices=tuple(FORMS), help="only figures of this form (repeatable: a group each)")
     ka.add_argument("--relation", help="the plan's structure.core.relation (references/derive.md)")
     ka.add_argument("--analysis", help="the analysis whose taxonomy adds method similarity")
     ka.add_argument("--type", choices=("overview", "teaser", "module-detail"))
@@ -510,6 +516,9 @@ def main(argv=None) -> int:
     cl.add_argument("dir")
     cl.add_argument("which", choices=["understanding", "figure"])
     cl.add_argument("--check", action="store_true")
+    ms = sub.add_parser("must-show", help="what the figure must teach (RUN/must_show.json, from agents/must-show.md) and where scene.json "
+                        "draws each point; exit 1 while one is open")
+    ms.add_argument("dir")
     rp = sub.add_parser("run", help="run directory: init / decide / round / check")
     rsb = rp.add_subparsers(dest="run_cmd", required=True)
     ri = rsb.add_parser("init")
@@ -687,7 +696,8 @@ def main(argv=None) -> int:
                 r = B.score(a.out, a.baseline)
                 print(_json.dumps(r["summary"], indent=1))
                 for p, v in r["papers"].items():
-                    print(f"{p:14} {v['outcome']:5} errors ours {v['errors_ours']} / authors {v['errors_authors']}")
+                    print(f"{p:14} {v['outcome']:5} readers {v['votes']['ours']} ours / {v['votes']['authors']} authors / {v['votes']['tie']} tie; "
+                          f"ours: {v['differences_ours'] or 'no differences listed'}; authors: {v['differences_authors'] or 'none'}")
                 for w in [*r["notes"], *(r.get("vs_baseline") or {}).get("worse", [])]:
                     print(w)
                 return 1 if (r.get("vs_baseline") or {}).get("worse") else 0
@@ -812,6 +822,18 @@ def main(argv=None) -> int:
             print(f"{r['counts']['warn']} difference(s) to settle, {r['counts']['info']} note(s) -> "
                   f"{Path(a.dir) / 'consistency.md'}")
             return 0
+        if a.cmd == "must-show":
+            from . import must_show as M
+            f = Path(a.dir) / "scene.json"
+            scene = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else None
+            probs, (ms_, answers) = M.check(a.dir, scene), M.of_run(a.dir)
+            if ms_ is not None:
+                print(f"claim: {ms_.get('claim')}\nforms: " + "; ".join(f"{x.get('form')} ({x.get('why')})" for x in ms_.get("forms") or []))
+                print(M.table(ms_, answers))
+            for p in probs:
+                print(f"problem: {p}")
+            print(f"{'FAIL' if probs else 'ok'}: must-show {a.dir} ({len(probs)} open{'' if scene else '; no scene.json yet'})")
+            return 1 if probs else 0
         if a.cmd == "claims":
             from . import claims as K
             if a.check:

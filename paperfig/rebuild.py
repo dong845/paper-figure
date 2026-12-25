@@ -2633,6 +2633,17 @@ def check_concepts(manifest, style=None, renders: int = 3) -> list[str]:
             if hits:
                 probs.append(f"the content shared by every prompt places things ({', '.join(hits)}: “{para[:70]}…”) — "
                              "keep the shared content free of positions; only each COMPOSITION paragraph arranges")
+    from . import must_show
+    ms = must_show.of_run(Path(manifest).resolve().parent.parent)[0]
+    if ms is not None:  # the form follows the paper: chosen by comparing three, not settled before any is drawn (2026-12-25)
+        got = [it.get("form") for it in items if isinstance(it, dict)]
+        if any(f not in must_show.FORMS for f in got):
+            probs.append(f"give each render its `form`: one of {', '.join(must_show.FORMS)}")
+        if len(set(got)) < len(got):
+            probs.append(f"two renders take the same form ({', '.join(map(str, got))}) — three forms, or the pick compares nothing")
+        untried = [f for f in must_show.forms(ms) if f not in got]
+        if untried:
+            probs.append(f"must_show.json asks for {', '.join(untried)}: whoever read only the paper would draw it so — try it")
     arr = Path(style).resolve().parent.parent / "arrangements.json" if style else None
     if arr is not None and arr.is_file():  # compositions taken from published arrangements: three different ones
         refs_ = [it.get("composition_ref") for it in items if isinstance(it, dict)]

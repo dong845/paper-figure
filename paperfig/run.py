@@ -107,7 +107,7 @@ def init(run_dir, mode: str, figure_type: str, venue: str | None = None, draft: 
                "paper": {"title": paper_title, "arxiv_id": arxiv_id},
                "figure": {"type": figure_type, "venue": venue, "focus": focus, "page_share": page_share,
                           **({"ga": ga} if ga else {}), **({"ai_permission": ai_permission} if ai_permission else {})},
-               "inputs": {"draft": ab(draft), "code": ab(code)}, "claims": True, "decisions": [], "rounds": []})
+               "inputs": {"draft": ab(draft), "code": ab(code)}, "claims": True, "must_show": True, "decisions": [], "rounds": []})
     return d
 
 
@@ -120,13 +120,17 @@ def decide(run_dir, point: str, decision: str, by: str, why: str) -> None:
         raise PaperFigError(f"by must be user or auto, got {by!r}")
     if not decision.strip() or not why.strip():
         raise PaperFigError("a decision needs both the decision and the reason")
-    from . import claims
+    from . import claims, must_show
     if point == "references" and claims.applies(rec, "understanding") and (Path(run_dir) / "analysis.draft.json").is_file():
         # nothing is designed on a misread method (a missing analysis is `run check`'s to report)
         bad = claims.check(run_dir, "understanding")
         if bad:
             raise PaperFigError(f"the understanding of the method is not settled ({len(bad)}; `paperfig claims RUN understanding`, "
                                 "then agents/claim-checker.md):\n  " + "\n  ".join(bad[:12]))
+    if point == "references" and must_show.applies(rec):  # nor before someone else has said what it must teach
+        bad = must_show.check(run_dir)
+        if bad:
+            raise PaperFigError("what the figure must show is not settled:\n  " + "\n  ".join(bad))
     rec["decisions"].append({"point": point, "decision": decision, "by": by, "why": why, "at": _now()})
     _write(run_dir, rec)
 
@@ -219,15 +223,28 @@ def record_round(run_dir, n: int, lint_json, critic_json, note: str = "", critic
         raise PaperFigError(f"critic report {critic_json}: every issue needs a unique `id` (i1, i2, …) — the fix "
                             "build's --note names them as applied or open")
     _pictures_compared(crit, (lint.get("stats") or {}).get("data_pictures") or [], critic_json, ids)
+    rec = _read(run_dir)
+    _must_show(run_dir, rec, lint_json, crit, Path(critic_json).name)
     sev = {"high": 0, "medium": 0, "low": 0}
     for i in crit.get("issues", []):
         sev[i.get("severity", "low")] = sev.get(i.get("severity", "low"), 0) + 1
-    rec = _read(run_dir)
     lint_json, critic_json = Path(lint_json).resolve(), Path(critic_json).resolve()  # check --final may run elsewhere
     rec["rounds"].append({"n": int(n), "lint": dict(lint.get("counts", {}), ok=bool(lint.get("ok"))), "lint_file": str(lint_json),
                           "critic": crit.get("scores", {}), "critic_issues": sev, "critic_file": str(critic_json),
                           "reader": reader, "note": note, "at": _now()})
     _write(run_dir, rec)
+
+
+def _must_show(run_dir, rec: dict, lint_json, crit: dict | None = None, name: str = "") -> None:
+    """Every build still teaches the points it must (paperfig/must_show.py): a fix once took the point out with the mistake."""
+    from . import must_show
+    built = Path(lint_json).parent / "fig.scene.json"
+    if not must_show.applies(rec) or not (Path(run_dir) / must_show.FILE).is_file() or not built.is_file():
+        return  # a missing list is `run check`'s to report
+    bad = must_show.check(run_dir, json.loads(built.read_text(encoding="utf-8")))
+    bad += must_show.reviewed(run_dir, crit, name) if crit is not None else []
+    if bad:
+        raise PaperFigError("this build is not a round yet:\n  " + "\n  ".join(bad))
 
 
 def _pictures_compared(crit: dict, pictures: list, critic_json, issues: list) -> None:
@@ -311,6 +328,7 @@ def _record_fix_round(run_dir, n: int, lint_json, note: str, critic_of: int | No
         lint = json.loads(Path(lint_json).read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         raise PaperFigError(f"cannot read round {n} lint: {e}") from e
+    _must_show(run_dir, rec, lint_json)
     rounds.append({"n": int(n), "lint": dict(lint.get("counts", {}), ok=bool(lint.get("ok"))),
                    "lint_file": str(Path(lint_json).resolve()), "critic": None, "critic_of": int(critic_of),
                    "critic_issues": reviewed[0].get("critic_issues"), "critic_file": reviewed[0].get("critic_file"),
@@ -515,6 +533,9 @@ def _concept_review_problems(d: Path, rec: dict, letters: list[str]) -> list[str
         r = json.loads(f.read_text(encoding="utf-8"))
     except ValueError as e:
         return [f"concepts/review.json: unreadable ({e})"]
+    from . import must_show
+    ms = must_show.of_run(d)[0] if must_show.applies(rec) else None
+    points = [x["id"] for x in must_show.essential(ms or {})]
     out = []
     rs = r.get("renders") if isinstance(r.get("renders"), dict) else {}
     for k in letters:
@@ -526,6 +547,11 @@ def _concept_review_problems(d: Path, rec: dict, letters: list[str]) -> list[str
         bad = [n for n in CONCEPT_SCORES if not (isinstance(sc.get(n), (int, float)) and 1 <= sc[n] <= 5)]
         if bad:
             out.append(f"concepts/review.json: render '{k}' lacks a 1–5 score for {', '.join(bad)}")
+        if points:
+            out += must_show.first_look(x.get("first_look"), f"concepts/review.json: render '{k}'")
+            left = [i for i in points if (x.get("must_show") or {}).get(i) not in ("yes", "partly", "no")]
+            if left:
+                out.append(f"concepts/review.json: render '{k}': `must_show` lacks {', '.join(left)} (yes | partly | no)")
     if sorted(r.get("ranking") or []) != sorted(letters):
         out.append(f"concepts/review.json: ranking must order every render once ({', '.join(letters)})")
     if not any(x.get("point") == "concept" for x in rec.get("decisions", [])):
@@ -718,6 +744,11 @@ def check(run_dir, final: bool = False) -> list[str]:
         if claims.applies(rec, which) and (d / "inputs" / "method.txt").is_file() and (
                 (d / "analysis.draft.json").is_file() if which == "understanding" else scene is not None and scene.is_file()):
             probs.extend(f"{which}: {p}" for p in claims.check(d, which, scene))
+    from . import must_show
+    if must_show.applies(rec):
+        build = _last_build(rec)
+        scene = build / "fig.scene.json" if build else None
+        probs.extend(must_show.check(d, json.loads(scene.read_text(encoding="utf-8")) if scene is not None and scene.is_file() else None))
     render = rec.get("path") == "render"
     engine = not render and not survey
     if render:

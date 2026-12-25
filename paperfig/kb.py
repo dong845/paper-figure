@@ -423,8 +423,14 @@ def fetch_card_crop(card_id: str, out_dir, kb_dir=None) -> Path:
     raise PaperFigError(f"{card_id}: figure {fig} not found in {pdf}")
 
 
+# which published figures show a form of paperfig/must_show.py: by how they divide the page, or by what their core relation is
+FORM_CARDS = {"one-plane": ("partition", "single"), "lanes": ("partition", "lanes"), "stages": ("partition", "stage-panels"),
+              "axis": ("relation", "sequence"), "on-data": ("relation", "on-structure"), "loop": ("relation", "iteration"),
+              "compare": ("relation", "alternatives"), "two-level": ("relation", "zoom")}
+
+
 def arrangements(partition=None, relation=None, facets: dict | None = None, figure_type=None, n: int = 10,
-                 exclude_paper=None, kb_dir=None, data=None) -> list[dict]:
+                 exclude_paper=None, kb_dir=None, data=None, form: str | None = None) -> list[dict]:
     """Published arrangements to take a layout skeleton from (plan layout.skeleton_from), any domain — asked for in
     ③ once `structure` is derived, so the derivation comes first. Filtered by the plan's partition; ranked by the
     derived core relation (+3; drawn as a secondary relation +1), shared method facets (`_method_score`), the
@@ -433,6 +439,7 @@ def arrangements(partition=None, relation=None, facets: dict | None = None, figu
     k = load_kb(kb_dir, data)
     ex = {paper_key(x) for x in (exclude_paper or []) if x}
     f = facets or {}
+    by, value = FORM_CARDS[form] if form else (None, None)
     hits = []
     for cid, c in k.cards.items():
         arr = c.get("arrangement")
@@ -442,6 +449,8 @@ def arrangements(partition=None, relation=None, facets: dict | None = None, figu
             continue
         st = c.get("structure") if isinstance(c.get("structure"), dict) else {}
         core = (st.get("core") or {}).get("relation")
+        if form and (core if by == "relation" else arr.get("partition")) != value:
+            continue
         score, why = _method_score(c.get("taxonomy"), f.get("paradigm"), f.get("family"), f.get("architecture"),
                                    f.get("training"), f.get("modality"))
         if relation and core == relation:

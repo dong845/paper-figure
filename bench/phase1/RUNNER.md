@@ -51,7 +51,7 @@ and put its output in the reply. Your own (the runner's) tokens are not visible 
   path or the metered OpenAI script on your own: the user decides. `paperfig doctor` at the start shows a
   usage limit still in force (`codex quota`) — then stop before spending agent tokens.
 - Style references (render path ②): `kb style … --exclude-paper <arxiv_id>`; picked = the first two candidates.
-- Level (render path ③): as SKILL ③ auto says (overview + detail panels with two or more new modules).
+- must-show (render path ①2): the agent gets the method text and the values of its inputs, nothing you have written or concluded.
 - `concept` (render path): as SKILL ④ auto says; the prompts are written from `content.md` alone — never name this
   paper or describe its published figure (the image model may know it; say in the reply if a render looks like it).
 - Data pictures (render path ⑥): as `assets` below — a demo image in `PREP/code/` or one licensed dataset sample,

@@ -8,7 +8,9 @@ Steps only some runs take. SKILL.md names the section to read and when.
   `refs/refs.json` as usual. Content: the top `kb match` hits for the analysis' taxonomy (`method_route`) and the
   top `kb arrangements` hits for its core relation. With no card of the method's own paradigm, record the
   paradigm as not selected and say so in the report. Style: `kb style`, as in the full tier;
-- ④ two renders (`concept-a`, `concept-b`), no concept-critic and so no `review.json` (④3's dispatch and ④5's
+- ①2 no must-show agent (`run round` and `run check` do not ask for its list): write the 4–6 things a reader must learn at the top of
+  `content.md` yourself, and choose the two forms from them;
+- ④ two renders (`concept-a`, `concept-b`) in two forms, no concept-critic and so no `review.json` (④3's dispatch and ④5's
   resolutions are skipped; `run check` does not ask for them);
 - ①4 no claim-checker on the analysis. The one on the figure (⑦1) stays, and reads it against the paper itself;
 - ⑦ no figure-reviewer: record each round with `run round RUN --n K --lint … --note "audit: …"`, the note saying

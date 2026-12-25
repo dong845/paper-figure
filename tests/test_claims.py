@@ -219,6 +219,9 @@ def test_the_design_starts_only_from_a_checked_understanding(tmp_path):
         run.decide(d, "references", "cards 1, 2", "auto", "closest")
     claims = C.write(d, "understanding")
     (d / "critic" / "understanding-1.json").write_text(json.dumps(_verdicts(claims)))
+    q = "The head receives the strength and the offset embedding"
+    (d / "must_show.json").write_text(json.dumps({"claim": "x", "ask": [], "forms": [{"form": "axis"}, {"form": "loop"}], "items": [
+        {"id": f"m{k}", "text": "x", "need": "essential", "kind": "mechanism", "quote": q} for k in range(4)]}))
     run.decide(d, "references", "cards 1, 2", "auto", "closest")
 
 
