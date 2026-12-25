@@ -1758,3 +1758,11 @@ def test_another_line_pattern_settles_colours_that_merge(tmp_path):
         return {f["code"] for f in json.loads((tmp_path / "o" / "fig.lint.json").read_text())["findings"]} & {"gray-confusable", "cvd-confusable"}
     assert "gray-confusable" in merged("solid")
     assert not merged("dash") and not merged("dash", line="dash", color="#15803d")
+
+
+def test_marked_cells_take_a_colour_of_their_own():
+    """Grey noise in a green tile: a run had to build every tile from two blocks, because marks mixed fill and outline."""
+    from paperfig.solids import solid_cells
+    cells = solid_cells(40, 40, 0, (4, 4, 1), fill="#d0f1db", stroke="#2f9e58", marks=0.5, mark_fill="#a9afb9")
+    assert sum("fillColor=#a9afb9" in c["style"] for c in cells) == 8
+    assert sum("fillColor=#d0f1db" in c["style"] for c in cells) == 8

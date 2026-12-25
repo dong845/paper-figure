@@ -88,7 +88,7 @@ overrides them.
   not line up, and every component must be editable, down to each small cell). **`solid`**: a block, tensor,
   feature volume, slab or bar, drawn as a group of cells — one per front, top and side grid cell, each
   selectable and recolourable — `depth` (px the top and side recede; 0 = a flat bar), `grid` [columns, rows,
-  layers], `grid_alpha` (low = a smoothed volume), `marks` (fraction of front cells shaded: a sparse response),
+  layers], `grid_alpha` (low = a smoothed volume), `marks` (fraction of front cells shaded: a sparse response, or the share of noise in a tile; `mark_fill` = their colour),
   `fill` / `stroke`. **`stack`**: `n` sheets shifted by `offset` px (a clip of frames, a stack of maps), one cell
   each, `fill` / `stroke` one colour or a list with one per sheet, front first (features joined from several
   sources); `toward: "left"` puts the front sheet on the right so lines leave it freely. A stack of frames (`depicts:

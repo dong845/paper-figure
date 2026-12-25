@@ -236,6 +236,16 @@ def of_caption(report: str) -> list[dict]:
     return [_claim("caption", f"The caption says: “{s.strip()}”") for s in sentences if s.strip()]
 
 
+CAPTION_LINES, CHARS_PER_IN = 6, 18.5  # two delivered captions set by LaTeX: 18.2 and 18.6 characters of draft per inch of line
+
+
+def caption_note(report: str, width_in: float) -> str:
+    """Said while the caption can still be cut for nothing: after the check, each cut is another round of the checker."""
+    n = sum(len(c["text"]) - len("The caption says: “”") + 1 for c in of_caption(report)) / (CHARS_PER_IN * width_in)
+    return (f"the caption draft is about {n:.0f} lines at {width_in:g} in (aim: {CAPTION_LINES}): cut it before the checker reads it"
+            if round(n) > CAPTION_LINES + 1 else "")
+
+
 def _judged(files: list[dict]) -> dict:
     return {v.get("id"): v for f in files for v in f.get("verdicts") or [] if isinstance(v, dict)}  # a later file wins
 

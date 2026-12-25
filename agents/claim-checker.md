@@ -41,6 +41,7 @@ have the colleague's reasons, quotes or conversation, and you never ask for them
    12+ letters.
    Statements about the drawing itself — a legend entry, "greyer cells are noisier", "schematic", the credit of an example
    picture — are not the paper's: `unstated`, with `says` = "about the drawing" (then the colleague answers for it), unless the method contradicts them.
+   What the picture shows by leaving a place empty is a statement too: a row with one item missing says that this item does not exist there.
    An abbreviation is `supported` when the text uses it or its words in full.
 4. `missing`: an input, a step or a condition that the text gives to a **listed** part and whose absence would make a reader
    build something else. First of all a **condition**: what the text does in part of the samples, steps or modes, or in a

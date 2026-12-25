@@ -823,6 +823,16 @@ def main(argv=None) -> int:
             n = len(K.write(a.dir, a.which))
             f = Path(a.dir) / "critic" / f"{a.which}.claims.json"
             print(f"{len(json.loads(f.read_text(encoding='utf-8'))['claims'])} of {n} statement(s) to judge -> {f}")
+            report, scene = Path(a.dir) / "report.md", Path(a.dir) / "scene.json"
+            if a.which == "figure" and report.is_file() and scene.is_file():
+                from .blueprint import Figure
+                from .pipeline import venue_width
+                s = json.loads(scene.read_text(encoding="utf-8"))
+                if s.get("print_width_in") or s.get("venue"):
+                    w = s.get("print_width_in") or venue_width(Figure(type="overview", venue=s["venue"], width=s.get("width", "double")))
+                    note = K.caption_note(report.read_text(encoding="utf-8"), float(w))
+                    if note:
+                        print(f"note: {note}")
             return 0
         if a.cmd == "validate":
             from .artifacts import validate

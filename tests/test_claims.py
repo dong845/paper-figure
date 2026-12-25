@@ -296,3 +296,12 @@ def test_a_quote_whose_pieces_stand_in_another_order_says_so():
     q = "decoder then restores the full … encoder reads the mixture"
     assert not quote_in(q, text) and "order" in quote_fault(q, text)
     assert "not found" in quote_fault("a sentence that is not there at all", text)
+
+
+def test_a_long_caption_is_reported_before_it_is_judged():
+    """Two runs learnt at delivery that the caption was too long; each cut cost another round of the checker."""
+    long = "## Caption draft\n" + "The head reads the plan and writes the action. " * 20 + "\n"
+    note = C.caption_note(long, 5.5)
+    assert "9 lines" in note and "6" in note
+    assert C.caption_note(long, 11.0) == ""  # the same words are short on a page twice as wide
+    assert C.caption_note("## Caption draft\nThe head is frozen.\n", 5.5) == "" and C.caption_note("", 5.5) == ""

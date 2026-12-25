@@ -1,0 +1,107 @@
+{
+ "version": "a0e3d53",
+ "date": "2026-12-25",
+ "papers": {
+  "focusme": {
+   "outcome": "win",
+   "scores_ours": {
+    "clarity": 4,
+    "design": 4,
+    "seen": 5,
+    "faithfulness": 5,
+    "information": 5
+   },
+   "scores_authors": {
+    "clarity": 3,
+    "design": 3,
+    "seen": 2,
+    "faithfulness": 5,
+    "information": 3
+   },
+   "errors_ours": 0,
+   "errors_authors": 0,
+   "why": "B gives a labelled overview and then opens its two named modules in their own panels, with the process drawn on spectrograms, an air/bone gate map and dilated frame strips, so a reader sees how the bone signal guides the enhancement. A is clean and its encoder-decoder reads at once, but CAFF, the speaker extractor and the CCM block are only names, the skip convs take much of the height, and the lower corners and upper left are empty. B is dense, with small symbols and a busy mixing step in panel (b), but its colours stay coordinated and its lines can be followed, so this does not outweigh what it shows.",
+   "quiz": {
+    "questions": 8,
+    "unguessed": 5,
+    "ours": {
+     "right": 2,
+     "misled": 0,
+     "not_shown": 5
+    },
+    "authors": {
+     "right": 2,
+     "misled": 0,
+     "not_shown": 6
+    }
+   }
+  },
+  "swiftwam": {
+   "outcome": "win",
+   "scores_ours": {
+    "clarity": 4,
+    "design": 4,
+    "seen": 4,
+    "faithfulness": 4,
+    "information": 5
+   },
+   "scores_authors": {
+    "clarity": 3,
+    "design": 3,
+    "seen": 3,
+    "faithfulness": 3,
+    "information": 4
+   },
+   "errors_ours": 2,
+   "errors_authors": 3,
+   "why": "A gives an overview and then opens each module in its own labelled panel, and the rolling step is drawn on the data: the shifted cached plan, noise rising slot by slot, one step to a clean plan, and the loop back. B has richer real photos, a concrete task and a good async timeline, but its modules are mostly named boxes with sizes and symbols, the rolling idea is one dashed arrow plus a plot to decode, and near-identical photos and results take much of the page. A's light, consistent colour code for tokens also reads calmer than B's saturated red and navy fills, although A's type is small and its panels are tightly packed.",
+   "quiz": {
+    "questions": 8,
+    "unguessed": 6,
+    "ours": {
+     "right": 2,
+     "misled": 0,
+     "not_shown": 5
+    },
+    "authors": {
+     "right": 0,
+     "misled": 1,
+     "not_shown": 5
+    }
+   }
+  }
+ },
+ "summary": {
+  "papers": 2,
+  "wins": 2,
+  "ties": 0,
+  "losses": 0,
+  "errors_ours": 2,
+  "errors_authors": 3,
+  "clarity_ours": 4.0,
+  "clarity_authors": 3.0,
+  "design_ours": 4.0,
+  "design_authors": 3.0,
+  "seen_ours": 4.5,
+  "seen_authors": 2.5,
+  "faithfulness_ours": 4.5,
+  "faithfulness_authors": 4.0,
+  "information_ours": 5.0,
+  "information_authors": 3.5,
+  "quiz_right_ours": 0.36,
+  "quiz_right_authors": 0.18,
+  "quiz_misled_ours": 0.0,
+  "quiz_misled_authors": 0.06,
+  "quiz_not_shown_ours": 0.62,
+  "quiz_not_shown_authors": 0.69
+ },
+ "missing": [],
+ "notes": [],
+ "note": "The same two papers drawn again at a0e3d53 (density gate, modules opened, levels counted, text beyond the method chapter). No longer unseen: the skill was changed after their first figures, though the runs were not told what had been weak; references and data pictures were reused. Same questions as 2026-12-25-5839d43; the readers' answers on the authors' unchanged figures are carried over. The two errors counted in ours for swiftwam are parts the method text does not name (a context encoder; the action decoder's encoder and action expert): they come from the authors' code (swiftwam/model.py:50, idm.py:16, 60, 62), and the checker counted the like parts in the authors' figure too; it reads the text only. No drawn item of ours was found to contradict the text by this checker. One was found by hand afterwards: the cache row left +8 empty, though the cache is indexed by absolute time and the code fills it (policy.py:197-213); corrected in the copy given to the user, not in the evaluated figure. The user has not rated these pairs.",
+ "vs_baseline": {
+  "baseline": "5839d43",
+  "worse": [
+   "WORSE swiftwam: faithfulness errors 0 → 2"
+  ]
+ }
+}

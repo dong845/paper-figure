@@ -25,7 +25,7 @@ Scene (JSON; coordinates in render pixels, [x, y, w, h]):
                   "color" overrides, "src": file (picture), "snap": false, "symbol" + "eq" (an analysis equation with a form) or "grounds": {ref, quote} (op),
                   "state": frozen|tuned|trainable|none (box, chip, op); key: "state" | "symbol" | "line" | "port" (a legend
                   sample beside its word); dots: "n", "color";
-                  solid: "depth", "grid" [c, r, l], "grid_alpha", "marks"; stack: "n", "offset", "toward",
+                  solid: "depth", "grid" [c, r, l], "grid_alpha", "marks", "mark_fill"; stack: "n", "offset", "toward",
                   "frames" (one file per sheet; else its picture repeats on every sheet); bars: "values" (0–1, one per
                   level or step), "align": middle (an encoder's levels) | bottom (a schedule)}, ...],
    "edges": [ {"from": id or [x, y], "to": id or [x, y], "via": [[x, y], ...], "line": solid|dash|dashdot|dot,
@@ -800,13 +800,13 @@ class Rebuild:
     def _solid(self, el: El):
         """A block, tensor, slab or bar, every grid cell its own shape (paperfig/solids.py): `depth` (render px the top
         and side recede; 0 = flat), `grid` [columns, rows, layers], `grid_alpha` (low = a smoothed volume), `marks`
-        (fraction of front cells shaded: a sparse response)."""
+        (fraction of front cells shaded: a sparse response; `mark_fill` their colour)."""
         from .solids import solid_cells
         sp = el.spec
         x, y, w, h = el.box
         self._group(el, solid_cells(w, h, float(sp.get("depth", min(w, h) * 0.25)), sp.get("grid", (0, 0, 0)),
                                     fill=el.fill, stroke=el.stroke, grid_alpha=float(sp.get("grid_alpha", 0.55)),
-                                    marks=float(sp.get("marks", 0)), seed=el.id,
+                                    marks=float(sp.get("marks", 0)), mark_fill=sp.get("mark_fill"), seed=el.id,
                                     stroke_width=self._w(sp, 1.2, OUTLINE_PT)))
 
     def _stack(self, el: El, assets: Path):

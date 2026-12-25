@@ -53,12 +53,13 @@ def _parallelogram(name: str, pts) -> str:
 
 
 def solid_cells(w: float, h: float, depth: float, grid=(0, 0, 0), *, fill: str, stroke: str, grid_alpha: float = 0.55,
-                marks: float = 0.0, seed: str = "", stroke_width: float = 1.2) -> list[dict]:
+                marks: float = 0.0, seed: str = "", stroke_width: float = 1.2, mark_fill: str | None = None) -> list[dict]:
     """A block seen from the front, its top and right side receding by `depth` (a tensor, a feature volume, a slab,
     a bar), as separate draw.io cells — one per grid cell, so every cell can be selected, moved and recoloured
     (user, 2026-12-12). `grid` = (columns, rows, layers): front columns × rows, top columns × layers, side layers ×
     rows (0 = one cell). `grid_alpha` = how strongly the cell lines show (low = a smoothed volume); `marks` = the
-    fraction of front cells shaded (a sparse response, such as a difference of two smoothings), placed by `seed`.
+    fraction of front cells shaded (a sparse response, such as a difference of two smoothings), placed by `seed`, in
+    `mark_fill` (noise in a tinted tile) or a mix of fill and outline.
     Returns {"id", "geo": [x, y, w, h] relative to the block, "style"}; three outline cells keep the edges crisp."""
     d = max(0.0, min(depth, w * 0.6, h * 0.6))
     fw, fh = w - d, h - d
@@ -75,7 +76,7 @@ def solid_cells(w: float, h: float, depth: float, grid=(0, 0, 0), *, fill: str, 
     cw, ch = fw / cols, fh / rows
     for i in range(cols):
         for j in range(rows):
-            f = mix(fill, stroke, 0.45) if (i, j) in marked else fill
+            f = (mark_fill or mix(fill, stroke, 0.45)) if (i, j) in marked else fill
             out.append({"id": f"f{i}_{j}", "geo": [cw * i, d + ch * j, cw, ch], "style": f"rounded=0;fillColor={f};" + base})
     if d > 0.5:
         dx = dy = d / layers

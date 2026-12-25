@@ -516,7 +516,9 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    `$PAPERFIG claims RUN figure` and dispatch **claim-checker** (`METHOD_TEXT`, `PAGES`, `CLAIMS=RUN/critic/figure.claims.json`,
    `PNG`, `OUT=RUN/critic/figure-1.json`): it judges what every box, tag, operator and group **says**, which the facts gate cannot
    read. Settle its verdicts as at ①4; a `wrong` one is corrected in the scene, and a missing **condition** (only in some samples, only at the
-   start, a guided step) goes into the label, never into the caption alone: readers of one delivered figure answered "always". Then
+   start, a guided step) goes into the label, never into the caption alone: readers of one delivered figure answered "always".
+   A `wrong` caption sentence that explains the picture (an empty place in a row, a colour, an order) is first corrected **in the picture**:
+   the picture still says it after the sentence is reworded. Then
    `$PAPERFIG run round RUN --n 1 --lint RUN/build/r1/fig.lint.json --critic RUN/critic/r1.json --note "…"`.
 2. When it reports `high` / `medium` issues: a faithfulness issue backed by a quote is a correction (fix the scene;
    a component the analysis lacks goes into `analysis.draft.json` with its quote, re-validated; `claims RUN understanding`
