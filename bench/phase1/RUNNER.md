@@ -5,7 +5,7 @@ would get it — except that nobody answers questions. Read `SKILL.md` (in the s
 message) and follow it step by step. These rules add to it; where they differ, they win.
 
 ## Inputs (in the task message)
-- `SKILL_DIR`, `PAPERFIG` (= `PYTHONPATH=SKILL_DIR python3 -m paperfig`, typed out in full in every command),
+- `SKILL_DIR`, `PAPERFIG` (= `PYTHONPATH=SKILL_DIR python3 -m paperfig`, typed out in full in every command, from RUN: a folder that holds its own `paperfig/` would be imported instead),
   `CONFIG` (`bench/validation/<paper>/config.json` or `bench/phase1/<paper>/config.json`).
 - `PREP` = `~/.cache/paper-figure/bench/<paper>/` prepared by `paperfig bench prepare`: `method.txt` (blind method
   text), `code/` (the code at a pinned commit), `prepared.json`.

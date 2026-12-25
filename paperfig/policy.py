@@ -48,9 +48,10 @@ def require(figure: dict) -> None:
 
 
 def generated_pictures(scene: dict) -> list[str]:
-    """Pictures whose pixels come from the image model: a crop of the render, or a file marked illustrative."""
+    """Pictures whose pixels come from the image model: a crop of the render, or a file marked illustrative — unless a
+    script computed it ("computed"): a venue must not be told that a plotted synthetic signal is AI-generated."""
     return [e["id"] for e in scene.get("elements", []) if e.get("kind") == "picture"
-            and (not e.get("src") or e.get("illustrative")) and e.get("depicts") != "glyph"]
+            and (not e.get("src") or e.get("illustrative") not in (None, False, "computed")) and e.get("depicts") != "glyph"]
 
 
 def picture_problems(scene: dict) -> list[tuple[str, str, str]]:

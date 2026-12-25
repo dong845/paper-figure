@@ -40,10 +40,13 @@ def quote_in(quote: str, norm_text: str) -> bool:
     return True
 
 
-def quote_fault(quote: str) -> str:
+def quote_fault(quote: str, norm_text: str = "") -> str:
     """Why `quote_in` refused a quote: the words to put after "quote"."""
     if any(len(p) < MIN_QUOTE for p in map(normalise, re.split(r"…|\.\.\.", quote or "")) if p):
         return f"too short to look up (each part, also around “…”, needs {MIN_QUOTE} letters or digits; copy more of the sentence)"
+    parts = [p for p in map(normalise, re.split(r"…|\.\.\.", quote or "")) if p]
+    if len(parts) > 1 and all(p in norm_text for p in parts):
+        return "in another order than the text (the pieces around “…” must follow the text's order)"
     return "not found in the method text"
 
 
@@ -77,13 +80,13 @@ def _quotes(data, sections, norm_text, probs):
         for i, item in enumerate(data.get(sec, [])):
             q = (item.get("provenance") or {}).get("quote", "")
             if not quote_in(q, norm_text):
-                probs.append(f"{sec}[{i}]: quote {quote_fault(q)}: {q[:80]!r}")
+                probs.append(f"{sec}[{i}]: quote {quote_fault(q, norm_text)}: {q[:80]!r}")
             r = item.get("repeat")
             if isinstance(r, dict) and not quote_in(r.get("quote", ""), norm_text):
-                probs.append(f"{sec}[{i}].repeat: quote {quote_fault(r.get('quote', ''))}: {r.get('quote', '')[:80]!r}")
+                probs.append(f"{sec}[{i}].repeat: quote {quote_fault(r.get('quote', ''), norm_text)}: {r.get('quote', '')[:80]!r}")
             for k, det in enumerate(item.get("details") or []):  # the lines under a name are sourced too
                 if not quote_in(det.get("quote", ""), norm_text):
-                    probs.append(f"{sec}[{i}].details[{k}]: quote {quote_fault(det.get('quote', ''))}: {det.get('quote', '')[:80]!r}")
+                    probs.append(f"{sec}[{i}].details[{k}]: quote {quote_fault(det.get('quote', ''), norm_text)}: {det.get('quote', '')[:80]!r}")
 
 
 def _draft(data, text, probs):
@@ -276,7 +279,7 @@ def _facts(path, text, analysis, probs, repo=None):
                 if normalise(f["quote"]) not in win:
                     probs.append(f"fact {fid}: quote not found within {WINDOW} lines of {ref}: {f['quote'][:60]!r}")
         elif text is not None and not quote_in(f["quote"], text):  # a fact read from the paper (mixed runs: either)
-            probs.append(f"fact {fid}: quote {quote_fault(f['quote'])}: {f['quote'][:80]!r}")
+            probs.append(f"fact {fid}: quote {quote_fault(f['quote'], text)}: {f['quote'][:80]!r}")
 
 
 def _family(x, kids) -> set:

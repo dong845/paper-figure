@@ -288,3 +288,11 @@ def test_a_quote_too_short_to_look_up_says_so():
     text = "xt=atx0+(1-at)eandtherestofthepaper"
     assert "12" in quote_fault("x_t = a") and "12" in quote_fault("the rest of the paper … x_t")
     assert "not found" in quote_fault("a phrase the paper never uses") and not quote_in("x_t = a", text)
+
+
+def test_a_quote_whose_pieces_stand_in_another_order_says_so():
+    from paperfig.artifacts import normalise, quote_fault, quote_in
+    text = normalise("The encoder reads the mixture first. The decoder then restores the full resolution.")
+    q = "decoder then restores the full … encoder reads the mixture"
+    assert not quote_in(q, text) and "order" in quote_fault(q, text)
+    assert "not found" in quote_fault("a sentence that is not there at all", text)

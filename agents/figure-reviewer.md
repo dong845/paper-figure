@@ -15,6 +15,7 @@ text), then one command that prints the text files you need, one Read per other 
 one call.
 
 ## Inputs (paths in the task message)
+Open only these: the drawing side's own notes in the same folder say what the picture was meant to show, and a reader has no such notes.
 - `PNG` — the rebuilt figure (300 dpi at `PRINT_WIDTH_IN`; 1 inch = 300 px).
 - `ZOOM` — the same figure in overlapping tiles, enlarged (`paperfig zoom`): the 100 % view. Read whole, the figure is shrunk to fit and 2 px details vanish.
 - `PICTURES` — every data picture of the figure at one size, each with its id (absent when there are fewer than two).

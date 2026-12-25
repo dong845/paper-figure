@@ -172,7 +172,8 @@ the concept prompts' STYLE paragraph.
 - `data` (an input image, an MR frame, k-space, a photo of the robot's view, a result): the render's is **generated**.
   Give the real file (`src`: `RUN/inputs/data/…`, a repo demo, a licensed dataset sample — SKILL.md ⑥ source
   order) or set `"illustrative": true` (then the caption says "schematic"; the build warns). Without either the
-  build fails.
+  build fails. A file your own script computed (a synthetic signal, a toy map) is `"illustrative": "computed"`: also
+  schematic, but the AI-use statement does not call it AI-generated.
   A generated picture that a line enters says what it `shows` (`input` / `intermediate` / `output`; `picture-role`); one
   that stands for the method's output is an error (`output-generated`): the author's real output, or an icon or plain
   shape of its type. At a venue that takes no AI-generated pictures every one is an error (`ai-picture`).

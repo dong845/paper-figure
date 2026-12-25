@@ -263,13 +263,13 @@ def problems(claims: list[dict], files: list[dict], answers: dict, text: str) ->
             if not said(i):
                 out.append(f"{i}: the paper does not state it — {c['text']} Take it out, or say in critic/answers.json why it stays")
         elif not quote_in(str(v.get("quote", "")), paper):
-            out.append(f"{i}: the verdict's quote is {quote_fault(str(v.get('quote', '')))}: “{cut(v.get('quote'))}”")
+            out.append(f"{i}: the verdict's quote is {quote_fault(str(v.get('quote', '')), paper)}: “{cut(v.get('quote'))}”")
         elif v["verdict"] == "wrong":
             a = answers.get(i)
             if not (isinstance(a, dict) and str(a.get("why", "")).strip() and quote_in(str(a.get("quote", "")), paper)):
                 out.append(f"{i}: wrong — {c['text']} The paper: {v.get('says', '')} (“{cut(v['quote'])}”). Correct it, or dispute it in "
                            "critic/answers.json with {why, quote}"
-                           + (f" — its quote is {quote_fault(str(a['quote']))}" if isinstance(a, dict) and a.get("quote") else ""))
+                           + (f" — its quote is {quote_fault(str(a['quote']), paper)}" if isinstance(a, dict) and a.get("quote") else ""))
     part = lambda x: str(x).split("#")[0]  # noqa: E731
     for n, f in enumerate(files):
         later = {part(v.get("id")) for g in files[n + 1:] for v in g.get("verdicts") or []}  # judged again: it says what is still missing

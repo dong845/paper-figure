@@ -95,3 +95,12 @@ def test_the_survey_path_uses_no_image_model_and_its_statement_says_so(tmp_path)
     d = _run(tmp_path, figure_type="taxonomy")
     text = P.section(json.loads((d / "run.json").read_text()), {})
     assert "no image-generation model" in text
+
+
+def test_a_schematic_computed_by_a_script_is_not_called_ai_generated():
+    """A blind run's spectrograms were computed from a synthetic signal; the statement to adapt said "AI-generated"."""
+    from paperfig import policy
+    scene = {"elements": [{"id": "spec", "kind": "picture", "depicts": "data", "src": "spec.png", "illustrative": "computed"},
+                          {"id": "photo", "kind": "picture", "depicts": "data", "src": "photo.png", "illustrative": True},
+                          {"id": "crop", "kind": "picture", "depicts": "data", "illustrative": "computed"}]}  # cut from the render all the same
+    assert policy.generated_pictures(scene) == ["photo", "crop"]
