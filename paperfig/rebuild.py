@@ -18,7 +18,7 @@ Scene (JSON; coordinates in render pixels, [x, y, w, h]):
   {"render": "concept.png", "print_width_in": 7.16,
    "type": {"family": "Helvetica", "title_family": "Nunito", "title": 30, "label": 24, "small": 20},
    "elements": [ {"id", "kind": panel|lane|box|chip|op|picture|text|port|key|solid|stack|bars|dots, "box": [..] or "region": n, "in": parent id,
-                  "crop": [..] (picture: its place in the render when it moves), "vertical" (text runs upward),
+                  "called" (a part without words: what it is meant as, for the claim checker; not drawn), "crop": [..] (picture: its place in the render when it moves), "vertical" (text runs upward),
                   picture: "depicts": icon|glyph|illustration|data, "src" (a real file), "illustrative",
                   "grounds": {"ref", "quote"} (illustration),
                   "text", "role": title|label|small, "bold", "align", "band": px (panel header), "fill"/"stroke"/
@@ -33,6 +33,7 @@ Scene (JSON; coordinates in render pixels, [x, y, w, h]):
                (the label's type), "label_fill", "each": true (between two `bars`: one line per level, over the top),
                "of": [from id, to id] (the logical ends when an end is a junction point)}, ...],
    "dense": why (the user asked for more text than published figures carry),
+   "computed_with": the method's values at which the scene's computed pictures were made (a statement for the claim checker),
    "codes": {"stop_gradient": "dash"} (the line style that means a detached term), "family": an earlier
    figure's fig.drawio of the same paper (its components keep shape, colour and name here),
    "facts": {"omitted": {fact id: {"reason", "where"}}, "drawn_as": [{"ids": [...], "into": element id}]}}
@@ -68,6 +69,10 @@ _UNTURN = {"south": lambda vx, vy: (vy, 1 - vx), "north": lambda vx, vy: (1 - vy
 EDGE_T = 22  # colour step (max channel) that counts as a drawn edge
 LINE_COLOR = "#374151"
 TEXT_COLOR = "#1f2937"
+# ids draw.io cannot load: it keeps cells under their ids in a JavaScript array, so these overwrite its methods and an export only says "failed"
+JS_NAMES = frozenset("""at concat constructor copyWithin entries every fill filter find findIndex findLast findLastIndex flat flatMap forEach
+    hasOwnProperty includes indexOf isPrototypeOf join keys lastIndexOf length map pop propertyIsEnumerable push reduce reduceRight reverse shift
+    slice some sort splice toLocaleString toReversed toSorted toSpliced toString unshift valueOf values with""".split())
 DASH = {"solid": None, "dash": "8 5", "dashdot": "10 4 2 4", "dot": "2 4"}
 
 
@@ -340,12 +345,36 @@ class Rebuild:
         self.ga = _ga.profile(self.s.get("ga"))  # a graphical abstract: the publisher's size, type and font rules
         if self.ga and not {"family", "title_family"} & set(self.s.get("type", {})):
             self.t["family"] = self.t["title_family"] = self.ga["fonts"][0]
-        self.t.update(self.s.get("type", {}))  # before the elements: text boxes are measured with it
+        self.t.update(self.s.get("type", {}))
+        # the size a label is drawn at is settled before the elements: their boxes are measured with it (raised afterwards, every text box was too small)
+        self.pw = self.s.get("print_width_in")
+        if self.ga and self.ga["width_in"]:
+            self.pw = self.ga["width_in"]  # the publisher's minimum pixel width at 300 dpi
+        if self.pw is None:  # the venue's text or column width (kb/formats.json), like a blueprint's
+            if not self.s.get("venue"):
+                raise PaperFigError("the scene needs print_width_in, or venue + width (double / single)")
+            from .blueprint import Figure
+            from .pipeline import venue_width
+            self.pw = venue_width(Figure(type="overview", venue=self.s["venue"],
+                                                          width=self.s.get("width", "double")))
+        self.goal = max(GOAL_PT, (self.ga or {}).get("min_pt") or 0)  # Cell asks 12 pt, JCB 8 pt
+        self.floor = (self.ga or {}).get("min_pt") or FLOOR_PT
+        self.k = self.pw * 72.0 / self.W  # pt per render px
+        goal_px = self.goal / self.k  # 7 pt at the print width, by construction (renders come back at 4.5–6 pt)
+        self.raised = []
+        for role in ("label", "small"):
+            if self.t[role] < goal_px - 0.05:
+                self.raised.append(f"{role} {self.t[role]:.0f} → {goal_px:.1f} px")
+                self.t[role] = math.ceil(goal_px * 10) / 10  # never round under the goal (21.7 px printed 6.99 pt)
+        self.t["title"] = max(self.t["title"], round(self.t["label"] * 1.15, 1))
         self.notes: list[str] = []
         self.snapped: list[str] = []
         self.shrunk: list[str] = []
         self.els: dict[str, El] = {}
         regions = None
+        for e in [*self.s["elements"], *self.s.get("edges", [])]:
+            if e.get("id") in JS_NAMES:
+                raise PaperFigError(f"id '{e['id']}': draw.io cannot load a cell of this name (its own code uses it) — call it '{e['id']}_1' or by its role")
         for e in self.s["elements"]:
             if e.get("src"):  # absolute, so the copy a build keeps still finds the file
                 e["src"] = str((self.path.parent / e["src"]).resolve())
@@ -403,26 +432,6 @@ class Rebuild:
                 el.fill = self._margin_color(el.box, 0)
         self.aligned = self._align()
         self._fit_containers()
-        self.pw = self.s.get("print_width_in")
-        if self.ga and self.ga["width_in"]:
-            self.pw = self.ga["width_in"]  # the publisher's minimum pixel width at 300 dpi
-        if self.pw is None:  # the venue's text or column width (kb/formats.json), like a blueprint's
-            if not self.s.get("venue"):
-                raise PaperFigError("the scene needs print_width_in, or venue + width (double / single)")
-            from .blueprint import Figure
-            from .pipeline import venue_width
-            self.pw = venue_width(Figure(type="overview", venue=self.s["venue"],
-                                                          width=self.s.get("width", "double")))
-        self.goal = max(GOAL_PT, (self.ga or {}).get("min_pt") or 0)  # Cell asks 12 pt, JCB 8 pt
-        self.floor = (self.ga or {}).get("min_pt") or FLOOR_PT
-        self.k = self.pw * 72.0 / self.W  # pt per render px
-        goal_px = self.goal / self.k  # 7 pt at the print width, by construction (renders come back at 4.5–6 pt)
-        self.raised = []
-        for role in ("label", "small"):
-            if self.t[role] < goal_px - 0.05:
-                self.raised.append(f"{role} {self.t[role]:.0f} → {goal_px:.1f} px")
-                self.t[role] = math.ceil(goal_px * 10) / 10  # never round under the goal (21.7 px printed 6.99 pt)
-        self.t["title"] = max(self.t["title"], round(self.t["label"] * 1.15, 1))
         self.cells: list[str] = []
         self.min_pt: list[tuple[float, str]] = []
         self.badge_misses: list[str] = []  # boxes too small for their state icons
@@ -611,7 +620,7 @@ class Rebuild:
         a = self.a
         y0, y1 = y + int(band) + 10, y + h - 12
         strips = [a[y0:y1, x + 5:x + 9], a[y0:y1, x + w - 9:x + w - 5], a[y + h - 9:y + h - 5, x + 12:x + w - 12]]
-        px = np.concatenate([s_.reshape(-1, 3) for s_ in strips if s_.size])
+        px = np.concatenate([s_.reshape(-1, 3) for s_ in strips if s_.size] or [a[y:y + h, x:x + w].reshape(-1, 3)])  # too low for a margin
         return _hex(np.median(px, axis=0))
 
     # -- emitters
@@ -1578,6 +1587,7 @@ class Rebuild:
                         "per_in2": round(lines / area, 2) if area else None}
         if not b:
             return []
+        self.density["published_lines"] = b["labels"]["p50"]
         msg = (f"{lines} text lines ({self.density['per_in2']}/sq in) on a {ftype} figure; published {ftype}/{width} "
                f"figures carry a median of {b['labels']['p50']:.0f} (p75 {b['labels']['p75']:.0f}, "
                f"{b['per_in2']['p50']}–{b['per_in2']['p75']}/sq in)")
@@ -2214,6 +2224,10 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
         d = e.get("depicts")
         if d not in DEPICTS:
             out.append(("error", "picture-depicts", f"'{e['id']}': say what the picture is — depicts: {' | '.join(DEPICTS)}"))
+        elif d == "data" and e.get("illustrative") == "computed" and not str(scene.get("computed_with") or "").strip():
+            out.append(("error", "picture-settings", f"'{e['id']}' is computed by your script: say in the scene at which values of the method — "
+                        "\"computed_with\": \"r = 75%, γ = 1.0, so S_max = 4\". A hyperparameter is the paper's own, else the code's default (analysis.code.json): at another "
+                        "value the picture shows what the method does not give. No value of the method in it: say that"))
         elif d == "data" and not e.get("src") and not e.get("illustrative"):
             out.append(("error", "picture-data-generated", f"'{e['id']}': a data picture cut from the render is generated — "
                         "give the real file (src) or mark it illustrative (the caption then says schematic)"))
@@ -2816,6 +2830,8 @@ def combine(top_scene, bottom_scene, out_dir, gap: float = 40.0, title: str | No
     sc["render"] = "render.png"
     sc["elements"] = list(sc.get("elements", [])) + els
     sc["edges"] = list(sc.get("edges", [])) + edges
+    if with_ := [x["computed_with"] for x in (top, bot) if x.get("computed_with")]:
+        sc["computed_with"] = "; ".join(dict.fromkeys(with_))
     decl = sc.setdefault("facts", {})
     bdecl = bot.get("facts") or {}
     decl["drawn_as"] = list(decl.get("drawn_as") or []) + [

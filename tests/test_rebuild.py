@@ -58,6 +58,46 @@ def _scene(tmp_path, **over):
     return p
 
 
+@pytest.mark.parametrize("name", ["map", "filter", "sort", "every", "values", "length", "constructor"])
+def test_an_id_drawio_cannot_load_is_refused_by_name(tmp_path, name):
+    # draw.io keeps cells under their ids in a JavaScript array: such an id breaks every export with "Export failed" alone
+    p = _scene(tmp_path)
+    s = json.loads(p.read_text())
+    s["elements"].append({"id": name, "kind": "box", "box": [80, 260, 100, 60], "in": "panel", "text": "x"})
+    p.write_text(json.dumps(s))
+    with pytest.raises(PaperFigError, match=f"'{name}'.*draw.io"):
+        RB.Rebuild(p)
+
+
+def test_a_label_is_measured_at_the_size_it_is_drawn(tmp_path):
+    """Type is raised to 7 pt at the print width, a title to 1.15 of its labels; the boxes were measured before that, so two titles ran into
+    each other on a delivered-looking page and the lint said nothing (2026-12-25)."""
+    from paperfig.measure import measure
+    two = [{"id": "l", "kind": "text", "box": [20, 20, 200, 30], "text": "Fine-grained encoding", "role": "title"},
+           {"id": "r", "kind": "text", "box": [230, 20, 330, 30], "text": "Complementary alignment (stage 1)", "role": "title"}]
+    p = _scene(tmp_path, elements=two, edges=[], print_width_in=3.3, type={"title": 18, "label": 16, "small": 16})
+    rb = RB.Rebuild(p)
+    assert rb.t["title"] > 24  # raised: 16 px would print 4.8 pt
+    for e in rb.els.values():
+        assert e.box[2] == pytest.approx(measure(e.spec["text"], rb.t["title"], True, rb.t["title_family"])[0] + 4)
+    res = rb.build(tmp_path / "o", formats=())
+    assert any(f["code"] == "overlap" for f in json.loads((tmp_path / "o" / "fig.lint.json").read_text())["findings"]), res
+
+
+def test_a_low_lane_still_has_a_tint(tmp_path):
+    p = _scene(tmp_path)
+    s = json.loads(p.read_text())
+    s["elements"].append({"id": "low", "kind": "lane", "box": [90, 170, 20, 14], "snap": False})
+    p.write_text(json.dumps(s))
+    assert RB.Rebuild(p).els["low"].fill.lower() == "#e8e9ec"
+
+
+def test_a_flat_grid_needs_no_layers():
+    from paperfig.solids import solid_cells
+    k = {"fill": "#ffffff", "stroke": "#000000"}
+    assert solid_cells(80, 40, 0, (4, 2), **k) == solid_cells(80, 40, 0, (4, 2, 0), **k)
+
+
 def test_colours_come_from_the_render(tmp_path):
     rb = RB.Rebuild(_scene(tmp_path))
     assert rb.els["b"].fill.lower() == "#f3aa7b"
@@ -1169,10 +1209,11 @@ def test_combine_stacks_an_overview_and_a_detail_row_into_one_scene(tmp_path):
         {"id": "b_up", "kind": "box", "box": [40, 80, 120, 60], "in": "b", "text": "upsample"},
         {"id": "b_out", "kind": "box", "box": [240, 80, 120, 60], "in": "b", "text": "head"}],
         edges=[{"from": "b_up", "to": "b_out", "via": [[200, 110]], "width": 2}],
-        facts={"drawn_as": [{"ids": ["b_out"], "into": ["b_out"]}]})
+        facts={"drawn_as": [{"ids": ["b_out"], "into": ["b_out"]}]}, computed_with="r = 75%")
     Image.new("RGB", (400, 200), "white").save(tmp_path / "b" / "r.png")  # a half-width render: scaled ×2
     sp = RB.combine(top, bot, tmp_path / "c", gap=40, title="Inside the decoder")
     sc = json.loads(sp.read_text())
+    assert sc["computed_with"] == "r = 75%"  # the detail row's example keeps its values
     ids = [e["id"] for e in sc["elements"]]
     assert len(ids) == len(set(ids)) and "b_d" in ids and "b_up" in ids
     by = {e["id"]: e for e in sc["elements"]}
@@ -1684,6 +1725,19 @@ def test_a_generated_picture_never_stands_for_what_the_method_produces(tmp_path)
     assert not {c for _, c, _ in RB.check_scene(s, analysis_path=a)} & {"output-generated", "picture-role"}
     s["edges"].pop()  # a loop's state redrawn at its end: said to be intermediate, the review still hears of it
     assert ("warn", "output-generated") in {(v, c) for v, c, _ in RB.check_scene(s, analysis_path=a)}
+
+
+def test_a_computed_example_says_at_which_values(tmp_path):
+    """A blind run computed its worked example at twice the paper's group size (2026-12-25): groups of one and of four, where the method gives
+    pairs. The run's own notes said so; four checkers and a hand audit passed it, for the figure nowhere said which values it used."""
+    s, a, _ = _picture_scene(tmp_path)
+    s["elements"][3].update(illustrative="computed", shows="intermediate")
+    said = lambda: [m for v, c, m in RB.check_scene(s, analysis_path=a) if (v, c) == ("error", "picture-settings")]  # noqa: E731
+    assert len(said()) == 1 and "computed_with" in said()[0]
+    s["computed_with"] = "r = 75%, γ = 1.0, so S_max = 4"
+    assert not said()
+    s["computed_with"] = "  "
+    assert said()
 
 
 def test_the_data_pictures_are_laid_side_by_side_and_the_review_compares_them(tmp_path):

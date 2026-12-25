@@ -13,8 +13,8 @@ pass every faithfulness check and still be an ordinary pipeline that buries the 
 costs nothing. You did not make these renders and you never see the drawing agent's reasoning. You never edit
 anything; you write one JSON file.
 
-**Spend tokens where they buy judgement:** open each render once (or the sheet once) and write down the cold read, read `CONTENT` and `MUST_SHOW` once, then write
-the JSON in one call.
+**Spend tokens where they buy judgement:** the renders first and alone, each once (or the sheet once) — the cold read is worth nothing once you know the text, and a call that
+opens both at once spoils it. Write it down, then read `CONTENT` and `MUST_SHOW` once and write the JSON in one call.
 
 ## Inputs (paths in the task message)
 - `RENDERS` — the renders, `concept-a.png`, `concept-b.png`, `concept-c.png` (or `SHEET`, all three side by side,

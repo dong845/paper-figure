@@ -60,7 +60,7 @@ def labels(scene: dict, legend=()) -> dict[str, str]:
     texts = [e for e in els.values() if e.get("kind") == "text" and e.get("box") and e["id"] not in legend and e["id"] not in ends
              and not MEASURE.fullmatch(words(e.get("text")))]
     boxed = {i for i, e in els.items() if words(e.get("text")) and e.get("kind") not in ("panel", "lane")}
-    bare = [e for e in els.values() if e.get("box") and not words(e.get("text")) and e.get("kind") not in ("text", "key", "port", "panel", "lane", "dots")
+    bare = [e for e in els.values() if e.get("box") and not words(e.get("text")) and not e.get("called") and e.get("kind") not in ("text", "key", "port", "panel", "lane", "dots")
             and not (e.get("depicts") == "icon" and e.get("in") in boxed)]  # an icon in a named box is its mark
     if not texts or not bare:
         return {}
@@ -128,13 +128,15 @@ def of_scene(scene: dict) -> list[dict]:
             return f"operator {e.get('symbol', '+')}" + (f" ({label})" if label else "")
         if label:
             return f"“{label}”"
+        if e.get("called"):  # the drawing side's word for a glyph: said to be meant, since nothing on the figure says it
+            return f"a part without words, meant as “{words(e['called'])}”"
         if up.get(i) in els and called(up[i]) and els[up[i]].get("kind") not in ("panel", "lane"):
             return f"a part of {name(up[i])}"
         held = [name(c) for c in els if up[c] == i and called(c)]
         return ", ".join(held) or ("“…”" if e.get("kind") == "dots" else f"an unlabelled {SHAPE.get(e.get('kind'), 'part')}")
 
     def called(i) -> bool:
-        return bool(i in named or els[i].get("kind") not in ("text", "key", "port") and words(els[i].get("text")))
+        return bool(i in named or els[i].get("called") or els[i].get("kind") not in ("text", "key", "port") and words(els[i].get("text")))
     into: dict[str, list] = {}
     out_of = set()
     for e in scene.get("edges", []):
@@ -189,6 +191,8 @@ def of_scene(scene: dict) -> list[dict]:
         if t["id"] not in used and words(t["text"]):
             where = name(up[t["id"]]) if up.get(t["id"]) in els else ""  # an unnamed block is named by what it holds
             out.append(_claim(t["id"], f"The figure says “{words(t['text'])}”" + (f" in {where}." if where and not where.startswith("an unlabelled") else ".")))
+    if str(scene.get("computed_with") or "").strip():
+        out.append(_claim("computed_with", f"The drawn example is computed with {words(scene['computed_with'])}: what is fixed there is the method's own setting, and what is drawn follows from these values."))
     return out
 
 

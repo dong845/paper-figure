@@ -84,7 +84,7 @@ Open only these: the drawing side's own notes in the same folder say what the pi
    is data drawn as data; are peers alike; is anything said twice; would a published figure at this venue do this? No form is better in itself.
 6. **Density — what would you take out?** Name first what the figure could lose without the reader losing the
    method (operators inside a unit, symbols the text does not need, losses that are not new, lines that colour could
-   replace). `LINT` reports the text lines against published figures of the same kind; above their p75 the figure is
+   replace). The fix build takes its room from this list (`remove`): four to six things, never one that an essential point is read from. `LINT` reports the text lines against published figures of the same kind; above their p75 the figure is
    too dense. An issue that adds something must say what it removes to pay for it (`"removes": "..."`), unless a
    fact is wrong or the main line or contribution is missing. An issue that finds a value wrong gives the right one: "take it out" is the fix only
    when the text has none. A figure that holds every detail of the method is not

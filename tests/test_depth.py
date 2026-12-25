@@ -147,6 +147,7 @@ def boxes(**enc):
 def test_levels_drawn_as_one_block_and_their_skips_as_one_line_warn(tmp_path):
     an = {"components": [comp("enc", "reused", repeat=rep()), comp("dec", "reused", repeat=rep())], "data_flow": [FLOW]}
     f = of(lint(tmp_path, boxes(), [{"id": "s", "from": "enc", "to": "dec"}], analysis=an), "repeat-lost")
+    assert any("within 40 px" in x["message"] for x in f)  # the number stood beside the part, just too far away (three of four runs)
     assert len(f) == 2 and any("'enc'" in x["message"] and "5" in x["message"] for x in f) and any("enc → dec" in x["message"] for x in f)
 
 

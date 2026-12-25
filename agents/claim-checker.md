@@ -38,9 +38,13 @@ have the colleague's reasons, quotes or conversation, and you never ask for them
      a standard step written out in words are supported when the text uses them.
    A statement with several parts is `wrong` when one of them is. A shortened wording is not wrong; a changed meaning is.
    Something true but left out is not `wrong`: it goes into `missing`. One quote may join two places with “…”, each piece
-   12+ letters.
+   12+ letters, in the order the text has them (the program refuses the other order).
    Statements about the drawing itself — a legend entry, "greyer cells are noisier", "schematic", the credit of an example
    picture — are not the paper's: `unstated`, with `says` = "about the drawing" (then the colleague answers for it), unless the method contradicts them.
+   "A part without words, meant as “…”" is a glyph: the words are the colleague's, not on the figure; judge whether that thing takes and gives what is listed.
+   "The drawn example is computed with …" is the paper's to judge: `wrong` when the text fixes another value (a hyperparameter; an input the method leaves
+   open, like a ratio, may be any it accepts), or when what the listed parts show cannot come out at these values (work it out: sizes, counts, which
+   steps still have something to do); `unstated` when the text gives no value.
    What the picture shows by leaving a place empty is a statement too: a row with one item missing says that this item does not exist there.
    An abbreviation is `supported` when the text uses it or its words in full.
 4. `missing`: an input, a step or a condition that the text gives to a **listed** part and whose absence would make a reader

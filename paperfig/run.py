@@ -329,11 +329,30 @@ def _record_fix_round(run_dir, n: int, lint_json, note: str, critic_of: int | No
     except (OSError, ValueError) as e:
         raise PaperFigError(f"cannot read round {n} lint: {e}") from e
     _must_show(run_dir, rec, lint_json)
+    _pays(rounds[-1], lint, Path(lint_json).parent / "fig.scene.json", crit)
     rounds.append({"n": int(n), "lint": dict(lint.get("counts", {}), ok=bool(lint.get("ok"))),
                    "lint_file": str(Path(lint_json).resolve()), "critic": None, "critic_of": int(critic_of),
                    "critic_issues": reviewed[0].get("critic_issues"), "critic_file": reviewed[0].get("critic_file"),
                    "reader": reviewed[0].get("reader"), "note": note, "at": _now()})
     _write(run_dir, rec)
+
+
+def _pays(before: dict, lint: dict, scene: Path, crit: dict) -> None:
+    """A fix build says no more than the build it fixes, once past the field's median: in four of four blind runs (2026-12-25) the
+    review listed what the figure could lose, nobody took it out, and every fix build had grown."""
+    try:
+        old = json.loads(Path(before.get("lint_file") or "").read_text(encoding="utf-8")).get("stats") or {}
+        asked = scene.is_file() and json.loads(scene.read_text(encoding="utf-8")).get("dense")
+    except (OSError, ValueError):
+        return
+    new = lint.get("stats") or {}
+    n, m, median = new.get("text_lines"), old.get("text_lines"), new.get("published_lines")
+    if None in (n, m, median) or asked or n <= max(m, median):
+        return
+    lose = [str(x) for x in crit.get("remove") or [] if str(x).strip()]
+    raise PaperFigError(f"the fix build has {n:.0f} text lines, the reviewed one had {m:.0f} (published figures of this kind: a median of {median:.0f}): "
+                        "what a fix adds is paid for by what it takes out"
+                        + (" — the review's `remove`:\n  - " + "\n  - ".join(lose) if lose else "; say it shorter, or leave a detail to the caption"))
 
 
 def _sha(p: Path) -> str:

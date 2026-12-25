@@ -827,12 +827,14 @@ def main(argv=None) -> int:
             f = Path(a.dir) / "scene.json"
             scene = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else None
             probs, (ms_, answers) = M.check(a.dir, scene), M.of_run(a.dir)
+            if not answers and scene is None:  # the agent that wrote the list is not the one who answers it
+                probs = [p for p in probs if not p.startswith(M.ANSWERS)]
             if ms_ is not None:
                 print(f"claim: {ms_.get('claim')}\nforms: " + "; ".join(f"{x.get('form')} ({x.get('why')})" for x in ms_.get("forms") or []))
                 print(M.table(ms_, answers))
             for p in probs:
                 print(f"problem: {p}")
-            print(f"{'FAIL' if probs else 'ok'}: must-show {a.dir} ({len(probs)} open{'' if scene else '; no scene.json yet'})")
+            print(f"{'FAIL' if probs else 'ok'}: must-show {a.dir} ({len(probs)} open{'' if scene else '; no scene.json yet'}{'' if answers else '; no answers yet'})")
             return 1 if probs else 0
         if a.cmd == "claims":
             from . import claims as K

@@ -8,7 +8,7 @@ leave with a mistake: the times were drawn, from the wrong benchmark, and the fi
     RUN/must_show.json          the claim, the points with their quotes, two forms, what to ask the authors (the agent)
     RUN/must_show.answers.json  {point: {"in": [element ids], "words": "as drawn"} or {"left": why}, question: what came of it}
 
-Each essential point stays drawn in every build, or is left out on purpose."""
+Each essential point stays drawn in every build, or is left out on purpose; a useful one may go, but not in silence."""
 from __future__ import annotations
 
 import json
@@ -86,10 +86,14 @@ def _said(scene: dict, ids: list[str]) -> str:
 def open_points(ms: dict, answers: dict, scene: dict) -> list[str]:
     from .artifacts import normalise
     have, out = {e["id"] for e in scene.get("elements", [])}, []
-    for x in essential(ms):
+    for x in ms.get("items") or []:
         x = dict(x, text=str(x["text"]).rstrip(" .") + ".")
         i, a = x["id"], answers.get(x["id"])
         a = a if isinstance(a, dict) else {}
+        if not a and x["need"] != "essential":
+            out.append(f"{i}: useful, and nobody says where it went — {x['text']} In {ANSWERS}: {{\"in\": [ids]}} when it is drawn, {{\"left\": why}} "
+                       "when it is not (\"caption\" is a reason)")
+            continue
         if a.get("left") is not None:
             if len(normalise(str(a["left"]))) < 6:
                 out.append(f"{i}: left out, but not why — {x['text']}")
@@ -101,7 +105,10 @@ def open_points(ms: dict, answers: dict, scene: dict) -> list[str]:
                        f"{ANSWERS} which parts show it now ({{\"in\": [ids]}}) or why the figure does without it ({{\"left\": why}})")
         elif x["kind"] in READ and not w:
             out.append(f"{i}: a {x['kind']} is read from words: add the `words` that say it, as drawn — {x['text']}")
-        elif w and normalise(w) not in normalise(_said(scene, ids)):
+        elif w and normalise(w) not in normalise(said := _said(scene, ids)):
+            if all(normalise(k) in normalise(said) for k in w.split()):
+                out.append(f"{i}: “{w}” stands on {', '.join(ids)} in more than one label, or in another order: give as `words` one unbroken piece of one label")
+                continue
             out.append(f"{i}: “{w}” is no longer on {', '.join(ids)} — {x['text']} A wrong value is replaced by the right one, not taken out; "
                        f"a point the figure gives up needs its reason in {ANSWERS}")
     return out
@@ -159,9 +166,9 @@ def first_look(x, name) -> list[str]:
 
 def table(ms: dict, answers: dict) -> str:
     rows = []
-    for x in essential(ms):
+    for x in ms.get("items") or []:
         a = answers.get(x["id"])
         a = a if isinstance(a, dict) else {}
         where = f"left out: {a['left']}" if a.get("left") is not None else ", ".join(a.get("in") or []) + (f" (“{a['words']}”)" if a.get("words") else "")
-        rows.append(f"{x['id']:4} {x['text']}\n       -> {where or 'not answered'}")
+        rows.append(f"{x['id']:4} {'' if x.get('need') == 'essential' else '(useful) '}{x['text']}\n       -> {where or 'not answered'}")
     return "\n".join(rows)

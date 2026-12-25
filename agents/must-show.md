@@ -22,8 +22,8 @@ times a claim of speed rests on, and any real example. A reader given nothing bu
 1. **The claim.** What does the paper want to be believed? One sentence, with its reason ("… because …"). The figure is an argument for it,
    not a map of the text.
 2. **The points**, most important first, at most 12: what a reader must be able to say after the figure, each one short and concrete
-   — how the new part works on its data, what is handed to whom and **what is not**, how many and how often, under which
-   condition (in part of the samples, only at the start), the number the claim rests on, a real example.
+   — how the new part works on its data, what is handed to whom and **what is not**, how many and how often, in which order
+   the steps run and what is trained in which stage, under which condition (in part of the samples, only at the start), the number the claim rests on, a real example.
    `essential`, 4 to 8: without it the reader misses or misreads the method. Else `useful`. Choosing is the work: a figure
    that must show everything shows nothing. A claim of speed, size or quality has its number among the essentials, from the
    setting the figure draws; when the text's numbers mix settings, name the one that fits.
@@ -50,5 +50,5 @@ times a claim of speed rests on, and any real example. A reader given nothing bu
  "forms": [{"form": "axis", "why": "one sentence about this method"}, {"form": "one-plane", "why": "…"}],
  "ask": [{"id": "q1", "text": "one real input, with the method's own output on it"}]}
 ```
-Then run `$PAPERFIG must-show RUN` and mend what it says about `must_show.json` (missing answers are not yours). Reply with the claim, the
+Then run `$PAPERFIG must-show RUN` and mend what it says. Reply with the claim, the
 two forms and the number of essentials.

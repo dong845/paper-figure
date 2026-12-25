@@ -106,7 +106,7 @@ def _repeats(rb, comps, into, flows):
             continue
         how = ("draw its levels (kind \"bars\", one value per level) or " if r.get("of") == "levels" else "") + f"write ×{r['n']} on it"
         out.append(("warn", "repeat-lost", f"'{drawn[0].id}' has {r['n']} {r.get('of', 'blocks')} in the paper (“{str(r.get('quote', ''))[:80]}”) "
-                    f"and is drawn as one: {how}"))
+                    f"and is drawn as one: {how} (its number is looked for on the part, on its lines and within {NEAR:.0f} px of it)"))
     for f in flows:
         if not f.get("repeat"):
             continue

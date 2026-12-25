@@ -63,7 +63,7 @@ def solid_cells(w: float, h: float, depth: float, grid=(0, 0, 0), *, fill: str, 
     Returns {"id", "geo": [x, y, w, h] relative to the block, "style"}; three outline cells keep the edges crisp."""
     d = max(0.0, min(depth, w * 0.6, h * 0.6))
     fw, fh = w - d, h - d
-    cols, rows, layers = (max(1, int(x)) for x in grid)
+    cols, rows, layers = (max(1, int(x)) for x in (*grid, 0, 0, 0)[:3])
     line = mix(stroke, fill, 1 - grid_alpha)
     top_fill, side_fill = mix(fill, "#ffffff", 0.45), mix(fill, "#000000", 0.16)
     base = f"strokeColor={line};strokeWidth={stroke_width * 0.6:.2f};"

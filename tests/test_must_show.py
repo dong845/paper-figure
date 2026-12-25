@@ -36,7 +36,7 @@ SCENE = {"render": "r.png", "elements": [
     {"id": "noise", "kind": "text", "box": [20, 240, 200, 24], "in": "p", "text": "one level (half of the samples)"}],
     "edges": [{"from": "plan", "to": "ctl", "label": "near slots"}]}
 ANSWERS = {"m1": {"in": ["plan"]}, "m2": {"in": ["ctl"], "words": "near slots"}, "m3": {"in": ["t_sync"], "words": "92.5 ms"},
-           "m4": {"in": ["noise"], "words": "half of the samples"}, "q1": "auto: nobody to ask; stand-ins, listed under Placeholders"}
+           "m4": {"in": ["noise"], "words": "half of the samples"}, "m5": {"left": "caption"}, "q1": "auto: nobody to ask; stand-ins, listed under Placeholders"}
 
 
 def _run(tmp_path, must=MUST, answers=ANSWERS, **kw):
@@ -81,6 +81,19 @@ def test_every_essential_is_drawn_or_left_out_with_a_reason():
     assert B.open_points(MUST, dict(ANSWERS, m1={"left": "the caption's last sentence says it; no room at 3.3 in"}), SCENE) == []
     assert any("why" in p for p in B.open_points(MUST, dict(ANSWERS, m1={"left": "no"}), SCENE))
     assert any("words" in p for p in B.open_points(MUST, dict(ANSWERS, m3={"in": ["t_sync"]}), SCENE))  # a number is read, not implied
+
+
+def test_a_useful_point_does_not_leave_in_silence():
+    # one of the two points four blind figures lacked (2026-12-25) was on the list as `useful`: nobody drew it and nothing said so
+    p = B.open_points(MUST, {k: v for k, v in ANSWERS.items() if k != "m5"}, SCENE)
+    assert len(p) == 1 and p[0].startswith("m5:") and "useful" in p[0] and "left" in p[0]
+    assert "m5" in B.table(MUST, ANSWERS) and "caption" in B.table(MUST, ANSWERS)
+
+
+def test_words_that_stand_in_two_labels_are_told_apart_from_words_that_left():
+    split = dict(ANSWERS, m3={"in": ["p"], "words": "92.5 ms (half of the samples)"})
+    p = B.open_points(MUST, split, SCENE)
+    assert len(p) == 1 and "one label" in p[0] and "no longer" not in p[0]
 
 
 def test_a_fix_that_takes_the_point_out_with_the_mistake_is_seen():
@@ -128,6 +141,32 @@ def test_a_round_needs_a_review_of_what_the_reader_learns(tmp_path):
     assert not any("must_show" in p for p in run.check(d))
 
 
+def test_a_fix_build_pays_for_what_it_adds(tmp_path):
+    """Four blind runs of 2026-12-25: every review listed what the figure could lose, nobody was asked to take it out, and every
+    fix build came back with more text than the build it fixed."""
+    d = _run(tmp_path)
+
+    def build(n, lines, **scene):
+        f = _build(d, n, dict(SCENE, **scene))
+        f.write_text(json.dumps({"ok": True, "counts": {"error": 0}, "stats": {"text_lines": lines, "published_lines": 31}}))
+        return f
+    run.record_round(d, 1, build(1, 49), _critic(d, 1, remove=["the step digits", "one of the two “512-d”"]))
+    with pytest.raises(PaperFigError, match="(?s)50 text lines.*49.*the step digits"):
+        run.record_round(d, 2, build(2, 50), None, "applied: none", critic_of=1)
+    rec = json.loads((d / "run.json").read_text())
+    assert len(rec["rounds"]) == 1
+    run.record_round(d, 2, build(3, 49), None, "applied: none", critic_of=1)
+
+
+@pytest.mark.parametrize("before,after,scene", [(20, 28, {}), (49, 60, {"dense": "the user asked for every step"})])
+def test_a_fix_build_may_grow_up_to_the_fields_median_or_when_the_user_asked(tmp_path, before, after, scene):
+    d = _run(tmp_path)
+    for n, lines in ((1, before), (2, after)):
+        f = _build(d, n, dict(SCENE, **scene))
+        f.write_text(json.dumps({"ok": True, "counts": {"error": 0}, "stats": {"text_lines": lines, "published_lines": 31}}))
+        run.record_round(d, n, f, _critic(d, 1) if n == 1 else None, "applied: none", critic_of=None if n == 1 else 1)
+
+
 def test_only_runs_that_ask_for_a_brief_need_one(tmp_path):
     assert B.applies({"must_show": True, "path": "render", "tier": "full", "inputs": {"draft": "x"}})
     assert not B.applies({"path": "render", "tier": "full", "inputs": {"draft": "x"}})  # a run from before
@@ -135,6 +174,15 @@ def test_only_runs_that_ask_for_a_brief_need_one(tmp_path):
     assert not B.applies({"must_show": True, "path": "render", "tier": "full", "inputs": {"code": "x"}})  # nothing to read but code
     d = _run(tmp_path, must=None, tier="fast")
     assert not any("must_show" in p for p in run.check(d))
+
+
+def test_the_brief_is_checked_alone_before_anyone_has_answered(tmp_path, capsys):
+    from paperfig.__main__ import main
+    d = _run(tmp_path, answers=None)
+    assert main(["must-show", str(d)]) == 0  # the agent that wrote it cannot answer it: three of four took the FAIL for its own
+    assert "no answers yet" in capsys.readouterr().out
+    (d / "must_show.json").write_text(json.dumps(dict(MUST, forms=[])))
+    assert main(["must-show", str(d)]) == 1
 
 
 def test_the_brief_command_says_where_each_point_is_drawn(tmp_path, capsys):

@@ -190,15 +190,14 @@ The one description of what the figure must say. The render prompts are written 
 against it, the scene takes its text from it. **Decide first what the figure leaves out** — the hardest and most
 important design decision. A figure is judged by what a reader takes from it, not by how much of the method it
 holds: a blind run on an unseen paper drew 40 of the paper's 48 facts with 67 lines of text and read worse than the
-authors' figure of the same method with 35 (published double-column overviews carry a median of 31).
+authors' figure of the same method with 35.
 **And leaving out is not the goal: what stays is what the reader must learn.** The essential points of `must_show.json` are in the main line or the
-contribution tier, whatever the form; the rest competes for the room left. For each one write in `RUN/must_show.answers.json` where it will be:
-`{"m1": {"in": ["<element ids>"], "words": "as drawn"}}` (`words` for a number and a condition: they are read, not implied), or
-`{"left": "why the figure does without it"}`. `$PAPERFIG must-show RUN` checks it on `scene.json`, and `run round` on every build. *Why:* re-judged for what a reader learns (seven unseen papers, 2026-12-16), our figures were
+contribution tier, whatever the form; the useful ones compete for the room left. Write in `RUN/must_show.answers.json` where **each** one is:
+`{"m1": {"in": ["<element ids>"], "words": "92.5 ms"}}` (`words`, for a number and a condition: one unbroken piece of one label), or
+`{"left": "why the figure does without it"}` (for a useful one *caption* is enough). `$PAPERFIG must-show RUN` checks it on `scene.json`, and `run round` on every build. *Why:* re-judged for what a reader learns (seven unseen papers, 2026-12-16), our figures were
 clearer (4.6 vs 3.4) and carried less (3.6 vs 4.1), and all three losses were information; they already had 37–46 lines of text against a median of
 31, so the gap is **what** is drawn, not how many words. Add a point as structure and encoding, never as more labels: one hue per member of a
-carried set, the stated shapes in small type, glyphs for what representations are, the training stage when the method has its own. The text budget
-still holds: aim at the median; the build refuses a figure whose text per area passes the field's p75 (`density`).
+carried set, the stated shapes in small type, glyphs for what representations are, the training stage when the method has its own.
 **A box names its operation in words** (*Linear*, *Pooling*, *Cosine score*, *Softmax*); the paper's symbols label the **data** on the lines. A box
 titled with a function symbol (φ with a subscript) asks the reader to know the equations first — unless the field's figures name that step by its
 symbol (an unrolled solver's `F(k)`), which `kb` cards of the same relation show. A module's title says its job, with the distinction the paper
@@ -499,8 +498,9 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    a component the analysis lacks goes into `analysis.draft.json` with its quote, re-validated; `claims RUN understanding`
    then lists the statements that changed, for the same checker). A look issue is
    fixed unless the paper or the user's choice says otherwise. **A fix keeps the point**: a wrong value is replaced by the right one, a crowded part is redrawn;
-   neither is deleted to be rid of the issue (a figure whose claim was speed lost its times that way) — `run round` refuses a build in which an essential point is gone. Build `RUN/build/r2`, open it, check each applied
-   issue yourself, run `claims RUN figure` again (it lists only what changed; the same checker judges it), and `$PAPERFIG run round RUN --n 2 --lint RUN/build/r2/fig.lint.json --critic-of 1 --note
+   neither is deleted to be rid of the issue (a figure whose claim was speed lost its times that way). **And it pays for what it adds**: take out first what the
+   review's `remove` lists; `run round` refuses a build in which a point is gone, or with more text than the reviewed one past the field's median. Build `RUN/build/r2`, open it, check each applied
+   issue yourself, run `claims RUN figure` again (only what changed; the same checker) and settle it, then `$PAPERFIG run round RUN --n 2 --lint RUN/build/r2/fig.lint.json --critic-of 1 --note
    "applied: i1, i2; open: i3 (why)"`. No second review unless the user asks.
 
 ## ⑧ Deliver → **confirmation point `delivery`**

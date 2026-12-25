@@ -13,7 +13,9 @@ overrides them.
    render draws with a stroke or a fill change is numbered, pixel-exact (`regions.json` beside it). Panels pierced by
    other boxes, textured pictures and free text are not found — estimate those boxes by eye; panel, lane, box and
    chip estimates snap to the drawn edges within 12 px (`"snap": false` for a box you moved on purpose).
-2. Write the scene top-down: panels → lanes and cards → boxes → pictures → text → edges → `facts`.
+2. Write the scene top-down: panels → lanes and cards → boxes → pictures → text → edges → `facts`. A part without words that takes or gives
+   something (a glyph, a card, a matrix) says what it is meant as: `"called": "the attention mask"` — not drawn; without it `claims` names the part by
+   the nearest text, and the checker judges a statement nobody made.
 3. `$PAPERFIG rebuild build RUN/scene.json --facts RUN/facts.json --text RUN/inputs/method.txt --analysis RUN/analysis.draft.json --out RUN/build/rN`.
    Exit 1 = an error in `fig.lint.md` (fix it); the JSON printed names the smallest text.
 4. Open `fig.png` **and** `fig.compare.png` (render / rebuild / difference). The difference panel shows geometry drift
@@ -173,7 +175,9 @@ the concept prompts' STYLE paragraph.
   Give the real file (`src`: `RUN/inputs/data/…`, a repo demo, a licensed dataset sample — SKILL.md ⑥ source
   order) or set `"illustrative": true` (then the caption says "schematic"; the build warns). Without either the
   build fails. A file your own script computed (a synthetic signal, a toy map) is `"illustrative": "computed"`: also
-  schematic, but the AI-use statement does not call it AI-generated.
+  schematic, but the AI-use statement does not call it AI-generated. The scene then says `"computed_with"`: the method's values it was
+  made at — each hyperparameter the paper's own, else the code's default — with what follows from them (`picture-settings`; the claim checker judges it).
+  The caption names them where they are not the ones of the figure's numbers.
   A generated picture that a line enters says what it `shows` (`input` / `intermediate` / `output`; `picture-role`); one
   that stands for the method's output is an error (`output-generated`): the author's real output, or an icon or plain
   shape of its type. At a venue that takes no AI-generated pictures every one is an error (`ai-picture`).

@@ -78,6 +78,25 @@ def test_a_part_without_words_is_a_part_of_its_named_group_and_states_nothing_al
     assert "receives exactly: a part of “marginal π”." in got["fuse"] and "m1" not in got
 
 
+def test_a_part_without_words_may_say_what_it_is_meant_as():
+    # all four blind runs of 2026-12-25 had a glyph go by the words beside it ("if mixed", "rewritten from all cases")
+    els = [{"id": "gen", "kind": "box", "box": [0, 0, 600, 200], "text": "Skill generation"},
+           {"id": "card", "kind": "box", "box": [10, 60, 80, 80], "in": "gen", "called": "the skill before the update"},
+           {"id": "note", "kind": "text", "box": [100, 80, 200, 40], "in": "gen", "text": "rewritten from all cases"},
+           {"id": "lib", "kind": "box", "box": [700, 0, 200, 200], "text": "Library"}]
+    got = _by(C.of_scene({"render": "r.png", "elements": els, "edges": [{"from": "card", "to": "lib"}]}))
+    assert got["card"].startswith("a part without words, meant as “the skill before the update”, in “Skill generation”")
+    assert "receives exactly: a part without words, meant as “the skill before the update”" in got["lib"]
+    assert got["note"].startswith("The figure says “rewritten from all cases”")
+
+
+def test_the_values_of_a_computed_example_are_a_statement():
+    pic = {"id": "groups", "kind": "picture", "depicts": "data", "illustrative": "computed", "src": "g.png", "box": [0, 0, 90, 90]}
+    scene = {"render": "r.png", "elements": [pic], "edges": [], "computed_with": "r = 50%, γ = 2, so S_max = 4"}
+    assert _by(C.of_scene(scene))["computed_with"] == "The drawn example is computed with r = 50%, γ = 2, so S_max = 4: what is fixed there is the method's own setting, and what is drawn follows from these values."
+    assert "computed_with" not in _by(C.of_scene({**scene, "computed_with": None}))
+
+
 def test_a_group_titled_by_a_text_still_places_its_parts():
     sc = {"render": "r.png", "elements": [
         {"id": "dec", "kind": "box", "box": [0, 0, 400, 200]},
