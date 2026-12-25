@@ -141,7 +141,7 @@ def test_labels_go_to_their_own_parts():
     got = C.labels(scene("instantprotect"))
     assert len(own) > 20 and {i: got.get(i) for i in own} == own
     # one label over two pictures titles their group; a text with a line of its own is a part, never a label
-    got = C.labels(scene("udela"))
+    got = C.labels(json.loads((Path(__file__).parent / "data" / "packed-labels.scene.json").read_text()))
     assert {i: got.get(i) for i in ("app_dec", "pi_grp", "pip_grp", "def_dec", "xt")} == {
         "app_dec": "app_t", "pi_grp": "pi_l", "pip_grp": "pip_l", "def_dec": "def_t", "xt": "xt_l"}
     assert "ref_mask" not in got.values()

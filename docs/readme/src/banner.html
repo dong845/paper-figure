@@ -1,51 +1,13 @@
-<!doctype html><html><head><meta charset="utf-8"><style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{width:2400px;height:610px;overflow:hidden;font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
- background:radial-gradient(1200px 600px at 78% 40%,#24306b 0%,rgba(36,48,107,0) 70%),linear-gradient(135deg,#0a0f22 0%,#10183a 55%,#171236 100%);color:#e8ecff;position:relative}
-body:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:40px 40px}
-.left{position:absolute;left:96px;top:66px;width:780px}
-.kicker{font-size:22px;letter-spacing:.18em;text-transform:uppercase;color:#93a4ff;font-weight:600}
-h1{font-size:112px;font-weight:800;letter-spacing:-.035em;margin-top:14px;line-height:1.12;padding-bottom:6px;
- background:linear-gradient(90deg,#ffffff 0%,#c7d2ff 60%,#a5b4fc 100%);-webkit-background-clip:text;color:transparent}
-.tag{font-size:31px;line-height:1.35;color:#cdd5f7;margin-top:14px;font-weight:400}
-.tag b{color:#fff;font-weight:650}
-.chips{margin-top:34px;display:flex;flex-wrap:wrap;gap:14px}
-.chip{font-size:21px;padding:10px 18px;border-radius:999px;background:rgba(147,164,255,.12);border:1px solid rgba(147,164,255,.35);color:#dfe5ff}
-.lbl{position:absolute;font-size:19px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#93a4ff;white-space:nowrap}
-.card{position:absolute;border-radius:16px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
-.paper{left:906px;top:160px;width:240px;height:318px;padding:24px 20px;color:#1f2937;font-family:"Times New Roman",serif}
-.paper h4{font-size:19px;margin-bottom:12px}
-.ln{height:7px;border-radius:4px;background:#d5d9e3;margin:9px 0}
-.eq{font-size:18px;margin:14px 0;text-align:center;color:#111;white-space:nowrap}
-.eq sub{font-size:70%;line-height:0}
-.concept{left:1192px;top:206px;width:340px;overflow:hidden;border-radius:12px;padding:6px}
-.concept img{width:100%;display:block}
-.win{left:1578px;top:74px;width:770px;overflow:hidden}
-.bar{height:38px;background:#eef1f6;border-bottom:1px solid #dde2ea;display:flex;align-items:center;padding:0 14px;gap:8px;font-size:17px;color:#4b5563}
-.bar span:last-child{margin:0 auto;transform:translateX(-30px)}
-.dot{width:12px;height:12px;border-radius:50%}
-.win .fig{padding:8px}
-.win img{width:100%;display:block}
-svg{position:absolute;left:0;top:0}
+<!doctype html><html lang="{{LANG}}"><head><meta charset="utf-8"><style>{{STYLE}}
+body{height:1160px;padding:58px 60px 0}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:38px}
+h1{font-size:82px;line-height:1.08;letter-spacing:-.025em;font-weight:700}
+h1 span{color:#2f55b0}
+.name{text-align:right;font-size:30px;line-height:1.4;color:var(--soft);padding-bottom:8px}
+.name b{display:block;color:var(--ink);font-size:38px;letter-spacing:-.01em}
+.fig{position:relative;padding:20px}
+.fig img{width:1640px;height:802px}
 </style></head><body>
-<div class="left">
- <div class="kicker">A Claude Code skill</div>
- <h1>paper-figure</h1>
- <div class="tag">Your method section in, a <b>camera-ready method figure</b> out: designed like the field's best figures, <b>checked statement by statement</b> against your paper, editable down to every cell.</div>
- <div class="chips"><span class="chip">3 concept renders, you pick</span><span class="chip">every operator quotes its equation</span><span class="chip">native draw.io · PNG · vector PDF</span><span class="chip">518 top-venue figures to learn from</span></div>
-</div>
-<div class="lbl" style="left:906px;top:126px">Your paper</div>
-<div class="card paper"><h4>2 &nbsp;Our Method</h4><div class="ln"></div><div class="ln" style="width:85%"></div><div class="ln"></div>
- <div class="eq"><b>v</b><sub>eff</sub> = (1 − <i>U<sub>h</sub></i>)<b>v</b> + <i>U<sub>h</sub></i> <b>v</b><sub><i>g</i></sub></div>
- <div class="ln"></div><div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln" style="width:90%"></div>
- <div class="eq"><i>ϕ</i> = exp(<b>v</b><sub>eff</sub>)</div><div class="ln" style="width:60%"></div></div>
-<div class="lbl" style="left:1192px;top:172px">The concept you pick</div>
-<div class="card concept"><img src="{{CONCEPT}}"></div>
-<div class="lbl" style="left:1578px;top:40px">The figure, checked and rebuilt</div>
-<div class="card win"><div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span>fig.drawio — native draw.io, {{SHAPES}} editable objects</span></div>
- <div class="fig"><img src="{{FIGURE}}"></div></div>
-<svg width="2400" height="610">
- <path d="M1156 319 h20" stroke="#93a4ff" stroke-width="4"/><path d="M1174 309 l14 10 l-14 10 z" fill="#93a4ff"/>
- <path d="M1542 319 h20" stroke="#93a4ff" stroke-width="4"/><path d="M1560 309 l14 10 l-14 10 z" fill="#93a4ff"/>
-</svg>
+<header><h1>{{H1}}<br><span>{{H2}}</span></h1><div class="name"><b>paper-figure</b>{{NAME}}</div></header>
+<div class="card fig"><img src="{{FIGURE}}"></div>
 </body></html>

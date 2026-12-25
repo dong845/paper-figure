@@ -1,0 +1,2127 @@
+{
+ "paper": {
+  "title": null,
+  "task": "Recover the target speaker's clean air-conduction (AC) speech waveform from an AC mixture with noise and interfering speech, guided by synchronized bone-conduction (BC) speech and without an enrollment utterance."
+ },
+ "taxonomy": {
+  "family": "other",
+  "paradigm": "U-Net",
+  "architecture": [
+   "u-shape",
+   "fusion-encoder",
+   "recurrent"
+  ],
+  "training": [
+   "reconstruction",
+   "supervised",
+   "multi-objective"
+  ],
+  "modality": [
+   "audio"
+  ],
+  "note": "Family: speech enhancement / target-speech extraction (AC + BC audio). The text names no founding method; the backbone is a causal convolutional encoder-decoder with additive skips and a GRU bottleneck, for which U-Net is the closest listed paradigm."
+ },
+ "components": [
+  {
+   "id": "mix",
+   "name": "AC mixture",
+   "abbrev": null,
+   "role": "io",
+   "what": "Air-conduction audio mixture x_ac: target speech plus background noise plus interfering speech",
+   "parent": null,
+   "details": [
+    {
+     "text": "speech + noise + interferer",
+     "quote": "where s, n, i denote target speech, background noise, and interfering speech"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (1)",
+    "quote": "from an audio mixture guided by synchronized BC speech. The mixture is x ac = s + n + i"
+   }
+  },
+  {
+   "id": "bc",
+   "name": "BC speech",
+   "abbrev": null,
+   "role": "io",
+   "what": "Synchronized bone-conduction speech x_bc of the wearer, the guide signal",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "recovers the target speaker’s clean AC speech from an audio mixture guided by synchronized BC speech"
+   }
+  },
+  {
+   "id": "audio_enc",
+   "name": "Audio encoder",
+   "abbrev": null,
+   "role": "reused",
+   "what": "STFT of both signals into real/imaginary components",
+   "parent": null,
+   "details": [
+    {
+     "text": "STFT",
+     "quote": "an audio encoder applies an STFT to x ac and x bc"
+    },
+    {
+     "text": "32 ms Hann, 50% overlap",
+     "quote": "The audio encoder used a 32 ms Hann window, 50% overlap"
+    },
+    {
+     "text": "512-point FFT",
+     "quote": "and a 512-point FFT for the STFT"
+    },
+    {
+     "text": "magnitude compression, p = 0.3",
+     "quote": "512-point FFT for the STFT, with magnitude compression exponent p = 0.3"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "an audio encoder applies an STFT to x ac and x bc , yielding the real/imaginary components X ac , X bc"
+   }
+  },
+  {
+   "id": "spec_ac",
+   "name": "AC spectrum X_ac",
+   "abbrev": null,
+   "role": "data",
+   "what": "Real/imaginary STFT components of the AC mixture, T × F × 2",
+   "parent": null,
+   "details": [
+    {
+     "text": "T × F × 2",
+     "quote": "real/imaginary components X ac , X bc ∈ R T ×F ×2"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "yielding the real/imaginary components X ac , X bc ∈ R T ×F ×2"
+   }
+  },
+  {
+   "id": "spec_bc",
+   "name": "BC spectrum X_bc",
+   "abbrev": null,
+   "role": "data",
+   "what": "Real/imaginary STFT components of the BC speech, T × F × 2",
+   "parent": null,
+   "details": [
+    {
+     "text": "T × F × 2",
+     "quote": "real/imaginary components X ac , X bc ∈ R T ×F ×2"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "yielding the real/imaginary components X ac , X bc ∈ R T ×F ×2"
+   }
+  },
+  {
+   "id": "mbc",
+   "name": "BC log-Mel features M_bc",
+   "abbrev": null,
+   "role": "data",
+   "what": "Log-Mel features of the BC speech, C_m × T",
+   "parent": null,
+   "details": [
+    {
+     "text": "80 Mel bins, 20–2000 Hz",
+     "quote": "used C m = 80 Mel bins spanning 20–2000 Hz"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "maps BC log-Mel features M bc ∈ R C m ×T to aligned embeddings"
+   }
+  },
+  {
+   "id": "caff",
+   "name": "Cross-Attention Feature Fusion",
+   "abbrev": "CAFF",
+   "role": "proposed",
+   "what": "Uses AC features to query a compact BC representation and learns a per-bin modality combination",
+   "parent": null,
+   "params": "trainable",
+   "inner_parts": 33,
+   "details": [
+    {
+     "text": "AC queries, pooled BC keys",
+     "quote": "CAFF uses AC features to query a compact BC representation"
+    },
+    {
+     "text": "learned per-bin AC/BC mix",
+     "quote": "learns a per-bin modality combination"
+    },
+    {
+     "text": "keeps both original spectra",
+     "quote": "both original spectra are retained alongside their adaptive fusion"
+    },
+    {
+     "text": "output T × F × 6",
+     "quote": "CAFF fuses them into acoustic features X feat ∈ R T ×F ×6"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2",
+    "quote": "CAFF uses AC features to query a compact BC representation and learns a per-bin modality combination"
+   }
+  },
+  {
+   "id": "z_ac",
+   "name": "AC four-channel features Z_ac",
+   "abbrev": null,
+   "role": "data",
+   "what": "Real, imaginary, magnitude and log-magnitude channels of the AC spectrum",
+   "parent": "caff",
+   "details": [
+    {
+     "text": "real, imag, mag, log(1 + mag)",
+     "quote": "Z m = [X m,r , X m,i , X m,mag , log(1 + X m,mag )]"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (2)",
+    "quote": "We form four-channel features Z m = [X m,r , X m,i , X m,mag , log(1 + X m,mag )]"
+   }
+  },
+  {
+   "id": "z_bc",
+   "name": "BC four-channel features Z_bc",
+   "abbrev": null,
+   "role": "data",
+   "what": "Real, imaginary, magnitude and log-magnitude channels of the BC spectrum",
+   "parent": "caff",
+   "details": [
+    {
+     "text": "real, imag, mag, log(1 + mag)",
+     "quote": "Z m = [X m,r , X m,i , X m,mag , log(1 + X m,mag )]"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (2)",
+    "quote": "We form four-channel features Z m = [X m,r , X m,i , X m,mag , log(1 + X m,mag )]"
+   }
+  },
+  {
+   "id": "proj_ac",
+   "name": "AC pointwise projection",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Pointwise projection W_ac, layer norm and positional embeddings: AC tokens T_ac, one per time-frequency bin",
+   "parent": "caff",
+   "details": [
+    {
+     "text": "layer norm",
+     "quote": "N is channel-wise layer normalization"
+    },
+    {
+     "text": "+ positional embeddings",
+     "quote": "plus positional embeddings P m"
+    },
+    {
+     "text": "token width D = 16",
+     "quote": "token width D = 16"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (3)",
+    "quote": "map them per time–frequency bin to tokens T m ∈ R T ×F ×D by a pointwise projection"
+   }
+  },
+  {
+   "id": "proj_bc",
+   "name": "BC pointwise projection",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Pointwise projection W_bc, layer norm and positional embeddings: BC tokens T_bc, one per time-frequency bin",
+   "parent": "caff",
+   "details": [
+    {
+     "text": "layer norm",
+     "quote": "N is channel-wise layer normalization"
+    },
+    {
+     "text": "+ positional embeddings",
+     "quote": "plus positional embeddings P m"
+    },
+    {
+     "text": "token width D = 16",
+     "quote": "token width D = 16"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (3)",
+    "quote": "map them per time–frequency bin to tokens T m ∈ R T ×F ×D by a pointwise projection"
+   }
+  },
+  {
+   "id": "pool",
+   "name": "Adaptive average pooling",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Pools the BC tokens along frequency to F_s bins; gives keys and values K_bc, V_bc",
+   "parent": "caff",
+   "params": "none",
+   "details": [
+    {
+     "text": "frequency pooled by 4",
+     "quote": "BC keys and values were pooled along frequency by a factor of 4"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2",
+    "quote": "adaptively average-pool T bc to F s frequency bins for keys and values K bc , V bc"
+   }
+  },
+  {
+   "id": "xattn",
+   "name": "Cross-attention along frequency",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Multi-head attention within each frame: AC queries read the pooled BC keys and values",
+   "parent": "caff",
+   "details": [
+    {
+     "text": "within each frame",
+     "quote": "Cross-attention along frequency within each frame"
+    },
+    {
+     "text": "4 heads",
+     "quote": "4 attention heads"
+    },
+    {
+     "text": "dropout 0.1",
+     "quote": "Both residual branches used a dropout probability of 0.1"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (4)",
+    "quote": "Cross-attention along frequency within each frame"
+   }
+  },
+  {
+   "id": "add_attn",
+   "name": "Residual addition",
+   "abbrev": null,
+   "role": "op",
+   "what": "Adds the AC queries back to the attention output, giving C̃",
+   "parent": "caff",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (4)",
+    "quote": "C = Q ac + D(A(N (Q ac ), N (K bc ), N (V bc )))"
+   }
+  },
+  {
+   "id": "ffn",
+   "name": "Feed-forward network",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Two-layer feed-forward network on the layer-normalised attention output",
+   "parent": "caff",
+   "details": [
+    {
+     "text": "two layers",
+     "quote": "H a two-layer feed-forward network"
+    },
+    {
+     "text": "dropout 0.1",
+     "quote": "Both residual branches used a dropout probability of 0.1"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (5)",
+    "quote": "H a two-layer feed-forward network"
+   }
+  },
+  {
+   "id": "add_ffn",
+   "name": "Residual addition",
+   "abbrev": null,
+   "role": "op",
+   "what": "Adds C̃ back to the feed-forward output, giving the AC-aligned features C′",
+   "parent": "caff",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (5)",
+    "quote": "attention and feed-forward residual blocks, produces AC-aligned features"
+   }
+  },
+  {
+   "id": "cat_h",
+   "name": "Concatenation",
+   "abbrev": null,
+   "role": "op",
+   "what": "Concatenates T_ac, T_bc and C′ per bin, then layer-normalises: H, T × F × 3D",
+   "parent": "caff",
+   "details": [
+    {
+     "text": "T × F × 3D",
+     "quote": "Concatenating the AC-aligned features with the original tokens gives H ∈ R T ×F ×3D"
+    },
+    {
+     "text": "layer norm",
+     "quote": "H = N (Concat(T ac , T bc , C ′ ))"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (6)",
+    "quote": "Concatenating the AC-aligned features with the original tokens gives H ∈ R T ×F ×3D"
+   }
+  },
+  {
+   "id": "gate",
+   "name": "Gate head g",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Two linear layers separated by GELU, then a sigmoid: per-bin modality weight α",
+   "parent": "caff",
+   "details": [
+    {
+     "text": "Linear, GELU, Linear",
+     "quote": "two linear layers separated by GELU"
+    },
+    {
+     "text": "shared by real and imag",
+     "quote": "the gate shared across real and imaginary channels"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (7)",
+    "quote": "(two linear layers separated by GELU) predicts the relative modality contribution"
+   }
+  },
+  {
+   "id": "res_head",
+   "name": "Residual head r",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Predicts a bounded two-channel spectral correction γ = η tanh(r(H))",
+   "parent": "caff",
+   "details": [
+    {
+     "text": "tanh, bound η = 0.25",
+     "quote": "the spectral residual bound was η = 0.25"
+    },
+    {
+     "text": "two channels",
+     "quote": "predicts a two-channel correction"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (7)",
+    "quote": "a residual head r : R 3D → R 2 predicts a two-channel correction"
+   }
+  },
+  {
+   "id": "fuse",
+   "name": "Gated fusion",
+   "abbrev": null,
+   "role": "op",
+   "what": "Per-bin weighted mix of the AC and BC spectra by α, plus the correction γ: the fused spectrum",
+   "parent": "caff",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (8)",
+    "quote": "The fused spectrum and final features are F used = α ⊙ X ac + (1 − α) ⊙ X bc + γ"
+   }
+  },
+  {
+   "id": "cat_feat",
+   "name": "Concatenation",
+   "abbrev": null,
+   "role": "op",
+   "what": "Concatenates X_ac, X_bc and the fused spectrum into X_feat, T × F × 6",
+   "parent": "caff",
+   "details": [
+    {
+     "text": "6 channels",
+     "quote": "Concatenating the AC, BC, and fused representations yielded C f = 6 input channels"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (9)",
+    "quote": "X feat = Concat(X ac , X bc , F used) ∈ R T ×F ×6"
+   }
+  },
+  {
+   "id": "fse",
+   "name": "Frame-level speaker embedding extractor",
+   "abbrev": "FSE extractor",
+   "role": "proposed",
+   "what": "Maps BC log-Mel features to time-aligned speaker embeddings, with no enrollment utterance",
+   "parent": null,
+   "params": "trainable",
+   "inner_parts": 16,
+   "details": [
+    {
+     "text": "one embedding per frame",
+     "quote": "maps BC log-Mel features M bc to frame-level speaker embeddings E bc"
+    },
+    {
+     "text": "no enrollment utterance",
+     "quote": "without a separate enrollment utterance"
+    },
+    {
+     "text": "no utterance-level pooling",
+     "quote": "preserve frame resolution without utterance-level pooling"
+    },
+    {
+     "text": "causal",
+     "quote": "each output depends only on the current and preceding frames"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "The FSE extractor maps BC log-Mel features M bc to frame-level speaker embeddings E bc"
+   }
+  },
+  {
+   "id": "fse_in",
+   "name": "Pointwise projection P_0",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Maps each BC log-Mel frame to a shared feature space of width C_e",
+   "parent": "fse",
+   "details": [
+    {
+     "text": "width C_e = 144",
+     "quote": "channel width C e = 144"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3, Eq. (10)",
+    "quote": "maps each BC log-Mel frame to a shared feature space of width C e"
+   }
+  },
+  {
+   "id": "fse_block",
+   "name": "Residual block",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Layer norm, causal dilated depthwise temporal convolution, expansion with GLU gating, projection back, residual addition",
+   "parent": "fse",
+   "repeat": {
+    "n": "4",
+    "of": "blocks",
+    "quote": "Its N e = 4 residual blocks used temporal kernel size K e = 5"
+   },
+   "details": [
+    {
+     "text": "causal depthwise conv, K_e = 5",
+     "quote": "residual blocks used temporal kernel size K e = 5"
+    },
+    {
+     "text": "dilation 1, 2, 4, 8",
+     "quote": "dilation rates 1, 2, 4, and 8, respectively"
+    },
+    {
+     "text": "GLU gating",
+     "quote": "expand channels before gating and return to the residual path"
+    },
+    {
+     "text": "full frame resolution",
+     "quote": "aggregate temporal context at full frame resolution"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (11)–(12)",
+    "quote": "N e residual blocks aggregate temporal context at full frame resolution"
+   }
+  },
+  {
+   "id": "fse_ln",
+   "name": "Layer normalization",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Channel-wise layer normalization of the block input U^(l−1), giving H^(l)",
+   "parent": "fse_block",
+   "details": [],
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (11)–(12)",
+    "quote": "H (l) = N (U (l−1) ), Z 1 = W l (H (l) )"
+   }
+  },
+  {
+   "id": "fse_conv",
+   "name": "Causal dilated depthwise convolution",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Depthwise temporal convolution W_l with kernel K_e and dilation d_l on left-padded frames: each output reads only the current and preceding frames",
+   "parent": "fse_block",
+   "details": [
+    {
+     "text": "current and past frames only",
+     "quote": "each output depends only on the current and preceding frames"
+    },
+    {
+     "text": "kernel 5; dilation 1, 2, 4, 8",
+     "quote": "temporal kernel size K e = 5 and dilation rates 1, 2, 4, and 8, respectively"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (11)–(12)",
+    "quote": "W l is a depthwise temporal convolution with kernel size K e and dilation d l"
+   }
+  },
+  {
+   "id": "fse_glu",
+   "name": "Expansion and gated linear unit",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Pointwise projection P_l^in to 2C_e channels, then a GLU that gates them",
+   "parent": "fse_block",
+   "details": [
+    {
+     "text": "expands channels, then gates",
+     "quote": "expand channels before gating and return to the residual path"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (11)–(12)",
+    "quote": "l l Z 2 = GLU(P l in (Z 1 )), (l) U (l) = U (l−1) + P l out (Z 2 )"
+   }
+  },
+  {
+   "id": "fse_pout",
+   "name": "Pointwise projection P_l^out",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Projection of the gated features back to the residual path",
+   "parent": "fse_block",
+   "details": [],
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (11)–(12)",
+    "quote": "expand channels before gating and return to the residual path"
+   }
+  },
+  {
+   "id": "fse_add",
+   "name": "Residual addition",
+   "abbrev": null,
+   "role": "op",
+   "what": "Adds the block input U^(l−1) to the projected output, giving U^(l)",
+   "parent": "fse_block",
+   "details": [],
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (11)–(12)",
+    "quote": "U (l) = U (l−1) + P l out (Z 2 )"
+   }
+  },
+  {
+   "id": "fse_out",
+   "name": "Final projection P_e",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Layer norm and SiLU, projection to width D_e, layer norm: the embeddings E_bc",
+   "parent": "fse",
+   "details": [
+    {
+     "text": "LN, SiLU, P_e, LN",
+     "quote": "E bc = N P e SiLU(N (U (N e ) ))"
+    },
+    {
+     "text": "width D_e = 192",
+     "quote": "embedding width D e = 192"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3, Eq. (13)",
+    "quote": "A final projection P e : R C e → R D e yields"
+   }
+  },
+  {
+   "id": "backbone",
+   "name": "Speaker-conditioned reconstruction backbone",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Causal convolutional encoder-decoder with a frequency GRU and a temporal GRU in its bottleneck; predicts the reconstruction coefficients M",
+   "parent": null,
+   "params": "trainable",
+   "details": [
+    {
+     "text": "causal conv encoder–decoder",
+     "quote": "a causal convolutional encoder–decoder"
+    },
+    {
+     "text": "two bottleneck GRUs",
+     "quote": "with two bottleneck recurrent units"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "The reconstruction backbone predicts coefficients from CAFF features and FSE embeddings using a causal convolutional encoder–decoder with two bottleneck recurrent units"
+   }
+  },
+  {
+   "id": "conv_enc",
+   "name": "Convolutional encoder",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Causal 2-D convolution stages (convolution, batch norm, ELU) that halve the frequency resolution and keep the time resolution",
+   "parent": "backbone",
+   "repeat": {
+    "n": "5",
+    "of": "levels",
+    "quote": "The backbone used N = 5 stages in both the convolutional encoder and decoder"
+   },
+   "details": [
+    {
+     "text": "causal 2-D conv, BN, ELU",
+     "quote": "each applying convolution, batch normalization (Ioffe & Szegedy, 2015), and ELU activation"
+    },
+    {
+     "text": "halves F, keeps T",
+     "quote": "preserving time resolution and halving frequency resolution"
+    },
+    {
+     "text": "4 × 3 kernel, stride (1, 2)",
+     "quote": "The encoder used 4 × 3 kernels with stride (1, 2)"
+    },
+    {
+     "text": "widths 32, 64, 64, 64, 128",
+     "quote": "channel widths 32, 64, 64, 64, and 128"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "extracts local features through N causal 2-D convolutional stages"
+   }
+  },
+  {
+   "id": "fgru",
+   "name": "Frequency GRU",
+   "abbrev": "F-GRU",
+   "role": "reused",
+   "what": "Bidirectional GRU along frequency within each frame, then a layer-normalised projection to C_N channels",
+   "parent": "backbone",
+   "details": [
+    {
+     "text": "bidirectional, along frequency",
+     "quote": "a bidirectional F-GRU models within-frame frequency dependencies"
+    },
+    {
+     "text": "128 hidden units",
+     "quote": "The F-GRU and T-GRU used 128 and 512 hidden units, respectively"
+    },
+    {
+     "text": "layer-normalized projection",
+     "quote": "followed by a layer-normalized projection to C N channels"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "a bidirectional F-GRU models within-frame frequency dependencies, followed by a layer-normalized projection to C N channels"
+   }
+  },
+  {
+   "id": "fgru_add",
+   "name": "Residual addition",
+   "abbrev": null,
+   "role": "op",
+   "what": "Residual addition after the F-GRU",
+   "parent": "backbone",
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "followed by a layer-normalized projection to C N channels and residual addition"
+   }
+  },
+  {
+   "id": "cat_spk",
+   "name": "Concatenation",
+   "abbrev": null,
+   "role": "op",
+   "what": "Flattens the F-GRU output over channels and frequency (R) and concatenates the aligned BC embeddings: V",
+   "parent": "backbone",
+   "details": [
+    {
+     "text": "flatten channels and frequency",
+     "quote": "Flattening the F-GRU output across channels and frequency"
+    },
+    {
+     "text": "before temporal modeling",
+     "quote": "Speaker conditioning enters before temporal modeling"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.4, Eq. (14)",
+    "quote": "to which the aligned BC embeddings are concatenated"
+   }
+  },
+  {
+   "id": "tgru",
+   "name": "Temporal GRU",
+   "abbrev": "T-GRU",
+   "role": "reused",
+   "what": "Unidirectional GRU over time that integrates the speaker cue; output projected, layer-normalised and reshaped",
+   "parent": "backbone",
+   "details": [
+    {
+     "text": "unidirectional, over time",
+     "quote": "A unidirectional T-GRU processes V"
+    },
+    {
+     "text": "512 hidden units",
+     "quote": "The F-GRU and T-GRU used 128 and 512 hidden units, respectively"
+    },
+    {
+     "text": "project, LN, reshape",
+     "quote": "projected to C N F N dimensions, layer-normalized, and reshaped"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "A unidirectional T-GRU processes V; its output is projected to C N F N dimensions, layer-normalized, and reshaped"
+   }
+  },
+  {
+   "id": "tgru_add",
+   "name": "Residual addition",
+   "abbrev": null,
+   "role": "op",
+   "what": "Adds the T-GRU output to the acoustic features: the bottleneck output",
+   "parent": "backbone",
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "reshaped for residual addition to the acoustic features"
+   }
+  },
+  {
+   "id": "conv_dec",
+   "name": "Convolutional decoder",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Sub-pixel convolution stages that double the frequency resolution, with projected additive skips from the encoder",
+   "parent": "backbone",
+   "repeat": {
+    "n": "5",
+    "of": "levels",
+    "quote": "The backbone used N = 5 stages in both the convolutional encoder and decoder"
+   },
+   "details": [
+    {
+     "text": "sub-pixel conv, doubles F",
+     "quote": "each stage doubles the frequency resolution"
+    },
+    {
+     "text": "projected additive skips",
+     "quote": "the decoder uses projected additive skip connections"
+    },
+    {
+     "text": "BN, ELU except last stage",
+     "quote": "Batch normalization and ELU follow every stage except the output stage"
+    },
+    {
+     "text": "widths 64, 64, 64, 32, 27",
+     "quote": "The decoder channel widths were 64, 64, 64, 32, and 27"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.4, Eq. (15)",
+    "quote": "The convolutional decoder restores full frequency resolution with N sub-pixel convolutional stages"
+   }
+  },
+  {
+   "id": "sigm",
+   "name": "Learnable sigmoid",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Frequency-dependent learnable sigmoid ς scaled by a: coefficients M in (0, a)",
+   "parent": "backbone",
+   "params": "trainable",
+   "details": [
+    {
+     "text": "frequency-dependent",
+     "quote": "A frequency-dependent learnable sigmoid"
+    },
+    {
+     "text": "bound a = 2",
+     "quote": "the coefficient output bound was a = 2"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.4, Eq. (16)",
+    "quote": "A frequency-dependent learnable sigmoid ς (Zhang & Woodland, 2015) finally produces M"
+   }
+  },
+  {
+   "id": "audio_dec",
+   "name": "Audio decoder",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Combines M with X_ac (complex reconstruction operator K), undoes the magnitude compression and applies the inverse STFT",
+   "parent": null,
+   "details": [
+    {
+     "text": "complex reconstruction operator",
+     "quote": "Its complex reconstruction operator K (Ristea et al., 2023) maps X ac and M"
+    },
+    {
+     "text": "inverse compression, p = 0.3",
+     "quote": "Magnitude compression C p raises spectral magnitudes to a power p … its inverse recovers … with magnitude compression exponent p = 0.3"
+    },
+    {
+     "text": "inverse STFT",
+     "quote": "through masking and inverse STFT (iSTFT)"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.5",
+    "quote": "The audio decoder reconstructs the enhanced waveform from the coefficients and the AC spectrum"
+   }
+  },
+  {
+   "id": "s_hat",
+   "name": "Estimated speech ŝ",
+   "abbrev": null,
+   "role": "io",
+   "what": "Estimated target speech waveform of length L",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "through masking and inverse STFT (iSTFT) to recover the estimated"
+   }
+  },
+  {
+   "id": "clean",
+   "name": "Clean target speech s",
+   "abbrev": null,
+   "role": "io",
+   "what": "Clean AC speech of the target speaker; its STFT is the target spectrum S_tgt (training only)",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.6",
+    "quote": "Let S tgt = STFT(s) ∈ C T ×F denote the clean target spectrum"
+   }
+  },
+  {
+   "id": "vad",
+   "name": "Voice activity detection",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Selects the speech-active frames V on the clean AC speech for the speaker loss",
+   "parent": null,
+   "details": [
+    {
+     "text": "speech-active frames only",
+     "quote": "Speaker supervision is applied only to speech-active frames"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.6",
+    "quote": "the frames selected by voice activity detection on clean AC speech"
+   }
+  },
+  {
+   "id": "spk_id",
+   "name": "Target speaker class y",
+   "abbrev": null,
+   "role": "io",
+   "what": "Training speaker label",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.6",
+    "quote": "K the number of training speakers, y the target class"
+   }
+  },
+  {
+   "id": "l_mag",
+   "name": "L_mag",
+   "abbrev": null,
+   "role": "loss",
+   "what": "Squared Frobenius distance between compressed magnitudes of the estimated and clean spectra, divided by TF",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (19)",
+    "quote": "We constrain compressed magnitudes, complex spectral values, and time-domain samples"
+   }
+  },
+  {
+   "id": "l_ri",
+   "name": "L_RI",
+   "abbrev": null,
+   "role": "loss",
+   "what": "Squared Frobenius distance between compressed complex spectra (real and imaginary parts), divided by TF",
+   "parent": null,
+   "details": [
+    {
+     "text": "weight λ_RI = 0.2",
+     "quote": "with λ RI = 0.2, AAM-Softmax margin"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (20)",
+    "quote": "the complex squared norm in L RI sums the real- and imaginary-part squared errors"
+   }
+  },
+  {
+   "id": "l_wav",
+   "name": "L_wav",
+   "abbrev": null,
+   "role": "loss",
+   "what": "Squared Euclidean distance between the estimated and clean waveforms, divided by L",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (21)",
+    "quote": "complex spectral values, and time-domain samples using"
+   }
+  },
+  {
+   "id": "l_spk",
+   "name": "L_spk",
+   "abbrev": null,
+   "role": "loss",
+   "what": "AAM-Softmax speaker classification: cosine of each frame embedding e_t with one unit-norm weight vector w_k per training speaker, averaged over the speech-active frames",
+   "parent": null,
+   "details": [
+    {
+     "text": "AAM-Softmax",
+     "quote": "ψ(c) = cos(arccos(c) + µ), AAM-Softmax gives"
+    },
+    {
+     "text": "unit-norm class weights w_k",
+     "quote": "the unit-norm weight for class k. With cosine similarity"
+    },
+    {
+     "text": "margin 0.2, scale 30",
+     "quote": "AAM-Softmax margin µ = 0.2, and scale τ = 30"
+    },
+    {
+     "text": "speech-active frames only",
+     "quote": "Speaker supervision is applied only to speech-active frames"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (22)",
+    "quote": "ψ(c) = cos(arccos(c) + µ), AAM-Softmax gives"
+   }
+  }
+ ],
+ "data_flow": [
+  {
+   "from": "mix",
+   "to": "audio_enc",
+   "label": "x_ac",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "an audio encoder applies an STFT to x ac and x bc , yielding the real/imaginary components X ac , X bc"
+   }
+  },
+  {
+   "from": "bc",
+   "to": "audio_enc",
+   "label": "x_bc",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "an audio encoder applies an STFT to x ac and x bc , yielding the real/imaginary components X ac , X bc"
+   }
+  },
+  {
+   "from": "audio_enc",
+   "to": "spec_ac",
+   "label": "X_ac",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "an audio encoder applies an STFT to x ac and x bc , yielding the real/imaginary components X ac , X bc"
+   }
+  },
+  {
+   "from": "audio_enc",
+   "to": "spec_bc",
+   "label": "X_bc",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "an audio encoder applies an STFT to x ac and x bc , yielding the real/imaginary components X ac , X bc"
+   }
+  },
+  {
+   "from": "bc",
+   "to": "mbc",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 1; Sec. 3.3",
+    "quote": "(FSE) extractor learns speaker representations from synchronized BC speech"
+   }
+  },
+  {
+   "from": "spec_ac",
+   "to": "z_ac",
+   "label": "X_ac",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (2)",
+    "quote": "let X m,r , X m,i ∈ R T ×F be the real and imaginary components and X m,mag = |X m |. We form four-channel features"
+   }
+  },
+  {
+   "from": "spec_bc",
+   "to": "z_bc",
+   "label": "X_bc",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (2)",
+    "quote": "let X m,r , X m,i ∈ R T ×F be the real and imaginary components and X m,mag = |X m |. We form four-channel features"
+   }
+  },
+  {
+   "from": "z_ac",
+   "to": "proj_ac",
+   "label": "Z_ac",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (3)",
+    "quote": "and map them per time–frequency bin to tokens T m ∈ R T ×F ×D by a pointwise projection"
+   }
+  },
+  {
+   "from": "z_bc",
+   "to": "proj_bc",
+   "label": "Z_bc",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (3)",
+    "quote": "and map them per time–frequency bin to tokens T m ∈ R T ×F ×D by a pointwise projection"
+   }
+  },
+  {
+   "from": "proj_ac",
+   "to": "xattn",
+   "label": "Q_ac = T_ac",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (4)",
+    "quote": "we use Q ac = T ac as queries"
+   }
+  },
+  {
+   "from": "proj_bc",
+   "to": "pool",
+   "label": "T_bc",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2",
+    "quote": "adaptively average-pool T bc to F s frequency bins"
+   }
+  },
+  {
+   "from": "pool",
+   "to": "xattn",
+   "label": "K_bc, V_bc",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (4)",
+    "quote": "average-pool T bc to F s frequency bins for keys and values K bc , V bc"
+   }
+  },
+  {
+   "from": "xattn",
+   "to": "add_attn",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (4)",
+    "quote": "C = Q ac + D(A(N (Q ac ), N (K bc ), N (V bc )))"
+   }
+  },
+  {
+   "from": "proj_ac",
+   "to": "add_attn",
+   "label": "Q_ac",
+   "kind": "skip",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (4)",
+    "quote": "The residual AC queries keep C ′ on the AC frequency grid"
+   }
+  },
+  {
+   "from": "add_attn",
+   "to": "ffn",
+   "label": "C̃",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (5)",
+    "quote": "Cross-attention along frequency within each frame, followed by attention and feed-forward residual blocks"
+   }
+  },
+  {
+   "from": "ffn",
+   "to": "add_ffn",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (5)",
+    "quote": "attention and feed-forward residual blocks, produces AC-aligned features"
+   }
+  },
+  {
+   "from": "add_attn",
+   "to": "add_ffn",
+   "label": "C̃",
+   "kind": "skip",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (5)",
+    "quote": "attention and feed-forward residual blocks, produces AC-aligned features"
+   }
+  },
+  {
+   "from": "add_ffn",
+   "to": "cat_h",
+   "label": "C′",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (6)",
+    "quote": "Concatenating the AC-aligned features with the original tokens gives H ∈ R T ×F ×3D : H = N (Concat(T ac , T bc , C ′ ))"
+   }
+  },
+  {
+   "from": "proj_ac",
+   "to": "cat_h",
+   "label": "T_ac",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (6)",
+    "quote": "Concatenating the AC-aligned features with the original tokens gives H ∈ R T ×F ×3D : H = N (Concat(T ac , T bc , C ′ ))"
+   }
+  },
+  {
+   "from": "proj_bc",
+   "to": "cat_h",
+   "label": "T_bc",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (6)",
+    "quote": "the unpooled BC tokens remain available for fusion"
+   }
+  },
+  {
+   "from": "cat_h",
+   "to": "gate",
+   "label": "H",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (7)",
+    "quote": "predicts a two-channel correction: α = σ(g(H)), γ = η tanh(r(H))"
+   }
+  },
+  {
+   "from": "cat_h",
+   "to": "res_head",
+   "label": "H",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (7)",
+    "quote": "predicts a two-channel correction: α = σ(g(H)), γ = η tanh(r(H))"
+   }
+  },
+  {
+   "from": "gate",
+   "to": "fuse",
+   "label": "α",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (8)",
+    "quote": "F used = α ⊙ X ac + (1 − α) ⊙ X bc + γ"
+   }
+  },
+  {
+   "from": "res_head",
+   "to": "fuse",
+   "label": "γ",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (8)",
+    "quote": "F used = α ⊙ X ac + (1 − α) ⊙ X bc + γ"
+   }
+  },
+  {
+   "from": "spec_ac",
+   "to": "fuse",
+   "label": "X_ac",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (8)",
+    "quote": "F used = α ⊙ X ac + (1 − α) ⊙ X bc + γ"
+   }
+  },
+  {
+   "from": "spec_bc",
+   "to": "fuse",
+   "label": "X_bc",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (8)",
+    "quote": "F used = α ⊙ X ac + (1 − α) ⊙ X bc + γ"
+   }
+  },
+  {
+   "from": "fuse",
+   "to": "cat_feat",
+   "label": "fused spectrum",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (9)",
+    "quote": "X feat = Concat(X ac , X bc , F used) ∈ R T ×F ×6"
+   }
+  },
+  {
+   "from": "spec_ac",
+   "to": "cat_feat",
+   "label": "X_ac",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (9)",
+    "quote": "X feat = Concat(X ac , X bc , F used) ∈ R T ×F ×6"
+   }
+  },
+  {
+   "from": "spec_bc",
+   "to": "cat_feat",
+   "label": "X_bc",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (9)",
+    "quote": "X feat = Concat(X ac , X bc , F used) ∈ R T ×F ×6"
+   }
+  },
+  {
+   "from": "cat_feat",
+   "to": "conv_enc",
+   "label": "X_feat",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "The convolutional encoder reads the six channels of X feat in channel-first order"
+   }
+  },
+  {
+   "from": "mbc",
+   "to": "fse_in",
+   "label": "M_bc",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.3, Eq. (10)",
+    "quote": "maps each BC log-Mel frame to a shared feature space of width C e , U (0) = P 0 (M bc )"
+   }
+  },
+  {
+   "from": "fse_in",
+   "to": "fse_block",
+   "label": "U⁽⁰⁾",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (10)–(12)",
+    "quote": "U (0) = P 0 (M bc ) ∈ R C e ×T , (10) and N e residual blocks aggregate temporal context"
+   }
+  },
+  {
+   "from": "fse_block",
+   "to": "fse_out",
+   "label": "U⁽ᴺᵉ⁾",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.3, Eq. (13)",
+    "quote": "A final projection P e : R C e → R D e yields … E bc = N P e SiLU(N (U (N e ) ))"
+   }
+  },
+  {
+   "from": "fse_out",
+   "to": "cat_spk",
+   "label": "E_bc",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.4, Eq. (14)",
+    "quote": "to which the aligned BC embeddings are concatenated"
+   }
+  },
+  {
+   "from": "conv_enc",
+   "to": "fgru",
+   "label": "A⁽ᴺ⁾",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "At the bottleneck, a bidirectional F-GRU models within-frame frequency dependencies"
+   }
+  },
+  {
+   "from": "fgru",
+   "to": "fgru_add",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "followed by a layer-normalized projection to C N channels and residual addition"
+   }
+  },
+  {
+   "from": "conv_enc",
+   "to": "fgru_add",
+   "label": null,
+   "kind": "skip",
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "followed by a layer-normalized projection to C N channels and residual addition"
+   }
+  },
+  {
+   "from": "fgru_add",
+   "to": "cat_spk",
+   "label": "R",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.4, Eq. (14)",
+    "quote": "Flattening the F-GRU output across channels and frequency gives R … to which the aligned BC embeddings are concatenated"
+   }
+  },
+  {
+   "from": "cat_spk",
+   "to": "tgru",
+   "label": "V",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "A unidirectional T-GRU processes V"
+   }
+  },
+  {
+   "from": "tgru",
+   "to": "tgru_add",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "its output is projected to C N F N dimensions, layer-normalized, and reshaped for residual addition to the acoustic features"
+   }
+  },
+  {
+   "from": "fgru_add",
+   "to": "tgru_add",
+   "label": null,
+   "kind": "skip",
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "its output is projected to C N F N dimensions, layer-normalized, and reshaped for residual addition to the acoustic features"
+   }
+  },
+  {
+   "from": "tgru_add",
+   "to": "conv_dec",
+   "label": "D⁽⁰⁾",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "initialized by the bottleneck output with G 0 = C N and J 0 = F N"
+   }
+  },
+  {
+   "from": "conv_enc",
+   "to": "conv_dec",
+   "label": "A⁽ᵏ⁾",
+   "kind": "skip",
+   "provenance": {
+    "ref": "Sec. 3.4, Eq. (15)",
+    "quote": "To retain encoder information at each resolution, the decoder uses projected additive skip connections"
+   },
+   "repeat": true
+  },
+  {
+   "from": "conv_dec",
+   "to": "sigm",
+   "label": "D⁽ᴺ⁾",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.4, Eq. (16)",
+    "quote": "finally produces M ∈ (0, a) C o ×T ×F with bound a > 0: M = a ς(D (N ) )"
+   }
+  },
+  {
+   "from": "sigm",
+   "to": "audio_dec",
+   "label": "M",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.4",
+    "quote": "These coefficients are passed to the audio decoder together with the AC spectrum"
+   }
+  },
+  {
+   "from": "spec_ac",
+   "to": "audio_dec",
+   "label": "X_ac",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "the audio decoder combines M with X ac through masking and inverse STFT"
+   }
+  },
+  {
+   "from": "audio_dec",
+   "to": "s_hat",
+   "label": "ŝ",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "through masking and inverse STFT (iSTFT) to recover the estimated"
+   }
+  },
+  {
+   "from": "audio_dec",
+   "to": "l_mag",
+   "label": "Ŝ_tgt",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (19)",
+    "quote": "reconstruction losses supervise the estimated spectrum and waveform"
+   }
+  },
+  {
+   "from": "audio_dec",
+   "to": "l_ri",
+   "label": "Ŝ_tgt",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (20)",
+    "quote": "reconstruction losses supervise the estimated spectrum and waveform"
+   }
+  },
+  {
+   "from": "s_hat",
+   "to": "l_wav",
+   "label": "ŝ",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (21)",
+    "quote": "reconstruction losses supervise the estimated spectrum and waveform"
+   }
+  },
+  {
+   "from": "clean",
+   "to": "l_mag",
+   "label": "S_tgt",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (19)",
+    "quote": "Let S tgt = STFT(s) ∈ C T ×F denote the clean target spectrum. We constrain compressed magnitudes, complex spectral values, and time-domain samples"
+   }
+  },
+  {
+   "from": "clean",
+   "to": "l_ri",
+   "label": "S_tgt",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (20)",
+    "quote": "Let S tgt = STFT(s) ∈ C T ×F denote the clean target spectrum. We constrain compressed magnitudes, complex spectral values, and time-domain samples"
+   }
+  },
+  {
+   "from": "clean",
+   "to": "l_wav",
+   "label": "s",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (21)",
+    "quote": "Let S tgt = STFT(s) ∈ C T ×F denote the clean target spectrum. We constrain compressed magnitudes, complex spectral values, and time-domain samples"
+   }
+  },
+  {
+   "from": "fse_out",
+   "to": "l_spk",
+   "label": "e_t",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (22)",
+    "quote": "an auxiliary speaker loss encourages the BC embeddings to distinguish identities"
+   }
+  },
+  {
+   "from": "clean",
+   "to": "vad",
+   "label": "s",
+   "kind": "train_only",
+   "provenance": {
+    "ref": "Sec. 3.6",
+    "quote": "the frames selected by voice activity detection on clean AC speech"
+   }
+  },
+  {
+   "from": "vad",
+   "to": "l_spk",
+   "label": "frames V",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (22)",
+    "quote": "Speaker supervision is applied only to speech-active frames"
+   }
+  },
+  {
+   "from": "spk_id",
+   "to": "l_spk",
+   "label": "y",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (22)",
+    "quote": "y the target class, and w k ∈ R D e the unit-norm weight for class k"
+   }
+  },
+  {
+   "from": "fse_in",
+   "to": "fse_ln",
+   "label": "U⁽⁰⁾",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (11)–(12)",
+    "quote": "U (0) = P 0 (M bc ) ∈ R C e ×T , (10) and N e residual blocks"
+   }
+  },
+  {
+   "from": "fse_ln",
+   "to": "fse_conv",
+   "label": "H⁽ˡ⁾",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (11)–(12)",
+    "quote": "H (l) = N (U (l−1) ), Z 1 = W l (H (l) )"
+   }
+  },
+  {
+   "from": "fse_conv",
+   "to": "fse_glu",
+   "label": "Z₁",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (11)–(12)",
+    "quote": "Z 1 = W l (H (l) ), (11) (l) (l) Z 2 = GLU(P l in (Z 1 ))"
+   }
+  },
+  {
+   "from": "fse_glu",
+   "to": "fse_pout",
+   "label": "Z₂",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (11)–(12)",
+    "quote": "Z 2 = GLU(P l in (Z 1 )), (l) U (l) = U (l−1) + P l out (Z 2 )"
+   }
+  },
+  {
+   "from": "fse_pout",
+   "to": "fse_add",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (11)–(12)",
+    "quote": "U (l) = U (l−1) + P l out (Z 2 )"
+   }
+  },
+  {
+   "from": "fse_in",
+   "to": "fse_add",
+   "label": "U⁽ˡ⁻¹⁾",
+   "kind": "skip",
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (11)–(12)",
+    "quote": "U (l) = U (l−1) + P l out (Z 2 )"
+   }
+  },
+  {
+   "from": "fse_add",
+   "to": "fse_out",
+   "label": "U⁽ᴺᵉ⁾",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.3, Eq. (13)",
+    "quote": "A final projection P e : R C e → R D e yields"
+   }
+  }
+ ],
+ "stages": [],
+ "losses": [
+  {
+   "name": "L_mag",
+   "inputs": [
+    "audio_dec",
+    "clean"
+   ],
+   "positives": "none",
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (19)",
+    "quote": "We constrain compressed magnitudes, complex spectral values, and time-domain samples"
+   }
+  },
+  {
+   "name": "L_RI",
+   "inputs": [
+    "audio_dec",
+    "clean"
+   ],
+   "positives": "none",
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (20)",
+    "quote": "giving phase-sensitive supervision alongside L mag"
+   }
+  },
+  {
+   "name": "L_wav",
+   "inputs": [
+    "s_hat",
+    "clean"
+   ],
+   "positives": "none",
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (21)",
+    "quote": "complex spectral values, and time-domain samples using"
+   }
+  },
+  {
+   "name": "L_spk",
+   "inputs": [
+    "fse_out",
+    "spk_id",
+    "vad"
+   ],
+   "positives": "none",
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (22)",
+    "quote": "an auxiliary speaker loss encourages the BC embeddings to distinguish identities"
+   }
+  }
+ ],
+ "train_vs_infer": [
+  {
+   "what": "The speaker loss is an auxiliary training term on the embeddings, with speaker labels; it is applied only to speech-active frames found on the clean AC speech",
+   "provenance": {
+    "ref": "Sec. 3.6",
+    "quote": "Speaker supervision is applied only to speech-active frames, so silent intervals do not bias identity learning"
+   }
+  },
+  {
+   "what": "FSE extractor and backbone are optimised together with the reconstruction and speaker losses",
+   "provenance": {
+    "ref": "Sec. 3.6",
+    "quote": "The FSE extractor and backbone are optimized together so that the embeddings support target-speech recovery"
+   }
+  }
+ ],
+ "contributions": [
+  {
+   "text": "FocusMe: a causal AC–BC speech enhancement framework that combines acoustic fusion with an explicit, enrollment-free conditioning cue",
+   "components": [
+    "caff",
+    "fse"
+   ],
+   "provenance": {
+    "ref": "Sec. 1",
+    "quote": "we propose FocusMe, a causal AC–BC speech enhancement framework that combines acoustic fusion with an explicit, enrollment-free conditioning cue"
+   }
+  },
+  {
+   "text": "FSE extractor: learns speaker representations from synchronized BC speech and gives time-aligned speaker cues to the reconstruction backbone",
+   "components": [
+    "fse"
+   ],
+   "provenance": {
+    "ref": "Sec. 1",
+    "quote": "extractor learns speaker representations from synchronized BC speech and provides time-aligned speaker cues to the reconstruction backbone"
+   }
+  },
+  {
+   "text": "CAFF: uses AC features to retrieve complementary BC information and adaptively fuses the modalities for complex-domain reconstruction",
+   "components": [
+    "caff"
+   ],
+   "provenance": {
+    "ref": "Sec. 1",
+    "quote": "module uses AC features to retrieve complementary BC information and adaptively fuses the modalities for complex-domain reconstruction"
+   }
+  },
+  {
+   "text": "Joint training of the FSE extractor and the reconstruction backbone with speaker classification and speech reconstruction objectives",
+   "components": [],
+   "provenance": {
+    "ref": "Sec. 1",
+    "quote": "We jointly train the FSE extractor and reconstruction backbone with speaker classification and speech reconstruction objectives"
+   }
+  }
+ ],
+ "existing_figures": [
+  {
+   "ref": "Fig. 1",
+   "caption": null,
+   "shows": [
+    "audio_enc",
+    "caff",
+    "fse",
+    "backbone",
+    "audio_dec"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "As shown in Figure 1, an audio encoder applies an STFT to x ac and x bc"
+   }
+  },
+  {
+   "ref": "Fig. 2",
+   "caption": null,
+   "shows": [
+    "caff"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2",
+    "quote": "learns a per-bin modality combination (Figure 2)"
+   }
+  },
+  {
+   "ref": "Fig. 3",
+   "caption": null,
+   "shows": [
+    "fse"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "The causal temporal convolutions in Figure 3 preserve frame resolution"
+   }
+  }
+ ],
+ "equations": [
+  {
+   "id": "eq_z",
+   "text": "Z_m = [X_{m,r}, X_{m,i}, X_{m,mag}, log(1 + X_{m,mag})], X_{m,mag} = |X_m|, m ∈ {ac, bc}",
+   "relates": [
+    "z_ac",
+    "z_bc"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (2)",
+    "quote": "Z m = [X m,r , X m,i , X m,mag , log(1 + X m,mag )]"
+   }
+  },
+  {
+   "id": "eq_tok",
+   "text": "T_m = \\mathcal{N}(Z_m W_m^⊤ + b_m) + P_m",
+   "relates": [
+    "proj_ac",
+    "proj_bc"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (3)",
+    "quote": "T m = N (Z m W m + b m ) + P m , (3) where D is the token width"
+   }
+  },
+  {
+   "id": "eq_attn",
+   "text": "C̃ = Q_ac + \\mathcal{D}(\\mathcal{A}(\\mathcal{N}(Q_ac), \\mathcal{N}(K_bc), \\mathcal{N}(V_bc)))",
+   "relates": [
+    "xattn",
+    "add_attn",
+    "pool"
+   ],
+   "form": {
+    "op": "sum",
+    "output": "add_attn",
+    "terms": [
+     {
+      "from": "proj_ac"
+     },
+     {
+      "from": "xattn"
+     }
+    ]
+   },
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (4)",
+    "quote": "C = Q ac + D(A(N (Q ac ), N (K bc ), N (V bc )))"
+   }
+  },
+  {
+   "id": "eq_ffn",
+   "text": "C′ = C̃ + \\mathcal{D}(\\mathcal{H}(\\mathcal{N}(C̃)))",
+   "relates": [
+    "ffn",
+    "add_ffn"
+   ],
+   "form": {
+    "op": "sum",
+    "output": "add_ffn",
+    "terms": [
+     {
+      "from": "add_attn"
+     },
+     {
+      "from": "ffn"
+     }
+    ]
+   },
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (5)",
+    "quote": "C ′ = C , (5) where A is multi-head attention, H a two-layer feed-forward network, and D dropout"
+   }
+  },
+  {
+   "id": "eq_h",
+   "text": "H = \\mathcal{N}(Concat(T_ac, T_bc, C′))",
+   "relates": [
+    "cat_h"
+   ],
+   "form": {
+    "op": "concat",
+    "output": "cat_h",
+    "terms": [
+     {
+      "from": "proj_ac"
+     },
+     {
+      "from": "proj_bc"
+     },
+     {
+      "from": "add_ffn"
+     }
+    ]
+   },
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (6)",
+    "quote": "H = N (Concat(T ac , T bc , C ′ ))"
+   }
+  },
+  {
+   "id": "eq_alpha",
+   "text": "α = σ(g(H))",
+   "relates": [
+    "gate"
+   ],
+   "form": {
+    "op": "sigmoid",
+    "output": "gate",
+    "terms": [
+     {
+      "from": "cat_h"
+     }
+    ]
+   },
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (7)",
+    "quote": "predicts a two-channel correction: α = σ(g(H)), γ = η tanh(r(H))"
+   }
+  },
+  {
+   "id": "eq_gamma",
+   "text": "γ = η tanh(r(H))",
+   "relates": [
+    "res_head"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (7)",
+    "quote": "predicts a two-channel correction: α = σ(g(H)), γ = η tanh(r(H))"
+   }
+  },
+  {
+   "id": "eq_fuse",
+   "text": "F_fused = α ⊙ X_ac + (1 − α) ⊙ X_bc + γ",
+   "relates": [
+    "fuse",
+    "gate",
+    "res_head"
+   ],
+   "form": {
+    "op": "weighted_sum",
+    "output": "fuse",
+    "terms": [
+     {
+      "from": "spec_ac",
+      "weight": "α"
+     },
+     {
+      "from": "spec_bc",
+      "weight": "1 − α"
+     },
+     {
+      "from": "res_head"
+     }
+    ]
+   },
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (8)",
+    "quote": "F used = α ⊙ X ac + (1 − α) ⊙ X bc + γ"
+   }
+  },
+  {
+   "id": "eq_feat",
+   "text": "X_feat = Concat(X_ac, X_bc, F_fused) ∈ R^{T×F×6}",
+   "relates": [
+    "cat_feat"
+   ],
+   "form": {
+    "op": "concat",
+    "output": "cat_feat",
+    "terms": [
+     {
+      "from": "spec_ac"
+     },
+     {
+      "from": "spec_bc"
+     },
+     {
+      "from": "fuse"
+     }
+    ]
+   },
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (9)",
+    "quote": "X feat = Concat(X ac , X bc , F used) ∈ R T ×F ×6"
+   }
+  },
+  {
+   "id": "eq_fse_in",
+   "text": "U^{(0)} = P_0(M_bc) ∈ R^{C_e×T}",
+   "relates": [
+    "fse_in"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3, Eq. (10)",
+    "quote": "to a shared feature space of width C e , U (0) = P 0 (M bc ) ∈ R C e ×T"
+   }
+  },
+  {
+   "id": "eq_fse_block",
+   "text": "H^{(l)} = \\mathcal{N}(U^{(l−1)}), Z_1^{(l)} = W_l(H^{(l)}), Z_2^{(l)} = GLU(P_l^{in}(Z_1^{(l)})), U^{(l)} = U^{(l−1)} + P_l^{out}(Z_2^{(l)}), l = 1, …, N_e",
+   "relates": [
+    "fse_block",
+    "fse_ln",
+    "fse_conv",
+    "fse_glu",
+    "fse_pout",
+    "fse_add"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3, Eqs. (11)–(12)",
+    "quote": "H (l) = N (U (l−1) ), Z 1 = W l (H (l) ), (11) (l) (l) Z 2 = GLU(P l in (Z 1 )), (l) U (l) = U (l−1) + P l out (Z 2 )"
+   },
+   "form": {
+    "op": "sum",
+    "output": "fse_add",
+    "terms": [
+     {
+      "from": "fse_in"
+     },
+     {
+      "from": "fse_pout"
+     }
+    ]
+   }
+  },
+  {
+   "id": "eq_fse_out",
+   "text": "E_bc = \\mathcal{N}(P_e(SiLU(\\mathcal{N}(U^{(N_e)}))))",
+   "relates": [
+    "fse_out"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3, Eq. (13)",
+    "quote": "E bc = N P e SiLU(N (U (N e ) ))"
+   }
+  },
+  {
+   "id": "eq_cond",
+   "text": "V = [R ∥ E_bc^⊤]",
+   "relates": [
+    "cat_spk",
+    "tgru",
+    "fse"
+   ],
+   "form": {
+    "op": "concat",
+    "output": "cat_spk",
+    "terms": [
+     {
+      "from": "fgru_add"
+     },
+     {
+      "from": "fse_out"
+     }
+    ]
+   },
+   "provenance": {
+    "ref": "Sec. 3.4, Eq. (14)",
+    "quote": "to which the aligned BC embeddings are concatenated: V = [R∥E ⊤ bc ]"
+   }
+  },
+  {
+   "id": "eq_skip",
+   "text": "D^{(k)} = U_k(D^{(k−1)} + \\mathcal{B}(P_k^{skip}(A^{(N−k+1)})))",
+   "relates": [
+    "conv_dec",
+    "conv_enc"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.4, Eq. (15)",
+    "quote": "D (k) = U k D (k−1) + B P k skip (A (N −k+1) )"
+   }
+  },
+  {
+   "id": "eq_spk",
+   "text": "L_spk = −(1/|\\mathcal{V}|) Σ_{t∈\\mathcal{V}} log( exp(τ ψ(c_{t,y})) / (exp(τ ψ(c_{t,y})) + Σ_{k≠y} exp(τ c_{t,k})) ), c_{t,k} = e_t^⊤ w_k / ∥e_t∥_2, ψ(c) = cos(arccos(c) + µ)",
+   "relates": [
+    "l_spk",
+    "fse"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.6, Eq. (22)",
+    "quote": "exp(τ ψ(c t,y )) ∑︁ log . |V| exp(τ ψ(c t,y )) + k̸ = y exp(τ c t,k ) L spk = −"
+   }
+  },
+  {
+   "id": "eq_total",
+   "text": "L = L_rec + L_spk, L_rec = L_mag + λ_RI L_RI + L_wav",
+   "relates": [
+    "l_mag",
+    "l_ri",
+    "l_wav",
+    "l_spk"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.6",
+    "quote": "With L rec = L mag + λ RI L RI + L wav (λ RI > 0), the joint objective is L = L rec + L spk"
+   }
+  }
+ ],
+ "assets": [
+  {
+   "what": "spectrogram (or waveform) of an AC mixture",
+   "kind": "image",
+   "obtain": "user",
+   "for_component": "mix"
+  },
+  {
+   "what": "spectrogram (or waveform) of the synchronized BC recording",
+   "kind": "image",
+   "obtain": "user",
+   "for_component": "bc"
+  },
+  {
+   "what": "spectrogram (or waveform) of the estimated speech for the same utterance",
+   "kind": "image",
+   "obtain": "user",
+   "for_component": "s_hat"
+  }
+ ],
+ "unclear": [
+  "Backbone novelty: the section is titled 'Speaker-Conditioned Reconstruction Backbone', but the text never claims its architecture as new; only the speaker cue fed into it is claimed (through the FSE extractor). Recorded as reused, with its direct parts, because the speaker embeddings enter inside its bottleneck.",
+  "Symbol of the fused spectrum (Eqs. 8-9): the plain text prints 'F used'. Read as F with subscript 'fused' (the text calls it 'the fused spectrum'); the letter F and the subscript could not be checked without the page.",
+  "Where the BC log-Mel features come from: the text gives 80 Mel bins over 20-2000 Hz but never says whether they are computed from the waveform x_bc or from the spectrum X_bc. Recorded as BC speech -> M_bc.",
+  "Magnitude compression at the encoder: Sec. 4.2 lists the exponent p = 0.3 with the audio encoder, and Eq. (17) outputs a compressed target spectrum, but Secs. 3.1-3.2 never say that X_ac and X_bc are compressed.",
+  "How M is applied: Sec. 3.1 says 'through masking', Sec. 3.5 uses a cited complex reconstruction operator K whose formula is not given. With C_o = 27 coefficients per bin (last decoder width) a plain element-wise product is not what the text states.",
+  "Residual around the F-GRU: the text says only 'residual addition'. Its identity path is read as the F-GRU input (the encoder output).",
+  "Residual after the T-GRU: added to 'the acoustic features', with no symbol. Read as the F-GRU output before flattening.",
+  "Order inside 'layer-normalized projection' after the F-GRU is not stated (read as projection, then layer norm, as for the T-GRU).",
+  "Decoder skips (Eq. 15): brackets are lost in the text; read as D^(k) = U_k(D^(k-1) + B(P_k^skip(A^(N-k+1)))), i.e. the projected encoder features are added before each sub-pixel stage.",
+  "The residual block of the FSE extractor is recorded as one part (depth rule); its inner steps (layer norm, causal dilated depthwise convolution, P_in, GLU, P_out, residual addition) are in its details and in eq_fse_block.",
+  "Eqs. (5), (13) and (19)-(22) are scrambled in the plain text; the readings given are reconstructed from the surviving symbols and the surrounding words.",
+  "Whether CAFF is trained by the same objective is not said explicitly: Secs. 3.6 and 4.2 name only the FSE extractor and the backbone as jointly optimised. CAFF is marked trainable because the text says it 'learns a per-bin modality combination'.",
+  "The voice activity detector is not named, and the depth of the residual head r is not given (the gate head has two linear layers).",
+  "Reused letters a figure should keep apart: N (layer norm, calligraphic) vs N (number of stages); H (concatenated features) vs H (feed-forward network) vs H^(l); D (token width) vs D (dropout) vs D^(k) (decoder features); V_bc (values) vs V (GRU input) vs V (speech-active frames); M (coefficients) vs M_bc (log-Mel); K_bc (keys) vs K (reconstruction operator; also number of speakers)."
+ ]
+}

@@ -1,0 +1,485 @@
+{
+ "facts": [
+  {
+   "id": "main_img->e_vis",
+   "from": "main_img",
+   "to": "e_vis",
+   "quote": "encodes the main and wrist camera images into 16×16 spatial feature grids z t , w t",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "wrist_img->e_vis",
+   "from": "wrist_img",
+   "to": "e_vis",
+   "quote": "encodes the main and wrist camera images into 16×16 spatial feature grids z t , w t",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "lang->e_lang",
+   "from": "lang",
+   "to": "e_lang",
+   "quote": "Language instructions ℓ are encoded by a frozen Flan-T5- Large (341M) [11] into e ℓ",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "e_lang->dit",
+   "from": "e_lang",
+   "to": "dit",
+   "quote": "e ℓ = E lang (ℓ) and injected into the world model via cross-attention",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "e_vis->hist",
+   "from": "e_vis",
+   "to": "hist",
+   "quote": "feature grids z t , w t … a short recent window H t = {z t−H+1 , . . . , z t }",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "e_vis->wrist_feat",
+   "from": "e_vis",
+   "to": "wrist_feat",
+   "quote": "encodes the main and wrist camera images into 16×16 spatial feature grids z t , w t",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "e_vis->hist_pool",
+   "from": "e_vis",
+   "to": "hist_pool",
+   "quote": "replaces it with spatially pooled full-episode history H t = Pool(z 0:t )",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "hist_pool->hist",
+   "from": "hist_pool",
+   "to": "hist",
+   "quote": "replaces it with spatially pooled full-episode history H t = Pool(z 0:t )",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "hist->dit",
+   "from": "hist",
+   "to": "dit",
+   "quote": "We write the visual conditioning context as C t = (H t , w t )",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "wrist_feat->dit",
+   "from": "wrist_feat",
+   "to": "dit",
+   "quote": "Wrist features w t serve only as current-step conditioning; the world model",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "probe->far_slots",
+   "from": "probe",
+   "to": "far_slots",
+   "quote": "Guided by the conditional information saturation ranges in §3.2, we set S far",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "control"
+   ]
+  },
+  {
+   "id": "near_slots->dit",
+   "from": "near_slots",
+   "to": "dit",
+   "quote": "combines dense near-term slots S near = {1, 2, . . . , 8} with sparse far-horizon slots S far … where X = {x j } M j=0 , and Ẑ t is written back",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "far_slots->dit",
+   "from": "far_slots",
+   "to": "dit",
+   "quote": "combines dense near-term slots S near = {1, 2, . . . , 8} with sparse far-horizon slots S far … where X = {x j } M j=0 , and Ẑ t is written back",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "canon_slot->dit",
+   "from": "canon_slot",
+   "to": "dit",
+   "quote": "When built-in feature canonicalization is enabled, an additional clean current- … frame slot k=0 is prepended",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "e_vis->gt_future",
+   "from": "e_vis",
+   "to": "gt_future",
+   "quote": "feature grids z t , w t … We denote the target future latent sequence as Z t = {z t+k j }",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "train_only"
+   ]
+  },
+  {
+   "id": "sched->roll_noise",
+   "from": "sched",
+   "to": "roll_noise",
+   "quote": "sort them in descending order u (0) ≥ · · · ≥ u (M −1) , and set τ j = σ α (u (j) )",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "control"
+   ]
+  },
+  {
+   "id": "roll_noise->interp",
+   "from": "roll_noise",
+   "to": "interp",
+   "quote": "Forming linear interpolants x j j = (1 − τ j )ϵ j + τ j z t+k j (ϵ j ∼ N (0, I))",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "train_only"
+   ]
+  },
+  {
+   "id": "noise->interp",
+   "from": "noise",
+   "to": "interp",
+   "quote": "Forming linear interpolants x j j = (1 − τ j )ϵ j + τ j z t+k j (ϵ j ∼ N (0, I))",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "train_only"
+   ]
+  },
+  {
+   "id": "gt_future->interp",
+   "from": "gt_future",
+   "to": "interp",
+   "quote": "Forming linear interpolants x j j = (1 − τ j )ϵ j + τ j z t+k j (ϵ j ∼ N (0, I))",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "train_only"
+   ]
+  },
+  {
+   "id": "interp->dit",
+   "from": "interp",
+   "to": "dit",
+   "quote": "w j ⃦ v θ X , τ ; C t , e ℓ j − v j ⋆ ⃦ 2 ⎦ … where X (τ ) = {x j j } M (normalized to unit mean",
+   "ref": "Sec. 3.1, Eq. (2)",
+   "kinds": [
+    "train_only"
+   ]
+  },
+  {
+   "id": "roll_noise->dit",
+   "from": "roll_noise",
+   "to": "dit",
+   "quote": "w j ⃦ v θ X , τ ; C t , e ℓ j − v j ⋆ ⃦ 2 ⎦",
+   "ref": "Sec. 3.1, Eq. (2)",
+   "kinds": [
+    "train_only"
+   ]
+  },
+  {
+   "id": "dit->loss_wm",
+   "from": "dit",
+   "to": "loss_wm",
+   "quote": "w j ⃦ v θ X , τ ; C t , e ℓ j − v j ⋆ ⃦ 2 ⎦",
+   "ref": "Sec. 3.1, Eq. (2)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "gt_future->loss_wm",
+   "from": "gt_future",
+   "to": "loss_wm",
+   "quote": "target velocities v j ⋆ = z t+k j − ϵ j , we minimize the horizon-weighted velocity loss",
+   "ref": "Sec. 3.1, Eq. (2)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "cache->renoise",
+   "from": "cache",
+   "to": "renoise",
+   "quote": "Each slot k j retrieves its cached estimate z̃ t+k j … re-noises it with fresh Gaussian noise",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "infer_only"
+   ]
+  },
+  {
+   "id": "noise->renoise",
+   "from": "noise",
+   "to": "renoise",
+   "quote": "re-noises it with fresh Gaussian noise ϵ j ∼ N (0, I)",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "infer_only"
+   ]
+  },
+  {
+   "id": "sched->renoise",
+   "from": "sched",
+   "to": "renoise",
+   "quote": "to τ j start = σ α (1 − j+1 M )",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "control"
+   ]
+  },
+  {
+   "id": "renoise->dit",
+   "from": "renoise",
+   "to": "dit",
+   "quote": "x j = τ j start z̃ t+k j + 1 − τ j start ϵ j , … ṽ θ,j X, τ start ; C t , e ℓ",
+   "ref": "Sec. 3.1, Eq. (3)",
+   "kinds": [
+    "infer_only"
+   ]
+  },
+  {
+   "id": "sched->dit",
+   "from": "sched",
+   "to": "dit",
+   "quote": "ẑ t+k j = x j + 1 − τ j start ṽ θ,j X, τ start ; C t , e ℓ",
+   "ref": "Sec. 3.1, Eq. (3)",
+   "kinds": [
+    "infer_only"
+   ]
+  },
+  {
+   "id": "dit->euler",
+   "from": "dit",
+   "to": "euler",
+   "quote": "ẑ t+k j = x j + 1 − τ j start ṽ θ,j X, τ start ; C t , e ℓ",
+   "ref": "Sec. 3.1, Eq. (3)",
+   "kinds": [
+    "infer_only"
+   ]
+  },
+  {
+   "id": "renoise->euler",
+   "from": "renoise",
+   "to": "euler",
+   "quote": "ẑ t+k j = x j + 1 − τ j start ṽ θ,j X, τ start ; C t , e ℓ",
+   "ref": "Sec. 3.1, Eq. (3)",
+   "kinds": [
+    "skip"
+   ]
+  },
+  {
+   "id": "euler->plan",
+   "from": "euler",
+   "to": "plan",
+   "quote": "takes a single batched CFG-guided Euler step … to read out the … updated clean visual plan Ẑ t",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "infer_only"
+   ]
+  },
+  {
+   "id": "plan->cache",
+   "from": "plan",
+   "to": "cache",
+   "quote": "Ẑ t is written back to the cache",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "infer_only"
+   ]
+  },
+  {
+   "id": "near_plan->idm",
+   "from": "near_plan",
+   "to": "idm",
+   "quote": "the 8-frame near-term visual plan … replaced by Ẑ near at test time",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "infer_only"
+   ]
+  },
+  {
+   "id": "cache->idm",
+   "from": "cache",
+   "to": "idm",
+   "quote": "lets the lightweight wrist Flow-IDM decode actions immediately from the cached near-term plan of the previous cycle (shifted by one frame) together with the latest wrist and proprioceptive observations",
+   "ref": "Sec. 3.3",
+   "kinds": [
+    "infer_only"
+   ]
+  },
+  {
+   "id": "gt_future->idm",
+   "from": "gt_future",
+   "to": "idm",
+   "quote": "it is trained independently on ground-truth future",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "train_only"
+   ]
+  },
+  {
+   "id": "hist->idm",
+   "from": "hist",
+   "to": "idm",
+   "quote": "conditioned only on recent main-camera features H t IDM = z t−3:t",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "wrist_feat->idm",
+   "from": "wrist_feat",
+   "to": "idm",
+   "quote": "conditioned only on recent main-camera features H t IDM = z t−3:t , the 8-frame near-term visual plan (Z near = {z t+1 , . . . , z t+8 } t during training, replaced by Ẑ near at test time), current wrist features w t , and proprioception q t",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "proprio->idm",
+   "from": "proprio",
+   "to": "idm",
+   "quote": "conditioned only on recent main-camera features H t IDM = z t−3:t , the 8-frame near-term visual plan (Z near = {z t+1 , . . . , z t+8 } t during training, replaced by Ẑ near at test time), current wrist features w t , and proprioception q t",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "noisy_act->idm",
+   "from": "noisy_act",
+   "to": "idm",
+   "quote": "L IDM (ϕ) = E t, s, ξ ⃦ v ϕ a t , s; H t IDM , Z near , w t , q t − (a t − ξ) ⃦ 2",
+   "ref": "Sec. 3.1, Eq. (4)"
+  },
+  {
+   "id": "gt_action->noisy_act",
+   "from": "gt_action",
+   "to": "noisy_act",
+   "quote": "features along a t = (1 − s)ξ + sa t",
+   "ref": "Sec. 3.1",
+   "kinds": [
+    "train_only"
+   ]
+  },
+  {
+   "id": "idm->action",
+   "from": "idm",
+   "to": "action",
+   "quote": "Flow-IDM decode actions immediately",
+   "ref": "Sec. 3.3"
+  },
+  {
+   "id": "idm->loss_idm",
+   "from": "idm",
+   "to": "loss_idm",
+   "quote": "L IDM (ϕ) = E t, s, ξ ⃦ v ϕ a t , s; H t IDM , Z near , w t , q t − (a t − ξ) ⃦ 2",
+   "ref": "Sec. 3.1, Eq. (4)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "gt_action->loss_idm",
+   "from": "gt_action",
+   "to": "loss_idm",
+   "quote": "L IDM (ϕ) = E t, s, ξ ⃦ v ϕ a t , s; H t IDM , Z near , w t , q t − (a t − ξ) ⃦ 2",
+   "ref": "Sec. 3.1, Eq. (4)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "act_noise->noisy_act",
+   "from": "act_noise",
+   "to": "noisy_act",
+   "quote": "features along a t = (1 − s)ξ + sa t (s ∈ [0, 1], ξ ∼ N (0, I))",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "hist->dit_ctx_enc",
+   "from": "hist",
+   "to": "dit_ctx_enc",
+   "quote": "m = torch.cat([h, t.to(h.dtype)], 1)",
+   "ref": "swiftwam/model.py:123"
+  },
+  {
+   "id": "wrist_feat->dit_ctx_enc",
+   "from": "wrist_feat",
+   "to": "dit_ctx_enc",
+   "quote": "m = torch.cat([h, t.to(h.dtype)], 1)",
+   "ref": "swiftwam/model.py:123"
+  },
+  {
+   "id": "e_lang->dit_ctx_enc",
+   "from": "e_lang",
+   "to": "dit_ctx_enc",
+   "quote": "m = torch.cat([h, t.to(h.dtype)], 1)",
+   "ref": "swiftwam/model.py:123"
+  },
+  {
+   "id": "dit_ctx_enc->blk_ca",
+   "from": "dit_ctx_enc",
+   "to": "blk_ca",
+   "quote": "return KV(b.ca.kvs(m) for b in s.blocks)",
+   "ref": "swiftwam/model.py:126"
+  },
+  {
+   "id": "blk_sa->blk_ca",
+   "from": "blk_sa",
+   "to": "blk_ca",
+   "quote": "x = x + s.ca(s.n2(x), kv)",
+   "ref": "swiftwam/model.py:70"
+  },
+  {
+   "id": "blk_ca->blk_mlp",
+   "from": "blk_ca",
+   "to": "blk_mlp",
+   "quote": "s.mlp(modulate(s.n3(x), e, f))",
+   "ref": "swiftwam/model.py:71"
+  },
+  {
+   "id": "hist->idm_main_cat",
+   "from": "hist",
+   "to": "idm_main_cat",
+   "quote": "seq = torch.cat([(hist if hc is None else hc)[:, :, :p.shape[2]], p.to(hist.dtype)], 1)",
+   "ref": "swiftwam/policy.py:281"
+  },
+  {
+   "id": "near_plan->idm_main_cat",
+   "from": "near_plan",
+   "to": "idm_main_cat",
+   "quote": "seq = torch.cat([(hist if hc is None else hc)[:, :, :p.shape[2]], p.to(hist.dtype)], 1)",
+   "ref": "swiftwam/policy.py:281"
+  },
+  {
+   "id": "idm_main_cat->idm_enc",
+   "from": "idm_main_cat",
+   "to": "idm_enc",
+   "quote": "h = s.inp(zs.transpose(1, 2).flatten(2)",
+   "ref": "swiftwam/idm.py:74"
+  },
+  {
+   "id": "wrist_feat->idm_enc",
+   "from": "wrist_feat",
+   "to": "idm_enc",
+   "quote": "h = torch.cat([h, s.win(zw.transpose(1, 2).flatten(2)",
+   "ref": "swiftwam/idm.py:76"
+  },
+  {
+   "id": "proprio->idm_enc",
+   "from": "proprio",
+   "to": "idm_enc",
+   "quote": "h = torch.cat([h, (s.pin(p.to(s.pin.weight.dtype))[:, None] + s.ppos)",
+   "ref": "swiftwam/idm.py:79"
+  },
+  {
+   "id": "idm_enc->idm_blocks",
+   "from": "idm_enc",
+   "to": "idm_blocks",
+   "quote": "kv = [b.ca.kvs(s.hn0(h)) for b in s.fblocks]",
+   "ref": "swiftwam/idm.py:82"
+  },
+  {
+   "id": "noisy_act->idm_blocks",
+   "from": "noisy_act",
+   "to": "idm_blocks",
+   "quote": "g = s.ain(x.to(s.ain.weight.dtype)) + s.apos",
+   "ref": "swiftwam/idm.py:89"
+  },
+  {
+   "id": "idm_blocks->action",
+   "from": "idm_blocks",
+   "to": "action",
+   "quote": "return s.head(modulate(s.hn(g), sh, sc))",
+   "ref": "swiftwam/idm.py:94"
+  }
+ ]
+}

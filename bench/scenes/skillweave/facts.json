@@ -1,0 +1,283 @@
+{
+ "facts": [
+  {
+   "id": "log_stream->log_batch",
+   "from": "log_stream",
+   "to": "log_batch",
+   "quote": "Logs arrive as a stream that is processed in batches",
+   "ref": "Sec. 3"
+  },
+  {
+   "id": "log_batch->kb_retrieval",
+   "from": "log_batch",
+   "to": "kb_retrieval",
+   "quote": "The full dialog text, including the feedback turn, is used as a query against a BM25",
+   "ref": "Sec. 4.2"
+  },
+  {
+   "id": "ref_corpus->kb_retrieval",
+   "from": "ref_corpus",
+   "to": "kb_retrieval",
+   "quote": "index over the reference corpus. The top k kb passages are returned",
+   "ref": "Sec. 4.2"
+  },
+  {
+   "id": "log_batch->reflect",
+   "from": "log_batch",
+   "to": "reflect",
+   "quote": "A single language-model call reads the interaction log together with the retrieved passages",
+   "ref": "Sec. 4.2"
+  },
+  {
+   "id": "kb_retrieval->reflect",
+   "from": "kb_retrieval",
+   "to": "reflect",
+   "quote": "reads the interaction log together with the retrieved passages",
+   "ref": "Sec. 4.2"
+  },
+  {
+   "id": "reflect->storage",
+   "from": "reflect",
+   "to": "storage",
+   "quote": "Only entries with a positive acceptance flag are written to K",
+   "ref": "Sec. 4.2"
+  },
+  {
+   "id": "storage->knowledge_base",
+   "from": "storage",
+   "to": "knowledge_base",
+   "quote": "Accepted entries are appended to K",
+   "ref": "Sec. 4.2"
+  },
+  {
+   "id": "ref_corpus->knowledge_base",
+   "from": "ref_corpus",
+   "to": "knowledge_base",
+   "quote": "To prevent unsupported claims from entering K, every entry must be backed by evidence from a reference corpus",
+   "ref": "Sec. 4.2; Algorithm 1",
+   "via": [
+    "kb_retrieval",
+    "reflect",
+    "storage"
+   ]
+  },
+  {
+   "id": "log_batch->knowledge_base:transcripts",
+   "from": "log_batch",
+   "to": "knowledge_base",
+   "quote": "the session transcripts are written directly into K without any model call",
+   "ref": "Sec. 4.2",
+   "direct": true
+  },
+  {
+   "id": "log_batch->embed",
+   "from": "log_batch",
+   "to": "embed",
+   "quote": "The embedding is computed over the concatenated raw log text",
+   "ref": "Sec. 4.3"
+  },
+  {
+   "id": "embed->ward",
+   "from": "embed",
+   "to": "ward",
+   "quote": "For the first batch, Ward’s hierarchical clustering … groups vectors into clus- ters",
+   "ref": "Sec. 4.3"
+  },
+  {
+   "id": "ward->clusters",
+   "from": "ward",
+   "to": "clusters",
+   "quote": "The first batch is clustered from scratch",
+   "ref": "Sec. 4.1; Sec. 4.3"
+  },
+  {
+   "id": "embed->assign",
+   "from": "embed",
+   "to": "assign",
+   "quote": "For subsequent batches, each new vector v l is assigned to the cluster whose centroid is nearest",
+   "ref": "Sec. 4.3"
+  },
+  {
+   "id": "clusters->assign",
+   "from": "clusters",
+   "to": "assign",
+   "quote": "Each log in a later batch joins its nearest existing cluster",
+   "ref": "Sec. 4.1; Sec. 4.3"
+  },
+  {
+   "id": "assign->clusters",
+   "from": "assign",
+   "to": "clusters",
+   "quote": "Assign l to nearest cluster or open new cluster (threshold τ )",
+   "ref": "Algorithm 1"
+  },
+  {
+   "id": "clusters->cohesion",
+   "from": "clusters",
+   "to": "cohesion",
+   "quote": "average pairwise cosine similarity σ̄ among the cluster’s member vectors",
+   "ref": "Sec. 4.3"
+  },
+  {
+   "id": "cohesion->topics",
+   "from": "cohesion",
+   "to": "topics",
+   "quote": "the cluster is treated as homogeneous and assigned a single topic",
+   "ref": "Sec. 4.3"
+  },
+  {
+   "id": "clusters->topic_llm",
+   "from": "clusters",
+   "to": "topic_llm",
+   "quote": "When σ̄ falls below σ high , an LLM reads the dialog summaries in the cluster",
+   "ref": "Sec. 4.3"
+  },
+  {
+   "id": "topic_llm->topics",
+   "from": "topic_llm",
+   "to": "topics",
+   "quote": "partitions them into up to k max finer topics, assigning each case to exactly one topic",
+   "ref": "Sec. 4.3"
+  },
+  {
+   "id": "topics->skill_gen",
+   "from": "topics",
+   "to": "skill_gen",
+   "quote": "The LLM reads all cases assigned to p, including queries, responses, and feedback",
+   "ref": "Sec. 4.1; Sec. 4.3"
+  },
+  {
+   "id": "skill_gen->skill_lib",
+   "from": "skill_gen",
+   "to": "skill_lib",
+   "quote": "Update S with s p (create or rewrite)",
+   "ref": "Sec. 4.1; Algorithm 1"
+  },
+  {
+   "id": "topics->skill_len",
+   "from": "topics",
+   "to": "skill_len",
+   "quote": "each skill stores length percentiles ℓ s = (p 75 , p 90 ) over the training responses of its topic",
+   "ref": "Sec. 4.3"
+  },
+  {
+   "id": "query->cat_retrieval",
+   "from": "query",
+   "to": "cat_retrieval",
+   "quote": "Given a new query, the system retrieves the top-k (k=5) catalog entries via BM25",
+   "ref": "Sec. 4.4"
+  },
+  {
+   "id": "skill_desc->catalog",
+   "from": "skill_desc",
+   "to": "catalog",
+   "quote": "Each entry contains the skill name, the description d s",
+   "ref": "Sec. 4.4"
+  },
+  {
+   "id": "skill_neg->catalog",
+   "from": "skill_neg",
+   "to": "catalog",
+   "quote": "an “Avoid when” summary derived from t̄ s",
+   "ref": "Sec. 4.4"
+  },
+  {
+   "id": "catalog->cat_retrieval",
+   "from": "catalog",
+   "to": "cat_retrieval",
+   "quote": "retrieves the top-k (k=5) catalog entries via BM25",
+   "ref": "Sec. 4.4"
+  },
+  {
+   "id": "cat_retrieval->expand",
+   "from": "cat_retrieval",
+   "to": "expand",
+   "quote": "The model first sees only a short catalog entry for each candidate skill, reads the descriptions, and decides which skills to expand",
+   "ref": "Sec. 4.4"
+  },
+  {
+   "id": "skill_neg->expand",
+   "from": "skill_neg",
+   "to": "expand",
+   "quote": "the negative triggers let the model reject such skills before expanding them",
+   "ref": "Sec. 4.4",
+   "via": [
+    "catalog",
+    "cat_retrieval"
+   ]
+  },
+  {
+   "id": "skill_method->expand",
+   "from": "skill_method",
+   "to": "expand",
+   "quote": "only the ex- panded skills load their full methodology body m s into context",
+   "ref": "Sec. 4.4"
+  },
+  {
+   "id": "expand->generate",
+   "from": "expand",
+   "to": "generate",
+   "quote": "each expanded skill’s methodology guides how the agent structures its response",
+   "ref": "Sec. 4.4"
+  },
+  {
+   "id": "query->generate",
+   "from": "query",
+   "to": "generate",
+   "quote": "q is the current user query, a is the model response",
+   "ref": "Sec. 3"
+  },
+  {
+   "id": "skill_kr->kb_lookup",
+   "from": "skill_kr",
+   "to": "kb_lookup",
+   "quote": "knowledge-retrieval directives r s indicating whether the agent should query K when executing this skill",
+   "ref": "Sec. 4.3; Sec. 4.4",
+   "kinds": [
+    "control"
+   ]
+  },
+  {
+   "id": "knowledge_base->kb_lookup",
+   "from": "knowledge_base",
+   "to": "kb_lookup",
+   "quote": "the agent queries K with task-relevant terms, and the returned entries provide factual support",
+   "ref": "Sec. 4.4"
+  },
+  {
+   "id": "kb_lookup->generate",
+   "from": "kb_lookup",
+   "to": "generate",
+   "quote": "the returned entries provide factual support",
+   "ref": "Sec. 4.4"
+  },
+  {
+   "id": "generate->length_cal",
+   "from": "generate",
+   "to": "length_cal",
+   "quote": "After the response is generated, the length calibration mechanism (§4.3) checks whether the response exceeds",
+   "ref": "Sec. 4.4"
+  },
+  {
+   "id": "skill_len->length_cal",
+   "from": "skill_len",
+   "to": "length_cal",
+   "quote": "checks whether the response exceeds the matched skill’s p 90 threshold and compresses it if necessary",
+   "ref": "Sec. 4.4"
+  },
+  {
+   "id": "length_cal->response",
+   "from": "length_cal",
+   "to": "response",
+   "quote": "At inference, a response longer than the matched skill’s p 90 is compressed to about p 75 characters",
+   "ref": "Sec. 4.3"
+  },
+  {
+   "id": "query->expand",
+   "from": "query",
+   "to": "expand",
+   "quote": "the model itself judges whether the current task falls under an exclusion condition",
+   "ref": "Sec. 4.4"
+  }
+ ]
+}

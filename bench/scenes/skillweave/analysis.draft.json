@@ -1,0 +1,1384 @@
+{
+ "paper": {
+  "title": null,
+  "task": "From a stream of user-agent interaction logs with natural-language feedback, build a skill library and a knowledge base that, retrieved into the context of a frozen LLM at deployment, improve its responses to new queries."
+ },
+ "components": [
+  {
+   "id": "log_stream",
+   "name": "Log stream",
+   "abbrev": null,
+   "role": "io",
+   "what": "Interaction logs produced by an LLM agent's sessions with users, arriving as a stream",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3",
+    "quote": "Logs arrive as a stream that is processed in batches B 1 , B 2 , . . . of fixed size b"
+   },
+   "details": [
+    {
+     "text": "no success oracle",
+     "quote": "We assume no reference answer and no task- success oracle"
+    },
+    {
+     "text": "only signal: language feedback",
+     "quote": "The sole supervision signal is the natural-language feedback embedded in the logs"
+    }
+   ]
+  },
+  {
+   "id": "log_batch",
+   "name": "Batch of interaction logs",
+   "abbrev": null,
+   "role": "data",
+   "what": "Batch B_t of logs, each l = (h, q, a, f)",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3; Sec. 4.1",
+    "quote": "For each batch B t , the system executes four steps in a fixed order"
+   },
+   "details": [
+    {
+     "text": "h: conversation history",
+     "quote": "h is the conversation history"
+    },
+    {
+     "text": "q: user query, a: model response",
+     "quote": "q is the current user query, a is the model response"
+    },
+    {
+     "text": "f: follow-up feedback",
+     "quote": "f is the user’s follow-up feedback"
+    },
+    {
+     "text": "batch size b = 50",
+     "quote": "Similarity threshold θ Intra-cluster sim. threshold σ high Max topics per cluster k max Min samples per topic n min Batch size b Embedding model 0.15 0.7 3 5 50 all-MiniLM-L6-v2"
+    }
+   ]
+  },
+  {
+   "id": "ref_corpus",
+   "name": "Reference corpus",
+   "abbrev": null,
+   "role": "io",
+   "what": "External corpus C (e.g. Wikipedia) that supplies the evidence for every knowledge entry",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 4.2",
+    "quote": "every entry must be backed by evidence from a reference corpus (e.g., Wikipedia)"
+   },
+   "details": [
+    {
+     "text": "e.g. Wikipedia",
+     "quote": "a reference corpus (e.g., Wikipedia)"
+    }
+   ]
+  },
+  {
+   "id": "know_acc",
+   "name": "Knowledge accumulation",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "Step 1: finds facts the model lacks in each log and writes evidence-backed entries to K",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 4.1; Sec. 4.2",
+    "quote": "Knowledge accumulation: each log in B t is examined for factual gaps"
+   },
+   "details": [
+    {
+     "text": "step 1 of each batch",
+     "quote": "The four steps execute in a fixed order within each batch: knowledge accumulation first"
+    },
+    {
+     "text": "each log processed independently",
+     "quote": "Each log is processed independently within a batch"
+    }
+   ],
+   "inner_parts": 6
+  },
+  {
+   "id": "kb_retrieval",
+   "name": "Retrieval",
+   "abbrev": null,
+   "role": "reused",
+   "what": "BM25 search of the reference corpus with the full dialog text as the query",
+   "parent": "know_acc",
+   "provenance": {
+    "ref": "Sec. 4.2",
+    "quote": "The full dialog text, including the feedback turn, is used as a query against a BM25 (Robertson & Zaragoza, 2009) index over the reference corpus"
+   },
+   "details": [
+    {
+     "text": "BM25 index",
+     "quote": "BM25 (Robertson & Zaragoza, 2009) index over the reference corpus"
+    },
+    {
+     "text": "query: full dialog + feedback",
+     "quote": "The full dialog text, including the feedback turn, is used as a query"
+    },
+    {
+     "text": "no passage: log skipped",
+     "quote": "If no passage is retrieved, the log is skipped and no model call is made"
+    }
+   ]
+  },
+  {
+   "id": "reflect",
+   "name": "Reflection and judgment",
+   "abbrev": null,
+   "role": "reused",
+   "what": "One LLM call that decides whether the log exposes a factual gap and the passages support the fact, then rewrites it as a self-contained entry",
+   "parent": "know_acc",
+   "provenance": {
+    "ref": "Sec. 4.2",
+    "quote": "A single language-model call reads the interaction log together with the retrieved passages"
+   },
+   "details": [
+    {
+     "text": "single LLM call",
+     "quote": "A single language-model call reads the interaction log"
+    },
+    {
+     "text": "factual gap?",
+     "quote": "The model determines whether the interaction exposes a factual gap in its own knowledge"
+    },
+    {
+     "text": "supporting evidence?",
+     "quote": "whether the retrieved passages provide supporting evidence"
+    },
+    {
+     "text": "output: flag, title, text",
+     "quote": "The output is a structured record containing an acceptance flag, a title, and the rewritten text"
+    }
+   ]
+  },
+  {
+   "id": "storage",
+   "name": "Storage",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Appends the entries with a positive acceptance flag to K",
+   "parent": "know_acc",
+   "provenance": {
+    "ref": "Sec. 4.2",
+    "quote": "Accepted entries are appended to K"
+   },
+   "details": [
+    {
+     "text": "only if flag = true",
+     "quote": "Only entries with a positive acceptance flag are written to K"
+    }
+   ]
+  },
+  {
+   "id": "knowledge_base",
+   "name": "Knowledge base",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "Persistent store K of short, evidence-grounded factual entries the backbone may lack",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3; Introduction (end)",
+    "quote": "The knowledge base K stores factual entries that the backbone model may lack"
+   },
+   "details": [
+    {
+     "text": "evidence-grounded text passages",
+     "quote": "is a short text passage grounded in external evidence"
+    },
+    {
+     "text": "entry: title + text",
+     "quote": "Append (title, text) to K"
+    },
+    {
+     "text": "compact and targeted",
+     "quote": "The resulting private knowledge base K is compact and targeted"
+    },
+    {
+     "text": "≤ 512 entries (5000 open-domain)",
+     "quote": "Max entries Max entry chars 512 (5000 for Open-Domain)"
+    }
+   ],
+   "inner_parts": 2
+  },
+  {
+   "id": "clustering",
+   "name": "Incremental clustering",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "Step 2: groups logs by task similarity; the first batch is clustered from scratch, later logs join the nearest cluster or open a new one",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 4.1; Sec. 4.3",
+    "quote": "Incremental clustering: a single interaction log rarely suffices to define a reusable skill, so logs must first be grouped by task similarity"
+   },
+   "details": [
+    {
+     "text": "step 2 of each batch",
+     "quote": "followed by clustering, topic extraction, and skill generation"
+    },
+    {
+     "text": "distance threshold τ",
+     "quote": "distance threshold τ = 2(1 − θ), where θ is a cosine similarity parameter"
+    }
+   ],
+   "inner_parts": 6
+  },
+  {
+   "id": "embed",
+   "name": "Sentence embedding model",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Encodes the concatenated raw log text into a dense vector v_l",
+   "parent": "clustering",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "Each log l is encoded into a dense vector v l using a sentence embedding model"
+   },
+   "details": [
+    {
+     "text": "all-MiniLM-L6-v2",
+     "quote": "Similarity threshold θ Intra-cluster sim. threshold σ high Max topics per cluster k max Min samples per topic n min Batch size b Embedding model 0.15 0.7 3 5 50 all-MiniLM-L6-v2"
+    },
+    {
+     "text": "on concatenated raw log text",
+     "quote": "The embedding is computed over the concatenated raw log text"
+    }
+   ]
+  },
+  {
+   "id": "ward",
+   "name": "Ward’s hierarchical clustering",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Clusters the vectors of the first batch from scratch, cut at the distance threshold τ",
+   "parent": "clustering",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "For the first batch, Ward’s hierarchical clustering"
+   },
+   "details": [
+    {
+     "text": "first batch",
+     "quote": "The first batch is clustered from scratch"
+    },
+    {
+     "text": "cluster count set by τ",
+     "quote": "with the number of clusters determined by a distance threshold τ"
+    }
+   ]
+  },
+  {
+   "id": "assign",
+   "name": "Assign to nearest cluster",
+   "abbrev": null,
+   "role": "reused",
+   "what": "For later batches: a new vector joins the cluster with the nearest centroid if the distance is below τ, otherwise a new cluster is opened",
+   "parent": "clustering",
+   "provenance": {
+    "ref": "Sec. 4.3; Algorithm 1",
+    "quote": "Assign l to nearest cluster or open new cluster (threshold τ )"
+   },
+   "details": [
+    {
+     "text": "later batches",
+     "quote": "For subsequent batches, each new vector v l is assigned to the cluster whose centroid is nearest"
+    },
+    {
+     "text": "distance < τ: join",
+     "quote": "provided the distance is below τ"
+    },
+    {
+     "text": "else: new cluster",
+     "quote": "otherwise a new cluster is opened"
+    }
+   ]
+  },
+  {
+   "id": "clusters",
+   "name": "Clusters",
+   "abbrev": null,
+   "role": "data",
+   "what": "Groups of similar logs; the assignments persist across batches",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 4.1; Sec. 4.3",
+    "quote": "cluster assignments, topic memberships, the skill library, and the knowledge base carry forward"
+   },
+   "details": [
+    {
+     "text": "persist across batches",
+     "quote": "States from all four steps persist across batches: cluster assignments"
+    }
+   ]
+  },
+  {
+   "id": "topic_ext",
+   "name": "Adaptive topic extraction",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "Step 3: splits each cluster that received new logs into one or more fine-grained task topics",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 4.1; Sec. 4.3",
+    "quote": "each cluster that received new logs is further decomposed into one or more fine-grained task topics"
+   },
+   "details": [
+    {
+     "text": "step 3 of each batch",
+     "quote": "followed by clustering, topic extraction, and skill generation"
+    },
+    {
+     "text": "only clusters with new logs",
+     "quote": "for each cluster c that received new logs do"
+    }
+   ],
+   "inner_parts": 5
+  },
+  {
+   "id": "cohesion",
+   "name": "Average pairwise cosine similarity",
+   "abbrev": null,
+   "role": "reused",
+   "what": "σ̄ over the cluster's member vectors, compared with σ_high to decide between one topic and an LLM split",
+   "parent": "topic_ext",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "the system computes the average pairwise cosine similarity σ̄ among the cluster’s member vectors"
+   },
+   "details": [
+    {
+     "text": "σ̄ > σ_high: single topic",
+     "quote": "When σ̄ exceeds a threshold σ high , the cluster is treated as homogeneous and assigned a single topic"
+    },
+    {
+     "text": "σ_high = 0.7",
+     "quote": "Similarity threshold θ Intra-cluster sim. threshold σ high Max topics per cluster k max Min samples per topic n min Batch size b Embedding model 0.15 0.7 3 5 50 all-MiniLM-L6-v2"
+    }
+   ]
+  },
+  {
+   "id": "topic_llm",
+   "name": "LLM topic partition",
+   "abbrev": null,
+   "role": "reused",
+   "what": "An LLM reads the dialog summaries of a mixed cluster and partitions them into up to k_max topics",
+   "parent": "topic_ext",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "an LLM reads the dialog summaries in the cluster and partitions them into up to k max finer topics"
+   },
+   "details": [
+    {
+     "text": "up to k_max = 3 topics",
+     "quote": "Similarity threshold θ Intra-cluster sim. threshold σ high Max topics per cluster k max Min samples per topic n min Batch size b Embedding model 0.15 0.7 3 5 50 all-MiniLM-L6-v2"
+    },
+    {
+     "text": "each case: exactly one topic",
+     "quote": "assigning each case to exactly one topic"
+    }
+   ]
+  },
+  {
+   "id": "topics",
+   "name": "Task topics",
+   "abbrev": null,
+   "role": "data",
+   "what": "Fine-grained topics, each with all the cases (queries, responses, feedback) assigned to it so far",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 4.1; Sec. 4.3",
+    "quote": "one or more fine-grained task topics"
+   },
+   "details": [
+    {
+     "text": "persist across batches",
+     "quote": "cluster assignments, topic memberships, the skill library, and the knowledge base carry forward"
+    }
+   ]
+  },
+  {
+   "id": "skill_gen",
+   "name": "Skill generation and update",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "Step 4: for each topic with enough cases, an LLM generalizes all its cases into a skill document, creating a new skill or rewriting the existing one",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 4.1; Sec. 4.3",
+    "quote": "for each topic with enough supporting cases, the model either creates a new skill or rewrites the existing one using all cases assigned to that topic"
+   },
+   "details": [
+    {
+     "text": "topics with ≥ n_min = 5 cases",
+     "quote": "Similarity threshold θ Intra-cluster sim. threshold σ high Max topics per cluster k max Min samples per topic n min Batch size b Embedding model 0.15 0.7 3 5 50 all-MiniLM-L6-v2"
+    },
+    {
+     "text": "LLM reads all cases of a topic",
+     "quote": "The LLM reads all cases assigned to p, including queries, responses, and feedback"
+    },
+    {
+     "text": "create or rewrite",
+     "quote": "the model either creates a new skill or rewrites the existing one"
+    },
+    {
+     "text": "one skill per topic",
+     "quote": "finally creates or revises one skill per topic"
+    }
+   ],
+   "inner_parts": 4
+  },
+  {
+   "id": "skill_lib",
+   "name": "Skill library",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "Persistent store S of reusable task procedures; each skill has a description, methodology, negative triggers and retrieval directives, generated together, and stores length percentiles computed from its topic's training responses",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3; Introduction (end)",
+    "quote": "The skill library S = {s 1 , . . . , s n } contains reusable task procedures"
+   },
+   "details": [
+    {
+     "text": "S = {s₁, …, sₙ}",
+     "quote": "The skill library S = {s 1 , . . . , s n }"
+    },
+    {
+     "text": "max 64 skills",
+     "quote": "Skill Library Max skills 64"
+    },
+    {
+     "text": "d, m, t̄, r generated together",
+     "quote": "all skill components (d s , m s , t̄ s , r s ) are generated to- gether"
+    }
+   ],
+   "inner_parts": 5
+  },
+  {
+   "id": "skill_desc",
+   "name": "Description",
+   "abbrev": null,
+   "role": "data",
+   "what": "d_s: textual description of the task, shown in the catalog",
+   "parent": "skill_lib",
+   "provenance": {
+    "ref": "Sec. 3; Sec. 4.3",
+    "quote": "Each skill s comprises a textual description d s"
+   }
+  },
+  {
+   "id": "skill_method",
+   "name": "Methodology body",
+   "abbrev": null,
+   "role": "data",
+   "what": "m_s: the recommended procedures, loaded only when the skill is expanded",
+   "parent": "skill_lib",
+   "provenance": {
+    "ref": "Sec. 3; Sec. 4.3",
+    "quote": "a methodology body m s with recommended procedures"
+   },
+   "details": [
+    {
+     "text": "recommended procedures",
+     "quote": "a methodology body m s with recommended procedures"
+    }
+   ]
+  },
+  {
+   "id": "skill_neg",
+   "name": "Negative triggers",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "t̄_s: conditions under which the skill should not be applied",
+   "parent": "skill_lib",
+   "provenance": {
+    "ref": "Sec. 3; Sec. 4.3; Sec. 4.4",
+    "quote": "negative triggers t̄ s specifying when the skill should be avoided"
+   },
+   "details": [
+    {
+     "text": "when to avoid the skill",
+     "quote": "negative triggers t̄ s specifying when the skill should be avoided"
+    }
+   ],
+   "inner_parts": 0
+  },
+  {
+   "id": "skill_kr",
+   "name": "Knowledge-retrieval directives",
+   "abbrev": null,
+   "role": "data",
+   "what": "r_s: whether the agent should query K when executing this skill (optional)",
+   "parent": "skill_lib",
+   "provenance": {
+    "ref": "Sec. 3; Sec. 4.3",
+    "quote": "knowledge-retrieval directives r s indicating whether the agent should query K when executing this skill"
+   },
+   "details": [
+    {
+     "text": "query K or not",
+     "quote": "indicating whether the agent should query K when executing this skill"
+    }
+   ]
+  },
+  {
+   "id": "skill_len",
+   "name": "Length percentiles",
+   "abbrev": null,
+   "role": "data",
+   "what": "ℓ_s = (p75, p90) over the training responses of the skill's topic",
+   "parent": "skill_lib",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "each skill stores length percentiles ℓ s = (p 75 , p 90 ) over the training responses of its topic"
+   },
+   "details": [
+    {
+     "text": "ℓ_s = (p75, p90)",
+     "quote": "each skill stores length percentiles ℓ s = (p 75 , p 90 )"
+    },
+    {
+     "text": "recomputed on each rewrite",
+     "quote": "recomputed whenever the skill is rewritten"
+    }
+   ]
+  },
+  {
+   "id": "query",
+   "name": "New query",
+   "abbrev": null,
+   "role": "io",
+   "what": "The user's query at deployment time",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "Given a new query, the system retrieves the top-k (k=5) catalog entries via BM25"
+   }
+  },
+  {
+   "id": "catalog",
+   "name": "Skill catalog",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Short entry per skill, as in standard progressive disclosure: name and description; the paper's addition is the “Avoid when” summary of the negative triggers",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "Our addition is to put the negative triggers into this catalog"
+   },
+   "details": [
+    {
+     "text": "skill name + description d_s",
+     "quote": "Each entry contains the skill name, the description d s"
+    },
+    {
+     "text": "“Avoid when” summary",
+     "quote": "“Avoid when” summary derived from t̄ s"
+    }
+   ],
+   "inner_parts": 3
+  },
+  {
+   "id": "cat_retrieval",
+   "name": "BM25 retrieval",
+   "abbrev": null,
+   "role": "reused",
+   "what": "Retrieves the top-k catalog entries for the query; scoring ignores the negative-trigger text",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "the system retrieves the top-k (k=5) catalog entries via BM25"
+   },
+   "details": [
+    {
+     "text": "top-k entries (k = 5)",
+     "quote": "the system retrieves the top-k (k=5) catalog entries via BM25"
+    },
+    {
+     "text": "ignores negative-trigger text",
+     "quote": "BM25 scoring ignores the negative-trigger text"
+    }
+   ]
+  },
+  {
+   "id": "agent",
+   "name": "LLM agent",
+   "abbrev": null,
+   "role": "reused",
+   "what": "The frozen backbone model M, augmented with retrieved skills and knowledge in its context",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3; Sec. 4.4",
+    "quote": "The backbone model M is frozen throughout, whose parameters are never updated"
+   },
+   "details": [
+    {
+     "text": "frozen backbone M",
+     "quote": "The backbone model M is frozen throughout"
+    },
+    {
+     "text": "max 4 tool rounds",
+     "quote": "Temperature Max tokens Max tool rounds 0.1 4096 4"
+    }
+   ],
+   "params": "frozen"
+  },
+  {
+   "id": "expand",
+   "name": "Skill expansion",
+   "abbrev": null,
+   "role": "reused",
+   "what": "The agent reads the catalog entries, judges them against the current task (negative triggers are soft guidance, not a hard filter), and expands the chosen skills through a tool call (progressive disclosure)",
+   "parent": "agent",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "The agent selects which skills to expand through a tool call"
+   },
+   "details": [
+    {
+     "text": "progressive disclosure",
+     "quote": "known as progressive disclosure (Anthropic, 2025)"
+    },
+    {
+     "text": "via tool call",
+     "quote": "The agent selects which skills to expand through a tool call"
+    },
+    {
+     "text": "neg. triggers: soft guidance",
+     "quote": "They act as soft guidance: the model itself judges whether the current task falls under an exclusion condition"
+    },
+    {
+     "text": "only expanded skills load m_s",
+     "quote": "only the ex- panded skills load their full methodology body m s into context"
+    }
+   ]
+  },
+  {
+   "id": "kb_lookup",
+   "name": "Knowledge retrieval",
+   "abbrev": null,
+   "role": "reused",
+   "what": "The agent queries K with task-relevant terms when r_s directs it (or for session-corpus tasks)",
+   "parent": "agent",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "the agent queries K with task-relevant terms, and the returned entries provide factual support"
+   },
+   "details": [
+    {
+     "text": "when r_s directs it",
+     "quote": "If r s directs knowledge retrieval"
+    },
+    {
+     "text": "BM25",
+     "quote": "Skill top-k KB top-k (k kb ) Retrieval backend 5 5 BM25"
+    }
+   ]
+  },
+  {
+   "id": "generate",
+   "name": "Response generation",
+   "abbrev": null,
+   "role": "reused",
+   "what": "The agent writes the response, guided by the expanded methodology and supported by the returned entries",
+   "parent": "agent",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "each expanded skill’s methodology guides how the agent structures its response"
+   }
+  },
+  {
+   "id": "length_cal",
+   "name": "Length calibration",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "Compresses a response longer than the matched skill's p90 to about p75 characters",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 4.3; Sec. 4.4",
+    "quote": "the length calibration mechanism (§4.3) checks whether the response exceeds the matched skill’s p 90 threshold and compresses it if necessary"
+   },
+   "details": [
+    {
+     "text": "if length > p90",
+     "quote": "a response longer than the matched skill’s p 90 is compressed"
+    },
+    {
+     "text": "compress to ≈ p75 characters",
+     "quote": "compressed to about p 75 characters"
+    },
+    {
+     "text": "follow-up LLM call",
+     "quote": "by a follow-up LLM call"
+    },
+    {
+     "text": "unless query asks for longer",
+     "quote": "unless the query explicitly asks for a longer output"
+    }
+   ],
+   "inner_parts": 2
+  },
+  {
+   "id": "response",
+   "name": "Response",
+   "abbrev": null,
+   "role": "io",
+   "what": "The final response returned at deployment",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3",
+    "quote": "a deployment phase, during which S and K are frozen and used to augment M ’s responses"
+   }
+  }
+ ],
+ "data_flow": [
+  {
+   "from": "log_stream",
+   "to": "log_batch",
+   "label": "B_t",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3",
+    "quote": "Logs arrive as a stream that is processed in batches B 1 , B 2 , . . . of fixed size b"
+   }
+  },
+  {
+   "from": "log_batch",
+   "to": "kb_retrieval",
+   "label": "full dialog text",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.2",
+    "quote": "The full dialog text, including the feedback turn, is used as a query against a BM25"
+   }
+  },
+  {
+   "from": "ref_corpus",
+   "to": "kb_retrieval",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.2; Algorithm 1",
+    "quote": "BM25 (Robertson & Zaragoza, 2009) index over the reference corpus"
+   }
+  },
+  {
+   "from": "kb_retrieval",
+   "to": "reflect",
+   "label": "top-k_kb passages",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.2",
+    "quote": "The top k kb passages are returned"
+   }
+  },
+  {
+   "from": "log_batch",
+   "to": "reflect",
+   "label": "log l",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.2",
+    "quote": "A single language-model call reads the interaction log together with the retrieved passages"
+   }
+  },
+  {
+   "from": "reflect",
+   "to": "storage",
+   "label": "(flag, title, text)",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.2",
+    "quote": "The output is a structured record containing an acceptance flag, a title, and the rewritten text"
+   }
+  },
+  {
+   "from": "storage",
+   "to": "knowledge_base",
+   "label": "accepted entries",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.2",
+    "quote": "Accepted entries are appended to K"
+   }
+  },
+  {
+   "from": "log_batch",
+   "to": "knowledge_base",
+   "label": "session transcripts (session-corpus tasks)",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.2",
+    "quote": "the session transcripts are written directly into K without any model call"
+   }
+  },
+  {
+   "from": "log_batch",
+   "to": "embed",
+   "label": "raw log text",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "Each log l is encoded into a dense vector v l using a sentence embedding model"
+   }
+  },
+  {
+   "from": "embed",
+   "to": "ward",
+   "label": "v_l (first batch)",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "For the first batch, Ward’s hierarchical clustering … groups vectors into clus- ters"
+   }
+  },
+  {
+   "from": "embed",
+   "to": "assign",
+   "label": "v_l (later batches)",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "For subsequent batches, each new vector v l is assigned to the cluster whose centroid is nearest"
+   }
+  },
+  {
+   "from": "ward",
+   "to": "clusters",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "groups vectors into clus- ters, with the number of clusters determined by a distance threshold"
+   }
+  },
+  {
+   "from": "clusters",
+   "to": "assign",
+   "label": "centroids",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "each new vector v l is assigned to the cluster whose centroid is nearest"
+   }
+  },
+  {
+   "from": "assign",
+   "to": "clusters",
+   "label": "join or open new",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "provided the distance is below τ ; otherwise a new cluster is opened"
+   }
+  },
+  {
+   "from": "clusters",
+   "to": "cohesion",
+   "label": "member vectors",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "the system computes the average pairwise cosine similarity σ̄ among the cluster’s member vectors"
+   }
+  },
+  {
+   "from": "cohesion",
+   "to": "topics",
+   "label": "σ̄ > σ_high: single topic",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "When σ̄ exceeds a threshold σ high , the cluster is treated as homogeneous and assigned a single topic"
+   }
+  },
+  {
+   "from": "cohesion",
+   "to": "topic_llm",
+   "label": "σ̄ < σ_high",
+   "kind": "control",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "When σ̄ falls below σ high , an LLM reads the dialog summaries in the cluster"
+   }
+  },
+  {
+   "from": "topic_llm",
+   "to": "topics",
+   "label": "up to k_max topics",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "partitions them into up to k max finer topics, assigning each case to exactly one topic"
+   }
+  },
+  {
+   "from": "topics",
+   "to": "skill_gen",
+   "label": "all cases of topic p",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "The LLM reads all cases assigned to p, including queries, responses, and feedback"
+   }
+  },
+  {
+   "from": "skill_gen",
+   "to": "skill_lib",
+   "label": "s_p (create or rewrite)",
+   "kind": "data",
+   "provenance": {
+    "ref": "Algorithm 1",
+    "quote": "Update S with s p (create or rewrite)"
+   }
+  },
+  {
+   "from": "topics",
+   "to": "skill_len",
+   "label": "training responses",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "length percentiles ℓ s = (p 75 , p 90 ) over the training responses of its topic"
+   }
+  },
+  {
+   "from": "skill_desc",
+   "to": "catalog",
+   "label": "d_s",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "Each entry contains the skill name, the description d s"
+   }
+  },
+  {
+   "from": "skill_neg",
+   "to": "catalog",
+   "label": "“Avoid when”",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "“Avoid when” summary derived from t̄ s"
+   }
+  },
+  {
+   "from": "catalog",
+   "to": "cat_retrieval",
+   "label": "catalog entries",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "the system retrieves the top-k (k=5) catalog entries via BM25"
+   }
+  },
+  {
+   "from": "query",
+   "to": "cat_retrieval",
+   "label": "query",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "Given a new query, the system retrieves the top-k (k=5) catalog entries via BM25"
+   }
+  },
+  {
+   "from": "cat_retrieval",
+   "to": "expand",
+   "label": "top-k entries (system prompt)",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "retrieves the top-k (k=5) catalog entries via BM25 and presents them in the agent’s system prompt"
+   }
+  },
+  {
+   "from": "query",
+   "to": "generate",
+   "label": "query",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3",
+    "quote": "q is the current user query, a is the model response"
+   }
+  },
+  {
+   "from": "skill_method",
+   "to": "expand",
+   "label": "m_s",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "only the ex- panded skills load their full methodology body m s into context"
+   }
+  },
+  {
+   "from": "expand",
+   "to": "generate",
+   "label": "m_s of expanded skills",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "each expanded skill’s methodology guides how the agent structures its response"
+   }
+  },
+  {
+   "from": "skill_kr",
+   "to": "kb_lookup",
+   "label": "r_s",
+   "kind": "control",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "If r s directs knowledge retrieval … the agent queries K with task-relevant terms"
+   }
+  },
+  {
+   "from": "knowledge_base",
+   "to": "kb_lookup",
+   "label": "entries",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "the agent queries K with task-relevant terms, and the returned entries provide factual support"
+   }
+  },
+  {
+   "from": "kb_lookup",
+   "to": "generate",
+   "label": "returned entries",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "the returned entries provide factual support"
+   }
+  },
+  {
+   "from": "generate",
+   "to": "length_cal",
+   "label": "response",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "After the response is generated, the length calibration mechanism (§4.3) checks whether the response exceeds the matched skill’s p 90 threshold"
+   }
+  },
+  {
+   "from": "skill_len",
+   "to": "length_cal",
+   "label": "ℓ_s = (p75, p90)",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3; Sec. 4.4",
+    "quote": "a response longer than the matched skill’s p 90 is compressed to about p 75 characters"
+   }
+  },
+  {
+   "from": "length_cal",
+   "to": "response",
+   "label": "calibrated response",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "a response longer than the matched skill’s p 90 is compressed to about p 75 characters by a follow-up LLM call"
+   }
+  },
+  {
+   "from": "clusters",
+   "to": "topic_llm",
+   "label": "dialog summaries",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "an LLM reads the dialog summaries in the cluster and partitions them"
+   }
+  },
+  {
+   "from": "query",
+   "to": "expand",
+   "label": "current task",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "the model itself judges whether the current task falls under an exclusion condition"
+   }
+  }
+ ],
+ "stages": [
+  {
+   "id": "accumulation",
+   "name": "Accumulation phase",
+   "kind": "stage",
+   "losses": [],
+   "members": [
+    "log_stream",
+    "log_batch",
+    "ref_corpus",
+    "know_acc",
+    "kb_retrieval",
+    "reflect",
+    "storage",
+    "clustering",
+    "embed",
+    "ward",
+    "assign",
+    "clusters",
+    "topic_ext",
+    "cohesion",
+    "topic_llm",
+    "topics",
+    "skill_gen"
+   ],
+   "provenance": {
+    "ref": "Sec. 3",
+    "quote": "Processing is divided into an accumulation phase, during which each batch updates S and K"
+   }
+  },
+  {
+   "id": "deployment",
+   "name": "Deployment phase",
+   "kind": "stage",
+   "losses": [],
+   "members": [
+    "query",
+    "catalog",
+    "cat_retrieval",
+    "agent",
+    "expand",
+    "kb_lookup",
+    "generate",
+    "length_cal",
+    "response"
+   ],
+   "provenance": {
+    "ref": "Sec. 3",
+    "quote": "a deployment phase, during which S and K are frozen and used to augment M ’s responses"
+   }
+  }
+ ],
+ "losses": [],
+ "train_vs_infer": [
+  {
+   "what": "S and K are updated batch by batch only during accumulation; at deployment both are frozen and only read",
+   "provenance": {
+    "ref": "Sec. 3",
+    "quote": "an accumulation phase, during which each batch updates S and K, and a deployment phase, during which S and K are frozen"
+   }
+  },
+  {
+   "what": "The backbone's parameters are never updated in either phase; all change comes from the contents of S and K",
+   "provenance": {
+    "ref": "Sec. 3",
+    "quote": "The backbone model M is frozen throughout, whose parameters are never updated"
+   }
+  },
+  {
+   "what": "The reference corpus is searched during accumulation, not at inference; inference retrieves from the compact K",
+   "provenance": {
+    "ref": "Sec. 4.2",
+    "quote": "why these gaps should be addressed during accumulation rather than by searching a general corpus at inference time"
+   }
+  },
+  {
+   "what": "Length percentiles are computed from the topic's training responses during accumulation; the compression runs at inference",
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "recomputed whenever the skill is rewritten. At inference, a response longer than the matched skill’s p 90 is compressed"
+   }
+  }
+ ],
+ "contributions": [
+  {
+   "text": "A framework that absorbs the procedural, factual and applicability lessons of mixed conversational feedback into a skill library and a knowledge base, without a success oracle or parameter updates",
+   "components": [
+    "skill_lib",
+    "knowledge_base",
+    "skill_neg"
+   ],
+   "provenance": {
+    "ref": "Introduction (end)",
+    "quote": "We propose a framework that absorbs the procedural, factual, and applicability lessons carried by mixed conversational feedback into a skill library and a knowledge base, without a success oracle or model parameter updates"
+   }
+  },
+  {
+   "text": "A batch-by-batch update pipeline that aggregates sparse feedback into task topics before writing skills",
+   "components": [
+    "know_acc",
+    "clustering",
+    "topic_ext",
+    "skill_gen"
+   ],
+   "provenance": {
+    "ref": "Introduction (end)",
+    "quote": "We adopt a batch-by-batch update pipeline that aggregates sparse feedback into task topics before writing skills"
+   }
+  },
+  {
+   "text": "Negative triggers are put into the skill catalog, so the model can reject unsuitable skills before expanding them",
+   "components": [
+    "skill_neg"
+   ],
+   "provenance": {
+    "ref": "Sec. 4.4",
+    "quote": "Our addition is to put the negative triggers into this catalog"
+   }
+  }
+ ],
+ "existing_figures": [
+  {
+   "ref": "Fig. 1",
+   "caption": null,
+   "shows": [],
+   "provenance": {
+    "ref": "Sec. 4.1",
+    "quote": "Figure 1 illustrates the full architecture"
+   }
+  }
+ ],
+ "equations": [
+  {
+   "id": "eq_log",
+   "text": "l = (h, q, a, f)",
+   "relates": [
+    "log_batch"
+   ],
+   "provenance": {
+    "ref": "Sec. 3",
+    "quote": "interaction log l = (h, q, a, f )"
+   }
+  },
+  {
+   "id": "eq_passages",
+   "text": "passages ← BM25(l, C, k_kb)",
+   "relates": [
+    "kb_retrieval",
+    "ref_corpus"
+   ],
+   "provenance": {
+    "ref": "Algorithm 1, line 5",
+    "quote": "passages ← BM25(l, C, k kb )"
+   }
+  },
+  {
+   "id": "eq_reflect",
+   "text": "(flag, title, text) ← LLM_Reflect(l, passages)",
+   "relates": [
+    "reflect"
+   ],
+   "provenance": {
+    "ref": "Algorithm 1, line 7",
+    "quote": "(flag, title, text) ← LLM Reflect(l, passages)"
+   }
+  },
+  {
+   "id": "eq_tau",
+   "text": "τ = √(2(1 − θ))",
+   "relates": [
+    "ward",
+    "assign"
+   ],
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "determined by a distance threshold τ = 2(1 − θ)"
+   }
+  },
+  {
+   "id": "eq_topic_count",
+   "text": "k ← TopicCount(c, σ_high, k_max)",
+   "relates": [
+    "topic_ext",
+    "cohesion"
+   ],
+   "provenance": {
+    "ref": "Algorithm 1, line 20",
+    "quote": "k ← TopicCount(c, σ high , k max )"
+   }
+  },
+  {
+   "id": "eq_skill",
+   "text": "s_p ← LLM_GenerateSkill(all cases of p)",
+   "relates": [
+    "skill_gen"
+   ],
+   "provenance": {
+    "ref": "Algorithm 1, line 25",
+    "quote": "s p ← LLM GenerateSkill(all cases of p)"
+   }
+  },
+  {
+   "id": "eq_len",
+   "text": "ℓ_s = (p_75, p_90)",
+   "relates": [
+    "skill_len",
+    "length_cal"
+   ],
+   "provenance": {
+    "ref": "Sec. 4.3",
+    "quote": "length percentiles ℓ s = (p 75 , p 90 )"
+   }
+  }
+ ],
+ "assets": [
+  {
+   "what": "one example interaction log: a query, the model's response and the user's follow-up feedback",
+   "kind": "other",
+   "obtain": "user",
+   "for_component": "log_batch",
+   "note": "quoted text; the method text gives no example, so any stand-in must be marked as illustrative"
+  },
+  {
+   "what": "one example skill document (description, methodology, negative triggers, retrieval directives)",
+   "kind": "other",
+   "obtain": "user",
+   "for_component": "skill_lib",
+   "note": "quoted text; not in the method text"
+  },
+  {
+   "what": "one example knowledge entry (title and text)",
+   "kind": "other",
+   "obtain": "user",
+   "for_component": "knowledge_base",
+   "note": "quoted text; not in the method text"
+  },
+  {
+   "what": "schematic scatter of log vectors grouped into clusters",
+   "kind": "plot",
+   "obtain": "placeholder",
+   "for_component": "clusters",
+   "note": "schematic only, not measured data"
+  }
+ ],
+ "unclear": [
+  "The equation for τ is damaged: the text has a stray '√' glyph one line above 'τ = 2(1 − θ)'. Read as τ = √(2(1 − θ)); no page image was available to confirm that the root covers the whole product.",
+  "S and K are written in accumulation and read in deployment, so they are in neither stage's member list; they are the shared stores between the two phases.",
+  "The four steps run in a stated fixed order (knowledge accumulation, clustering, topic extraction, skill generation), but the text states no data passed from knowledge accumulation to clustering: both read the batch. That order is not recorded as a flow.",
+  "Rewriting: the text says a skill is rewritten from all accumulated cases of its topic; it does not say that the LLM also reads the old skill text, so no flow from the skill library back to skill generation is recorded.",
+  "The text does not say which model makes the accumulation LLM calls (reflection, topic partition, skill generation) or the compression call. 'its own knowledge' suggests the frozen backbone M for the reflection call.",
+  "Where the 'dialog summaries' read by the topic LLM come from is not stated.",
+  "Whether homogeneity is re-tested, and existing topics kept, when a cluster receives new logs in a later batch is not stated beyond 'topic memberships … carry forward'.",
+  "k_kb is defined as the number of passages retrieved from the reference corpus (Sec. 4.2, Algorithm 1), but Table 4 calls it 'KB top-k'; the number of entries returned when the agent queries K is not stated separately. Table 4 gives BM25 as the only retrieval backend, which is the evidence for BM25 at the knowledge lookup.",
+  "The direct write of session transcripts into K applies only to benchmarks that need earlier conversation sessions; it is a special case, not part of the three-step path.",
+  "The text does not say that deployment responses feed back into the log stream; S and K are frozen at deployment, so no such loop is recorded.",
+  "That the agent receives the query itself is stated only through the log definition (q is the query, a the model response), not in Sec. 4.4.",
+  "Length calibration is presented as the method's own mechanism without a citation, but it is not among the listed contributions; recorded as proposed. Its exception (the query explicitly asks for a longer output) is a detail of the box, not a flow.",
+  "The inner steps Retrieval, Reflection and judgment, Storage, the nearest-cluster rule, the similarity test and the topic LLM are recorded as reused parts of proposed modules: the paper claims the pipeline, not these steps individually.",
+  "Which skill is the 'matched skill' for length calibration when several skills are expanded is not stated."
+ ],
+ "taxonomy": {
+  "family": "llm-agent",
+  "paradigm": "Voyager",
+  "architecture": [
+   "retrieval-augmented",
+   "memory-bank",
+   "multi-stage"
+  ],
+  "training": [
+   "training-free"
+  ],
+  "modality": [
+   "text"
+  ],
+  "note": "Paradigm is a classification, not a claim of the text: Voyager is the listed method with an evolving skill library retrieved into a frozen LLM agent. The text itself names only progressive disclosure (Anthropic, 2025) as the standard it follows; RAG is the second-closest."
+ }
+}

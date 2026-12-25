@@ -1,0 +1,370 @@
+{
+  "paper": {
+    "title": null,
+    "task": "From a 17 x 250 EEG segment recorded while a person viewed an image, TRACE retrieves the matching image from a candidate set and reconstructs the viewed image (256 x 256 RGB); training uses paired EEG-image observations."
+  },
+  "components": [
+    {"id": "eeg", "name": "EEG segment", "abbrev": null, "role": "io", "parent": null,
+     "what": "x_E: 17 selected EEG channels over 250 post-stimulus samples",
+     "details": [
+       {"text": "17 × 250", "quote": "Each model receives a 17 × 250 EEG segment"},
+       {"text": "5-sample moving average, p = 0.3", "quote": "Stage-1 EEG augmentation applies a five-sample moving average independently to each channel with probability 0.3"}
+     ],
+     "provenance": {"ref": "Sec. 3.1", "quote": "Each branch receives the 17 selected EEG channels over 250 post-stimulus samples"}},
+    {"id": "img", "name": "image", "abbrev": null, "role": "io", "parent": null,
+     "what": "x_I: the image paired with the EEG observation (the ground-truth stimulus; a candidate image at retrieval)",
+     "provenance": {"ref": "Sec. 3", "quote": "On paired EEG–image observations (x E , x I ), TRACE instantiates each pipeline stage"}},
+
+    {"id": "enc_h", "name": "EEGProject", "abbrev": null, "role": "reused", "parent": null, "params": "trainable",
+     "what": "high-level branch encoder f_EH: a position-preserving MLP on the flattened EEG, output width D_H = 1024; not shared with the low-level branch",
+     "details": [
+       {"text": "4250 → 1024", "quote": "EEGProject maps the flattened 17 × 250 = 4250-dimensional input to 1024 dimensions for the high-level branch"},
+       {"text": "no conv, no temporal pooling", "quote": "There is no convolution, temporal pooling, or explicit permutation before flattening"},
+       {"text": "position-specific weights", "quote": "each branch retains position-specific weights on the input sample grid"},
+       {"text": "Stage 2: 0.1× learning rate", "quote": "uses the Stage-1-trained EEGProject branches and fine-tunes their parameters with a 0.1× learning-rate scale"}
+     ],
+     "provenance": {"ref": "Sec. 3.1, Eq. (1)", "quote": "The final system uses two independently instantiated EEGProject branches."}},
+    {"id": "enc_l", "name": "EEGProject", "abbrev": null, "role": "reused", "parent": null, "params": "trainable",
+     "what": "low-level branch encoder f_EL: the same position-preserving MLP with its own parameters, output width D_L = 1536",
+     "details": [
+       {"text": "4250 → 1536", "quote": "EEGProject maps the flattened 17 × 250 = 4250-dimensional input to 1024 dimensions for the high-level branch and 1536 dimensions for the low-level branch"},
+       {"text": "no shared encoder parameters", "quote": "The two branches do not share encoder parameters"},
+       {"text": "position-specific weights", "quote": "each branch retains position-specific weights on the input sample grid"},
+       {"text": "Stage 2: 0.1× learning rate", "quote": "uses the Stage-1-trained EEGProject branches and fine-tunes their parameters with a 0.1× learning-rate scale"}
+     ],
+     "provenance": {"ref": "Sec. 3.1, Eq. (1)", "quote": "The high-level and low-level branches use D H = 1024 and D L = 1536, respectively."}},
+
+    {"id": "cdsa", "name": "Complementary Dual-Subspace Alignment", "abbrev": null, "role": "proposed", "parent": null, "inner_parts": 20,
+     "what": "aligns two independent EEG branches with level-specific, augmentation-pooled visual targets, giving complementary high- and low-level subspaces",
+     "details": [
+       {"text": "common 512-d alignment space", "quote": "mapped by separate linear projectors to a common d = 512 alignment space"},
+       {"text": "own optimizer per branch", "quote": "Each branch has its own parameters and optimizer"},
+       {"text": "no MSE or text-alignment loss", "quote": "There is no auxiliary MSE or text-alignment loss"}
+     ],
+     "provenance": {"ref": "Sec. 3.2; Abstract", "quote": "We therefore propose Complementary Dual-Subspace Alignment to organize high-level and low-level visual cues into complementary subspaces"}},
+    {"id": "aug_h", "name": "appearance-degrading transformations", "abbrev": null, "role": "reused", "parent": "cdsa",
+     "what": "A_H: the four image transformations of the high-level branch",
+     "details": [
+       {"text": "Gaussian blur, Gaussian noise", "quote": "four high-level augmentations (Gaussian blur, Gaussian noise, low resolution, and mosaic)"},
+       {"text": "low resolution, mosaic", "quote": "four high-level augmentations (Gaussian blur, Gaussian noise, low resolution, and mosaic)"},
+       {"text": "no untransformed image", "quote": "without an identity (untransformed-image) term"}
+     ],
+     "provenance": {"ref": "Sec. 3.2; App. A.2", "quote": "appearance-degrading transformations are used for the high-level branch"}},
+    {"id": "aug_l", "name": "edge- and texture-preserving transformations", "abbrev": null, "role": "reused", "parent": "cdsa",
+     "what": "A_L: the four image transformations of the low-level branch",
+     "details": [
+       {"text": "Gabor max response, gradient X", "quote": "four low-level augmentations (Gabor maximum response, gradient X, LBP texture, and patch shuffling)"},
+       {"text": "LBP texture, patch shuffling", "quote": "four low-level augmentations (Gabor maximum response, gradient X, LBP texture, and patch shuffling)"},
+       {"text": "no untransformed image", "quote": "without an identity (untransformed-image) term"}
+     ],
+     "provenance": {"ref": "Sec. 3.2; App. A.2", "quote": "edge- and texture-preserving transformations are used for the low-level branch"}},
+    {"id": "vis_enc", "name": "OpenCLIP RN50", "abbrev": null, "role": "reused", "parent": "cdsa", "params": "frozen",
+     "what": "the one image encoder both visual targets come from: its image embedding for the high level, its layer-2 and layer-3 features for the low level",
+     "details": [
+       {"text": "high: 1024-d image embedding", "quote": "f IH returns RN50’s 1024-dimensional image embedding"},
+       {"text": "low: layers 2–3", "quote": "Layers 2–3 are RN50’s mid-level stages"},
+       {"text": "one encoder for both targets", "quote": "Both targets are extracted from one frozen OpenCLIP RN50 image encoder"}
+     ],
+     "provenance": {"ref": "Sec. 3.2, Eq. (2)", "quote": "Both targets are extracted from one frozen OpenCLIP RN50 image encoder"}},
+    {"id": "concat_l", "name": "Concatenation", "abbrev": null, "role": "op", "parent": "cdsa",
+     "what": "f_IL: concatenates the globally pooled (GAP) layer-2 and layer-3 features of RN50 into the low-level target",
+     "details": [
+       {"text": "512 + 1024 = 1536", "quote": "f IL concatenates pooled layer-2 and layer-3 features (512 + 1024 = 1536 dimensions)"}
+     ],
+     "provenance": {"ref": "Sec. 3.2, Eq. (2)", "quote": "f IL concatenates pooled layer-2 and layer-3 features (512 + 1024 = 1536 dimensions)"}},
+    {"id": "pool_h", "name": "Augmentation pooling", "abbrev": null, "role": "op", "parent": "cdsa", "params": "none",
+     "what": "averages the high-level image features over the four high-level transformations, giving v_IH^aug",
+     "details": [
+       {"text": "mean of 4 transformations", "quote": "four transformations per branch are averaged with equal weights"}
+     ],
+     "provenance": {"ref": "Sec. 3.2, Eq. (3)", "quote": "training and retrieval use features averaged over level-specific image transformations"}},
+    {"id": "pool_l", "name": "Augmentation pooling", "abbrev": null, "role": "op", "parent": "cdsa", "params": "none",
+     "what": "averages the low-level image features over the four low-level transformations, giving v_IL^aug",
+     "details": [
+       {"text": "mean of 4 transformations", "quote": "four transformations per branch are averaged with equal weights"}
+     ],
+     "provenance": {"ref": "Sec. 3.2, Eq. (3)", "quote": "training and retrieval use features averaged over level-specific image transformations"}},
+    {"id": "proj_eh", "name": "Linear projector", "abbrev": null, "role": "reused", "parent": "cdsa", "params": "trainable",
+     "what": "P_EH: independent affine layer mapping the high-level EEG features to z_EH",
+     "details": [
+       {"text": "1024 → 512", "quote": "both high-level projectors map 1024 → 512"},
+       {"text": "affine, no activation or norm", "quote": "They contain no activation, residual block, or normalization"}
+     ],
+     "provenance": {"ref": "Sec. 3.2; App. A.2", "quote": "The four projectors P E∗ and P I∗ are independent affine layers with bias"}},
+    {"id": "proj_el", "name": "Linear projector", "abbrev": null, "role": "reused", "parent": "cdsa", "params": "trainable",
+     "what": "P_EL: independent affine layer mapping the low-level EEG features to z_EL",
+     "details": [
+       {"text": "1536 → 512", "quote": "both low-level projectors map 1536 → 512"},
+       {"text": "affine, no activation or norm", "quote": "They contain no activation, residual block, or normalization"}
+     ],
+     "provenance": {"ref": "Sec. 3.2; App. A.2", "quote": "The four projectors P E∗ and P I∗ are independent affine layers with bias"}},
+    {"id": "proj_ih", "name": "Linear projector", "abbrev": null, "role": "reused", "parent": "cdsa", "params": "trainable",
+     "what": "P_IH: independent affine layer mapping the pooled high-level image features to z_IH",
+     "details": [
+       {"text": "1024 → 512", "quote": "both high-level projectors map 1024 → 512"},
+       {"text": "affine, no activation or norm", "quote": "They contain no activation, residual block, or normalization"}
+     ],
+     "provenance": {"ref": "Sec. 3.2; App. A.2", "quote": "The four projectors P E∗ and P I∗ are independent affine layers with bias"}},
+    {"id": "proj_il", "name": "Linear projector", "abbrev": null, "role": "reused", "parent": "cdsa", "params": "trainable",
+     "what": "P_IL: independent affine layer mapping the pooled low-level image features to z_IL",
+     "details": [
+       {"text": "1536 → 512", "quote": "both low-level projectors map 1536 → 512"},
+       {"text": "affine, no activation or norm", "quote": "They contain no activation, residual block, or normalization"}
+     ],
+     "provenance": {"ref": "Sec. 3.2; App. A.2", "quote": "The four projectors P E∗ and P I∗ are independent affine layers with bias"}},
+    {"id": "loss_h", "name": "Symmetric InfoNCE", "abbrev": null, "role": "loss", "parent": "cdsa",
+     "what": "L_H: symmetric InfoNCE between the high-level EEG and image features of a batch, optimised by the high-level branch alone",
+     "details": [
+       {"text": "only image features normalized", "quote": "In the training loss, only image features are normalized"},
+       {"text": "EEG norm = sample confidence", "quote": "with a fixed logit scale, the EEG norm then acts as a per-sample confidence"},
+       {"text": "logit scale fixed, not learned", "quote": "the logit-scale parameter is not learned"}
+     ],
+     "provenance": {"ref": "Sec. 3.2; App. A.2, Eq. (5)", "quote": "Each branch has its own parameters and optimizer and is trained with symmetric InfoNCE"}},
+    {"id": "loss_l", "name": "Symmetric InfoNCE", "abbrev": null, "role": "loss", "parent": "cdsa",
+     "what": "L_L: symmetric InfoNCE between the low-level EEG and image features of a batch, optimised by the low-level branch alone",
+     "details": [
+       {"text": "only image features normalized", "quote": "In the training loss, only image features are normalized"},
+       {"text": "EEG norm = sample confidence", "quote": "with a fixed logit scale, the EEG norm then acts as a per-sample confidence"},
+       {"text": "logit scale fixed, not learned", "quote": "the logit-scale parameter is not learned"}
+     ],
+     "provenance": {"ref": "Sec. 3.2; App. A.2, Eq. (5)", "quote": "Each branch optimizes its own objective with a separate optimizer"}},
+    {"id": "cos_h", "name": "Cosine score", "abbrev": null, "role": "op", "parent": "cdsa",
+     "what": "high-level branch cosine score between z_EH and z_IH, both L2-normalized",
+     "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "Retrieval sums the branch cosine scores with equal weights, normalizing both EEG and image features"}},
+    {"id": "cos_l", "name": "Cosine score", "abbrev": null, "role": "op", "parent": "cdsa",
+     "what": "low-level branch cosine score between z_EL and z_IL, both L2-normalized",
+     "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "Retrieval sums the branch cosine scores with equal weights, normalizing both EEG and image features"}},
+    {"id": "ret_sum", "name": "Equal-weight sum", "abbrev": null, "role": "op", "parent": "cdsa",
+     "what": "s(x_E, x_I): adds the two branch cosine scores with equal weights",
+     "details": [
+       {"text": "no branch calibration", "quote": "Retrieval uses the equal-weight cosine sum in Eq. 4, without additional branch calibration"}
+     ],
+     "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "Retrieval uses the equal-weight cosine sum in Eq. 4"}},
+    {"id": "retrieval", "name": "Retrieval", "abbrev": null, "role": "io", "parent": null,
+     "what": "output 1: the candidate images ranked by s(x_E, x_I)",
+     "details": [
+       {"text": "200-image candidate set", "quote": "retrieval evaluates whether the correct concept is ranked among a 200-image candidate set"}
+     ],
+     "provenance": {"ref": "Sec. 3", "quote": "retrieval evaluates the aligned representation, reconstruction the full pipeline"}},
+
+    {"id": "hci", "name": "Hierarchy-Consistent Injection", "abbrev": null, "role": "proposed", "parent": null, "inner_parts": 7,
+     "what": "routes each subspace to its matching conditioning interface of the VAR decoder: high level to the SOS token (coarsest scale), low level to AdaLN in every block",
+     "details": [
+       {"text": "two routes, not one condition", "quote": "preserves their distinct roles rather than collapsing them into an undifferentiated condition"},
+       {"text": "high level: coarse generation", "quote": "high-level features initialize the coarse generation stage"},
+       {"text": "low level: at every scale", "quote": "Because AdaLN acts at every scale, this is an assignment of conditioning interfaces rather than a strict early/late division"}
+     ],
+     "provenance": {"ref": "Sec. 3.3; Introduction", "quote": "Hierarchy-Consistent Injection that routes each subspace to its matching stage of a VAR decoder"}},
+    {"id": "bridge_h", "name": "Linear bridge", "abbrev": null, "role": "reused", "parent": "hci", "params": "trainable",
+     "what": "maps the high-level subspace to the high-level condition of the VAR decoder",
+     "details": [
+       {"text": "→ 1024", "quote": "Its two condition bridges map to 1024 dimensions"}
+     ],
+     "provenance": {"ref": "Sec. 3.3; App. A.2", "quote": "are mapped through separate linear bridges to different levels of a VAR decoder"}},
+    {"id": "bridge_l", "name": "Linear bridge", "abbrev": null, "role": "reused", "parent": "hci", "params": "trainable",
+     "what": "maps the low-level subspace to the low-level condition of the VAR decoder",
+     "details": [
+       {"text": "→ 1024", "quote": "Its two condition bridges map to 1024 dimensions"}
+     ],
+     "provenance": {"ref": "Sec. 3.3; App. A.2", "quote": "are mapped through separate linear bridges to different levels of a VAR decoder"}},
+    {"id": "sos", "name": "SOS token", "abbrev": "SOS", "role": "data", "parent": "hci",
+     "what": "the VAR start token, through which the high-level condition seeds the coarsest scale",
+     "details": [
+       {"text": "seeds the coarsest scale", "quote": "The high-level condition seeds the coarsest scale through the start (SOS) token"}
+     ],
+     "provenance": {"ref": "Sec. 3.3", "quote": "The high-level condition seeds the coarsest scale through the start (SOS) token"}},
+    {"id": "adaln", "name": "AdaLN", "abbrev": "AdaLN", "role": "reused", "parent": "hci",
+     "what": "adaptive layer normalisation in every VAR block, through which the low-level condition modulates the decoder at every scale",
+     "repeat": {"n": "16", "of": "blocks", "quote": "The VAR decoder uses width 1024, depth 16, and 16 attention heads"},
+     "details": [
+       {"text": "in every VAR block", "quote": "the low-level condition modulates every VAR block through AdaLN"},
+       {"text": "acts at every scale", "quote": "Because AdaLN acts at every scale"},
+       {"text": "guides structure and detail", "quote": "guiding structure and local detail during refinement"}
+     ],
+     "provenance": {"ref": "Sec. 3.3", "quote": "the low-level condition modulates every VAR block through AdaLN"}},
+    {"id": "var", "name": "VAR decoder", "abbrev": "VAR", "role": "reused", "parent": "hci", "params": "trainable",
+     "what": "visual autoregressive decoder that generates token maps from the coarsest to the final of K scales; fine-tuned in Stage 2",
+     "repeat": {"n": "K", "of": "levels", "quote": "K is the number of VAR scales"},
+     "details": [
+       {"text": "coarse-to-fine scales", "quote": "We use VAR because its explicit coarse-to-fine stages provide distinct locations for Hierarchy-Consistent Injection"},
+       {"text": "width 1024, depth 16, 16 heads", "quote": "The VAR decoder uses width 1024, depth 16, and 16 attention heads"}
+     ],
+     "provenance": {"ref": "Sec. 3.3; Abstract", "quote": "to route them through a coarse-to-fine visual autoregressive (VAR) generator"}},
+
+    {"id": "vq", "name": "VQ tokenizer", "abbrev": null, "role": "reused", "parent": null, "params": "frozen",
+     "what": "the VQVAE image tokenizer the VAR decoder works with; the text gives no connection for it",
+     "details": [
+       {"text": "downsampling factor 16", "quote": "The frozen VQVAE tokenizer uses a downsampling factor of 16"}
+     ],
+     "provenance": {"ref": "Sec. 3.3; App. A.2", "quote": "The visual encoder and VQ tokenizer (Oord et al., 2017) remain frozen"}},
+    {"id": "loss_ce", "name": "Next-scale token cross-entropy", "abbrev": null, "role": "loss", "parent": null,
+     "what": "the standard VAR token loss that trains Stage 2",
+     "details": [
+       {"text": "label smoothing 0.1", "quote": "VAR token loss uses label smoothing 0.1"}
+     ],
+     "provenance": {"ref": "Sec. 3.3", "quote": "Stage 2 is trained with the standard next-scale token cross-entropy of VAR"}},
+    {"id": "cfg", "name": "Classifier-free guidance", "abbrev": "CFG", "role": "op", "parent": null,
+     "what": "at inference, combines the conditional and the all-zero unconditional token logits at each scale",
+     "details": [
+       {"text": "0 at coarsest, 1.5 at final", "quote": "Guidance therefore increases linearly from 0 at the coarsest scale to 1.5 at the final scale"},
+       {"text": "inference only", "quote": "Classifier-free guidance (Ho & Salimans, 2022) is used at inference"}
+     ],
+     "provenance": {"ref": "Sec. 3.3; App. A.2, Eq. (6)", "quote": "At inference, the conditional and all-zero unconditional predictions are combined at scale i"}},
+    {"id": "recon", "name": "Reconstructed image", "abbrev": null, "role": "io", "parent": null,
+     "what": "output 2: the reconstruction of the viewed image",
+     "details": [
+       {"text": "256 × 256 RGB", "quote": "the VAR decoder generates 256 × 256 RGB reconstructions"},
+       {"text": "one per averaged test EEG", "quote": "Each averaged test EEG yields one reconstruction"}
+     ],
+     "provenance": {"ref": "App. A.2", "quote": "the VAR decoder generates 256 × 256 RGB reconstructions"}}
+  ],
+  "data_flow": [
+    {"from": "eeg", "to": "enc_h", "label": "x_E", "kind": "data", "provenance": {"ref": "Sec. 3.1", "quote": "Each branch receives the 17 selected EEG channels over 250 post-stimulus samples"}},
+    {"from": "eeg", "to": "enc_l", "label": "x_E", "kind": "data", "provenance": {"ref": "Sec. 3.1", "quote": "Each branch receives the 17 selected EEG channels over 250 post-stimulus samples"}},
+    {"from": "enc_h", "to": "proj_eh", "label": "f_EH(x_E)", "kind": "data", "provenance": {"ref": "Sec. 3.2", "quote": "two independent EEGProject branches, whose outputs are mapped by separate linear projectors to a common d = 512 alignment space"}},
+    {"from": "enc_l", "to": "proj_el", "label": "f_EL(x_E)", "kind": "data", "provenance": {"ref": "Sec. 3.2", "quote": "two independent EEGProject branches, whose outputs are mapped by separate linear projectors to a common d = 512 alignment space"}},
+    {"from": "img", "to": "aug_h", "label": "x_I", "kind": "data", "provenance": {"ref": "Sec. 3.2, Eq. (3)", "quote": "features averaged over level-specific image transformations … appearance-degrading transformations are used for the high-level branch"}},
+    {"from": "img", "to": "aug_l", "label": "x_I", "kind": "data", "provenance": {"ref": "Sec. 3.2, Eq. (3)", "quote": "features averaged over level-specific image transformations … edge- and texture-preserving transformations are used for the low-level branch"}},
+    {"from": "aug_h", "to": "vis_enc", "label": "a(x_I), a ∈ A_H", "kind": "data", "provenance": {"ref": "Sec. 3.2, Eqs. (2)–(3)", "quote": "Both targets are extracted from one frozen OpenCLIP RN50 image encoder … training and retrieval use features averaged over level-specific image transformations"}},
+    {"from": "aug_l", "to": "vis_enc", "label": "a(x_I), a ∈ A_L", "kind": "data", "provenance": {"ref": "Sec. 3.2, Eqs. (2)–(3)", "quote": "Both targets are extracted from one frozen OpenCLIP RN50 image encoder … training and retrieval use features averaged over level-specific image transformations"}},
+    {"from": "vis_enc", "to": "pool_h", "label": "f_IH", "kind": "data", "provenance": {"ref": "Sec. 3.2, Eqs. (2)–(3)", "quote": "f IH returns RN50’s 1024-dimensional image embedding … training and retrieval use features averaged over level-specific image transformations"}},
+    {"from": "vis_enc", "to": "concat_l", "label": "GAP(f_layer2), GAP(f_layer3)", "kind": "data", "provenance": {"ref": "Sec. 3.2, Eq. (2)", "quote": "f IL concatenates pooled layer-2 and layer-3 features (512 + 1024 = 1536 dimensions)"}},
+    {"from": "concat_l", "to": "pool_l", "label": "f_IL", "kind": "data", "provenance": {"ref": "Sec. 3.2, Eqs. (2)–(3)", "quote": "f IL concatenates pooled layer-2 and layer-3 features … training and retrieval use features averaged over level-specific image transformations"}},
+    {"from": "pool_h", "to": "proj_ih", "label": "v_IH^aug", "kind": "data", "provenance": {"ref": "Sec. 3.2", "quote": "Independent affine projectors define z E∗ = P E∗ (f E∗ (x E )) and z I∗ = P I∗ (v I∗"}},
+    {"from": "pool_l", "to": "proj_il", "label": "v_IL^aug", "kind": "data", "provenance": {"ref": "Sec. 3.2", "quote": "Independent affine projectors define z E∗ = P E∗ (f E∗ (x E )) and z I∗ = P I∗ (v I∗"}},
+    {"from": "proj_eh", "to": "loss_h", "label": "z_EH", "kind": "loss", "provenance": {"ref": "App. A.2, Eq. (5)", "quote": "define the branch logits Q ∗,ij = γz E∗,i z̄ I∗,j . The symmetric objective is"}},
+    {"from": "proj_ih", "to": "loss_h", "label": "z̄_IH", "kind": "loss", "provenance": {"ref": "Sec. 3.2; App. A.2, Eq. (5)", "quote": "After projection, only image features are L2-normalized in the training loss"}},
+    {"from": "proj_el", "to": "loss_l", "label": "z_EL", "kind": "loss", "provenance": {"ref": "App. A.2, Eq. (5)", "quote": "define the branch logits Q ∗,ij = γz E∗,i z̄ I∗,j . The symmetric objective is"}},
+    {"from": "proj_il", "to": "loss_l", "label": "z̄_IL", "kind": "loss", "provenance": {"ref": "Sec. 3.2; App. A.2, Eq. (5)", "quote": "After projection, only image features are L2-normalized in the training loss"}},
+    {"from": "proj_eh", "to": "cos_h", "label": "z_EH", "kind": "infer_only", "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "Retrieval sums the branch cosine scores with equal weights, normalizing both EEG and image features"}},
+    {"from": "proj_ih", "to": "cos_h", "label": "z̄_IH", "kind": "infer_only", "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "Retrieval sums the branch cosine scores with equal weights, normalizing both EEG and image features"}},
+    {"from": "proj_el", "to": "cos_l", "label": "z_EL", "kind": "infer_only", "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "Retrieval sums the branch cosine scores with equal weights, normalizing both EEG and image features"}},
+    {"from": "proj_il", "to": "cos_l", "label": "z̄_IL", "kind": "infer_only", "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "Retrieval sums the branch cosine scores with equal weights, normalizing both EEG and image features"}},
+    {"from": "cos_h", "to": "ret_sum", "label": null, "kind": "infer_only", "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "Retrieval sums the branch cosine scores with equal weights"}},
+    {"from": "cos_l", "to": "ret_sum", "label": null, "kind": "infer_only", "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "Retrieval sums the branch cosine scores with equal weights"}},
+    {"from": "ret_sum", "to": "retrieval", "label": "s(x_E, x_I)", "kind": "infer_only", "provenance": {"ref": "App. A.2, Eq. (4)", "quote": "Retrieval uses the equal-weight cosine sum in Eq. 4"}},
+    {"from": "proj_eh", "to": "bridge_h", "label": "z_EH", "kind": "data", "provenance": {"ref": "Sec. 3.3", "quote": "The high- and low-level subspaces produced by Complementary Dual-Subspace Alignment are mapped through separate linear bridges to different levels of a VAR decoder"}},
+    {"from": "proj_el", "to": "bridge_l", "label": "z_EL", "kind": "data", "provenance": {"ref": "Sec. 3.3", "quote": "The high- and low-level subspaces produced by Complementary Dual-Subspace Alignment are mapped through separate linear bridges to different levels of a VAR decoder"}},
+    {"from": "bridge_h", "to": "sos", "label": "high-level condition", "kind": "data", "provenance": {"ref": "App. A.2", "quote": "Its two condition bridges map to 1024 dimensions, with the high-level condition injected at SOS"}},
+    {"from": "sos", "to": "var", "label": "coarsest scale", "kind": "data", "provenance": {"ref": "Sec. 3.3", "quote": "The high-level condition seeds the coarsest scale through the start (SOS) token"}},
+    {"from": "bridge_l", "to": "adaln", "label": "low-level condition", "kind": "data", "provenance": {"ref": "App. A.2", "quote": "Its two condition bridges map to 1024 dimensions, with the high-level condition injected at SOS and the low-level condition injected through AdaLN"}},
+    {"from": "adaln", "to": "var", "label": "every VAR block", "kind": "data", "repeat": true, "provenance": {"ref": "Sec. 3.3", "quote": "the low-level condition modulates every VAR block through AdaLN"}},
+    {"from": "var", "to": "loss_ce", "label": null, "kind": "loss", "provenance": {"ref": "Sec. 3.3", "quote": "Stage 2 is trained with the standard next-scale token cross-entropy of VAR"}},
+    {"from": "var", "to": "cfg", "label": "u^cond, u^uncond", "kind": "infer_only", "provenance": {"ref": "App. A.2, Eq. (6)", "quote": "At inference, the conditional and all-zero unconditional predictions are combined at scale i"}},
+    {"from": "cfg", "to": "recon", "label": null, "kind": "infer_only", "provenance": {"ref": "App. A.2", "quote": "Each averaged test EEG yields one reconstruction (200 images per evaluation) with a fixed sampling seed, CFG scale 1.5"}}
+  ],
+  "stages": [
+    {"id": "stage1", "name": "Stage 1: alignment", "kind": "stage",
+     "members": ["enc_h", "enc_l", "aug_h", "aug_l", "vis_enc", "concat_l", "pool_h", "pool_l", "proj_eh", "proj_el", "proj_ih", "proj_il", "loss_h", "loss_l"],
+     "losses": ["loss_h", "loss_l"],
+     "provenance": {"ref": "Sec. 3.4", "quote": "the two alignment branches are trained independently before the VAR decoder is fine-tuned"}},
+    {"id": "stage2", "name": "Stage 2: VAR decoder fine-tuning", "kind": "stage",
+     "members": ["enc_h", "enc_l", "proj_eh", "proj_el", "bridge_h", "bridge_l", "sos", "adaln", "var", "vq", "loss_ce"],
+     "losses": ["loss_ce"],
+     "provenance": {"ref": "Sec. 3.3", "quote": "Stage 2 is trained with the standard next-scale token cross-entropy of VAR"}},
+    {"id": "branch_high", "name": "High-level branch", "kind": "branch",
+     "members": ["enc_h", "aug_h", "pool_h", "proj_eh", "proj_ih", "loss_h", "cos_h"],
+     "losses": ["loss_h"],
+     "provenance": {"ref": "Sec. 3.2", "quote": "the high-level branch leans toward global configuration and the low-level branch toward local texture and edges"}},
+    {"id": "branch_low", "name": "Low-level branch", "kind": "branch",
+     "members": ["enc_l", "aug_l", "concat_l", "pool_l", "proj_el", "proj_il", "loss_l", "cos_l"],
+     "losses": ["loss_l"],
+     "provenance": {"ref": "Sec. 3.2", "quote": "the high-level branch leans toward global configuration and the low-level branch toward local texture and edges"}}
+  ],
+  "losses": [
+    {"name": "Symmetric InfoNCE, high-level branch (L_H)", "inputs": ["proj_eh", "proj_ih"], "positives": "one-to-one",
+     "provenance": {"ref": "App. A.2, Eq. (5)", "quote": "The diagonal entries are paired positives and the off-diagonal entries are in-batch negatives"}},
+    {"name": "Symmetric InfoNCE, low-level branch (L_L)", "inputs": ["proj_el", "proj_il"], "positives": "one-to-one",
+     "provenance": {"ref": "App. A.2, Eq. (5)", "quote": "The diagonal entries are paired positives and the off-diagonal entries are in-batch negatives"}},
+    {"name": "Next-scale token cross-entropy", "inputs": ["var"], "positives": "none",
+     "provenance": {"ref": "Sec. 3.3", "quote": "Stage 2 is trained with the standard next-scale token cross-entropy of VAR"}}
+  ],
+  "train_vs_infer": [
+    {"what": "Training runs in two stages: the two alignment branches first, each on its own, then the VAR decoder is fine-tuned.",
+     "provenance": {"ref": "Sec. 3.4", "quote": "the two alignment branches are trained independently before the VAR decoder is fine-tuned"}},
+    {"what": "Stage 2 keeps updating the Stage-1-trained EEGProject encoders, at 0.1x the learning rate; the visual encoder and the VQ tokenizer stay frozen.",
+     "provenance": {"ref": "Sec. 3.3", "quote": "The visual encoder and VQ tokenizer (Oord et al., 2017) remain frozen, while the final reconstruction model uses the Stage-1-trained EEGProject branches and fine-tunes their parameters with a 0.1× learning-rate scale"}},
+    {"what": "The training loss normalizes only the image features; retrieval normalizes both the EEG and the image features.",
+     "provenance": {"ref": "App. A.2", "quote": "After projection, only image features are L2-normalized in the training loss; at retrieval, both EEG and image features are L2-normalized"}},
+    {"what": "The augmentation-pooled image features are used both in training and at test-time retrieval.",
+     "provenance": {"ref": "App. A.2", "quote": "Training and test-time retrieval both use the augmentation-pooled image features in Eq. 3"}},
+    {"what": "The EEG moving-average augmentation exists only in Stage-1 training.",
+     "provenance": {"ref": "App. A.2", "quote": "No EEG augmentation is applied at test time or in Stage 2"}},
+    {"what": "In Stage-2 training the high- and low-level conditions are each zeroed at random (probability 0.1), so that classifier-free guidance can be used at inference.",
+     "provenance": {"ref": "App. A.2", "quote": "The high- and low-level conditions are independently zeroed with probability 0.1 during training"}},
+    {"what": "Classifier-free guidance is used only at inference.",
+     "provenance": {"ref": "Sec. 3.3", "quote": "Classifier-free guidance (Ho & Salimans, 2022) is used at inference"}},
+    {"what": "EEG-CAM is a diagnostic outside the pipeline: Grad-CAM on the branch score, used only to visualise image evidence. It is not recorded as a component.",
+     "provenance": {"ref": "Sec. 3.2", "quote": "It is used only for … visualization; the image feature path and map normalization are detailed in Appendix A.10"}}
+  ],
+  "contributions": [
+    {"text": "Mechanistic encoder analysis: fine-grained temporal encoding, rather than model capacity, strongly influences EEG encoder performance.", "components": [],
+     "provenance": {"ref": "Introduction", "quote": "We show that fine-grained temporal encoding, rather than model capacity, strongly influences EEG encoder performance through temporal analyses and controlled interventions"}},
+    {"text": "Analysis-informed design: TRACE aligns independent EEG branches with complementary high- and low-level visual targets (Complementary Dual-Subspace Alignment) and routes them to matching stages of a VAR decoder (Hierarchy-Consistent Injection).", "components": ["cdsa", "hci"],
+     "provenance": {"ref": "Introduction", "quote": "We present TRACE, which aligns independent EEG branches with complementary high- and low-level visual targets and routes them to matching stages of a VAR decoder through Complementary Dual-Subspace Alignment and Hierarchy-Consistent Injection"}},
+    {"text": "Analysis-to-design validation: branch-wise retrieval and routing ablations support the complementarity of the two subspaces and the benefit of hierarchy-consistent injection.", "components": [],
+     "provenance": {"ref": "Introduction", "quote": "Controlled branch-wise retrieval and routing ablations support the complementarity of the two subspaces and the benefit of hierarchy-consistent injection"}}
+  ],
+  "existing_figures": [
+    {"ref": "Fig. 1c", "caption": null, "shows": [],
+     "provenance": {"ref": "Introduction", "quote": "Our qualitative EEG-CAM comparison with Brain-HIVE (Zheng et al., 2026) reveals overlapping level-specific responses (Fig. 1c; Appendix A.10)"}},
+    {"ref": "Fig. 1d", "caption": null, "shows": ["hci"],
+     "provenance": {"ref": "Introduction", "quote": "Resolving this mismatch calls for Hierarchy-Consistent Injection (Fig. 1d)"}},
+    {"ref": "Fig. 1e", "caption": null, "shows": [],
+     "provenance": {"ref": "Introduction", "quote": "TRACE achieves state-of-the-art retrieval and reconstruction performance (Fig. 1e)"}},
+    {"ref": "Fig. 6", "caption": null, "shows": [],
+     "provenance": {"ref": "App. A.2", "quote": "The curves used to set the budgets are shown in Fig. 6"}}
+  ],
+  "equations": [
+    {"id": "eq_encoder", "text": "y = W_1 vec(x_E) + b_1,  f_E(x_E) = LN(y + Dropout_{0.3}(W_2 GELU(y) + b_2))", "relates": ["enc_h", "enc_l"],
+     "provenance": {"ref": "Sec. 3.1, Eq. (1)", "quote": "y = W 1 vec(x E ) + b 1 , f E (x E ) = LN(y + Dropout 0.3 (W 2 GELU(y) + b 2 ))"}},
+    {"id": "eq_target_high", "text": "v_{IH} = f_{IH}(x_I)", "relates": ["vis_enc"],
+     "provenance": {"ref": "Sec. 3.2, Eq. (2)", "quote": "v IH = f IH (x I ), v IL = f IL (x I )"}},
+    {"id": "eq_target_low", "text": "v_{IL} = f_{IL}(x_I) = [GAP(f_{layer2}(x_I)); GAP(f_{layer3}(x_I))]", "relates": ["vis_enc", "concat_l"],
+     "form": {"op": "concat", "output": "concat_l", "terms": [{"from": "vis_enc"}, {"from": "vis_enc"}]},
+     "provenance": {"ref": "Sec. 3.2, Eq. (2)", "quote": "v IL = f IL (x I ) = [GAP(f layer2 (x I )); GAP(f layer3 (x I ))]"}},
+    {"id": "eq_aug_pool", "text": "v_{I∗}^{aug} = (1 / |A_∗|) Σ_{a ∈ A_∗} f_{I∗}(a(x_I)),  ∗ ∈ {H, L}", "relates": ["aug_h", "aug_l", "pool_h", "pool_l"],
+     "provenance": {"ref": "Sec. 3.2, Eq. (3)", "quote": "1 ∑︂ f I∗ (a(x I )) . |A ∗ | aug v I∗ = (3) a∈A ∗"}},
+    {"id": "eq_project", "text": "z_{E∗} = P_{E∗}(f_{E∗}(x_E)),  z_{I∗} = P_{I∗}(v_{I∗}^{aug})", "relates": ["proj_eh", "proj_el", "proj_ih", "proj_il"],
+     "provenance": {"ref": "Sec. 3.2", "quote": "z E∗ = P E∗ (f E∗ (x E )) and z I∗ = P I∗ (v I∗"}},
+    {"id": "eq_logits", "text": "Q_{∗,ij} = γ z_{E∗,i}^T z̄_{I∗,j},  with z̄_{I∗} = z_{I∗} / ‖z_{I∗}‖_2", "relates": ["loss_h", "loss_l"],
+     "provenance": {"ref": "App. A.2; Sec. 3.2", "quote": "For a batch of B T paired samples, define the branch logits Q ∗,ij = γz E∗,i z̄ I∗,j"}},
+    {"id": "eq_infonce", "text": "L_∗ = −(1 / 2B) Σ_{i=1}^{B} [ log( exp Q_{∗,ii} / Σ_{j=1}^{B} exp Q_{∗,ij} ) + log( exp Q_{∗,ii} / Σ_{j=1}^{B} exp Q_{∗,ji} ) ],  ∗ ∈ {H, L}", "relates": ["loss_h", "loss_l"],
+     "provenance": {"ref": "App. A.2, Eq. (5)", "quote": "exp Q ∗,ii exp Q ∗,ii L ∗ = − + log ∑︁ B , ∗ ∈ {H, L}. (5) log ∑︁ B 2B i=1 j=1 exp Q ∗,ij j=1 exp Q ∗,ji"}},
+    {"id": "eq_retrieval", "text": "s(x_E, x_I) = z_{EH}^T z̄_{IH} / ‖z_{EH}‖_2 + z_{EL}^T z̄_{IL} / ‖z_{EL}‖_2", "relates": ["cos_h", "cos_l", "ret_sum"],
+     "form": {"op": "sum", "output": "ret_sum", "terms": [{"from": "cos_h"}, {"from": "cos_l"}]},
+     "provenance": {"ref": "Sec. 3.2, Eq. (4)", "quote": "z T z̄ IH z T z̄ IL s(x E , x I ) = EH + EL . (4) ∥z EH ∥ 2 ∥z EL ∥ 2"}}
+  ],
+  "assets": [
+    {"what": "a multi-channel EEG segment (17 channels, 250 samples) drawn as waveforms", "kind": "plot", "obtain": "user", "for_component": "eeg", "note": "schematic waveforms are an honest stand-in when no recording is supplied"},
+    {"what": "an example stimulus image", "kind": "image", "obtain": "user", "for_component": "img"},
+    {"what": "the stimulus image under the four high-level transformations (Gaussian blur, Gaussian noise, low resolution, mosaic)", "kind": "image", "obtain": "user", "for_component": "aug_h", "needs": ["the example stimulus image"], "note": "transformation parameters are in Appendix A.9, which is not in the method text"},
+    {"what": "the stimulus image under the four low-level transformations (Gabor maximum response, gradient X, LBP texture, patch shuffling)", "kind": "image", "obtain": "user", "for_component": "aug_l", "needs": ["the example stimulus image"], "note": "transformation parameters are in Appendix A.9, which is not in the method text"},
+    {"what": "the reconstruction TRACE generates for that stimulus", "kind": "image", "obtain": "user", "for_component": "recon", "note": "must be a real model output; never pass the stimulus or an edited copy of it off as one"},
+    {"what": "a few retrieval candidates ranked by s(x_E, x_I)", "kind": "image", "obtain": "user", "for_component": "retrieval"}
+  ],
+  "unclear": [
+    "Bridge input: Sec. 3.3 says the subspaces produced by Complementary Dual-Subspace Alignment are mapped through the bridges, so the flow is recorded from the 512-d projector outputs z_EH / z_EL. Another sentence says the reconstruction model uses the Stage-1-trained EEGProject branches and never mentions the projectors; whether the bridges read the projector output (512-d) or the encoder output (1024-d / 1536-d) is not stated. The code should settle it.",
+    "If the EEG projectors are kept in Stage 2, the text does not say whether they are updated there; only the EEGProject parameters are said to be fine-tuned (0.1x learning rate).",
+    "VQ tokenizer: the text says only that it is frozen and downsamples by 16. It does not say that it supplies the target tokens of the Stage-2 loss from the ground-truth image, nor that its decoder turns the predicted tokens into the RGB image, so no data flow is recorded for it. The code analysis can supply both.",
+    "The path from guided token logits to pixels (sampling with top-k 900 and top-p 0.95, then decoding) is not spelled out; cfg -> recon stands for it.",
+    "The number of VAR scales K and the token-map size of each scale are not given.",
+    "'depth 16' is read as 16 VAR blocks (the count used for AdaLN in every block); the text does not say '16 blocks' in words.",
+    "The VAR decoder is said to be fine-tuned, but the text does not name the pretrained checkpoint it starts from.",
+    "Trainable parts: the text says 328 M of 437 M parameters are trainable and the rest belong to the frozen tokenizer. The VAR decoder and the bridges are marked trainable on that basis; the frozen RN50 is not accounted for in this count.",
+    "Containment: Complementary Dual-Subspace Alignment 'uses' the two EEGProject branches, but the introduction lists the encoder as a separate part of the pipeline and Stage 2 uses it too, so the encoders are recorded outside the module (no parent).",
+    "EEGProject is cited (Wu et al., 2025), so its role is 'reused'; the claimed contribution about the encoder is the analysis, which no module carries.",
+    "The VAR decoder is recorded inside Hierarchy-Consistent Injection because SOS and AdaLN are its own interfaces; the text also speaks of the injection as only the routing into it.",
+    "The tokenizer is named three ways: 'VQ tokenizer', 'VQVAE tokenizer' and 'VAE tokenizer'.",
+    "Equations (3)-(6) are garbled in the extracted text and no page images were given. The clean readings follow the surviving symbols and the surrounding sentences; letter styles (calligraphic, bold) are unknown.",
+    "Appendices A.6 (parameter counts), A.9 (transformation parameters), A.10 (EEG-CAM), B.4 and B.5 are referred to but not in the text."
+  ],
+  "taxonomy": {
+    "family": "contrastive-vlp",
+    "paradigm": "VAR",
+    "architecture": ["two-tower", "multi-stream", "multi-stage", "hierarchical"],
+    "training": ["contrastive-1to1", "autoregressive", "multi-stage-training"],
+    "modality": ["time-series", "image"],
+    "note": "EEG-to-image decoding: Stage 1 is CLIP-style contrastive alignment of EEG with frozen CLIP image features in two parallel branches; Stage 2 conditions a VAR autoregressive generator on the aligned EEG features (family autoregressive-generation fits that half)."
+  }
+}

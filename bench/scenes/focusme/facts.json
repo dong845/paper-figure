@@ -1,0 +1,587 @@
+{
+ "facts": [
+  {
+   "id": "mix->audio_enc",
+   "from": "mix",
+   "to": "audio_enc",
+   "quote": "an audio encoder applies an STFT to x ac and x bc",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "bc->audio_enc",
+   "from": "bc",
+   "to": "audio_enc",
+   "quote": "an audio encoder applies an STFT to x ac and x bc",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "audio_enc->spec_ac",
+   "from": "audio_enc",
+   "to": "spec_ac",
+   "quote": "applies an STFT to x ac and x bc , yielding the real/imaginary components X ac , X bc",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "audio_enc->spec_bc",
+   "from": "audio_enc",
+   "to": "spec_bc",
+   "quote": "applies an STFT to x ac and x bc , yielding the real/imaginary components X ac , X bc",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "spec_ac->caff",
+   "from": "spec_ac",
+   "to": "caff",
+   "quote": "yielding the real/imaginary components X ac , X bc ∈ R T ×F ×2 , where T and F are the numbers of time frames and frequency bins. CAFF fuses them into acoustic features X feat",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "spec_bc->caff",
+   "from": "spec_bc",
+   "to": "caff",
+   "quote": "yielding the real/imaginary components X ac , X bc ∈ R T ×F ×2 , where T and F are the numbers of time frames and frequency bins. CAFF fuses them into acoustic features X feat",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "mbc->fse",
+   "from": "mbc",
+   "to": "fse",
+   "quote": "extractor maps BC log-Mel features M bc ∈ R C m ×T to aligned embeddings E bc",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "bc->fse",
+   "from": "bc",
+   "to": "fse",
+   "quote": "extractor learns speaker representations from synchronized BC speech",
+   "ref": "Sec. 1",
+   "via": [
+    "mbc"
+   ]
+  },
+  {
+   "id": "caff->backbone",
+   "from": "caff",
+   "to": "backbone",
+   "quote": "The reconstruction backbone processes X feat",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "fse->tgru",
+   "from": "fse",
+   "to": "tgru",
+   "quote": "with E bc injected into its temporal bottleneck to predict reconstruction coefficients",
+   "ref": "Sec. 3.1; Sec. 3.4, Eq. (14)",
+   "via": [
+    "cat_spk"
+   ]
+  },
+  {
+   "id": "backbone->audio_dec",
+   "from": "backbone",
+   "to": "audio_dec",
+   "quote": "predict reconstruction coefficients M ∈ R C o ×T ×F , where C o is the number of coefficients per time–frequency bin. Finally, the audio decoder combines M with X ac",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "spec_ac->audio_dec",
+   "from": "spec_ac",
+   "to": "audio_dec",
+   "quote": "the audio decoder combines M with X ac through masking",
+   "ref": "Sec. 3.1; Sec. 3.5, Eq. (17)",
+   "direct": true
+  },
+  {
+   "id": "audio_dec->s_hat",
+   "from": "audio_dec",
+   "to": "s_hat",
+   "quote": "through masking and inverse STFT (iSTFT) to recover the estimated",
+   "ref": "Sec. 3.1"
+  },
+  {
+   "id": "spec_ac->z_ac",
+   "from": "spec_ac",
+   "to": "z_ac",
+   "quote": "let X m,r , X m,i ∈ R T ×F be the real and imaginary components and X m,mag = |X m |. We form four-channel features Z m",
+   "ref": "Sec. 3.2, Eq. (2)"
+  },
+  {
+   "id": "spec_bc->z_bc",
+   "from": "spec_bc",
+   "to": "z_bc",
+   "quote": "let X m,r , X m,i ∈ R T ×F be the real and imaginary components and X m,mag = |X m |. We form four-channel features Z m",
+   "ref": "Sec. 3.2, Eq. (2)"
+  },
+  {
+   "id": "z_ac->proj_ac",
+   "from": "z_ac",
+   "to": "proj_ac",
+   "quote": "map them per time–frequency bin to tokens T m ∈ R T ×F ×D by a pointwise projection",
+   "ref": "Sec. 3.2, Eq. (3)",
+   "scope": "caff"
+  },
+  {
+   "id": "z_bc->proj_bc",
+   "from": "z_bc",
+   "to": "proj_bc",
+   "quote": "map them per time–frequency bin to tokens T m ∈ R T ×F ×D by a pointwise projection",
+   "ref": "Sec. 3.2, Eq. (3)",
+   "scope": "caff"
+  },
+  {
+   "id": "proj_ac->xattn",
+   "from": "proj_ac",
+   "to": "xattn",
+   "quote": "To retrieve BC information for each AC bin, we use Q ac = T ac as queries",
+   "ref": "Sec. 3.2, Eq. (4)",
+   "scope": "caff",
+   "direct": true
+  },
+  {
+   "id": "proj_bc->xattn",
+   "from": "proj_bc",
+   "to": "xattn",
+   "quote": "adaptively average-pool T bc to F s frequency bins for keys and values K bc , V bc",
+   "ref": "Sec. 3.2, Eq. (4)",
+   "scope": "caff",
+   "via": [
+    "pool"
+   ]
+  },
+  {
+   "id": "proj_ac->add_attn",
+   "from": "proj_ac",
+   "to": "add_attn",
+   "quote": "The residual AC queries keep C ′ on the AC frequency grid",
+   "ref": "Sec. 3.2, Eq. (4)",
+   "scope": "caff",
+   "kinds": [
+    "skip"
+   ],
+   "direct": true
+  },
+  {
+   "id": "xattn->add_attn",
+   "from": "xattn",
+   "to": "add_attn",
+   "quote": "C = Q ac + D(A(N (Q ac ), N (K bc ), N (V bc )))",
+   "ref": "Sec. 3.2, Eq. (4)",
+   "scope": "caff"
+  },
+  {
+   "id": "add_attn->ffn",
+   "from": "add_attn",
+   "to": "ffn",
+   "quote": "Cross-attention along frequency within each frame, followed by attention and feed-forward residual blocks",
+   "ref": "Sec. 3.2, Eq. (5)",
+   "scope": "caff"
+  },
+  {
+   "id": "ffn->add_ffn",
+   "from": "ffn",
+   "to": "add_ffn",
+   "quote": "attention and feed-forward residual blocks, produces AC-aligned features",
+   "ref": "Sec. 3.2, Eq. (5)",
+   "scope": "caff"
+  },
+  {
+   "id": "add_attn->add_ffn",
+   "from": "add_attn",
+   "to": "add_ffn",
+   "quote": "attention and feed-forward residual blocks, produces AC-aligned features",
+   "ref": "Sec. 3.2, Eq. (5)",
+   "scope": "caff",
+   "kinds": [
+    "skip"
+   ],
+   "direct": true
+  },
+  {
+   "id": "add_ffn->cat_h",
+   "from": "add_ffn",
+   "to": "cat_h",
+   "quote": "Concatenating the AC-aligned features with the original tokens gives H",
+   "ref": "Sec. 3.2, Eq. (6)",
+   "scope": "caff"
+  },
+  {
+   "id": "proj_ac->cat_h",
+   "from": "proj_ac",
+   "to": "cat_h",
+   "quote": "Concatenating the AC-aligned features with the original tokens gives H",
+   "ref": "Sec. 3.2, Eq. (6)",
+   "scope": "caff",
+   "direct": true
+  },
+  {
+   "id": "proj_bc->cat_h",
+   "from": "proj_bc",
+   "to": "cat_h",
+   "quote": "attention only adds pooled BC information while the unpooled BC tokens remain available for fusion",
+   "ref": "Sec. 3.2, Eq. (6)",
+   "scope": "caff",
+   "direct": true
+  },
+  {
+   "id": "cat_h->gate",
+   "from": "cat_h",
+   "to": "gate",
+   "quote": "(two linear layers separated by GELU) predicts the relative modality contribution, and a residual head … α = σ(g(H)), γ = η tanh(r(H))",
+   "ref": "Sec. 3.2, Eq. (7)",
+   "scope": "caff"
+  },
+  {
+   "id": "cat_h->res_head",
+   "from": "cat_h",
+   "to": "res_head",
+   "quote": "predicts a two-channel correction: α = σ(g(H)), γ = η tanh(r(H))",
+   "ref": "Sec. 3.2, Eq. (7)",
+   "scope": "caff"
+  },
+  {
+   "id": "gate->fuse",
+   "from": "gate",
+   "to": "fuse",
+   "quote": "The fused spectrum and final features are F used = α ⊙ X ac + (1 − α) ⊙ X bc + γ",
+   "ref": "Sec. 3.2, Eq. (8)",
+   "scope": "caff"
+  },
+  {
+   "id": "res_head->fuse",
+   "from": "res_head",
+   "to": "fuse",
+   "quote": "The fused spectrum and final features are F used = α ⊙ X ac + (1 − α) ⊙ X bc + γ",
+   "ref": "Sec. 3.2, Eq. (8)",
+   "scope": "caff"
+  },
+  {
+   "id": "spec_ac->fuse",
+   "from": "spec_ac",
+   "to": "fuse",
+   "quote": "The fused spectrum and final features are F used = α ⊙ X ac + (1 − α) ⊙ X bc + γ",
+   "ref": "Sec. 3.2, Eq. (8)",
+   "direct": true
+  },
+  {
+   "id": "spec_bc->fuse",
+   "from": "spec_bc",
+   "to": "fuse",
+   "quote": "The fused spectrum and final features are F used = α ⊙ X ac + (1 − α) ⊙ X bc + γ",
+   "ref": "Sec. 3.2, Eq. (8)",
+   "direct": true
+  },
+  {
+   "id": "spec_ac->cat_feat",
+   "from": "spec_ac",
+   "to": "cat_feat",
+   "quote": "so both original spectra are retained alongside their adaptive fusion",
+   "ref": "Sec. 3.2, Eq. (9)",
+   "direct": true
+  },
+  {
+   "id": "spec_bc->cat_feat",
+   "from": "spec_bc",
+   "to": "cat_feat",
+   "quote": "so both original spectra are retained alongside their adaptive fusion",
+   "ref": "Sec. 3.2, Eq. (9)",
+   "direct": true
+  },
+  {
+   "id": "fuse->cat_feat",
+   "from": "fuse",
+   "to": "cat_feat",
+   "quote": "X feat = Concat(X ac , X bc , F used) ∈ R T ×F ×6",
+   "ref": "Sec. 3.2, Eq. (9)",
+   "scope": "caff"
+  },
+  {
+   "id": "mbc->fse_in",
+   "from": "mbc",
+   "to": "fse_in",
+   "quote": "maps each BC log-Mel frame to a shared feature space of width C e",
+   "ref": "Sec. 3.3, Eq. (10)"
+  },
+  {
+   "id": "fse_in->fse_block",
+   "from": "fse_in",
+   "to": "fse_block",
+   "quote": "and N e residual blocks aggregate temporal context at full frame resolution",
+   "ref": "Sec. 3.3, Eqs. (10)–(12)",
+   "scope": "fse"
+  },
+  {
+   "id": "fse_block->fse_out",
+   "from": "fse_block",
+   "to": "fse_out",
+   "quote": "return to the residual path. A final projection P e : R C e → R D e yields",
+   "ref": "Sec. 3.3, Eq. (13)",
+   "scope": "fse"
+  },
+  {
+   "id": "cat_feat->conv_enc",
+   "from": "cat_feat",
+   "to": "conv_enc",
+   "quote": "The convolutional encoder reads the six channels of X feat in channel-first order",
+   "ref": "Sec. 3.4"
+  },
+  {
+   "id": "conv_enc->fgru",
+   "from": "conv_enc",
+   "to": "fgru",
+   "quote": "At the bottleneck, a bidirectional F-GRU models within-frame frequency dependencies",
+   "ref": "Sec. 3.4",
+   "scope": "backbone"
+  },
+  {
+   "id": "fgru->fgru_add",
+   "from": "fgru",
+   "to": "fgru_add",
+   "quote": "followed by a layer-normalized projection to C N channels and residual addition",
+   "ref": "Sec. 3.4",
+   "scope": "backbone"
+  },
+  {
+   "id": "conv_enc->fgru_add",
+   "from": "conv_enc",
+   "to": "fgru_add",
+   "quote": "followed by a layer-normalized projection to C N channels and residual addition",
+   "ref": "Sec. 3.4",
+   "scope": "backbone",
+   "kinds": [
+    "skip"
+   ],
+   "direct": true
+  },
+  {
+   "id": "fgru_add->cat_spk",
+   "from": "fgru_add",
+   "to": "cat_spk",
+   "quote": "Flattening the F-GRU output across channels and frequency gives R … to which the aligned BC embeddings are concatenated",
+   "ref": "Sec. 3.4, Eq. (14)",
+   "scope": "backbone"
+  },
+  {
+   "id": "fse_out->cat_spk",
+   "from": "fse_out",
+   "to": "cat_spk",
+   "quote": "to which the aligned BC embeddings are concatenated",
+   "ref": "Sec. 3.4, Eq. (14)"
+  },
+  {
+   "id": "cat_spk->tgru",
+   "from": "cat_spk",
+   "to": "tgru",
+   "quote": "A unidirectional T-GRU processes V",
+   "ref": "Sec. 3.4",
+   "scope": "backbone",
+   "direct": true
+  },
+  {
+   "id": "tgru->tgru_add",
+   "from": "tgru",
+   "to": "tgru_add",
+   "quote": "its output is projected to C N F N dimensions, layer-normalized, and reshaped for residual addition to the acoustic features",
+   "ref": "Sec. 3.4",
+   "scope": "backbone"
+  },
+  {
+   "id": "fgru_add->tgru_add",
+   "from": "fgru_add",
+   "to": "tgru_add",
+   "quote": "its output is projected to C N F N dimensions, layer-normalized, and reshaped for residual addition to the acoustic features",
+   "ref": "Sec. 3.4",
+   "scope": "backbone",
+   "kinds": [
+    "skip"
+   ],
+   "direct": true
+  },
+  {
+   "id": "tgru_add->conv_dec",
+   "from": "tgru_add",
+   "to": "conv_dec",
+   "quote": "initialized by the bottleneck output with G 0 = C N",
+   "ref": "Sec. 3.4",
+   "scope": "backbone"
+  },
+  {
+   "id": "conv_enc->conv_dec",
+   "from": "conv_enc",
+   "to": "conv_dec",
+   "quote": "To retain encoder information at each resolution, the decoder uses projected additive skip connections",
+   "ref": "Sec. 3.4, Eq. (15)",
+   "scope": "backbone",
+   "kinds": [
+    "skip"
+   ],
+   "direct": true
+  },
+  {
+   "id": "conv_dec->sigm",
+   "from": "conv_dec",
+   "to": "sigm",
+   "quote": "A frequency-dependent learnable sigmoid ς (Zhang & Woodland, 2015) finally produces M",
+   "ref": "Sec. 3.4, Eq. (16)",
+   "scope": "backbone"
+  },
+  {
+   "id": "sigm->audio_dec",
+   "from": "sigm",
+   "to": "audio_dec",
+   "quote": "These coefficients are passed to the audio decoder together with the AC spectrum",
+   "ref": "Sec. 3.4"
+  },
+  {
+   "id": "audio_dec->l_mag",
+   "from": "audio_dec",
+   "to": "l_mag",
+   "quote": "reconstruction losses supervise the estimated spectrum and waveform",
+   "ref": "Sec. 3.6, Eq. (19)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "audio_dec->l_ri",
+   "from": "audio_dec",
+   "to": "l_ri",
+   "quote": "reconstruction losses supervise the estimated spectrum and waveform",
+   "ref": "Sec. 3.6, Eq. (20)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "s_hat->l_wav",
+   "from": "s_hat",
+   "to": "l_wav",
+   "quote": "reconstruction losses supervise the estimated spectrum and waveform",
+   "ref": "Sec. 3.6, Eq. (21)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "clean->l_mag",
+   "from": "clean",
+   "to": "l_mag",
+   "quote": "Let S tgt = STFT(s) ∈ C T ×F denote the clean target spectrum. We constrain compressed magnitudes, complex spectral values, and time-domain samples",
+   "ref": "Sec. 3.6, Eq. (19)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "clean->l_ri",
+   "from": "clean",
+   "to": "l_ri",
+   "quote": "Let S tgt = STFT(s) ∈ C T ×F denote the clean target spectrum. We constrain compressed magnitudes, complex spectral values, and time-domain samples",
+   "ref": "Sec. 3.6, Eq. (20)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "clean->l_wav",
+   "from": "clean",
+   "to": "l_wav",
+   "quote": "Let S tgt = STFT(s) ∈ C T ×F denote the clean target spectrum. We constrain compressed magnitudes, complex spectral values, and time-domain samples",
+   "ref": "Sec. 3.6, Eq. (21)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "fse_out->l_spk",
+   "from": "fse_out",
+   "to": "l_spk",
+   "quote": "an auxiliary speaker loss encourages the BC embeddings to distinguish identities",
+   "ref": "Sec. 3.6, Eq. (22)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "clean->vad",
+   "from": "clean",
+   "to": "vad",
+   "quote": "the frames selected by voice activity detection on clean AC speech",
+   "ref": "Sec. 3.6",
+   "kinds": [
+    "train_only"
+   ]
+  },
+  {
+   "id": "vad->l_spk",
+   "from": "vad",
+   "to": "l_spk",
+   "quote": "Speaker supervision is applied only to speech-active frames",
+   "ref": "Sec. 3.6, Eq. (22)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "spk_id->l_spk",
+   "from": "spk_id",
+   "to": "l_spk",
+   "quote": "K the number of training speakers, y the target class",
+   "ref": "Sec. 3.6, Eq. (22)",
+   "kinds": [
+    "loss"
+   ]
+  },
+  {
+   "id": "fse_in->fse_ln",
+   "from": "fse_in",
+   "to": "fse_ln",
+   "quote": "U (0) = P 0 (M bc ) ∈ R C e ×T , (10) and N e residual blocks",
+   "ref": "Sec. 3.3, Eqs. (11)–(12)"
+  },
+  {
+   "id": "fse_ln->fse_conv",
+   "from": "fse_ln",
+   "to": "fse_conv",
+   "quote": "H (l) = N (U (l−1) ), Z 1 = W l (H (l) )",
+   "ref": "Sec. 3.3, Eqs. (11)–(12)"
+  },
+  {
+   "id": "fse_conv->fse_glu",
+   "from": "fse_conv",
+   "to": "fse_glu",
+   "quote": "Z 1 = W l (H (l) ), (11) (l) (l) Z 2 = GLU(P l in (Z 1 ))",
+   "ref": "Sec. 3.3, Eqs. (11)–(12)"
+  },
+  {
+   "id": "fse_glu->fse_pout",
+   "from": "fse_glu",
+   "to": "fse_pout",
+   "quote": "Z 2 = GLU(P l in (Z 1 )), (l) U (l) = U (l−1) + P l out (Z 2 )",
+   "ref": "Sec. 3.3, Eqs. (11)–(12)"
+  },
+  {
+   "id": "fse_pout->fse_add",
+   "from": "fse_pout",
+   "to": "fse_add",
+   "quote": "U (l) = U (l−1) + P l out (Z 2 )",
+   "ref": "Sec. 3.3, Eqs. (11)–(12)"
+  },
+  {
+   "id": "fse_in->fse_add",
+   "from": "fse_in",
+   "to": "fse_add",
+   "quote": "U (l) = U (l−1) + P l out (Z 2 )",
+   "ref": "Sec. 3.3, Eqs. (11)–(12)",
+   "kinds": [
+    "skip"
+   ]
+  },
+  {
+   "id": "fse_add->fse_out",
+   "from": "fse_add",
+   "to": "fse_out",
+   "quote": "A final projection P e : R C e → R D e yields",
+   "ref": "Sec. 3.3, Eq. (13)"
+  }
+ ]
+}

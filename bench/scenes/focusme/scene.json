@@ -1,0 +1,3278 @@
+{
+ "render": "concept-c.png",
+ "venue": "iclr",
+ "width": "double",
+ "type": {
+  "family": "Helvetica",
+  "title_family": "Helvetica",
+  "title": 36,
+  "label": 29.6,
+  "small": 29.6
+ },
+ "elements": [
+  {
+   "id": "a_title",
+   "kind": "text",
+   "box": [
+    4,
+    6,
+    300,
+    36
+   ],
+   "snap": false,
+   "text": "(a) Overview",
+   "role": "title",
+   "align": "left"
+  },
+  {
+   "id": "mix_l",
+   "kind": "text",
+   "box": [
+    4.0,
+    54,
+    240,
+    36
+   ],
+   "snap": false,
+   "text": "AC (air) mixture"
+  },
+  {
+   "id": "mix",
+   "kind": "picture",
+   "box": [
+    24,
+    92,
+    200,
+    54
+   ],
+   "snap": false,
+   "src": "wave_ac.svg",
+   "clear_bg": false,
+   "depicts": "data",
+   "illustrative": true
+  },
+  {
+   "id": "bc_l",
+   "kind": "text",
+   "box": [
+    2.0,
+    168,
+    244,
+    36
+   ],
+   "snap": false,
+   "text": "BC (bone) speech"
+  },
+  {
+   "id": "bc",
+   "kind": "picture",
+   "box": [
+    24,
+    206,
+    200,
+    50
+   ],
+   "snap": false,
+   "src": "wave_bc.svg",
+   "clear_bg": false,
+   "depicts": "data",
+   "illustrative": true
+  },
+  {
+   "id": "audio_enc",
+   "kind": "box",
+   "box": [
+    258,
+    82,
+    88,
+    182
+   ],
+   "snap": false,
+   "text": "STFT",
+   "fill": "#eae9e9",
+   "stroke": "#5b6470",
+   "radius": 6
+  },
+  {
+   "id": "xac_l",
+   "kind": "text",
+   "box": [
+    264.0,
+    46,
+    300,
+    36
+   ],
+   "snap": false,
+   "text": "<i>X</i><sub>ac</sub>"
+  },
+  {
+   "id": "spec_ac",
+   "kind": "picture",
+   "box": [
+    368,
+    82,
+    92,
+    66
+   ],
+   "snap": false,
+   "src": "tile_ac.png",
+   "clear_bg": false,
+   "stroke": "#193d66",
+   "depicts": "data",
+   "illustrative": true,
+   "shows": "input"
+  },
+  {
+   "id": "xbc_l",
+   "kind": "text",
+   "box": [
+    264.0,
+    160,
+    300,
+    36
+   ],
+   "snap": false,
+   "text": "<i>X</i><sub>bc</sub>"
+  },
+  {
+   "id": "spec_bc",
+   "kind": "picture",
+   "box": [
+    368,
+    196,
+    92,
+    66
+   ],
+   "snap": false,
+   "src": "tile_bc.png",
+   "clear_bg": false,
+   "stroke": "#8a4513",
+   "depicts": "data",
+   "illustrative": true,
+   "shows": "input"
+  },
+  {
+   "id": "mbc_l",
+   "kind": "text",
+   "box": [
+    264.0,
+    322,
+    300,
+    36
+   ],
+   "snap": false,
+   "text": "log-Mel"
+  },
+  {
+   "id": "mbc",
+   "kind": "picture",
+   "box": [
+    368,
+    360,
+    92,
+    80
+   ],
+   "snap": false,
+   "src": "logmel12.png",
+   "clear_bg": false,
+   "stroke": "#8a4513",
+   "depicts": "data",
+   "illustrative": true,
+   "shows": "input"
+  },
+  {
+   "id": "caff_a",
+   "kind": "box",
+   "box": [
+    482,
+    62,
+    324,
+    208
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#e6f6ea",
+   "stroke": "#1f6b3a",
+   "radius": 6,
+   "stroke_width": 3.4
+  },
+  {
+   "id": "caff_t",
+   "kind": "text",
+   "box": [
+    494,
+    74,
+    300,
+    36
+   ],
+   "snap": false,
+   "text": "CAFF",
+   "role": "title",
+   "align": "left",
+   "color": "#1f6b3a",
+   "in": "caff_a"
+  },
+  {
+   "id": "caff_s",
+   "kind": "text",
+   "box": [
+    494,
+    114,
+    300,
+    36
+   ],
+   "snap": false,
+   "text": "Fuse AC and BC",
+   "align": "left",
+   "in": "caff_a"
+  },
+  {
+   "id": "xfeat_a",
+   "kind": "stack",
+   "box": [
+    676,
+    154,
+    116,
+    104
+   ],
+   "snap": false,
+   "toward": "left",
+   "in": "caff_a",
+   "n": 6,
+   "offset": 9,
+   "fill": [
+    "#cdeed6",
+    "#cdeed6",
+    "#f8dcc3",
+    "#f8dcc3",
+    "#d0dff1",
+    "#d0dff1"
+   ],
+   "stroke": [
+    "#2f8f57",
+    "#2f8f57",
+    "#8a4513",
+    "#8a4513",
+    "#193d66",
+    "#193d66"
+   ]
+  },
+  {
+   "id": "xf_l",
+   "kind": "text",
+   "box": [
+    593.0,
+    194,
+    70,
+    36
+   ],
+   "snap": false,
+   "text": "<i>X</i><sub>feat</sub>",
+   "in": "caff_a"
+  },
+  {
+   "id": "fse_a",
+   "kind": "box",
+   "box": [
+    482,
+    300,
+    324,
+    160
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#fdf0e5",
+   "stroke": "#a3480f",
+   "radius": 6,
+   "stroke_width": 3.4
+  },
+  {
+   "id": "fse_t",
+   "kind": "text",
+   "box": [
+    494,
+    310,
+    300,
+    36
+   ],
+   "snap": false,
+   "text": "FSE extractor",
+   "role": "title",
+   "align": "left",
+   "color": "#a3480f",
+   "in": "fse_a"
+  },
+  {
+   "id": "fse_s",
+   "kind": "text",
+   "box": [
+    494,
+    350,
+    304,
+    36
+   ],
+   "snap": false,
+   "text": "Speaker cue per frame",
+   "align": "left",
+   "in": "fse_a"
+  },
+  {
+   "id": "ebc_l",
+   "kind": "text",
+   "box": [
+    598.0,
+    402,
+    60,
+    36
+   ],
+   "snap": false,
+   "text": "<i>E</i><sub>bc</sub>",
+   "in": "fse_a"
+  },
+  {
+   "id": "ebc_a",
+   "kind": "solid",
+   "box": [
+    666,
+    393,
+    126,
+    54
+   ],
+   "snap": false,
+   "depth": 0,
+   "grid": [
+    12,
+    1,
+    1
+   ],
+   "fill": "#f8dcc3",
+   "stroke": "#8a4513",
+   "grid_alpha": 1,
+   "in": "fse_a"
+  },
+  {
+   "id": "backbone",
+   "kind": "panel",
+   "box": [
+    830,
+    62,
+    510,
+    252
+   ],
+   "snap": false,
+   "band": 48,
+   "text": "Causal encoder–decoder",
+   "fill": "#f6f6f7",
+   "band_fill": "#f6f6f7",
+   "stroke": "#5b6470",
+   "size": 31
+  },
+  {
+   "id": "conv_enc",
+   "kind": "bars",
+   "box": [
+    844,
+    170,
+    84,
+    128
+   ],
+   "snap": false,
+   "values": [
+    1,
+    0.74,
+    0.54,
+    0.39,
+    0.28
+   ],
+   "fill": "#dcdfe4",
+   "stroke": "#5b6470",
+   "in": "backbone"
+  },
+  {
+   "id": "conv_dec",
+   "kind": "bars",
+   "box": [
+    1242,
+    170,
+    84,
+    128
+   ],
+   "snap": false,
+   "values": [
+    0.28,
+    0.39,
+    0.54,
+    0.74,
+    1
+   ],
+   "fill": "#dcdfe4",
+   "stroke": "#5b6470",
+   "in": "backbone"
+  },
+  {
+   "id": "fgru",
+   "kind": "box",
+   "box": [
+    946,
+    206,
+    106,
+    56
+   ],
+   "snap": false,
+   "text": "F-GRU",
+   "fill": "#eae9e9",
+   "stroke": "#5b6470",
+   "radius": 6,
+   "in": "backbone"
+  },
+  {
+   "id": "cat_spk",
+   "kind": "op",
+   "box": [
+    1067.0,
+    216.0,
+    36,
+    36
+   ],
+   "snap": false,
+   "symbol": "‖",
+   "fill": "#ffffff",
+   "stroke": "#5b6470",
+   "eq": "eq_cond",
+   "in": "backbone"
+  },
+  {
+   "id": "tgru",
+   "kind": "box",
+   "box": [
+    1118,
+    206,
+    106,
+    56
+   ],
+   "snap": false,
+   "text": "T-GRU",
+   "fill": "#eae9e9",
+   "stroke": "#5b6470",
+   "radius": 6,
+   "in": "backbone"
+  },
+  {
+   "id": "audio_dec",
+   "kind": "box",
+   "box": [
+    1396,
+    176,
+    108,
+    116
+   ],
+   "snap": false,
+   "text": "Mask,<br>iSTFT",
+   "fill": "#eae9e9",
+   "stroke": "#5b6470",
+   "radius": 6
+  },
+  {
+   "id": "xacd_l",
+   "kind": "text",
+   "box": [
+    1361.0,
+    73,
+    46,
+    36
+   ],
+   "snap": false,
+   "text": "<i>X</i><sub>ac</sub>"
+  },
+  {
+   "id": "xac_d",
+   "kind": "picture",
+   "box": [
+    1410,
+    64,
+    80,
+    54
+   ],
+   "snap": false,
+   "src": "tile_ac.png",
+   "clear_bg": false,
+   "stroke": "#193d66",
+   "depicts": "data",
+   "illustrative": true,
+   "shows": "input"
+  },
+  {
+   "id": "s_l",
+   "kind": "text",
+   "box": [
+    1526.0,
+    126,
+    140,
+    72
+   ],
+   "snap": false,
+   "text": "Enhanced<br>speech"
+  },
+  {
+   "id": "s_hat",
+   "kind": "picture",
+   "box": [
+    1534,
+    206,
+    124,
+    56
+   ],
+   "snap": false,
+   "src": "icon_out.svg",
+   "clear_bg": false,
+   "depicts": "icon",
+   "illustrative": false
+  },
+  {
+   "id": "l_rec",
+   "kind": "box",
+   "box": [
+    1550,
+    308,
+    92,
+    42
+   ],
+   "snap": false,
+   "text": "$\\mathcal{L}_{\\mathrm{rec}}$",
+   "fill": "#ffffff",
+   "stroke": "#5b6470",
+   "radius": 6
+  },
+  {
+   "id": "clean",
+   "kind": "picture",
+   "box": [
+    1548,
+    394,
+    96,
+    34
+   ],
+   "snap": false,
+   "src": "icon_clean.svg",
+   "clear_bg": false,
+   "depicts": "icon",
+   "illustrative": false
+  },
+  {
+   "id": "clean_l",
+   "kind": "text",
+   "box": [
+    1488.0,
+    428,
+    184,
+    36
+   ],
+   "snap": false,
+   "text": "Clean speech"
+  },
+  {
+   "id": "l_spk",
+   "kind": "box",
+   "box": [
+    1130,
+    349,
+    92,
+    42
+   ],
+   "snap": false,
+   "text": "$\\mathcal{L}_{\\mathrm{spk}}$",
+   "fill": "#ffffff",
+   "stroke": "#5b6470",
+   "radius": 6
+  },
+  {
+   "id": "spk_id",
+   "kind": "text",
+   "box": [
+    1256.0,
+    352,
+    152,
+    36
+   ],
+   "snap": false,
+   "text": "Speaker <i>y</i>"
+  },
+  {
+   "id": "act_l",
+   "kind": "text",
+   "box": [
+    1130,
+    396,
+    290,
+    36
+   ],
+   "snap": false,
+   "text": "speech-active frames",
+   "align": "left"
+  },
+  {
+   "id": "k_cat",
+   "kind": "key",
+   "box": [
+    640,
+    8,
+    32,
+    32
+   ],
+   "snap": false,
+   "symbol": "‖"
+  },
+  {
+   "id": "k_cat_l",
+   "kind": "text",
+   "box": [
+    680,
+    6,
+    168,
+    36
+   ],
+   "snap": false,
+   "text": "concatenate",
+   "align": "left"
+  },
+  {
+   "id": "k_mul",
+   "kind": "key",
+   "box": [
+    872,
+    8,
+    32,
+    32
+   ],
+   "snap": false,
+   "symbol": "×"
+  },
+  {
+   "id": "k_mul_l",
+   "kind": "text",
+   "box": [
+    912,
+    6,
+    106,
+    36
+   ],
+   "snap": false,
+   "text": "multiply",
+   "align": "left"
+  },
+  {
+   "id": "k_add",
+   "kind": "key",
+   "box": [
+    1042,
+    8,
+    32,
+    32
+   ],
+   "snap": false,
+   "symbol": "+"
+  },
+  {
+   "id": "k_add_l",
+   "kind": "text",
+   "box": [
+    1082,
+    6,
+    56,
+    36
+   ],
+   "snap": false,
+   "text": "add",
+   "align": "left"
+  },
+  {
+   "id": "k_tr",
+   "kind": "key",
+   "box": [
+    1162,
+    8,
+    50,
+    32
+   ],
+   "snap": false,
+   "line": "dash"
+  },
+  {
+   "id": "k_tr_l",
+   "kind": "text",
+   "box": [
+    1220,
+    6,
+    166,
+    36
+   ],
+   "snap": false,
+   "text": "training only",
+   "align": "left"
+  },
+  {
+   "id": "caff",
+   "kind": "panel",
+   "box": [
+    0,
+    474,
+    944,
+    694
+   ],
+   "snap": false,
+   "band": 50,
+   "text": "(b) CAFF: cross-attention feature fusion",
+   "indent": 14,
+   "color": "#1f6b3a",
+   "fill": "#e6f6ea",
+   "band_fill": "#e6f6ea",
+   "stroke": "#1f6b3a",
+   "stroke_width": 2.4
+  },
+  {
+   "id": "lane1",
+   "kind": "box",
+   "box": [
+    12,
+    526,
+    920,
+    266
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#ffffff",
+   "stroke": "#b9d9c3",
+   "radius": 6,
+   "in": "caff"
+  },
+  {
+   "id": "lane2",
+   "kind": "box",
+   "box": [
+    12,
+    804,
+    920,
+    352
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#ffffff",
+   "stroke": "#b9d9c3",
+   "radius": 6,
+   "in": "caff"
+  },
+  {
+   "id": "h1",
+   "kind": "text",
+   "box": [
+    26,
+    531,
+    600,
+    36
+   ],
+   "snap": false,
+   "text": "<b>1. Retrieve</b> BC content for each AC bin",
+   "align": "left",
+   "in": "lane1",
+   "color": "#1f6b3a"
+  },
+  {
+   "id": "xac_1",
+   "kind": "picture",
+   "box": [
+    26,
+    617,
+    78,
+    50
+   ],
+   "snap": false,
+   "src": "tile_ac.png",
+   "clear_bg": false,
+   "stroke": "#193d66",
+   "depicts": "data",
+   "illustrative": true,
+   "in": "lane1",
+   "shows": "input"
+  },
+  {
+   "id": "xbc_1",
+   "kind": "picture",
+   "box": [
+    26,
+    717,
+    78,
+    50
+   ],
+   "snap": false,
+   "src": "tile_bc.png",
+   "clear_bg": false,
+   "stroke": "#8a4513",
+   "depicts": "data",
+   "illustrative": true,
+   "in": "lane1",
+   "shows": "input"
+  },
+  {
+   "id": "fr_ac",
+   "kind": "box",
+   "box": [
+    82,
+    618,
+    9,
+    48
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "none",
+   "stroke": "#1f2937",
+   "radius": 0,
+   "in": "xac_1",
+   "stroke_width": 2.6,
+   "align": false
+  },
+  {
+   "id": "fr_bc",
+   "kind": "box",
+   "box": [
+    82,
+    718,
+    9,
+    48
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "none",
+   "stroke": "#1f2937",
+   "radius": 0,
+   "in": "xbc_1",
+   "stroke_width": 2.6,
+   "align": false
+  },
+  {
+   "id": "em_1",
+   "kind": "text",
+   "box": [
+    111.0,
+    592,
+    92,
+    36
+   ],
+   "snap": false,
+   "text": "embed",
+   "in": "lane1"
+  },
+  {
+   "id": "em_2",
+   "kind": "text",
+   "box": [
+    111.0,
+    692,
+    92,
+    36
+   ],
+   "snap": false,
+   "text": "embed",
+   "in": "lane1"
+  },
+  {
+   "id": "proj_ac",
+   "kind": "solid",
+   "box": [
+    210,
+    602,
+    28,
+    80
+   ],
+   "snap": false,
+   "depth": 0,
+   "grid": [
+    1,
+    8,
+    1
+   ],
+   "fill": "#d0dff1",
+   "stroke": "#193d66",
+   "grid_alpha": 1,
+   "in": "lane1"
+  },
+  {
+   "id": "proj_bc",
+   "kind": "solid",
+   "box": [
+    210,
+    702,
+    28,
+    80
+   ],
+   "snap": false,
+   "depth": 0,
+   "grid": [
+    1,
+    8,
+    1
+   ],
+   "fill": "#f8dcc3",
+   "stroke": "#8a4513",
+   "grid_alpha": 1,
+   "in": "lane1"
+  },
+  {
+   "id": "tac_l",
+   "kind": "text",
+   "box": [
+    244.0,
+    600,
+    48,
+    36
+   ],
+   "snap": false,
+   "text": "<i>T</i><sub>ac</sub>",
+   "in": "lane1"
+  },
+  {
+   "id": "tbc_l",
+   "kind": "text",
+   "box": [
+    244.0,
+    748,
+    48,
+    36
+   ],
+   "snap": false,
+   "text": "<i>T</i><sub>bc</sub>",
+   "in": "lane1"
+  },
+  {
+   "id": "pool",
+   "kind": "solid",
+   "box": [
+    392,
+    731,
+    28,
+    22
+   ],
+   "snap": false,
+   "depth": 0,
+   "grid": [
+    1,
+    2,
+    1
+   ],
+   "fill": "#f8dcc3",
+   "stroke": "#8a4513",
+   "grid_alpha": 1,
+   "in": "lane1"
+  },
+  {
+   "id": "pool_l",
+   "kind": "text",
+   "box": [
+    243.0,
+    693,
+    142,
+    36
+   ],
+   "snap": false,
+   "text": "pool to <i>F</i>/4",
+   "in": "lane1"
+  },
+  {
+   "id": "q_l",
+   "kind": "text",
+   "box": [
+    435.0,
+    597,
+    30,
+    36
+   ],
+   "snap": false,
+   "text": "<i>Q</i>",
+   "in": "lane1"
+  },
+  {
+   "id": "kv_l",
+   "kind": "text",
+   "box": [
+    421.0,
+    692,
+    58,
+    36
+   ],
+   "snap": false,
+   "text": "<i>K</i>, <i>V</i>",
+   "in": "lane1"
+  },
+  {
+   "id": "xattn",
+   "kind": "box",
+   "box": [
+    484,
+    602,
+    226,
+    180
+   ],
+   "snap": false,
+   "text": "Cross-attention<br>along frequency",
+   "fill": "#eef1f5",
+   "stroke": "#5b6470",
+   "radius": 6,
+   "in": "lane1",
+   "valign": "top"
+  },
+  {
+   "id": "attn_map",
+   "kind": "solid",
+   "box": [
+    508,
+    688,
+    64,
+    84
+   ],
+   "snap": false,
+   "depth": 0,
+   "grid": [
+    2,
+    8,
+    1
+   ],
+   "fill": "#ffffff",
+   "stroke": "#5b6470",
+   "grid_alpha": 1,
+   "marks": 0.4,
+   "in": "xattn"
+  },
+  {
+   "id": "map_l",
+   "kind": "text",
+   "box": [
+    591.0,
+    712,
+    98,
+    36
+   ],
+   "snap": false,
+   "text": "<i>F</i> × <i>F</i>/4",
+   "in": "xattn"
+  },
+  {
+   "id": "add_attn",
+   "kind": "op",
+   "box": [
+    727.0,
+    675.0,
+    34,
+    34
+   ],
+   "snap": false,
+   "symbol": "+",
+   "fill": "#ffffff",
+   "stroke": "#5b6470",
+   "eq": "eq_attn",
+   "in": "lane1"
+  },
+  {
+   "id": "ffn",
+   "kind": "box",
+   "box": [
+    782,
+    670.0,
+    72,
+    44
+   ],
+   "snap": false,
+   "text": "FFN",
+   "fill": "#eae9e9",
+   "stroke": "#5b6470",
+   "radius": 6,
+   "in": "lane1"
+  },
+  {
+   "id": "add_ffn",
+   "kind": "solid",
+   "box": [
+    888,
+    652.0,
+    28,
+    80
+   ],
+   "snap": false,
+   "depth": 0,
+   "grid": [
+    1,
+    8,
+    1
+   ],
+   "fill": "#cdeed6",
+   "stroke": "#2f8f57",
+   "grid_alpha": 1,
+   "in": "lane1"
+  },
+  {
+   "id": "c_l",
+   "kind": "text",
+   "box": [
+    882.0,
+    614.0,
+    40,
+    36
+   ],
+   "snap": false,
+   "text": "<i>C</i>′",
+   "in": "lane1"
+  },
+  {
+   "id": "h2",
+   "kind": "text",
+   "box": [
+    26,
+    809,
+    800,
+    36
+   ],
+   "snap": false,
+   "text": "<b>2. Weigh and mix</b> AC and BC in every time-frequency bin",
+   "align": "left",
+   "in": "lane2",
+   "color": "#1f6b3a"
+  },
+  {
+   "id": "h_l",
+   "kind": "text",
+   "box": [
+    18.0,
+    876.0,
+    156,
+    36
+   ],
+   "snap": false,
+   "text": "<i>T</i><sub>ac</sub>, <i>T</i><sub>bc</sub>, <i>C</i>′",
+   "in": "lane2"
+  },
+  {
+   "id": "cat_h",
+   "kind": "box",
+   "box": [
+    32,
+    918.0,
+    128,
+    98
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#ffffff",
+   "stroke": "#5b6470",
+   "radius": 6,
+   "in": "lane2"
+  },
+  {
+   "id": "h_ac",
+   "kind": "solid",
+   "box": [
+    44,
+    927.0,
+    28,
+    80
+   ],
+   "snap": false,
+   "depth": 0,
+   "grid": [
+    1,
+    8,
+    1
+   ],
+   "fill": "#d0dff1",
+   "stroke": "#193d66",
+   "grid_alpha": 1,
+   "in": "cat_h"
+  },
+  {
+   "id": "h_bc",
+   "kind": "solid",
+   "box": [
+    82,
+    927.0,
+    28,
+    80
+   ],
+   "snap": false,
+   "depth": 0,
+   "grid": [
+    1,
+    8,
+    1
+   ],
+   "fill": "#f8dcc3",
+   "stroke": "#8a4513",
+   "grid_alpha": 1,
+   "in": "cat_h"
+  },
+  {
+   "id": "h_c",
+   "kind": "solid",
+   "box": [
+    120,
+    927.0,
+    28,
+    80
+   ],
+   "snap": false,
+   "depth": 0,
+   "grid": [
+    1,
+    8,
+    1
+   ],
+   "fill": "#cdeed6",
+   "stroke": "#2f8f57",
+   "grid_alpha": 1,
+   "in": "cat_h"
+  },
+  {
+   "id": "gate",
+   "kind": "box",
+   "box": [
+    188,
+    944.0,
+    158,
+    46
+   ],
+   "snap": false,
+   "text": "Gate head",
+   "fill": "#eae9e9",
+   "stroke": "#5b6470",
+   "radius": 6,
+   "in": "lane2"
+  },
+  {
+   "id": "alpha",
+   "kind": "box",
+   "box": [
+    384,
+    934.0,
+    96,
+    66
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#ffffff",
+   "stroke": "#5b6470",
+   "radius": 0,
+   "in": "lane2"
+  },
+  {
+   "id": "al_0_0",
+   "kind": "box",
+   "box": [
+    386.0,
+    936.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_0_1",
+   "kind": "box",
+   "box": [
+    397.5,
+    936.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_0_2",
+   "kind": "box",
+   "box": [
+    409.0,
+    936.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_0_3",
+   "kind": "box",
+   "box": [
+    420.5,
+    936.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_0_4",
+   "kind": "box",
+   "box": [
+    432.0,
+    936.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_0_5",
+   "kind": "box",
+   "box": [
+    443.5,
+    936.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_0_6",
+   "kind": "box",
+   "box": [
+    455.0,
+    936.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_0_7",
+   "kind": "box",
+   "box": [
+    466.5,
+    936.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_1_0",
+   "kind": "box",
+   "box": [
+    386.0,
+    946.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_1_1",
+   "kind": "box",
+   "box": [
+    397.5,
+    946.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_1_2",
+   "kind": "box",
+   "box": [
+    409.0,
+    946.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_1_3",
+   "kind": "box",
+   "box": [
+    420.5,
+    946.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_1_4",
+   "kind": "box",
+   "box": [
+    432.0,
+    946.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_1_5",
+   "kind": "box",
+   "box": [
+    443.5,
+    946.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_1_6",
+   "kind": "box",
+   "box": [
+    455.0,
+    946.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_1_7",
+   "kind": "box",
+   "box": [
+    466.5,
+    946.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_2_0",
+   "kind": "box",
+   "box": [
+    386.0,
+    956.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#a0c0e4",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_2_1",
+   "kind": "box",
+   "box": [
+    397.5,
+    956.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#97bbe3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_2_2",
+   "kind": "box",
+   "box": [
+    409.0,
+    956.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#a7c4e5",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_2_3",
+   "kind": "box",
+   "box": [
+    420.5,
+    956.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#9abde4",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_2_4",
+   "kind": "box",
+   "box": [
+    432.0,
+    956.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#a0c0e4",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_2_5",
+   "kind": "box",
+   "box": [
+    443.5,
+    956.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#94b9e3",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_2_6",
+   "kind": "box",
+   "box": [
+    455.0,
+    956.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#a0c0e4",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_2_7",
+   "kind": "box",
+   "box": [
+    466.5,
+    956.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#9abde4",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_3_0",
+   "kind": "box",
+   "box": [
+    386.0,
+    967.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#d9e0e9",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_3_1",
+   "kind": "box",
+   "box": [
+    397.5,
+    967.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#c0d2e7",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_3_2",
+   "kind": "box",
+   "box": [
+    409.0,
+    967.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#ebeaeb",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_3_3",
+   "kind": "box",
+   "box": [
+    420.5,
+    967.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#c6d5e7",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_3_4",
+   "kind": "box",
+   "box": [
+    432.0,
+    967.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#dfe3ea",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_3_5",
+   "kind": "box",
+   "box": [
+    443.5,
+    967.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#b3cbe6",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_3_6",
+   "kind": "box",
+   "box": [
+    455.0,
+    967.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#e5e7ea",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_3_7",
+   "kind": "box",
+   "box": [
+    466.5,
+    967.0,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#ccd9e8",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_4_0",
+   "kind": "box",
+   "box": [
+    386.0,
+    977.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f5c69f",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_4_1",
+   "kind": "box",
+   "box": [
+    397.5,
+    977.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f9e5d4",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_4_2",
+   "kind": "box",
+   "box": [
+    409.0,
+    977.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f3b886",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_4_3",
+   "kind": "box",
+   "box": [
+    420.5,
+    977.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f7d9bf",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_4_4",
+   "kind": "box",
+   "box": [
+    432.0,
+    977.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f4c197",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_4_5",
+   "kind": "box",
+   "box": [
+    443.5,
+    977.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#faece0",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_4_6",
+   "kind": "box",
+   "box": [
+    455.0,
+    977.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f3bd8f",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_4_7",
+   "kind": "box",
+   "box": [
+    466.5,
+    977.3333333333334,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f6d0af",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_5_0",
+   "kind": "box",
+   "box": [
+    386.0,
+    987.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f0a566",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_5_1",
+   "kind": "box",
+   "box": [
+    397.5,
+    987.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f4c197",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_5_2",
+   "kind": "box",
+   "box": [
+    409.0,
+    987.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f0a566",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_5_3",
+   "kind": "box",
+   "box": [
+    420.5,
+    987.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f3b886",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_5_4",
+   "kind": "box",
+   "box": [
+    432.0,
+    987.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f0a566",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_5_5",
+   "kind": "box",
+   "box": [
+    443.5,
+    987.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f5cba7",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_5_6",
+   "kind": "box",
+   "box": [
+    455.0,
+    987.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f0a566",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_5_7",
+   "kind": "box",
+   "box": [
+    466.5,
+    987.6666666666666,
+    11.5,
+    10.333333333333334
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#f2b17a",
+   "stroke": "#ffffff",
+   "radius": 0,
+   "in": "alpha",
+   "align": false,
+   "stroke_width": 1.1
+  },
+  {
+   "id": "al_1",
+   "kind": "text",
+   "box": [
+    450.0,
+    897,
+    24,
+    36
+   ],
+   "snap": false,
+   "text": "α",
+   "in": "lane2"
+  },
+  {
+   "id": "al_2",
+   "kind": "text",
+   "box": [
+    451.0,
+    1001,
+    74,
+    36
+   ],
+   "snap": false,
+   "text": "1 − α",
+   "in": "lane2"
+  },
+  {
+   "id": "al_k1",
+   "kind": "text",
+   "box": [
+    490,
+    931.0,
+    124,
+    36
+   ],
+   "snap": false,
+   "text": "more AC",
+   "align": "left",
+   "in": "lane2",
+   "color": "#193d66"
+  },
+  {
+   "id": "al_k2",
+   "kind": "text",
+   "box": [
+    490,
+    968.0,
+    124,
+    36
+   ],
+   "snap": false,
+   "text": "more BC",
+   "align": "left",
+   "in": "lane2",
+   "color": "#a3480f"
+  },
+  {
+   "id": "xac2_l",
+   "kind": "text",
+   "box": [
+    189.0,
+    860,
+    50,
+    36
+   ],
+   "snap": false,
+   "text": "<i>X</i><sub>ac</sub>",
+   "in": "lane2"
+  },
+  {
+   "id": "xac_2",
+   "kind": "picture",
+   "box": [
+    246,
+    851,
+    92,
+    54
+   ],
+   "snap": false,
+   "src": "tile_ac.png",
+   "clear_bg": false,
+   "stroke": "#193d66",
+   "depicts": "data",
+   "illustrative": true,
+   "in": "lane2",
+   "shows": "input"
+  },
+  {
+   "id": "xbc2_l",
+   "kind": "text",
+   "box": [
+    189.0,
+    1038,
+    50,
+    36
+   ],
+   "snap": false,
+   "text": "<i>X</i><sub>bc</sub>",
+   "in": "lane2"
+  },
+  {
+   "id": "xbc_2",
+   "kind": "picture",
+   "box": [
+    246,
+    1029,
+    92,
+    54
+   ],
+   "snap": false,
+   "src": "tile_bc.png",
+   "clear_bg": false,
+   "stroke": "#8a4513",
+   "depicts": "data",
+   "illustrative": true,
+   "in": "lane2",
+   "shows": "input"
+  },
+  {
+   "id": "mul_ac",
+   "kind": "op",
+   "box": [
+    414.0,
+    860.0,
+    36,
+    36
+   ],
+   "snap": false,
+   "symbol": "×",
+   "fill": "#ffffff",
+   "stroke": "#5b6470",
+   "grounds": {
+    "ref": "Sec. 3.2, Eq. (8)",
+    "quote": "F used = α ⊙ X ac + (1 − α) ⊙ X bc + γ"
+   },
+   "in": "lane2"
+  },
+  {
+   "id": "mul_bc",
+   "kind": "op",
+   "box": [
+    414.0,
+    1038.0,
+    36,
+    36
+   ],
+   "snap": false,
+   "symbol": "×",
+   "fill": "#ffffff",
+   "stroke": "#5b6470",
+   "grounds": {
+    "ref": "Sec. 3.2, Eq. (8)",
+    "quote": "F used = α ⊙ X ac + (1 − α) ⊙ X bc + γ"
+   },
+   "in": "lane2"
+  },
+  {
+   "id": "fuse",
+   "kind": "op",
+   "box": [
+    620.0,
+    1038.0,
+    36,
+    36
+   ],
+   "snap": false,
+   "symbol": "+",
+   "fill": "#ffffff",
+   "stroke": "#5b6470",
+   "eq": "eq_fuse",
+   "in": "lane2"
+  },
+  {
+   "id": "res_head",
+   "kind": "box",
+   "box": [
+    188,
+    1100,
+    206,
+    46
+   ],
+   "snap": false,
+   "text": "Residual head",
+   "fill": "#eae9e9",
+   "stroke": "#5b6470",
+   "radius": 6,
+   "in": "lane2"
+  },
+  {
+   "id": "gamma",
+   "kind": "solid",
+   "box": [
+    430,
+    1098,
+    80,
+    50
+   ],
+   "snap": false,
+   "depth": 0,
+   "grid": [
+    8,
+    5,
+    1
+   ],
+   "fill": "#e9f7ed",
+   "stroke": "#2f8f57",
+   "grid_alpha": 1,
+   "marks": 0.3,
+   "in": "lane2"
+  },
+  {
+   "id": "g_l",
+   "kind": "text",
+   "box": [
+    562.0,
+    1083,
+    24,
+    36
+   ],
+   "snap": false,
+   "text": "γ",
+   "in": "lane2"
+  },
+  {
+   "id": "fused",
+   "kind": "stack",
+   "box": [
+    682,
+    1030,
+    68,
+    52
+   ],
+   "snap": false,
+   "in": "lane2",
+   "n": 2,
+   "offset": 9,
+   "fill": [
+    "#cdeed6",
+    "#cdeed6"
+   ],
+   "stroke": [
+    "#2f8f57",
+    "#2f8f57"
+   ],
+   "toward": "left"
+  },
+  {
+   "id": "fu_l",
+   "kind": "text",
+   "box": [
+    671.0,
+    991,
+    90,
+    36
+   ],
+   "snap": false,
+   "text": "<i>F</i><sub>fused</sub>",
+   "in": "lane2"
+  },
+  {
+   "id": "cat_feat",
+   "kind": "op",
+   "box": [
+    776.0,
+    1038.0,
+    36,
+    36
+   ],
+   "snap": false,
+   "symbol": "‖",
+   "fill": "#ffffff",
+   "stroke": "#5b6470",
+   "eq": "eq_feat",
+   "in": "lane2"
+  },
+  {
+   "id": "xac_3",
+   "kind": "stack",
+   "box": [
+    760,
+    962,
+    68,
+    48
+   ],
+   "snap": false,
+   "in": "lane2",
+   "n": 2,
+   "offset": 9,
+   "fill": [
+    "#d0dff1",
+    "#d0dff1"
+   ],
+   "stroke": [
+    "#193d66",
+    "#193d66"
+   ],
+   "toward": "left"
+  },
+  {
+   "id": "xbc_3",
+   "kind": "stack",
+   "box": [
+    760,
+    1100,
+    68,
+    48
+   ],
+   "snap": false,
+   "in": "lane2",
+   "n": 2,
+   "offset": 9,
+   "fill": [
+    "#f8dcc3",
+    "#f8dcc3"
+   ],
+   "stroke": [
+    "#8a4513",
+    "#8a4513"
+   ],
+   "toward": "left"
+  },
+  {
+   "id": "xfeat_b",
+   "kind": "stack",
+   "box": [
+    838,
+    1010,
+    84,
+    88
+   ],
+   "snap": false,
+   "toward": "left",
+   "in": "lane2",
+   "n": 6,
+   "offset": 7,
+   "fill": [
+    "#cdeed6",
+    "#cdeed6",
+    "#f8dcc3",
+    "#f8dcc3",
+    "#d0dff1",
+    "#d0dff1"
+   ],
+   "stroke": [
+    "#2f8f57",
+    "#2f8f57",
+    "#8a4513",
+    "#8a4513",
+    "#193d66",
+    "#193d66"
+   ]
+  },
+  {
+   "id": "xfb_l",
+   "kind": "text",
+   "box": [
+    845.0,
+    970,
+    70,
+    36
+   ],
+   "snap": false,
+   "text": "<i>X</i><sub>feat</sub>",
+   "in": "lane2"
+  },
+  {
+   "id": "fse",
+   "kind": "panel",
+   "box": [
+    960,
+    474,
+    712,
+    694
+   ],
+   "snap": false,
+   "band": 50,
+   "text": "(c) FSE: frame-level speaker embedding",
+   "indent": 14,
+   "color": "#a3480f",
+   "fill": "#fdf0e5",
+   "band_fill": "#fdf0e5",
+   "stroke": "#a3480f",
+   "stroke_width": 2.4
+  },
+  {
+   "id": "mbc_c",
+   "kind": "picture",
+   "box": [
+    974,
+    538,
+    104,
+    92
+   ],
+   "snap": false,
+   "src": "logmel12.png",
+   "clear_bg": false,
+   "stroke": "#8a4513",
+   "depicts": "data",
+   "illustrative": true,
+   "in": "fse",
+   "shows": "input"
+  },
+  {
+   "id": "mbcc_l",
+   "kind": "text",
+   "box": [
+    974,
+    635,
+    158,
+    36
+   ],
+   "snap": false,
+   "text": "<i>M</i><sub>bc</sub>, 80 × <i>T</i>",
+   "align": "left",
+   "in": "fse"
+  },
+  {
+   "id": "fse_in",
+   "kind": "box",
+   "box": [
+    1098,
+    561,
+    96,
+    46
+   ],
+   "snap": false,
+   "text": "Linear",
+   "fill": "#eae9e9",
+   "stroke": "#5b6470",
+   "radius": 6,
+   "in": "fse"
+  },
+  {
+   "id": "blk",
+   "kind": "box",
+   "box": [
+    1210,
+    538,
+    222,
+    92
+   ],
+   "snap": false,
+   "text": "Causal residual<br>block × 4",
+   "fill": "#f8dcc3",
+   "stroke": "#a3480f",
+   "radius": 6,
+   "stroke_width": 2.6,
+   "in": "fse"
+  },
+  {
+   "id": "fse_out",
+   "kind": "box",
+   "box": [
+    1448,
+    561,
+    96,
+    46
+   ],
+   "snap": false,
+   "text": "Linear",
+   "fill": "#eae9e9",
+   "stroke": "#5b6470",
+   "radius": 6,
+   "in": "fse"
+  },
+  {
+   "id": "ebc_c",
+   "kind": "solid",
+   "box": [
+    1564,
+    538,
+    94,
+    92
+   ],
+   "snap": false,
+   "depth": 0,
+   "grid": [
+    12,
+    1,
+    1
+   ],
+   "fill": "#f8dcc3",
+   "stroke": "#8a4513",
+   "grid_alpha": 1,
+   "in": "fse"
+  },
+  {
+   "id": "ebcc_l",
+   "kind": "text",
+   "box": [
+    1488,
+    635,
+    170,
+    36
+   ],
+   "snap": false,
+   "text": "<i>E</i><sub>bc</sub>, 192 × <i>T</i>",
+   "align": "right",
+   "in": "fse"
+  },
+  {
+   "id": "conv_in",
+   "kind": "box",
+   "box": [
+    974,
+    690,
+    684,
+    466
+   ],
+   "snap": false,
+   "text": "",
+   "fill": "#ffffff",
+   "stroke": "#a3480f",
+   "radius": 6,
+   "in": "fse"
+  },
+  {
+   "id": "cv1",
+   "kind": "text",
+   "box": [
+    996.0,
+    700,
+    640,
+    36
+   ],
+   "snap": false,
+   "text": "Frames each block reads for frame <i>t</i> (dilation <i>d</i>)",
+   "in": "conv_in"
+  },
+  {
+   "id": "fse_conv",
+   "kind": "picture",
+   "box": [
+    1076,
+    786,
+    564,
+    330
+   ],
+   "snap": false,
+   "src": "dilation.svg",
+   "depicts": "glyph",
+   "clear_bg": false,
+   "in": "conv_in"
+  },
+  {
+   "id": "t_l",
+   "kind": "text",
+   "box": [
+    1587.7,
+    746,
+    24,
+    36
+   ],
+   "snap": false,
+   "text": "<i>t</i>",
+   "in": "conv_in"
+  },
+  {
+   "id": "d_1",
+   "kind": "text",
+   "box": [
+    993.0,
+    798,
+    74,
+    36
+   ],
+   "snap": false,
+   "text": "<i>d</i> = 1",
+   "in": "conv_in"
+  },
+  {
+   "id": "d_2",
+   "kind": "text",
+   "box": [
+    993.0,
+    888,
+    74,
+    36
+   ],
+   "snap": false,
+   "text": "<i>d</i> = 2",
+   "in": "conv_in"
+  },
+  {
+   "id": "d_4",
+   "kind": "text",
+   "box": [
+    993.0,
+    978,
+    74,
+    36
+   ],
+   "snap": false,
+   "text": "<i>d</i> = 4",
+   "in": "conv_in"
+  },
+  {
+   "id": "d_8",
+   "kind": "text",
+   "box": [
+    993.0,
+    1068,
+    74,
+    36
+   ],
+   "snap": false,
+   "text": "<i>d</i> = 8",
+   "in": "conv_in"
+  }
+ ],
+ "edges": [
+  {
+   "from": "mix",
+   "to": "audio_enc",
+   "y": 119
+  },
+  {
+   "from": "bc",
+   "to": "audio_enc",
+   "y": 231
+  },
+  {
+   "from": "audio_enc",
+   "to": "spec_ac",
+   "y": 115
+  },
+  {
+   "from": "audio_enc",
+   "to": "spec_bc",
+   "y": 229
+  },
+  {
+   "from": "spec_ac",
+   "to": "caff_a",
+   "y": 115,
+   "color": "#193d66"
+  },
+  {
+   "from": "spec_bc",
+   "to": "caff_a",
+   "y": 229,
+   "color": "#a3480f"
+  },
+  {
+   "from": "bc",
+   "to": "mbc",
+   "via": [
+    [
+     124,
+     400
+    ]
+   ],
+   "color": "#a3480f"
+  },
+  {
+   "from": "mbc",
+   "to": "fse_a",
+   "y": 400,
+   "color": "#a3480f"
+  },
+  {
+   "from": "caff_a",
+   "to": "conv_enc",
+   "y": 234
+  },
+  {
+   "from": "conv_enc",
+   "to": "conv_dec",
+   "each": true
+  },
+  {
+   "from": "conv_enc",
+   "to": "fgru",
+   "y": 234
+  },
+  {
+   "from": "fgru",
+   "to": "cat_spk"
+  },
+  {
+   "from": "cat_spk",
+   "to": "tgru"
+  },
+  {
+   "from": "tgru",
+   "to": "conv_dec",
+   "y": 234
+  },
+  {
+   "from": "fse_a",
+   "to": "cat_spk",
+   "via": [
+    [
+     1085,
+     400
+    ]
+   ],
+   "color": "#a3480f",
+   "width": 2.6
+  },
+  {
+   "from": "conv_dec",
+   "to": "audio_dec",
+   "y": 234,
+   "label": "<i>M</i>",
+   "label_at": [
+    1367,
+    210
+   ]
+  },
+  {
+   "from": "xac_d",
+   "to": "audio_dec",
+   "x": 1450,
+   "color": "#193d66"
+  },
+  {
+   "from": "audio_dec",
+   "to": "s_hat",
+   "y": 234
+  },
+  {
+   "from": [
+    1085,
+    370
+   ],
+   "to": "l_spk",
+   "of": [
+    "fse_a",
+    "l_spk"
+   ],
+   "line": "dash",
+   "width": 1.4
+  },
+  {
+   "from": "spk_id",
+   "to": "l_spk",
+   "line": "dash",
+   "width": 1.4
+  },
+  {
+   "from": "s_hat",
+   "to": "l_rec",
+   "x": 1596,
+   "line": "dash",
+   "width": 1.4
+  },
+  {
+   "from": "clean",
+   "to": "l_rec",
+   "x": 1596,
+   "line": "dash",
+   "width": 1.4
+  },
+  {
+   "from": "xac_1",
+   "to": "proj_ac",
+   "y": 642,
+   "color": "#193d66"
+  },
+  {
+   "from": "xbc_1",
+   "to": "proj_bc",
+   "y": 742,
+   "color": "#a3480f"
+  },
+  {
+   "from": "proj_ac",
+   "to": "xattn",
+   "y": 642,
+   "color": "#193d66"
+  },
+  {
+   "from": "proj_bc",
+   "to": "pool",
+   "y": 742,
+   "color": "#a3480f"
+  },
+  {
+   "from": "pool",
+   "to": "xattn",
+   "y": 742,
+   "color": "#a3480f"
+  },
+  {
+   "from": "proj_ac",
+   "to": "add_attn",
+   "via": [
+    [
+     224,
+     582
+    ],
+    [
+     744,
+     582
+    ]
+   ],
+   "color": "#193d66"
+  },
+  {
+   "from": "xattn",
+   "to": "add_attn",
+   "y": 692.0
+  },
+  {
+   "from": "add_attn",
+   "to": "ffn",
+   "y": 692.0
+  },
+  {
+   "from": "ffn",
+   "to": "add_ffn",
+   "y": 692.0
+  },
+  {
+   "from": "cat_h",
+   "to": "gate",
+   "y": 967.0
+  },
+  {
+   "from": "gate",
+   "to": "alpha",
+   "y": 967.0
+  },
+  {
+   "from": "alpha",
+   "to": "mul_ac",
+   "x": 432.0
+  },
+  {
+   "from": "alpha",
+   "to": "mul_bc",
+   "x": 432.0
+  },
+  {
+   "from": "xac_2",
+   "to": "mul_ac",
+   "y": 878,
+   "color": "#193d66"
+  },
+  {
+   "from": "xbc_2",
+   "to": "mul_bc",
+   "y": 1056,
+   "color": "#a3480f"
+  },
+  {
+   "from": "mul_ac",
+   "to": "fuse",
+   "via": [
+    [
+     638,
+     878
+    ]
+   ],
+   "color": "#193d66"
+  },
+  {
+   "from": "mul_bc",
+   "to": "fuse",
+   "color": "#a3480f"
+  },
+  {
+   "from": "cat_h",
+   "to": "res_head",
+   "via": [
+    [
+     96,
+     1123
+    ]
+   ]
+  },
+  {
+   "from": "res_head",
+   "to": "gamma",
+   "y": 1123
+  },
+  {
+   "from": "gamma",
+   "to": "fuse",
+   "via": [
+    [
+     638,
+     1123
+    ]
+   ]
+  },
+  {
+   "from": "fuse",
+   "to": "fused",
+   "y": 1056
+  },
+  {
+   "from": "fused",
+   "to": "cat_feat",
+   "y": 1056
+  },
+  {
+   "from": "xac_3",
+   "to": "cat_feat",
+   "x": 794,
+   "color": "#193d66"
+  },
+  {
+   "from": "xbc_3",
+   "to": "cat_feat",
+   "x": 794,
+   "color": "#a3480f"
+  },
+  {
+   "from": "cat_feat",
+   "to": "xfeat_b",
+   "y": 1056
+  },
+  {
+   "from": "mbc_c",
+   "to": "fse_in",
+   "y": 584
+  },
+  {
+   "from": "fse_in",
+   "to": "blk",
+   "y": 584
+  },
+  {
+   "from": "blk",
+   "to": "fse_out",
+   "y": 584
+  },
+  {
+   "from": "fse_out",
+   "to": "ebc_c",
+   "y": 584
+  },
+  {
+   "from": "blk",
+   "to": "conv_in",
+   "x": 1321,
+   "arrow": "none",
+   "color": "#a3480f"
+  }
+ ],
+ "facts": {
+  "must_draw": [
+   "mix",
+   "bc",
+   "audio_enc",
+   "spec_ac",
+   "spec_bc",
+   "mbc",
+   "caff",
+   "cat_feat",
+   "fse",
+   "fse_out",
+   "conv_enc",
+   "fgru",
+   "cat_spk",
+   "tgru",
+   "conv_dec",
+   "audio_dec",
+   "s_hat",
+   "l_spk",
+   "spk_id",
+   "l_mag",
+   "l_ri",
+   "l_wav",
+   "clean",
+   "proj_ac",
+   "proj_bc",
+   "pool",
+   "xattn",
+   "add_attn",
+   "ffn",
+   "add_ffn",
+   "cat_h",
+   "gate",
+   "res_head",
+   "fuse",
+   "fse_in",
+   "fse_block",
+   "fse_conv"
+  ],
+  "omitted": {
+   "add_attn->add_ffn": {
+    "reason": "the FFN's own residual, a standard transformer detail; the residual that matters (the AC queries added to what they retrieve) is drawn",
+    "where": "caption"
+   },
+   "clean->vad": {
+    "reason": "where the speech-active frames come from is one sentence of Sec. 3.6",
+    "where": "text"
+   },
+   "vad->l_spk": {
+    "reason": "the condition stands in words under the loss tag: speech-active frames",
+    "where": "text"
+   },
+   "audio_dec->l_mag": {
+    "reason": "one tag L_rec for the three reconstruction terms, on the enhanced speech; the caption names the spectrum and waveform terms",
+    "where": "caption"
+   },
+   "audio_dec->l_ri": {
+    "reason": "one tag L_rec for the three reconstruction terms, on the enhanced speech; the caption names the spectrum and waveform terms",
+    "where": "caption"
+   }
+  },
+  "drawn_as": [
+   {
+    "ids": [
+     "spec_ac"
+    ],
+    "into": [
+     "spec_ac",
+     "xac_d",
+     "xac_1",
+     "xac_2",
+     "mul_ac",
+     "xac_3"
+    ]
+   },
+   {
+    "ids": [
+     "spec_bc"
+    ],
+    "into": [
+     "spec_bc",
+     "xbc_1",
+     "xbc_2",
+     "mul_bc",
+     "xbc_3"
+    ]
+   },
+   {
+    "ids": [
+     "mbc"
+    ],
+    "into": [
+     "mbc",
+     "mbc_c"
+    ]
+   },
+   {
+    "ids": [
+     "caff"
+    ],
+    "into": [
+     "caff_a"
+    ]
+   },
+   {
+    "ids": [
+     "cat_feat"
+    ],
+    "into": [
+     "cat_feat",
+     "caff_a",
+     "xfeat_b"
+    ]
+   },
+   {
+    "ids": [
+     "fse"
+    ],
+    "into": [
+     "fse_a"
+    ]
+   },
+   {
+    "ids": [
+     "fse_out"
+    ],
+    "into": [
+     "fse_out",
+     "fse_a",
+     "ebc_c"
+    ]
+   },
+   {
+    "ids": [
+     "fse_block"
+    ],
+    "into": [
+     "blk",
+     "conv_in"
+    ]
+   },
+   {
+    "ids": [
+     "proj_ac"
+    ],
+    "into": [
+     "proj_ac",
+     "cat_h"
+    ]
+   },
+   {
+    "ids": [
+     "proj_bc"
+    ],
+    "into": [
+     "proj_bc",
+     "cat_h"
+    ]
+   },
+   {
+    "ids": [
+     "add_ffn"
+    ],
+    "into": [
+     "add_ffn",
+     "cat_h"
+    ]
+   },
+   {
+    "ids": [
+     "gate"
+    ],
+    "into": [
+     "gate",
+     "alpha",
+     "mul_ac",
+     "mul_bc"
+    ]
+   },
+   {
+    "ids": [
+     "res_head"
+    ],
+    "into": [
+     "res_head",
+     "gamma"
+    ]
+   },
+   {
+    "ids": [
+     "fuse"
+    ],
+    "into": [
+     "fuse",
+     "fused"
+    ]
+   },
+   {
+    "ids": [
+     "l_mag",
+     "l_ri",
+     "l_wav"
+    ],
+    "into": [
+     "l_rec"
+    ]
+   }
+  ]
+ }
+}

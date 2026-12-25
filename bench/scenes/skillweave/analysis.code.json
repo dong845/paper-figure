@@ -1,0 +1,1534 @@
+{
+ "repo": "/Users/donghanglyu/.cache/paper-figure/bench/skillweave/code",
+ "commit": null,
+ "components": [
+  {
+   "id": "log_stream",
+   "symbol": "Pipeline._items_to_logs",
+   "paper_name": "Log stream",
+   "role": "io",
+   "what": "All training logs, turned into LogEntry records before the batch loop",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/pipeline.py",
+    "line": 93,
+    "excerpt": "logs = self._items_to_logs(items)"
+   }
+  },
+  {
+   "id": "log_batch",
+   "symbol": "SkillWeaver.run_batches.batch_logs",
+   "paper_name": "Batch of interaction logs",
+   "role": "data",
+   "what": "Slice of batch_size LogEntry records; each holds dialog_text, user_prompt and response (the feedback has no field of its own)",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 64,
+    "excerpt": "batches = [logs[i : i + self.batch_size] for i in range(0, len(logs), self.batch_size)]"
+   }
+  },
+  {
+   "id": "session_corpus",
+   "symbol": "BenchmarkItem.corpus",
+   "paper_name": null,
+   "role": "io",
+   "what": "A benchmark item's own corpus, split into past sessions; written straight into the knowledge base without an LLM call",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/pipeline.py",
+    "line": 310,
+    "excerpt": "for session in split_corpus_by_sessions(item.corpus):"
+   }
+  },
+  {
+   "id": "ref_corpus",
+   "symbol": "wiki_zh_index / wiki_en_index",
+   "paper_name": "Reference corpus",
+   "role": "io",
+   "what": "Wikipedia search index, Chinese or English by the log's language",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 84,
+    "excerpt": "index = self.es_config[\"wiki_zh_index\" if lang == \"zh\" else \"wiki_en_index\"]"
+   }
+  },
+  {
+   "id": "know_acc",
+   "symbol": "KnowledgeAccumulator",
+   "paper_name": "Knowledge accumulation",
+   "role": "proposed",
+   "what": "Step 1 of a batch: every log goes through retrieval, one reflection call and storage, in parallel threads",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 17,
+    "excerpt": "class KnowledgeAccumulator:"
+   }
+  },
+  {
+   "id": "kb_retrieval",
+   "symbol": "ElasticsearchManager.search",
+   "paper_name": "Retrieval",
+   "role": "reused",
+   "what": "Searches the Wikipedia index with the full dialog text; no hit ends the log's path before any LLM call",
+   "parent": "know_acc",
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 86,
+    "excerpt": "docs = self.es.search(index, dialog_text, top_k=self.top_k)"
+   }
+  },
+  {
+   "id": "reflect",
+   "symbol": "KnowledgeAccumulator.llm.json",
+   "paper_name": "Reflection and judgment",
+   "role": "reused",
+   "what": "One LLM call on dialog text and retrieved passages; returns JSON with should_add, title and text",
+   "parent": "know_acc",
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 102,
+    "excerpt": "result = self.llm.json(messages, temperature=0.1, max_tokens=2000)"
+   }
+  },
+  {
+   "id": "storage",
+   "symbol": "KnowledgeBase.add (called by the accumulator)",
+   "paper_name": "Storage",
+   "role": "reused",
+   "what": "Adds title and text to the knowledge base when should_add is true",
+   "parent": "know_acc",
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 105,
+    "excerpt": "return self.knowledge_base.add("
+   }
+  },
+  {
+   "id": "knowledge_base",
+   "symbol": "KnowledgeBase",
+   "paper_name": "Knowledge base",
+   "role": "proposed",
+   "what": "Persistent store of titled text entries with its own BM25 index",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/knowledge_base.py",
+    "line": 25,
+    "excerpt": "class KnowledgeBase:"
+   }
+  },
+  {
+   "id": "kb_entries",
+   "symbol": "KnowledgeEntry",
+   "paper_name": null,
+   "role": "data",
+   "what": "Entry list: id, title, text, source, lang; the oldest entries are dropped beyond max_entries",
+   "parent": "knowledge_base",
+   "provenance": {
+    "file": "skillweave/knowledge_base.py",
+    "line": 14,
+    "excerpt": "class KnowledgeEntry:"
+   }
+  },
+  {
+   "id": "kb_index",
+   "symbol": "BM25Index over title + title + text",
+   "paper_name": null,
+   "role": "reused",
+   "what": "BM25 over the entries (title counted twice); session entries of other datasets are left out",
+   "parent": "knowledge_base",
+   "provenance": {
+    "file": "skillweave/knowledge_base.py",
+    "line": 88,
+    "excerpt": "index = BM25Index(self._index_items(filtered), text_key=\"search_text\")"
+   }
+  },
+  {
+   "id": "kb_filter",
+   "symbol": "KnowledgeBase.search (score filter)",
+   "paper_name": null,
+   "role": "op",
+   "what": "Drops hits scoring below half the top score or sharing under half of the query tokens; skipped for session-corpus tasks",
+   "parent": "knowledge_base",
+   "provenance": {
+    "file": "skillweave/knowledge_base.py",
+    "line": 99,
+    "excerpt": "if result.score < 0.5 * top_score:"
+   }
+  },
+  {
+   "id": "clustering",
+   "symbol": "SkillWeaver._assign_clusters",
+   "paper_name": "Incremental clustering",
+   "role": "proposed",
+   "what": "Step 2: embeds the batch, clusters the first batch from scratch, then assigns later logs one by one",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 117,
+    "excerpt": "def _assign_clusters(self, batch_logs: List[LogEntry]) -> tuple[List[int], set[int]]:"
+   }
+  },
+  {
+   "id": "embed",
+   "symbol": "SentenceTransformer",
+   "paper_name": "Sentence embedding model",
+   "role": "reused",
+   "what": "Sentence embedding of the full dialog text, L2-normalised",
+   "parent": "clustering",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 111,
+    "excerpt": "return normalize(self.embedder.encode(texts, show_progress_bar=True, batch_size=2), norm=\"l2\")"
+   }
+  },
+  {
+   "id": "ward",
+   "symbol": "AgglomerativeClustering(linkage='ward')",
+   "paper_name": "Ward’s hierarchical clustering",
+   "role": "reused",
+   "what": "Runs only while no cluster exists; cluster count set by the distance threshold",
+   "parent": "clustering",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 123,
+    "excerpt": "model = AgglomerativeClustering("
+   }
+  },
+  {
+   "id": "centroids",
+   "symbol": "SkillWeaver._assign_clusters.centers",
+   "paper_name": null,
+   "role": "op",
+   "what": "Mean member embedding per cluster, computed once per batch",
+   "parent": "clustering",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 140,
+    "excerpt": "cluster_id: self.embeddings[members].mean(axis=0)"
+   }
+  },
+  {
+   "id": "assign",
+   "symbol": "SkillWeaver._assign_clusters (nearest centre)",
+   "paper_name": "Assign to nearest cluster",
+   "role": "reused",
+   "what": "Euclidean distance to every centre: join the nearest cluster within the threshold, else open a new one",
+   "parent": "clustering",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 152,
+    "excerpt": "if nearest is not None and min_dist <= threshold:"
+   }
+  },
+  {
+   "id": "clusters",
+   "symbol": "SkillWeaver.cluster_members",
+   "paper_name": "Clusters",
+   "role": "data",
+   "what": "Cluster id to log indices, kept across batches",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 54,
+    "excerpt": "self.cluster_members: Dict[int, List[int]] = {}"
+   }
+  },
+  {
+   "id": "topic_ext",
+   "symbol": "SkillWeaver._extract_topics",
+   "paper_name": "Adaptive topic extraction",
+   "role": "proposed",
+   "what": "Step 3: for each cluster the batch touched, picks a topic count and asks an LLM to name topics and assign cases",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 176,
+    "excerpt": "def _extract_topics(self, touched_cluster_ids: set[int] | None = None) -> tuple[List[str], set[str]]:"
+   }
+  },
+  {
+   "id": "cohesion_embed",
+   "symbol": "SentenceTransformer (second pass)",
+   "paper_name": null,
+   "role": "reused",
+   "what": "Encodes the first 512 characters of each member's dialog again; the clustering vectors are not reused",
+   "parent": "topic_ext",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 171,
+    "excerpt": "emb = self.embedder.encode(texts, batch_size=2, normalize_embeddings=True, show_progress_bar=False)"
+   }
+  },
+  {
+   "id": "cohesion",
+   "symbol": "SkillWeaver._topic_count_for_cluster",
+   "paper_name": "Average pairwise cosine similarity",
+   "role": "reused",
+   "what": "Mean off-diagonal cosine similarity; outputs the topic count, 1 or max_topics_per_cluster",
+   "parent": "topic_ext",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 173,
+    "excerpt": "avg_sim = float(((emb @ emb.T).sum() - n) / (n * (n - 1)))"
+   }
+  },
+  {
+   "id": "topic_llm",
+   "symbol": "SkillWeaver._request_topics",
+   "paper_name": "LLM topic partition",
+   "role": "reused",
+   "what": "LLM call on the cluster's case summaries (first 300 characters each) with the topic count as its limit; also called when the count is 1",
+   "parent": "topic_ext",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 223,
+    "excerpt": "def _request_topics(self, cluster_logs: List[LogEntry], topic_count: int) -> List[Dict[str, Any]]:"
+   }
+  },
+  {
+   "id": "topic_assign",
+   "symbol": "SkillWeaver.case_topics",
+   "paper_name": null,
+   "role": "op",
+   "what": "Writes each case to a topic once; a case that already has a topic keeps it",
+   "parent": "topic_ext",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 201,
+    "excerpt": "if case_key not in self.case_topics:"
+   }
+  },
+  {
+   "id": "topics",
+   "symbol": "SkillWeaver.topic_logs",
+   "paper_name": "Task topics",
+   "role": "data",
+   "what": "Topic name to all logs assigned to it so far, kept across batches",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 58,
+    "excerpt": "self.topic_logs: Dict[str, List[LogEntry]] = defaultdict(list)"
+   }
+  },
+  {
+   "id": "skill_gen",
+   "symbol": "SkillWeaver._write_skills",
+   "paper_name": "Skill generation and update",
+   "role": "proposed",
+   "what": "Step 4: generates a skill for every new topic and every topic that gained cases",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 255,
+    "excerpt": "def _write_skills(self, new_topics: List[str], updated_topics: set[str]) -> tuple[List[Skill], List[Skill]]:"
+   }
+  },
+  {
+   "id": "min_cases",
+   "symbol": "SkillWeaver._generate_skill (case gate)",
+   "paper_name": null,
+   "role": "op",
+   "what": "Topics with fewer than min_samples_per_topic cases get no skill",
+   "parent": "skill_gen",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 292,
+    "excerpt": "if len(topic_logs) < self.min_samples_per_topic:"
+   }
+  },
+  {
+   "id": "length_stats",
+   "symbol": "SkillWeaver._length_stats",
+   "paper_name": null,
+   "role": "op",
+   "what": "Percentiles of the character lengths of the topic's logged responses",
+   "parent": "skill_gen",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 372,
+    "excerpt": "lengths = [len(log.response) for log in topic_logs if log.response]"
+   }
+  },
+  {
+   "id": "skill_prompt",
+   "symbol": "SkillWeaver._build_skill_prompt",
+   "paper_name": null,
+   "role": "reused",
+   "what": "Lists the dialog text of all cases of the topic, each cut to an equal character share",
+   "parent": "skill_gen",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 354,
+    "excerpt": "cases.append(f\"[Case {idx}] {dialog_text}\")"
+   }
+  },
+  {
+   "id": "skill_llm",
+   "symbol": "SkillWeaver.llm.text (skill_generation)",
+   "paper_name": null,
+   "role": "reused",
+   "what": "Writes the skill as a Markdown document; up to 5 tries for a parseable ASCII name",
+   "parent": "skill_gen",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 301,
+    "excerpt": "response = self.llm.text("
+   }
+  },
+  {
+   "id": "skill_parse",
+   "symbol": "Skill.from_markdown",
+   "paper_name": null,
+   "role": "reused",
+   "what": "Splits the document into name, description, body and metadata; an 'Avoid when' clause in the description moves to the negative triggers",
+   "parent": "skill_gen",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 336,
+    "excerpt": "skill = Skill.from_markdown(text, fallback_name=safe_skill_name(topic))"
+   }
+  },
+  {
+   "id": "skill_upsert",
+   "symbol": "SkillWeaver._try_upsert",
+   "paper_name": null,
+   "role": "reused",
+   "what": "Writes the skill into the store; an updated topic first drops its old skill if the name changed; a new skill is skipped when the store is full",
+   "parent": "skill_gen",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 386,
+    "excerpt": "def _try_upsert(self, skill: Skill, topic: str) -> bool:"
+   }
+  },
+  {
+   "id": "skill_lib",
+   "symbol": "SkillStore",
+   "paper_name": "Skill library",
+   "role": "proposed",
+   "what": "Persistent store of skills, one SKILL.md per skill",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/skill.py",
+    "line": 168,
+    "excerpt": "class SkillStore:"
+   }
+  },
+  {
+   "id": "skill_desc",
+   "symbol": "Skill.description",
+   "paper_name": "Description",
+   "role": "data",
+   "what": "Task description; with the name it is the retrieval text and the catalog line",
+   "parent": "skill_lib",
+   "provenance": {
+    "file": "skillweave/skill.py",
+    "line": 19,
+    "excerpt": "description: str"
+   }
+  },
+  {
+   "id": "skill_method",
+   "symbol": "Skill.body",
+   "paper_name": "Methodology body",
+   "role": "data",
+   "what": "Markdown body of the skill, read only through load_skill",
+   "parent": "skill_lib",
+   "provenance": {
+    "file": "skillweave/skill.py",
+    "line": 50,
+    "excerpt": "return cls(name=safe_skill_name(name), description=description, body=body.strip(), metadata=metadata)"
+   }
+  },
+  {
+   "id": "skill_neg",
+   "symbol": "Skill.negative_triggers",
+   "paper_name": "Negative triggers",
+   "role": "proposed",
+   "what": "negative_triggers metadata joined into one string, plus any 'Avoid when' clause taken out of the description",
+   "parent": "skill_lib",
+   "provenance": {
+    "file": "skillweave/skill.py",
+    "line": 28,
+    "excerpt": "def negative_triggers(self) -> str:"
+   }
+  },
+  {
+   "id": "skill_len",
+   "symbol": "Skill.length_stats",
+   "paper_name": "Length percentiles",
+   "role": "data",
+   "what": "Length statistics (p75, p90 and others) stored in the skill's metadata",
+   "parent": "skill_lib",
+   "provenance": {
+    "file": "skillweave/skill.py",
+    "line": 24,
+    "excerpt": "def length_stats(self) -> Dict[str, Any]:"
+   }
+  },
+  {
+   "id": "query",
+   "symbol": "SkillAgent.answer.messages",
+   "paper_name": "New query",
+   "role": "io",
+   "what": "The item's messages; all system and user turns joined form the retrieval query",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 94,
+    "excerpt": "query = self._task_text(messages)"
+   }
+  },
+  {
+   "id": "cat_retrieval",
+   "symbol": "SkillAgent._retrieve_skills",
+   "paper_name": "BM25 retrieval",
+   "role": "reused",
+   "what": "BM25 over each skill's name and description with 'Avoid when' text removed; keeps the top skills sharing at least one token with the query",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 284,
+    "excerpt": "def _retrieve_skills(self, query: str) -> List[Skill]:"
+   }
+  },
+  {
+   "id": "catalog",
+   "symbol": "SkillAgent.answer.catalog",
+   "paper_name": "Skill catalog",
+   "role": "proposed",
+   "what": "Text list of the retrieved skills only, built after retrieval and placed in the system prompt",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 102,
+    "excerpt": "catalog = \"\\n\".join(self._catalog_line(skill) for skill in skills)"
+   }
+  },
+  {
+   "id": "catalog_line",
+   "symbol": "SkillAgent._catalog_line",
+   "paper_name": null,
+   "role": "op",
+   "what": "One line per skill: name and description, then 'Avoid when:' and the negative triggers if there are any",
+   "parent": "catalog",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 323,
+    "excerpt": "line += f\" Avoid when: {skill.negative_triggers}\""
+   }
+  },
+  {
+   "id": "agent",
+   "symbol": "SkillAgent",
+   "paper_name": "LLM agent",
+   "role": "reused",
+   "what": "LLM with two tools, load_skill and search_private_kb; Pipeline passes the same LLM client to the accumulation steps (pipeline.py:64, 78, 95, 96)",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 52,
+    "excerpt": "class SkillAgent:"
+   }
+  },
+  {
+   "id": "tool_loop",
+   "symbol": "SkillAgent._answer_with_catalog (tool rounds)",
+   "paper_name": null,
+   "role": "reused",
+   "what": "LLM turns with tools, at most max_tool_rounds; each turn may load a skill, search the knowledge base or answer",
+   "parent": "agent",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 153,
+    "excerpt": "for _ in range(int(self.config.get(\"max_tool_rounds\", 4))):"
+   }
+  },
+  {
+   "id": "expand",
+   "symbol": "load_skill tool",
+   "paper_name": "Skill expansion",
+   "role": "reused",
+   "what": "Returns the whole SKILL.md of a skill named in the catalog, plus an output-format instruction",
+   "parent": "agent",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 396,
+    "excerpt": "return skill.to_markdown() + \"\\n\\n\" + output_format"
+   }
+  },
+  {
+   "id": "kb_lookup",
+   "symbol": "search_private_kb tool",
+   "paper_name": "Knowledge retrieval",
+   "role": "reused",
+   "what": "Searches the knowledge base with a query the LLM writes; refused until a skill is loaded, except for session-corpus tasks",
+   "parent": "agent",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 405,
+    "excerpt": "results = self.knowledge_base.search("
+   }
+  },
+  {
+   "id": "generate",
+   "symbol": "SkillAgent._answer_with_catalog.finish",
+   "paper_name": "Response generation",
+   "role": "reused",
+   "what": "Final answer: the first turn without a tool call; asked once more without tools if no skill was loaded or the rounds ran out",
+   "parent": "agent",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 243,
+    "excerpt": "return finish(content, _stopped_at_max_tokens(response))"
+   }
+  },
+  {
+   "id": "length_cal",
+   "symbol": "SkillAgent._compact",
+   "paper_name": "Length calibration",
+   "role": "proposed",
+   "what": "Shortens an over-long answer with one more LLM call, using a loaded skill's length statistics",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 497,
+    "excerpt": "answer = self._compact(query, answer, lang, compact_log, loaded_skills)"
+   }
+  },
+  {
+   "id": "match_skill",
+   "symbol": "SkillAgent._compact_policy",
+   "paper_name": null,
+   "role": "op",
+   "what": "Picks the loaded skill sharing most query tokens; no calibration if none is loaded or the query demands a longer text",
+   "parent": "length_cal",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 670,
+    "excerpt": "overlap = len(query_tokens & skill_tokens) / len(query_tokens)"
+   }
+  },
+  {
+   "id": "len_check",
+   "symbol": "SkillAgent._compact (length test)",
+   "paper_name": null,
+   "role": "op",
+   "what": "Returns the answer unchanged when it is no longer than max(p90, p75 + 100) characters",
+   "parent": "length_cal",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 590,
+    "excerpt": "if max_chars <= 0 or original_length <= max_chars:"
+   }
+  },
+  {
+   "id": "compact_llm",
+   "symbol": "SkillAgent.llm.text (answer_compaction)",
+   "paper_name": null,
+   "role": "reused",
+   "what": "LLM call that rewrites the answer to about p75 characters; a result under 0.6 of the target is discarded",
+   "parent": "length_cal",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 606,
+    "excerpt": "compacted = self.llm.text("
+   }
+  },
+  {
+   "id": "continue_trunc",
+   "symbol": "SkillAgent._continue_truncated",
+   "paper_name": null,
+   "role": "reused",
+   "what": "After calibration: extends an answer that stopped at the token limit, or a long-form answer that looks cut off",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 720,
+    "excerpt": "def _continue_truncated(self, query: str, answer: str, lang: str, provider_truncated: bool) -> str:"
+   }
+  },
+  {
+   "id": "response",
+   "symbol": "SkillAgent.answer()['response']",
+   "paper_name": "Response",
+   "role": "io",
+   "what": "The post-processed answer returned for the item",
+   "parent": null,
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 146,
+    "excerpt": "\"response\": self._postprocess(messages, text, lang, compact_log, loaded_skills, truncated),"
+   }
+  }
+ ],
+ "data_flow": [
+  {
+   "from": "log_stream",
+   "to": "log_batch",
+   "label": "batches of batch_size logs",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 64,
+    "excerpt": "batches = [logs[i : i + self.batch_size] for i in range(0, len(logs), self.batch_size)]"
+   }
+  },
+  {
+   "from": "log_batch",
+   "to": "kb_retrieval",
+   "label": "if use_wiki_corpus and knowledge_base.enabled: dialog_text as the search query",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 86,
+    "excerpt": "docs = self.es.search(index, dialog_text, top_k=self.top_k)"
+   }
+  },
+  {
+   "from": "ref_corpus",
+   "to": "kb_retrieval",
+   "label": "if use_wiki_corpus and knowledge_base.enabled: Wikipedia index",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 84,
+    "excerpt": "index = self.es_config[\"wiki_zh_index\" if lang == \"zh\" else \"wiki_en_index\"]"
+   }
+  },
+  {
+   "from": "kb_retrieval",
+   "to": "reflect",
+   "label": "if use_wiki_corpus and knowledge_base.enabled: top kb_top_k passages",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 98,
+    "excerpt": "retrieved_docs=json.dumps(docs, ensure_ascii=False)[:10000],"
+   }
+  },
+  {
+   "from": "log_batch",
+   "to": "reflect",
+   "label": "if use_wiki_corpus and knowledge_base.enabled: dialog_text",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 97,
+    "excerpt": "dialog_text=dialog_text,"
+   }
+  },
+  {
+   "from": "reflect",
+   "to": "storage",
+   "label": "if use_wiki_corpus and knowledge_base.enabled: should_add, title, text",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 103,
+    "excerpt": "if not result.get(\"should_add\"):"
+   }
+  },
+  {
+   "from": "storage",
+   "to": "kb_entries",
+   "label": "if use_wiki_corpus and knowledge_base.enabled: accepted entry",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 105,
+    "excerpt": "return self.knowledge_base.add("
+   }
+  },
+  {
+   "from": "session_corpus",
+   "to": "kb_entries",
+   "label": "if knowledge_base.enabled and initialize_from_corpus_prefixes: session transcripts",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/pipeline.py",
+    "line": 311,
+    "excerpt": "self.knowledge_base.add("
+   }
+  },
+  {
+   "from": "kb_entries",
+   "to": "kb_index",
+   "label": "title, title, text",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/knowledge_base.py",
+    "line": 128,
+    "excerpt": "\"search_text\": f\"{entry.title}\\n{entry.title}\\n{entry.text}\","
+   }
+  },
+  {
+   "from": "log_batch",
+   "to": "embed",
+   "label": "dialog_text",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 118,
+    "excerpt": "new_embeddings = self._embed([log.dialog_text or \"\" for log in batch_logs])"
+   }
+  },
+  {
+   "from": "embed",
+   "to": "ward",
+   "label": "first batch: embeddings",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 130,
+    "excerpt": "labels = model.fit_predict(new_embeddings)"
+   }
+  },
+  {
+   "from": "embed",
+   "to": "assign",
+   "label": "later batches: embeddings",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 146,
+    "excerpt": "for idx, embedding in enumerate(new_embeddings):"
+   }
+  },
+  {
+   "from": "ward",
+   "to": "clusters",
+   "label": "labels",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 133,
+    "excerpt": "self.cluster_members.setdefault(int(label), []).append(offset + idx)"
+   }
+  },
+  {
+   "from": "clusters",
+   "to": "centroids",
+   "label": "member embeddings",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 140,
+    "excerpt": "cluster_id: self.embeddings[members].mean(axis=0)"
+   }
+  },
+  {
+   "from": "centroids",
+   "to": "assign",
+   "label": "cluster centres",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 148,
+    "excerpt": "for cluster_id, center in centers.items():"
+   }
+  },
+  {
+   "from": "assign",
+   "to": "clusters",
+   "label": "join nearest or open new",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 153,
+    "excerpt": "self.cluster_members[nearest].append(offset + idx)"
+   }
+  },
+  {
+   "from": "clusters",
+   "to": "cohesion_embed",
+   "label": "member logs of a touched cluster, first 512 characters",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 170,
+    "excerpt": "texts = [(log.dialog_text or \"\")[:INTRA_SIM_SAMPLE_CHARS] for log in cluster_logs]"
+   }
+  },
+  {
+   "from": "cohesion_embed",
+   "to": "cohesion",
+   "label": "normalised embeddings",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 173,
+    "excerpt": "avg_sim = float(((emb @ emb.T).sum() - n) / (n * (n - 1)))"
+   }
+  },
+  {
+   "from": "cohesion",
+   "to": "topic_llm",
+   "label": "topic count: 1 or max_topics_per_cluster",
+   "kind": "control",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 189,
+    "excerpt": "for entry in self._request_topics(cluster_logs, topic_count):"
+   }
+  },
+  {
+   "from": "clusters",
+   "to": "topic_llm",
+   "label": "case summaries, first 300 characters of each dialog",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 225,
+    "excerpt": "f\"[{idx}] {(log.dialog_text or '')[:TOPIC_SUMMARY_CHARS]}...\""
+   }
+  },
+  {
+   "from": "topic_llm",
+   "to": "topic_assign",
+   "label": "topic names and case indices",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 196,
+    "excerpt": "for idx in self._case_indices(entry):"
+   }
+  },
+  {
+   "from": "topic_assign",
+   "to": "topics",
+   "label": "newly assigned logs",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 203,
+    "excerpt": "self.topic_logs[topic].append(log)"
+   }
+  },
+  {
+   "from": "topics",
+   "to": "min_cases",
+   "label": "all logs of the topic",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 291,
+    "excerpt": "topic_logs = self.topic_logs.get(topic, [])"
+   }
+  },
+  {
+   "from": "min_cases",
+   "to": "skill_prompt",
+   "label": "all cases",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 296,
+    "excerpt": "prompt = self._build_skill_prompt(topic, topic_logs)"
+   }
+  },
+  {
+   "from": "min_cases",
+   "to": "length_stats",
+   "label": "logged responses",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 295,
+    "excerpt": "length_stats = self._length_stats(topic_logs)"
+   }
+  },
+  {
+   "from": "skill_prompt",
+   "to": "skill_llm",
+   "label": "prompt",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 302,
+    "excerpt": "[{\"role\": \"user\", \"content\": prompt}], temperature=0.1, max_tokens=2048"
+   }
+  },
+  {
+   "from": "skill_llm",
+   "to": "skill_parse",
+   "label": "skill document (Markdown)",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 314,
+    "excerpt": "skill = self._parse_skill(response, topic)"
+   }
+  },
+  {
+   "from": "skill_parse",
+   "to": "skill_upsert",
+   "label": "name, description, body, metadata",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 261,
+    "excerpt": "if skill and self._try_upsert(skill, topic):"
+   }
+  },
+  {
+   "from": "skill_upsert",
+   "to": "skill_lib",
+   "label": "create or replace",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 395,
+    "excerpt": "self.skill_store.upsert(skill)"
+   }
+  },
+  {
+   "from": "length_stats",
+   "to": "skill_len",
+   "label": "p75, p90",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 320,
+    "excerpt": "skill.metadata[\"length_stats\"] = length_stats"
+   }
+  },
+  {
+   "from": "skill_desc",
+   "to": "cat_retrieval",
+   "label": "name and description, 'Avoid when' text removed",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 289,
+    "excerpt": "[{\"name\": skill.name, \"text\": self._retrieval_text(skill)} for skill in skills], text_key=\"text\""
+   }
+  },
+  {
+   "from": "query",
+   "to": "cat_retrieval",
+   "label": "joined system and user turns",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 95,
+    "excerpt": "skills = self._retrieve_skills(query)"
+   }
+  },
+  {
+   "from": "cat_retrieval",
+   "to": "catalog",
+   "label": "top skill_top_k skills",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 102,
+    "excerpt": "catalog = \"\\n\".join(self._catalog_line(skill) for skill in skills)"
+   }
+  },
+  {
+   "from": "skill_desc",
+   "to": "catalog_line",
+   "label": "name: description",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 321,
+    "excerpt": "line = f\"- {skill.name}: {skill.description}\""
+   }
+  },
+  {
+   "from": "skill_neg",
+   "to": "catalog_line",
+   "label": "Avoid when: …",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 323,
+    "excerpt": "line += f\" Avoid when: {skill.negative_triggers}\""
+   }
+  },
+  {
+   "from": "catalog",
+   "to": "tool_loop",
+   "label": "in the system prompt",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 133,
+    "excerpt": "system = self.prompts.render(\"agent_system\", locale=lang, skill_catalog=catalog)"
+   }
+  },
+  {
+   "from": "query",
+   "to": "tool_loop",
+   "label": "messages",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 134,
+    "excerpt": "chat_messages: List[Dict[str, Any]] = [{\"role\": \"system\", \"content\": system}] + list(messages)"
+   }
+  },
+  {
+   "from": "query",
+   "to": "tool_loop",
+   "label": "session-corpus tasks: question wrapped in a search instruction",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/pipeline.py",
+    "line": 251,
+    "excerpt": "messages[-1][\"content\"] = self.prompts.render("
+   }
+  },
+  {
+   "from": "tool_loop",
+   "to": "expand",
+   "label": "load_skill(name)",
+   "kind": "control",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 383,
+    "excerpt": "if name == \"load_skill\":"
+   }
+  },
+  {
+   "from": "skill_method",
+   "to": "expand",
+   "label": "full SKILL.md",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 396,
+    "excerpt": "return skill.to_markdown() + \"\\n\\n\" + output_format"
+   }
+  },
+  {
+   "from": "expand",
+   "to": "tool_loop",
+   "label": "tool result",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 187,
+    "excerpt": "chat_messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": result})"
+   }
+  },
+  {
+   "from": "expand",
+   "to": "kb_lookup",
+   "label": "search allowed once a skill is loaded, or for session-corpus tasks",
+   "kind": "control",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 401,
+    "excerpt": "if not loaded_skill_names and not self.knowledge_base.has_corpus_entries(dataset_filter):"
+   }
+  },
+  {
+   "from": "tool_loop",
+   "to": "kb_lookup",
+   "label": "search_private_kb(query)",
+   "kind": "control",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 406,
+    "excerpt": "str(args.get(\"query\", \"\")),"
+   }
+  },
+  {
+   "from": "kb_index",
+   "to": "kb_filter",
+   "label": "BM25 hits",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/knowledge_base.py",
+    "line": 89,
+    "excerpt": "results = index.search(query, top_k=min(top_k, len(filtered)))"
+   }
+  },
+  {
+   "from": "kb_filter",
+   "to": "kb_lookup",
+   "label": "top kb_top_k entries",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 407,
+    "excerpt": "top_k=int(self.retrieval_config.get(\"kb_top_k\", 5)),"
+   }
+  },
+  {
+   "from": "kb_lookup",
+   "to": "tool_loop",
+   "label": "tool result: entries as JSON",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 410,
+    "excerpt": "return json.dumps(results, ensure_ascii=False)"
+   }
+  },
+  {
+   "from": "tool_loop",
+   "to": "generate",
+   "label": "chat history with tool results",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 243,
+    "excerpt": "return finish(content, _stopped_at_max_tokens(response))"
+   }
+  },
+  {
+   "from": "cat_retrieval",
+   "to": "generate",
+   "label": "no skill matched and no session corpus: plain answer without tools",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 101,
+    "excerpt": "return self._answer_without_skills(messages, lang)"
+   }
+  },
+  {
+   "from": "generate",
+   "to": "response",
+   "label": "no skill matched and no session corpus: returned as is, no length calibration",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 118,
+    "excerpt": "\"response\": text.strip(),"
+   }
+  },
+  {
+   "from": "generate",
+   "to": "len_check",
+   "label": "if compact_overlong_answers: answer",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 497,
+    "excerpt": "answer = self._compact(query, answer, lang, compact_log, loaded_skills)"
+   }
+  },
+  {
+   "from": "skill_len",
+   "to": "match_skill",
+   "label": "if compact_overlong_answers: p75, p90 of the loaded skills",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 664,
+    "excerpt": "stats = skill.length_stats"
+   }
+  },
+  {
+   "from": "query",
+   "to": "match_skill",
+   "label": "if compact_overlong_answers: query tokens and any requested length",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 658,
+    "excerpt": "query_tokens = set(tokenize(query))"
+   }
+  },
+  {
+   "from": "match_skill",
+   "to": "len_check",
+   "label": "if compact_overlong_answers: limit max(p90, p75 + 100), target p75",
+   "kind": "control",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 588,
+    "excerpt": "max_chars, target_chars, skill_name = policy"
+   }
+  },
+  {
+   "from": "len_check",
+   "to": "compact_llm",
+   "label": "if compact_overlong_answers: answer over the limit",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 603,
+    "excerpt": "answer=answer,"
+   }
+  },
+  {
+   "from": "generate",
+   "to": "continue_trunc",
+   "label": "if not compact_overlong_answers: answer",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 651,
+    "excerpt": "if not self.config.get(\"compact_overlong_answers\", True):"
+   }
+  },
+  {
+   "from": "length_cal",
+   "to": "continue_trunc",
+   "label": "if continue_truncated_answers: calibrated answer",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 498,
+    "excerpt": "answer = self._continue_truncated(query, answer, lang, provider_truncated)"
+   }
+  },
+  {
+   "from": "continue_trunc",
+   "to": "response",
+   "label": "if continue_truncated_answers: answer, extended if it was cut off",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 750,
+    "excerpt": "answer = answer.rstrip() + \"\\n\\n\" + continuation"
+   }
+  },
+  {
+   "from": "length_cal",
+   "to": "response",
+   "label": "if not continue_truncated_answers: calibrated answer",
+   "kind": "data",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 721,
+    "excerpt": "if not self.config.get(\"continue_truncated_answers\", True):"
+   }
+  }
+ ],
+ "hyperparameters": [
+  {
+   "name": "use_wiki_corpus",
+   "value": true,
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 31,
+    "excerpt": "config[\"corpus\"].get(\"use_wiki_corpus\", True)"
+   }
+  },
+  {
+   "name": "knowledge_base.enabled",
+   "value": true,
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 32,
+    "excerpt": "and config[\"knowledge_base\"].get(\"enabled\", True)"
+   }
+  },
+  {
+   "name": "initialize_from_corpus_prefixes",
+   "value": [],
+   "provenance": {
+    "file": "skillweave/pipeline.py",
+    "line": 292,
+    "excerpt": "for prefix in self.config[\"knowledge_base\"].get(\"initialize_from_corpus_prefixes\", [])"
+   }
+  },
+  {
+   "name": "compact_overlong_answers",
+   "value": true,
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 651,
+    "excerpt": "if not self.config.get(\"compact_overlong_answers\", True):"
+   }
+  },
+  {
+   "name": "continue_truncated_answers",
+   "value": true,
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 721,
+    "excerpt": "if not self.config.get(\"continue_truncated_answers\", True):"
+   }
+  },
+  {
+   "name": "on_policy_train_logs",
+   "value": null,
+   "provenance": {
+    "file": "skillweave/pipeline.py",
+    "line": 89,
+    "excerpt": "on_policy_logs = self.config[\"data\"].get(\"on_policy_train_logs\")"
+   }
+  },
+  {
+   "name": "kb_top_k (Wikipedia passages per log)",
+   "value": 5,
+   "provenance": {
+    "file": "skillweave/knowledge.py",
+    "line": 34,
+    "excerpt": "self.top_k = int(config[\"retrieval\"].get(\"kb_top_k\", 5))"
+   }
+  },
+  {
+   "name": "kb_top_k (entries per knowledge-base search)",
+   "value": 5,
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 407,
+    "excerpt": "top_k=int(self.retrieval_config.get(\"kb_top_k\", 5)),"
+   }
+  },
+  {
+   "name": "skill_top_k",
+   "value": 5,
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 291,
+    "excerpt": "top_k = int(self.retrieval_config.get(\"skill_top_k\", 5))"
+   }
+  },
+  {
+   "name": "max_tool_rounds",
+   "value": 4,
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 153,
+    "excerpt": "for _ in range(int(self.config.get(\"max_tool_rounds\", 4))):"
+   }
+  },
+  {
+   "name": "max_skills",
+   "value": 64,
+   "provenance": {
+    "file": "skillweave/skill.py",
+    "line": 174,
+    "excerpt": "max_skills: int = 64,"
+   }
+  },
+  {
+   "name": "max_entries, max_entry_chars",
+   "value": [
+    512,
+    2500
+   ],
+   "provenance": {
+    "file": "skillweave/knowledge_base.py",
+    "line": 26,
+    "excerpt": "def __init__(self, path: Path, max_entries: int = 512, max_entry_chars: int = 2500):"
+   }
+  },
+  {
+   "name": "distance threshold",
+   "value": "sqrt(2 * (1 - similarity_threshold))",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 115,
+    "excerpt": "return float(np.sqrt(2 * (1 - sim_threshold)))"
+   }
+  },
+  {
+   "name": "topic count",
+   "value": "1 if avg_sim >= intra_sim_threshold else max_topics_per_cluster",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 174,
+    "excerpt": "return 1 if avg_sim >= self.intra_sim_threshold else self.max_topics_per_cluster"
+   }
+  },
+  {
+   "name": "length limit",
+   "value": "max(p90, p75 + 100)",
+   "provenance": {
+    "file": "skillweave/agent.py",
+    "line": 679,
+    "excerpt": "max_chars = max(p90, p75 + 100)"
+   }
+  },
+  {
+   "name": "TOPIC_SUMMARY_CHARS",
+   "value": 300,
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 21,
+    "excerpt": "TOPIC_SUMMARY_CHARS = 300"
+   }
+  },
+  {
+   "name": "INTRA_SIM_SAMPLE_CHARS",
+   "value": 512,
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 22,
+    "excerpt": "INTRA_SIM_SAMPLE_CHARS = 512"
+   }
+  }
+ ],
+ "train_vs_infer": [
+  {
+   "what": "Training writes the skill library and the knowledge base batch by batch; testing builds no skills and runs no reflection",
+   "provenance": {
+    "file": "skillweave/pipeline.py",
+    "line": 97,
+    "excerpt": "report = weaver.run_batches(logs)"
+   }
+  },
+  {
+   "what": "Testing can still write to the knowledge base: session transcripts of test datasets not yet loaded are injected before the first answer",
+   "provenance": {
+    "file": "skillweave/pipeline.py",
+    "line": 118,
+    "excerpt": "self._inject_corpus_sessions(items)"
+   }
+  },
+  {
+   "what": "Length percentiles are computed during training only; the compaction that reads them runs only when answering",
+   "provenance": {
+    "file": "skillweave/evolution.py",
+    "line": 295,
+    "excerpt": "length_stats = self._length_stats(topic_logs)"
+   }
+  }
+ ],
+ "assets": [
+  {
+   "what": "one generated skill document",
+   "kind": "other",
+   "obtain": "user",
+   "for_component": "skill_lib",
+   "how": "Pipeline.train() writes RUN_DIR/train/skills/<name>/SKILL.md",
+   "note": "The snapshot cannot run: config, prompts, llm.py, benchmark.py, wiki_corpus.py and truncation.py are missing"
+  },
+  {
+   "what": "knowledge-base entries",
+   "kind": "other",
+   "obtain": "user",
+   "for_component": "knowledge_base",
+   "how": "Pipeline.train() writes RUN_DIR/train/knowledge_base.json",
+   "note": "The snapshot cannot run: config, prompts, llm.py, benchmark.py, wiki_corpus.py and truncation.py are missing"
+  },
+  {
+   "what": "catalog shown to the agent, tool calls and answer for one test query",
+   "kind": "other",
+   "obtain": "user",
+   "for_component": "agent",
+   "how": "Pipeline.test() writes RUN_DIR/test/traces.json",
+   "note": "The snapshot cannot run: config, prompts, llm.py, benchmark.py, wiki_corpus.py and truncation.py are missing"
+  }
+ ],
+ "unclear": [
+  "skill_kr: not found. Skill (skill.py) has name, description, body and metadata, and no code reads a retrieval directive. Only the search tool's text mentions it ('when a loaded skill permits or directs', agent.py:354). It may be prose in the skill body; the prompts are not in the snapshot.",
+  "Order of catalog and retrieval: the paper retrieves catalog entries. The code runs BM25 on the skills' names and descriptions, then writes catalog lines for the retrieved skills only (agent.py:95, 102).",
+  "A homogeneous cluster is not made one topic directly: the code still calls the topic LLM with a limit of one topic (evolution.py:188-189). Algorithm 1 agrees with the code, Sec. 4.3 does not say so.",
+  "The paper averages similarity over the clustering vectors v_l; the code encodes the first 512 characters of each dialog again and averages over those (evolution.py:170-173).",
+  "Session transcripts come from each benchmark item's own corpus, not from the log batch, and are written before the batch loop starts (pipeline.py:92, 310-311).",
+  "The paper freezes the knowledge base at deployment; Pipeline.test also injects session transcripts for datasets not loaded in training (pipeline.py:118, 298-304).",
+  "Length calibration triggers above max(p90, p75 + 100), not p90 (agent.py:679), and only if a skill was loaded. With several loaded, the matched skill is the one sharing most query tokens (agent.py:663-672).",
+  "After length calibration the code may extend an answer that was cut off (continue_truncated_answers, on by default); the paper does not mention this step.",
+  "Both stores are bounded differently: a full knowledge base drops its oldest entries (knowledge_base.py:51), a full skill library skips new skills (evolution.py:387). The paper gives only the limits.",
+  "BM25 over the reference corpus is not confirmed: the search goes through ElasticsearchManager in wiki_corpus.py, which is not in the snapshot.",
+  "Not checkable: the values of similarity_threshold, intra_sim_threshold, max_topics_per_cluster, min_samples_per_topic, batch_size and embedding_model. The code reads them from a config file that is not in the snapshot and sets no defaults.",
+  "If data.on_policy_train_logs is set, the training logs are replaced by logs from that file (pipeline.py:89-91). Which logs the paper's runs used is not visible here.",
+  "Top level: Pipeline.train calls SkillWeaver.run_batches and Pipeline.test calls SkillAgent.answer; there is no single model class with a forward."
+ ]
+}

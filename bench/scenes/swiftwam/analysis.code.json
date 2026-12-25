@@ -1,0 +1,2578 @@
+{
+ "repo": "/Users/donghanglyu/.cache/paper-figure/bench/swiftwam/code",
+ "commit": null,
+ "components": [
+  {
+   "id": "main_img",
+   "symbol": "Policy.step obs[0]",
+   "paper_name": "Main camera images",
+   "role": "io",
+   "what": "uint8 main-view frame of the current step (256 x 256); earlier frames are kept as features",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 171,
+    "excerpt": "np.stack([q[0] for q in imgs]"
+   }
+  },
+  {
+   "id": "wrist_img",
+   "symbol": "Policy.step obs[1:]",
+   "paper_name": "Wrist camera images",
+   "role": "io",
+   "what": "uint8 wrist-view frame(s) of the current step: one view, or left + right wrist",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 171,
+    "excerpt": "[q[1] for q in imgs]"
+   }
+  },
+  {
+   "id": "lang",
+   "symbol": "Policy.text_row(lang)",
+   "paper_name": "Language instructions ℓ",
+   "role": "io",
+   "what": "the instruction; each distinct one is encoded once and kept as a table row",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 328,
+    "excerpt": "def text_row(s, lang):"
+   }
+  },
+  {
+   "id": "proprio",
+   "symbol": "Policy.step proprio",
+   "paper_name": "Proprioception q_t",
+   "role": "io",
+   "what": "raw proprioception; read by the Flow-IDM only, as a short history (same frames as the main-view history)",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 320,
+    "excerpt": "pv = torch.from_numpy(np.asarray(proprio, dtype=np.float32)).to(dev)"
+   }
+  },
+  {
+   "id": "e_vis",
+   "symbol": "Policy.enc",
+   "paper_name": "Vision encoder E_vis",
+   "role": "reused",
+   "what": "frozen DINOv2-S / DINOv3-S, one instance for all views in one call; mean of the outputs of blocks 3/6/9/12, patch tokens only (16x16x384), then normalised per channel",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 102,
+    "excerpt": "s.enc = load(hf, info[\"layers\"], info[\"img\"], dev)"
+   }
+  },
+  {
+   "id": "e_lang",
+   "symbol": "text_encoder",
+   "paper_name": "Language encoder E_lang",
+   "role": "reused",
+   "what": "frozen Flan-T5 encoder, last hidden states + padding mask",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/encode.py",
+    "line": 237,
+    "excerpt": "m = T5EncoderModel.from_pretrained(src(hf)).float().to(dev).eval()"
+   }
+  },
+  {
+   "id": "hist",
+   "symbol": "Policy.hist",
+   "paper_name": "History H_t",
+   "role": "data",
+   "what": "features of the last K = 4 frames (rolling buffer; at episode start the first frame is repeated)",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 313,
+    "excerpt": "h = torch.cat([s.hist[idx, 1:], z[:, None]], 1)"
+   }
+  },
+  {
+   "id": "wrist_feat",
+   "symbol": "Policy.encode w / wi",
+   "paper_name": "Wrist features w_t",
+   "role": "data",
+   "what": "wrist patch features; two streams from the same encoder call: WM context tokens (WM normalisation) and the IDM wrist stream (IDM normalisation), each optionally k x k average-pooled",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 179,
+    "excerpt": "w = ((pool(fw, s.xwk).float() - mw) / sw_).half()"
+   }
+  },
+  {
+   "id": "canonicalizer",
+   "symbol": "policy.canonize (Policy.cm)",
+   "paper_name": "feature canonicalization",
+   "role": "reused",
+   "what": "optional separate network (its own checkpoint, --canon) that maps the current main-view features to canonical camera / lighting; same WM class with K = 1 context frame, one target slot, empty language, 4 Euler steps from noise",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 399,
+    "excerpt": "def canonize(m, ma, z):"
+   }
+  },
+  {
+   "id": "noise",
+   "symbol": "torch.randn",
+   "paper_name": "Gaussian noise ε_j",
+   "role": "data",
+   "what": "fresh Gaussian noise for every slot token, at every training sample and every decision",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 37,
+    "excerpt": "e = torch.randn_like(x1)"
+   }
+  },
+  {
+   "id": "sched",
+   "symbol": "fm.shift",
+   "paper_name": "Shifted schedule σ_α",
+   "role": "reused",
+   "what": "τ = u / (α − (α − 1)u); used for the training levels and the inference start levels",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 10,
+    "excerpt": "def shift(u, a):  # uniform time u -> noise level tau"
+   }
+  },
+  {
+   "id": "wm",
+   "symbol": "Policy.rolling",
+   "paper_name": "Rolling multi-horizon flow-matching world model",
+   "role": "proposed",
+   "what": "one rolling decision: shift the cache, re-noise every slot, one CFG Euler step of the network on all slots together, write the clean estimates back",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 212,
+    "excerpt": "def rolling(s, hist, txt, tm, slots, fresh, kw):"
+   }
+  },
+  {
+   "id": "cache",
+   "symbol": "Policy.rw / Policy.rv",
+   "paper_name": "Cache of clean latent estimates",
+   "role": "proposed",
+   "what": "latest clean estimate of every absolute future frame (offsets 0..max) + a valid flag; shifted by one frame per decision; main-view tokens only",
+   "parent": "wm",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 194,
+    "excerpt": "s.rw = torch.zeros(s.a.n_env, int(offs.max()) + 1, s.wm.pos.shape[1], hist.shape[3], device=hist.device)"
+   }
+  },
+  {
+   "id": "renoise",
+   "symbol": "fm.msroll_init",
+   "paper_name": "Re-noise",
+   "role": "op",
+   "what": "x_j = τ_j c_j + (1 − τ_j) ε with τ_j = σ_α(1 − (j+1)/M); τ_j = 0 (pure noise) for a slot without an estimate. The last slot always gets τ = 0",
+   "parent": "wm",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 88,
+    "excerpt": "return (t[..., None, None] * c.float() + (1 - t[..., None, None]) * torch.randn(B, n, T, D, device=c.device)).flatten(1, 2), us"
+   }
+  },
+  {
+   "id": "near_slots",
+   "symbol": "WM target slots at --tgt_offs 1..8",
+   "paper_name": "Near-term slots S_near",
+   "role": "data",
+   "what": "n_tok patch tokens per slot; the code keeps one list of offsets and treats near and far slots alike in the network",
+   "parent": "wm",
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 49,
+    "excerpt": "a(\"--tgt_offs\", default=\"\", help=\"time offsets of the target slots, comma-separated (e.g. 1,2,3,4,5,6,7,8,16,24,32;"
+   }
+  },
+  {
+   "id": "far_slots",
+   "symbol": "WM target slots at --tgt_offs 16, 24, …",
+   "paper_name": "Far-horizon slots S_far",
+   "role": "data",
+   "what": "same tensors and network path as the near slots; only their offsets differ, and the IDM does not read them",
+   "parent": "wm",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 216,
+    "excerpt": "offs = torch.tensor([int(x) for x in s.wa.tgt_offs.split(\",\")], device=hist.device)"
+   }
+  },
+  {
+   "id": "canon_slot",
+   "symbol": "Policy.cslot (--canon_slot)",
+   "paper_name": "Canonicalization slot k=0",
+   "role": "data",
+   "what": "first target slot, t+0: noised and denoised like the others; its output is the canonical estimate of the current frame",
+   "parent": "wm",
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 67,
+    "excerpt": "a(\"--canon_slot\", action=\"store_true\", help=\"built-in canonicalisation: --tgt_offs starts with 0;"
+   }
+  },
+  {
+   "id": "dit",
+   "symbol": "WM",
+   "paper_name": "DiT-style Transformer v_θ",
+   "role": "reused",
+   "what": "two streams: a context encoder run once per decision on [history; wrist; language] tokens, and a target stream of AdaLN blocks on all slot tokens that cross-attends to the encoded context",
+   "parent": "wm",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 78,
+    "excerpt": "class WM(nn.Module):"
+   }
+  },
+  {
+   "id": "dit_hist_in",
+   "symbol": "WM.c_in",
+   "paper_name": null,
+   "role": "reused",
+   "what": "Linear D → d, + spatial position + time-slot embedding (slots 0..K−1); flattened to K x n_tok tokens",
+   "parent": "dit",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 118,
+    "excerpt": "h = s.c_in(ctx.to(w)) + s.pos[:, None] + s.fpos[:, :K]"
+   }
+  },
+  {
+   "id": "dit_wrist_in",
+   "symbol": "WM.cx_in",
+   "paper_name": null,
+   "role": "reused",
+   "what": "wrist-token input: Linear D → d, + view/space position xpos + time-slot embedding of the current frame",
+   "parent": "dit",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 115,
+    "excerpt": "hx = ((s.cx_in if s.cx_in is not None else s.c_in)((ctx[:, -1:, T:] if xl else ctx[:, :, T:]).to(w)) + s.xpos[:, None]"
+   }
+  },
+  {
+   "id": "dit_text_in",
+   "symbol": "WM.t_in",
+   "paper_name": null,
+   "role": "reused",
+   "what": "Linear D_txt → d, + a language tag; padding tokens and dropped language tokens become the learned null token",
+   "parent": "dit",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 122,
+    "excerpt": "t = torch.where(keep[..., None], s.t_in(txt.to(w)) + s.ttag, s.null.to(h.dtype))"
+   }
+  },
+  {
+   "id": "dit_ctx_cat",
+   "symbol": "WM.context torch.cat",
+   "paper_name": null,
+   "role": "op",
+   "what": "concatenation along the token axis: [history tokens; wrist tokens; language tokens]",
+   "parent": "dit",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 123,
+    "excerpt": "m = torch.cat([h, t.to(h.dtype)], 1)"
+   }
+  },
+  {
+   "id": "dit_ctx_enc",
+   "symbol": "WM.cblocks",
+   "paper_name": null,
+   "role": "reused",
+   "what": "context encoder: ctx_depth = 2 pre-norm blocks (LayerNorm → self-attention → +; LayerNorm → MLP(4d) → +) over all context tokens jointly, without τ; run once per decision",
+   "parent": "dit",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 95,
+    "excerpt": "s.cblocks = nn.ModuleList(CBlock(d, heads) for _ in range(ctx_depth))"
+   }
+  },
+  {
+   "id": "dit_kv",
+   "symbol": "WM.context → KV",
+   "paper_name": null,
+   "role": "reused",
+   "what": "the final context tokens projected to one (K, V) pair for each target block, by that block’s own cross-attention layer",
+   "parent": "dit",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 126,
+    "excerpt": "return KV(b.ca.kvs(m) for b in s.blocks)"
+   }
+  },
+  {
+   "id": "dit_slot_in",
+   "symbol": "WM.x_in",
+   "paper_name": null,
+   "role": "reused",
+   "what": "Linear D → d, + the same spatial position as the context + time-slot embedding (slots K..K+M−1); all slots flattened to one sequence of M x n_tok tokens",
+   "parent": "dit",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 133,
+    "excerpt": "h = s.x_in(x.to(s.x_in.weight.dtype)).view(B, ns, T, -1) + s.pos[:, None] + s.fpos[:, s.K:s.K + ns]"
+   }
+  },
+  {
+   "id": "dit_tau",
+   "symbol": "WM.temb",
+   "paper_name": null,
+   "role": "reused",
+   "what": "flow-time embedding: sinusoidal(τ_j) → Linear → SiLU → Linear; one vector per slot, given to every token of that slot",
+   "parent": "dit",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 94,
+    "excerpt": "s.temb = nn.Sequential(nn.Linear(256, d), nn.SiLU(), nn.Linear(d, d))"
+   }
+  },
+  {
+   "id": "dit_blocks",
+   "symbol": "WM.blocks",
+   "paper_name": null,
+   "role": "reused",
+   "what": "target stream: depth x the shared AdaLN block (ada_block) over all slot tokens together",
+   "parent": "dit",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 96,
+    "excerpt": "s.blocks = nn.ModuleList(Block(d, heads) for _ in range(depth))"
+   }
+  },
+  {
+   "id": "dit_head",
+   "symbol": "WM.hn / hada / head",
+   "paper_name": null,
+   "role": "reused",
+   "what": "LayerNorm with shift/scale from τ, then a shallow wide MLP d → head_w → D: velocity for every slot token",
+   "parent": "dit",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 142,
+    "excerpt": "return s.head(modulate(s.hn(h), sh, sc))"
+   }
+  },
+  {
+   "id": "euler",
+   "symbol": "fm.msroll",
+   "paper_name": "CFG-guided Euler step",
+   "role": "op",
+   "what": "x + (σ(1) − τ_j) v on all slots at once, k = 1 step; conditional and unconditional passes run as one doubled batch",
+   "parent": "wm",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 109,
+    "excerpt": "x = x + (tb - ta).repeat_interleave(T, 1)[..., None] * v"
+   }
+  },
+  {
+   "id": "cold_start",
+   "symbol": "fm.rollout / fm.sample",
+   "paper_name": null,
+   "role": "op",
+   "what": "first decision of an episode: all slots sampled together from pure noise with one shared τ, 4 Euler steps on the shifted grid, same CFG",
+   "parent": "wm",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 224,
+    "excerpt": "p[i] = s.fm.rollout(s.wm, hist[i], txt[i], tm[i], n, s.wa.mode, alpha=s.wa.alpha, cfg=s.a.cfg, **kw)[0].float()"
+   }
+  },
+  {
+   "id": "plan",
+   "symbol": "Policy.rolling p",
+   "paper_name": "Visual plan Ẑ_t",
+   "role": "data",
+   "what": "clean estimates of all M slots, (M, n_tok, D)",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 221,
+    "excerpt": "p, _ = s.fm.msroll(s.wm, kv, cs, hs, s.wa.alpha, int(v[0]), v[1] if len(v) > 1 else 0.0, cfg=s.a.cfg, kv_null=kvn)"
+   }
+  },
+  {
+   "id": "near_plan",
+   "symbol": "Policy.act x[:, ih+1:]",
+   "paper_name": "Near-term plan Ẑ_t^near",
+   "role": "data",
+   "what": "the slots t+1..t+H cut from the plan",
+   "parent": "plan",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 282,
+    "excerpt": "x = seq[:, s.K - 1 - s.na.ih: s.K + s.na.H]"
+   }
+  },
+  {
+   "id": "far_plan",
+   "symbol": "plan slots past H",
+   "paper_name": "Far-horizon plan",
+   "role": "data",
+   "what": "not read by the IDM; only written back to the cache",
+   "parent": "plan",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 225,
+    "excerpt": "c[:, offs], ok[:, offs] = p[:, :len(offs)], True"
+   }
+  },
+  {
+   "id": "canon_hist",
+   "symbol": "Policy.chist",
+   "paper_name": null,
+   "role": "data",
+   "what": "canonical history for the IDM: the t+0 outputs of the last K decisions (exists only for WMs with the t+0 slot)",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 278,
+    "excerpt": "hc = torch.cat([s.chist[slots, 1:], cur[:, None]], 1)"
+   }
+  },
+  {
+   "id": "ada_block",
+   "symbol": "Block",
+   "paper_name": null,
+   "role": "reused",
+   "what": "one AdaLN Transformer block; the same class is used by the WM target stream (dit_blocks) and by the Flow-IDM action expert (idm_blocks): AdaLN self-attention → cross-attention → AdaLN MLP",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 60,
+    "excerpt": "class Block(nn.Module):"
+   }
+  },
+  {
+   "id": "blk_ada",
+   "symbol": "Block.ada",
+   "paper_name": null,
+   "role": "reused",
+   "what": "Linear d → 6d on the τ embedding: shift, scale, gate for self-attention and shift, scale, gate for the MLP (zero-initialised)",
+   "parent": "ada_block",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 68,
+    "excerpt": "a, b, g1, e, f, g2 = s.ada(c).chunk(6, -1)"
+   }
+  },
+  {
+   "id": "blk_n1",
+   "symbol": "Block.n1 + modulate",
+   "paper_name": null,
+   "role": "reused",
+   "what": "LayerNorm without learned affine, then x(1 + scale) + shift from τ",
+   "parent": "ada_block",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 63,
+    "excerpt": "s.n1, s.n3 = nn.LayerNorm(d, elementwise_affine=False), nn.LayerNorm(d, elementwise_affine=False)"
+   }
+  },
+  {
+   "id": "blk_sa",
+   "symbol": "Block.sa",
+   "paper_name": null,
+   "role": "reused",
+   "what": "multi-head self-attention over all target tokens (WM: all slots and patches; IDM: all action tokens), no mask, RMSNorm on queries and keys",
+   "parent": "ada_block",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 64,
+    "excerpt": "s.n2, s.sa, s.ca, s.mlp = nn.LayerNorm(d), Attn(d, h), Attn(d, h), mlp(d, 4 * d)"
+   }
+  },
+  {
+   "id": "blk_add1",
+   "symbol": "Block.forward +",
+   "paper_name": null,
+   "role": "op",
+   "what": "residual add of the gated self-attention output",
+   "parent": "ada_block",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 69,
+    "excerpt": "x = x + (g1 if g1.dim() == 3 else g1[:, None]) * s.sa(modulate(s.n1(x), a, b))"
+   }
+  },
+  {
+   "id": "blk_n2",
+   "symbol": "Block.n2",
+   "paper_name": null,
+   "role": "reused",
+   "what": "plain LayerNorm (learned affine, no τ)",
+   "parent": "ada_block",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 64,
+    "excerpt": "s.n2, s.sa, s.ca, s.mlp = nn.LayerNorm(d)"
+   }
+  },
+  {
+   "id": "blk_ca",
+   "symbol": "Block.ca",
+   "paper_name": null,
+   "role": "reused",
+   "what": "multi-head cross-attention: queries = target tokens, keys and values = the precomputed context (K, V); no τ, no gate",
+   "parent": "ada_block",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 64,
+    "excerpt": "s.n2, s.sa, s.ca, s.mlp = nn.LayerNorm(d), Attn(d, h), Attn(d, h), mlp(d, 4 * d)"
+   }
+  },
+  {
+   "id": "blk_add2",
+   "symbol": "Block.forward +",
+   "paper_name": null,
+   "role": "op",
+   "what": "residual add of the cross-attention output (ungated)",
+   "parent": "ada_block",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 70,
+    "excerpt": "x = x + s.ca(s.n2(x), kv)"
+   }
+  },
+  {
+   "id": "blk_n3",
+   "symbol": "Block.n3 + modulate",
+   "paper_name": null,
+   "role": "reused",
+   "what": "LayerNorm without learned affine, then x(1 + scale) + shift from τ",
+   "parent": "ada_block",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 63,
+    "excerpt": "s.n1, s.n3 = nn.LayerNorm(d, elementwise_affine=False), nn.LayerNorm(d, elementwise_affine=False)"
+   }
+  },
+  {
+   "id": "blk_mlp",
+   "symbol": "Block.mlp",
+   "paper_name": null,
+   "role": "reused",
+   "what": "MLP d → 4d → d with GELU",
+   "parent": "ada_block",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 46,
+    "excerpt": "def mlp(d, w):"
+   }
+  },
+  {
+   "id": "blk_add3",
+   "symbol": "Block.forward +",
+   "paper_name": null,
+   "role": "op",
+   "what": "residual add of the gated MLP output",
+   "parent": "ada_block",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 71,
+    "excerpt": "return x + (g2 if g2.dim() == 3 else g2[:, None]) * s.mlp(modulate(s.n3(x), e, f))"
+   }
+  },
+  {
+   "id": "idm",
+   "symbol": "idm.Net",
+   "paper_name": "Wrist Flow-IDM",
+   "role": "proposed",
+   "what": "an observation encoder (Transformer over patch, wrist and proprioception tokens) whose output conditions an action expert (AdaLN blocks over the noisy action tokens) by cross-attention; no language input",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 48,
+    "excerpt": "class Net(nn.Module):"
+   }
+  },
+  {
+   "id": "idm_main_cat",
+   "symbol": "Net.forward zs.flatten",
+   "paper_name": null,
+   "role": "op",
+   "what": "history and plan frames concatenated per patch along the channels: ih + 1 + H = 12 frames → one vector per patch (order: history, then plan)",
+   "parent": "idm",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 281,
+    "excerpt": "seq = torch.cat([(hist if hc is None else hc)[:, :, :p.shape[2]], p.to(hist.dtype)], 1)"
+   }
+  },
+  {
+   "id": "idm_main_in",
+   "symbol": "Net.inp",
+   "paper_name": null,
+   "role": "reused",
+   "what": "Linear (12·D → d) + spatial position: one token per main-view patch",
+   "parent": "idm",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 74,
+    "excerpt": "h = s.inp(zs.transpose(1, 2).flatten(2).to(s.inp.weight.dtype)) + s.pos"
+   }
+  },
+  {
+   "id": "idm_wrist_in",
+   "symbol": "Net.win",
+   "paper_name": null,
+   "role": "reused",
+   "what": "Linear (n_w·D → d) + position: one token per wrist patch (several wrist views are concatenated along the tokens)",
+   "parent": "idm",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 56,
+    "excerpt": "s.win, s.wpos = nn.Linear(n_w * D, d), nn.Parameter(torch.randn(1, T_w or T, d) * 0.02)"
+   }
+  },
+  {
+   "id": "idm_prop_in",
+   "symbol": "Net.pin (pfeat)",
+   "paper_name": null,
+   "role": "reused",
+   "what": "current proprioception + frame-to-frame differences over the history, standardised, Linear → one token",
+   "parent": "idm",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 58,
+    "excerpt": "s.pin, s.ppos = nn.Linear(n_p, d), nn.Parameter(torch.randn(1, 1, d) * 0.02)"
+   }
+  },
+  {
+   "id": "idm_tok_cat",
+   "symbol": "Net.forward torch.cat",
+   "paper_name": null,
+   "role": "op",
+   "what": "concatenation along the token axis: [main-view tokens; wrist tokens; proprioception token]",
+   "parent": "idm",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 79,
+    "excerpt": "h = torch.cat([h, (s.pin(p.to(s.pin.weight.dtype))[:, None] + s.ppos).to(h.dtype)], 1)"
+   }
+  },
+  {
+   "id": "idm_enc",
+   "symbol": "Net.blocks",
+   "paper_name": null,
+   "role": "reused",
+   "what": "observation encoder: depth x standard pre-norm Transformer encoder layer (self-attention + MLP 4d, GELU); no flow time",
+   "parent": "idm",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 60,
+    "excerpt": "s.blocks = nn.ModuleList(nn.TransformerEncoderLayer(d, heads, 4 * d, 0.0, \"gelu\", batch_first=True, norm_first=True)"
+   }
+  },
+  {
+   "id": "idm_kv",
+   "symbol": "Net.forward kv",
+   "paper_name": null,
+   "role": "reused",
+   "what": "LayerNorm of the final encoder output, projected to one (K, V) pair per action block; computed once per decision",
+   "parent": "idm",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 82,
+    "excerpt": "kv = [b.ca.kvs(s.hn0(h)) for b in s.fblocks]"
+   }
+  },
+  {
+   "id": "idm_act_in",
+   "symbol": "Net.ain",
+   "paper_name": null,
+   "role": "reused",
+   "what": "Linear d_a → d + position: one token per action of the noisy chunk (2H tokens)",
+   "parent": "idm",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 89,
+    "excerpt": "g = s.ain(x.to(s.ain.weight.dtype)) + s.apos"
+   }
+  },
+  {
+   "id": "idm_tau",
+   "symbol": "Net.temb",
+   "paper_name": null,
+   "role": "reused",
+   "what": "flow-time embedding: sinusoidal(s) → Linear → SiLU → Linear; one vector per chunk",
+   "parent": "idm",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 90,
+    "excerpt": "c = s.temb(tsin(t).to(g.dtype))"
+   }
+  },
+  {
+   "id": "idm_blocks",
+   "symbol": "Net.fblocks",
+   "paper_name": null,
+   "role": "reused",
+   "what": "action expert: depth x the same AdaLN block as the WM (ada_block) over the action tokens",
+   "parent": "idm",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 65,
+    "excerpt": "s.fblocks = nn.ModuleList(Block(d, heads) for _ in range(depth))"
+   }
+  },
+  {
+   "id": "idm_head",
+   "symbol": "Net.hn / hada / head",
+   "paper_name": null,
+   "role": "reused",
+   "what": "LayerNorm with shift/scale from s, then Linear d → d_a: velocity of every action",
+   "parent": "idm",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 94,
+    "excerpt": "return s.head(modulate(s.hn(g), sh, sc))"
+   }
+  },
+  {
+   "id": "idm_euler",
+   "symbol": "fm.sample (in Net.forward)",
+   "paper_name": null,
+   "role": "op",
+   "what": "Euler integration of the action chunk from Gaussian noise (2 steps at inference); only the action expert is repeated, the encoder runs once",
+   "parent": "idm",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 85,
+    "excerpt": "return fm.sample(s.vel, kv, h.new_zeros(len(h), s.n_act, s.ad, dtype=torch.float), \"abs\", steps=s.steps)[0]"
+   }
+  },
+  {
+   "id": "noisy_act",
+   "symbol": "Net.vel x",
+   "paper_name": "Noised action chunk a_t^(s)",
+   "role": "data",
+   "what": "2H action tokens at flow time s",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 87,
+    "excerpt": "def vel(s, x, t, kv):"
+   }
+  },
+  {
+   "id": "act_noise",
+   "symbol": "fm.sample x",
+   "paper_name": "Gaussian noise ξ",
+   "role": "data",
+   "what": "start of the action flow (inference) and the noise end of the interpolant (training)",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 73,
+    "excerpt": "x = torch.randn_like(z_t)"
+   }
+  },
+  {
+   "id": "action",
+   "symbol": "Policy.act acts",
+   "paper_name": "Action chunk a_t",
+   "role": "io",
+   "what": "2H actions: two environment steps per visual frame; de-standardised (gripper: sign)",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 286,
+    "excerpt": "acts = s.idm.clip(s.idm.decode(out.float(), s.st), s.st)"
+   }
+  },
+  {
+   "id": "gt_future",
+   "symbol": "train.main tgt",
+   "paper_name": "Target future latents Z_t",
+   "role": "data",
+   "what": "main-view features of the frames at the slot offsets (clean-rendered frames of the same states with --canon_slot)",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 231,
+    "excerpt": "tgt = data.get(fi if cmap is None else cmap[fi]).flatten(1, 2)"
+   }
+  },
+  {
+   "id": "roll_noise",
+   "symbol": "fm.loss ur",
+   "paper_name": "Monotonic rolling noise profile",
+   "role": "proposed",
+   "what": "training only: per-slot levels u sorted in descending order, so near slots are cleaner than far slots",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 31,
+    "excerpt": "ur = torch.rand(B, slots, device=dev).sort(1, descending=True).values"
+   }
+  },
+  {
+   "id": "interp",
+   "symbol": "fm.loss xt",
+   "paper_name": "Linear interpolant",
+   "role": "op",
+   "what": "x = (1 − τ) ε + τ z, per slot",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 38,
+    "excerpt": "xt, v = (1 - t) * e + t * x1, x1 - e"
+   }
+  },
+  {
+   "id": "loss_wm",
+   "symbol": "fm.loss (Step)",
+   "paper_name": "L_WM",
+   "role": "loss",
+   "what": "per-token squared velocity error, weighted per slot (∝ offset^0.5 with --hw 0.5, mean 1)",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 41,
+    "excerpt": "(((u.float() - v.float()) ** 2).mean(-1) * w).mean()"
+   }
+  },
+  {
+   "id": "gt_action",
+   "symbol": "ytgt(A[f])",
+   "paper_name": "Target action chunk a_t",
+   "role": "data",
+   "what": "training only: demonstrated actions, standardised per dimension (gripper ±1)",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 139,
+    "excerpt": "def ytgt(act, st):"
+   }
+  },
+  {
+   "id": "loss_idm",
+   "symbol": "fm.loss (Net.forward)",
+   "paper_name": "L_IDM",
+   "role": "loss",
+   "what": "unweighted mean squared velocity error on the action chunk; one flow time per sample",
+   "parent": null,
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 84,
+    "excerpt": "return fm.loss(s.vel, kv, y, \"abs\")"
+   }
+  }
+ ],
+ "data_flow": [
+  {
+   "from": "main_img",
+   "to": "e_vis",
+   "label": "256×256 RGB",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 173,
+    "excerpt": "fa, fw = s.enc(x).float().chunk(2)"
+   }
+  },
+  {
+   "from": "wrist_img",
+   "to": "e_vis",
+   "label": "same call as the main view",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 173,
+    "excerpt": "fa, fw = s.enc(x).float().chunk(2)"
+   }
+  },
+  {
+   "from": "lang",
+   "to": "e_lang",
+   "label": "ℓ",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 336,
+    "excerpt": "e, m, _ = s._embed([lang])"
+   }
+  },
+  {
+   "from": "e_vis",
+   "to": "hist",
+   "label": "if not canon: z_t (16×16×384), normalised",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 156,
+    "excerpt": "return s.canonize(z) if s.a.canon else z"
+   }
+  },
+  {
+   "from": "e_vis",
+   "to": "canonicalizer",
+   "label": "if canon: z_t of the current main view",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 178,
+    "excerpt": "z = s.canonize(z, (mu, sd) if s.mu.dim() == 1 else (mu[0], sd[0])) if s.a.canon else z"
+   }
+  },
+  {
+   "from": "canonicalizer",
+   "to": "hist",
+   "label": "if canon: canonicalised z_t replaces the raw features",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 190,
+    "excerpt": "return canonize(s.cm, s.ca, z).half()"
+   }
+  },
+  {
+   "from": "e_vis",
+   "to": "wrist_feat",
+   "label": "w_t",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 179,
+    "excerpt": "w = ((pool(fw, s.xwk).float() - mw) / sw_).half()"
+   }
+  },
+  {
+   "from": "hist",
+   "to": "dit_hist_in",
+   "label": "H_t: K=4 frames × 256 tokens (D=384)",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 118,
+    "excerpt": "h = s.c_in(ctx.to(w)) + s.pos[:, None] + s.fpos[:, :K]"
+   }
+  },
+  {
+   "from": "wrist_feat",
+   "to": "dit_wrist_in",
+   "label": "if tgt_tok: w_t as extra context-only tokens",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 232,
+    "excerpt": "if a.tgt_tok:  # multi-view library: only the first view is predicted; the context keeps all views"
+   }
+  },
+  {
+   "from": "wrist_feat",
+   "to": "dit_wrist_in",
+   "label": "if xtok_last: wrist tokens of the current frame only",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 115,
+    "excerpt": "(ctx[:, -1:, T:] if xl else ctx[:, :, T:])"
+   }
+  },
+  {
+   "from": "wrist_feat",
+   "to": "dit_wrist_in",
+   "label": "if not xtok_last: wrist tokens of all K history frames",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 115,
+    "excerpt": "(ctx[:, -1:, T:] if xl else ctx[:, :, T:])"
+   }
+  },
+  {
+   "from": "wrist_feat",
+   "to": "dit_wrist_in",
+   "label": "if xin_zero: own zero-initialised input layer (starts as \"no wrist input\")",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 103,
+    "excerpt": "s.cx_in = nn.Linear(D, d)"
+   }
+  },
+  {
+   "from": "wrist_feat",
+   "to": "dit_hist_in",
+   "label": "if not xin_zero: the wrist tokens share the history input layer c_in",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 115,
+    "excerpt": "(s.cx_in if s.cx_in is not None else s.c_in)"
+   }
+  },
+  {
+   "from": "e_lang",
+   "to": "dit_text_in",
+   "label": "e_ℓ (L tokens) + mask",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 219,
+    "excerpt": "kv = s.wm.context(hist, txt, tm)"
+   }
+  },
+  {
+   "from": "e_lang",
+   "to": "dit_text_in",
+   "label": "if cfg: second context with every language token replaced by the learned null token",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 220,
+    "excerpt": "kvn = s.wm.context(hist, txt, tm, drop=torch.ones(B, dtype=torch.bool, device=hist.device)) if s.a.cfg != 1.0 else None"
+   }
+  },
+  {
+   "from": "dit_hist_in",
+   "to": "dit_ctx_cat",
+   "label": "history tokens (4×256)",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 123,
+    "excerpt": "m = torch.cat([h, t.to(h.dtype)], 1)"
+   }
+  },
+  {
+   "from": "dit_wrist_in",
+   "to": "dit_ctx_cat",
+   "label": "if tgt_tok: wrist tokens",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 120,
+    "excerpt": "h = h if hx is None else torch.cat([h, hx.to(h.dtype)], 1)"
+   }
+  },
+  {
+   "from": "dit_text_in",
+   "to": "dit_ctx_cat",
+   "label": "language tokens",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 123,
+    "excerpt": "m = torch.cat([h, t.to(h.dtype)], 1)"
+   }
+  },
+  {
+   "from": "dit_ctx_cat",
+   "to": "dit_ctx_enc",
+   "label": "one context sequence",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 125,
+    "excerpt": "m = b(m)"
+   }
+  },
+  {
+   "from": "dit_ctx_enc",
+   "to": "dit_kv",
+   "label": "encoded context tokens",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 126,
+    "excerpt": "return KV(b.ca.kvs(m) for b in s.blocks)"
+   }
+  },
+  {
+   "from": "dit_kv",
+   "to": "dit_blocks",
+   "label": "K, V of the cross-attention, one pair per block",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 139,
+    "excerpt": "for b, kv in zip(s.blocks, kvs):"
+   }
+  },
+  {
+   "from": "near_slots",
+   "to": "dit_slot_in",
+   "label": "x_j, 8 × 256 tokens",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 133,
+    "excerpt": "h = s.x_in(x.to(s.x_in.weight.dtype))"
+   }
+  },
+  {
+   "from": "far_slots",
+   "to": "dit_slot_in",
+   "label": "x_j, one block of 256 tokens per far slot",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 133,
+    "excerpt": "h = s.x_in(x.to(s.x_in.weight.dtype))"
+   }
+  },
+  {
+   "from": "canon_slot",
+   "to": "dit_slot_in",
+   "label": "if canon_slot: t+0 slot, first in the sequence",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 144,
+    "excerpt": "assert not s.cslot or wa.tgt_offs.split(\",\")[0] == \"0\""
+   }
+  },
+  {
+   "from": "dit_slot_in",
+   "to": "dit_blocks",
+   "label": "M × 256 slot tokens (queries)",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 140,
+    "excerpt": "h = b(h, c, kv)"
+   }
+  },
+  {
+   "from": "dit_tau",
+   "to": "dit_blocks",
+   "label": "AdaLN: shift, scale, gate per slot (self-attention and MLP)",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 140,
+    "excerpt": "h = b(h, c, kv)"
+   }
+  },
+  {
+   "from": "dit_tau",
+   "to": "dit_head",
+   "label": "AdaLN: shift, scale",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 141,
+    "excerpt": "sh, sc = s.hada(c).chunk(2, -1)"
+   }
+  },
+  {
+   "from": "dit_blocks",
+   "to": "dit_head",
+   "label": "slot tokens (d)",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 142,
+    "excerpt": "return s.head(modulate(s.hn(h), sh, sc))"
+   }
+  },
+  {
+   "from": "dit_slot_in",
+   "to": "blk_n1",
+   "label": "WM use: slot tokens",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 69,
+    "excerpt": "modulate(s.n1(x), a, b)"
+   }
+  },
+  {
+   "from": "idm_act_in",
+   "to": "blk_n1",
+   "label": "IDM use: action tokens",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 92,
+    "excerpt": "g = b(g, c, k)"
+   }
+  },
+  {
+   "from": "dit_tau",
+   "to": "blk_ada",
+   "label": "WM use: τ_j embedding, one per slot",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 68,
+    "excerpt": "a, b, g1, e, f, g2 = s.ada(c).chunk(6, -1)"
+   }
+  },
+  {
+   "from": "idm_tau",
+   "to": "blk_ada",
+   "label": "IDM use: s embedding",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 68,
+    "excerpt": "a, b, g1, e, f, g2 = s.ada(c).chunk(6, -1)"
+   }
+  },
+  {
+   "from": "blk_ada",
+   "to": "blk_n1",
+   "label": "shift, scale",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 69,
+    "excerpt": "modulate(s.n1(x), a, b)"
+   }
+  },
+  {
+   "from": "blk_n1",
+   "to": "blk_sa",
+   "label": "Q, K, V",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 69,
+    "excerpt": "s.sa(modulate(s.n1(x), a, b))"
+   }
+  },
+  {
+   "from": "blk_sa",
+   "to": "blk_add1",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 69,
+    "excerpt": "x = x + (g1 if g1.dim() == 3 else g1[:, None]) * s.sa("
+   }
+  },
+  {
+   "from": "blk_ada",
+   "to": "blk_add1",
+   "label": "gate on the self-attention output",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 69,
+    "excerpt": "(g1 if g1.dim() == 3 else g1[:, None])"
+   }
+  },
+  {
+   "from": "dit_slot_in",
+   "to": "blk_add1",
+   "label": "residual (WM use)",
+   "kind": "skip",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 69,
+    "excerpt": "x = x + (g1 if g1.dim() == 3 else g1[:, None])"
+   }
+  },
+  {
+   "from": "idm_act_in",
+   "to": "blk_add1",
+   "label": "residual (IDM use)",
+   "kind": "skip",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 69,
+    "excerpt": "x = x + (g1 if g1.dim() == 3 else g1[:, None])"
+   }
+  },
+  {
+   "from": "blk_add1",
+   "to": "blk_n2",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 70,
+    "excerpt": "x = x + s.ca(s.n2(x), kv)"
+   }
+  },
+  {
+   "from": "blk_n2",
+   "to": "blk_ca",
+   "label": "Q",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 70,
+    "excerpt": "x = x + s.ca(s.n2(x), kv)"
+   }
+  },
+  {
+   "from": "dit_kv",
+   "to": "blk_ca",
+   "label": "K, V (WM use: history + wrist + language)",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 70,
+    "excerpt": "x = x + s.ca(s.n2(x), kv)"
+   }
+  },
+  {
+   "from": "idm_kv",
+   "to": "blk_ca",
+   "label": "K, V (IDM use: history + plan, wrist, proprioception)",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 70,
+    "excerpt": "x = x + s.ca(s.n2(x), kv)"
+   }
+  },
+  {
+   "from": "blk_ca",
+   "to": "blk_add2",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 70,
+    "excerpt": "x = x + s.ca(s.n2(x), kv)"
+   }
+  },
+  {
+   "from": "blk_add1",
+   "to": "blk_add2",
+   "label": "residual",
+   "kind": "skip",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 70,
+    "excerpt": "x = x + s.ca(s.n2(x), kv)"
+   }
+  },
+  {
+   "from": "blk_add2",
+   "to": "blk_n3",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 71,
+    "excerpt": "s.mlp(modulate(s.n3(x), e, f))"
+   }
+  },
+  {
+   "from": "blk_ada",
+   "to": "blk_n3",
+   "label": "shift, scale",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 71,
+    "excerpt": "s.mlp(modulate(s.n3(x), e, f))"
+   }
+  },
+  {
+   "from": "blk_n3",
+   "to": "blk_mlp",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 71,
+    "excerpt": "s.mlp(modulate(s.n3(x), e, f))"
+   }
+  },
+  {
+   "from": "blk_mlp",
+   "to": "blk_add3",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 71,
+    "excerpt": "return x + (g2 if g2.dim() == 3 else g2[:, None]) * s.mlp("
+   }
+  },
+  {
+   "from": "blk_ada",
+   "to": "blk_add3",
+   "label": "gate on the MLP output",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 71,
+    "excerpt": "(g2 if g2.dim() == 3 else g2[:, None])"
+   }
+  },
+  {
+   "from": "blk_add2",
+   "to": "blk_add3",
+   "label": "residual",
+   "kind": "skip",
+   "provenance": {
+    "file": "swiftwam/model.py",
+    "line": 71,
+    "excerpt": "return x + (g2 if g2.dim() == 3 else g2[:, None])"
+   }
+  },
+  {
+   "from": "cache",
+   "to": "renoise",
+   "label": "z̃_{t+k_j}: cache shifted by one frame; a missing entry borrows the nearest within 8 frames",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 218,
+    "excerpt": "c, ok, cs, hs = s._slots(slots, fresh, offs, v)"
+   }
+  },
+  {
+   "from": "noise",
+   "to": "renoise",
+   "label": "ε_j",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 88,
+    "excerpt": "(1 - t[..., None, None]) * torch.randn(B, n, T, D, device=c.device)"
+   }
+  },
+  {
+   "from": "sched",
+   "to": "renoise",
+   "label": "τ_j^start = σ_α(1 − (j+1)/M)",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 86,
+    "excerpt": "us = torch.where(has, (1 - (rk + 1) / n - churn).clamp_min(0), torch.zeros(B, n, device=c.device))"
+   }
+  },
+  {
+   "from": "renoise",
+   "to": "near_slots",
+   "label": "x_j",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 101,
+    "excerpt": "x, us = msroll_init(c, has, alpha, churn) if init is None else init"
+   }
+  },
+  {
+   "from": "renoise",
+   "to": "far_slots",
+   "label": "x_j",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 101,
+    "excerpt": "x, us = msroll_init(c, has, alpha, churn) if init is None else init"
+   }
+  },
+  {
+   "from": "renoise",
+   "to": "canon_slot",
+   "label": "if canon_slot: x_0",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 101,
+    "excerpt": "x, us = msroll_init(c, has, alpha, churn) if init is None else init"
+   }
+  },
+  {
+   "from": "sched",
+   "to": "dit_tau",
+   "label": "τ^start, one level per slot",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 103,
+    "excerpt": "ta, tb = shift(us + (1 - us) * (i / k), alpha)"
+   }
+  },
+  {
+   "from": "renoise",
+   "to": "euler",
+   "label": "x_j",
+   "kind": "skip",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 109,
+    "excerpt": "x = x + (tb - ta).repeat_interleave(T, 1)[..., None] * v"
+   }
+  },
+  {
+   "from": "dit_head",
+   "to": "euler",
+   "label": "v, conditional and unconditional",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 107,
+    "excerpt": "uc, un = model(torch.cat([x, x]), torch.cat([ta, ta]), kvc).float().chunk(2)"
+   }
+  },
+  {
+   "from": "dit_head",
+   "to": "euler",
+   "label": "if cfg: v = v_null + cfg (v_cond − v_null)",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 108,
+    "excerpt": "v = un + cfg * (uc - un)"
+   }
+  },
+  {
+   "from": "dit_head",
+   "to": "euler",
+   "label": "if not cfg: v of the single conditional pass (guidance weight 1)",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 105,
+    "excerpt": "v = model(x, ta, kvc).float()"
+   }
+  },
+  {
+   "from": "euler",
+   "to": "plan",
+   "label": "Ẑ_t, all M slots",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 110,
+    "excerpt": "return x.unflatten(1, (n, T)), k"
+   }
+  },
+  {
+   "from": "noise",
+   "to": "cold_start",
+   "label": "first decision of an episode: pure noise for all slots",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 73,
+    "excerpt": "x = torch.randn_like(z_t)"
+   }
+  },
+  {
+   "from": "dit_head",
+   "to": "cold_start",
+   "label": "4 Euler steps, one τ for all slots",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 76,
+    "excerpt": "x = x + (t1 - t0) * u(x, t0)"
+   }
+  },
+  {
+   "from": "cold_start",
+   "to": "plan",
+   "label": "replaces the rolling result at episode start",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 224,
+    "excerpt": "p[i] = s.fm.rollout("
+   }
+  },
+  {
+   "from": "plan",
+   "to": "cache",
+   "label": "write back at every slot offset",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 225,
+    "excerpt": "c[:, offs], ok[:, offs] = p[:, :len(offs)], True"
+   }
+  },
+  {
+   "from": "far_plan",
+   "to": "cache",
+   "label": "far slots: written back only, not read by the IDM",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 225,
+    "excerpt": "c[:, offs], ok[:, offs] = p[:, :len(offs)], True"
+   }
+  },
+  {
+   "from": "plan",
+   "to": "near_plan",
+   "label": "slots t+1..t+8",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 282,
+    "excerpt": "x = seq[:, s.K - 1 - s.na.ih: s.K + s.na.H]"
+   }
+  },
+  {
+   "from": "plan",
+   "to": "canon_hist",
+   "label": "if canon_slot: the t+0 output becomes the current frame of the IDM history",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 275,
+    "excerpt": "cur = p[:, 0, :hist.shape[2]].to(hist.dtype)"
+   }
+  },
+  {
+   "from": "hist",
+   "to": "canon_hist",
+   "label": "if idm_stale: the raw current features stand in until the WM step has run",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 277,
+    "excerpt": "cur = torch.where(fresh[:, None, None], cur, hist[:, -1, :cur.shape[1]])"
+   }
+  },
+  {
+   "from": "near_plan",
+   "to": "idm_main_cat",
+   "label": "if not idm_stale: Ẑ_t^near of this decision (H=8 frames)",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 270,
+    "excerpt": "p = s.rolling_pre(hist, txt, tm, slots, fresh, kw) if s.stl else s.rolling(hist, txt, tm, slots, fresh, kw)"
+   }
+  },
+  {
+   "from": "cache",
+   "to": "idm_main_cat",
+   "label": "if idm_stale: the previous decision’s near-term plan, shifted by one frame",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 241,
+    "excerpt": "xs, pf = cs.float().clone(), None"
+   }
+  },
+  {
+   "from": "hist",
+   "to": "idm_main_cat",
+   "label": "z_{t−3:t}, main-view tokens (dataset features)",
+   "kind": "train_only",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 277,
+    "excerpt": "zi = lambda f: zin(data, f, offs)"
+   }
+  },
+  {
+   "from": "hist",
+   "to": "idm_main_cat",
+   "label": "if not canon_slot: z_{t−3:t}, main-view tokens",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 281,
+    "excerpt": "(hist if hc is None else hc)[:, :, :p.shape[2]]"
+   }
+  },
+  {
+   "from": "canon_hist",
+   "to": "idm_main_cat",
+   "label": "if canon_slot: canonical z_{t−3:t}",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 281,
+    "excerpt": "(hist if hc is None else hc)[:, :, :p.shape[2]]"
+   }
+  },
+  {
+   "from": "gt_future",
+   "to": "idm_main_cat",
+   "label": "Z_t^near = z_{t+1:t+8}",
+   "kind": "train_only",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 277,
+    "excerpt": "zi = lambda f: zin(data, f, offs)"
+   }
+  },
+  {
+   "from": "idm_main_cat",
+   "to": "idm_main_in",
+   "label": "256 patches × (12·384) channels",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 74,
+    "excerpt": "h = s.inp(zs.transpose(1, 2).flatten(2).to(s.inp.weight.dtype)) + s.pos"
+   }
+  },
+  {
+   "from": "wrist_feat",
+   "to": "idm_wrist_in",
+   "label": "if wrist: w_t (the last n wrist frames, n = 1 in the example command)",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 76,
+    "excerpt": "h = torch.cat([h, s.win(zw.transpose(1, 2).flatten(2).to(s.win.weight.dtype)) + s.wpos], 1)"
+   }
+  },
+  {
+   "from": "proprio",
+   "to": "idm_prop_in",
+   "label": "if proprio: q_{t−3:t} as current value + frame differences",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 78,
+    "excerpt": "p = (pfeat(zp.float()) - s.pmu) / s.psd"
+   }
+  },
+  {
+   "from": "idm_main_in",
+   "to": "idm_tok_cat",
+   "label": "256 main-view tokens",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 76,
+    "excerpt": "h = torch.cat([h, s.win("
+   }
+  },
+  {
+   "from": "idm_wrist_in",
+   "to": "idm_tok_cat",
+   "label": "if wrist: wrist tokens",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 76,
+    "excerpt": "h = torch.cat([h, s.win(zw.transpose(1, 2)"
+   }
+  },
+  {
+   "from": "idm_prop_in",
+   "to": "idm_tok_cat",
+   "label": "if proprio: 1 token",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 79,
+    "excerpt": "h = torch.cat([h, (s.pin(p.to(s.pin.weight.dtype))[:, None] + s.ppos).to(h.dtype)], 1)"
+   }
+  },
+  {
+   "from": "idm_tok_cat",
+   "to": "idm_enc",
+   "label": "one observation sequence",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 81,
+    "excerpt": "h = b(h)"
+   }
+  },
+  {
+   "from": "idm_enc",
+   "to": "idm_kv",
+   "label": "final encoder tokens",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 82,
+    "excerpt": "kv = [b.ca.kvs(s.hn0(h)) for b in s.fblocks]"
+   }
+  },
+  {
+   "from": "idm_kv",
+   "to": "idm_blocks",
+   "label": "K, V of the cross-attention, one pair per block",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 91,
+    "excerpt": "for b, k in zip(s.fblocks, kv):"
+   }
+  },
+  {
+   "from": "noisy_act",
+   "to": "idm_act_in",
+   "label": "a_t^(s), 2H = 16 actions",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 89,
+    "excerpt": "g = s.ain(x.to(s.ain.weight.dtype)) + s.apos"
+   }
+  },
+  {
+   "from": "noisy_act",
+   "to": "idm_tau",
+   "label": "s",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 90,
+    "excerpt": "c = s.temb(tsin(t).to(g.dtype))"
+   }
+  },
+  {
+   "from": "idm_act_in",
+   "to": "idm_blocks",
+   "label": "action tokens (queries)",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 92,
+    "excerpt": "g = b(g, c, k)"
+   }
+  },
+  {
+   "from": "idm_tau",
+   "to": "idm_blocks",
+   "label": "AdaLN: shift, scale, gate (self-attention and MLP)",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 92,
+    "excerpt": "g = b(g, c, k)"
+   }
+  },
+  {
+   "from": "idm_tau",
+   "to": "idm_head",
+   "label": "AdaLN: shift, scale",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 93,
+    "excerpt": "sh, sc = s.hada(c).chunk(2, -1)"
+   }
+  },
+  {
+   "from": "idm_blocks",
+   "to": "idm_head",
+   "label": "action tokens (d)",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 94,
+    "excerpt": "return s.head(modulate(s.hn(g), sh, sc))"
+   }
+  },
+  {
+   "from": "act_noise",
+   "to": "noisy_act",
+   "label": "ξ",
+   "kind": "data",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 73,
+    "excerpt": "x = torch.randn_like(z_t)"
+   }
+  },
+  {
+   "from": "idm_head",
+   "to": "idm_euler",
+   "label": "v_φ",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 69,
+    "excerpt": "return model(x, tt, kvc)"
+   }
+  },
+  {
+   "from": "idm_euler",
+   "to": "noisy_act",
+   "label": "next Euler state (2 steps)",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 75,
+    "excerpt": "for t0, t1 in zip(ts[:-1], ts[1:]):  # Euler 0 -> 1"
+   }
+  },
+  {
+   "from": "idm_euler",
+   "to": "action",
+   "label": "a_t: de-standardised, OSC actions clipped to [−1, 1]",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 286,
+    "excerpt": "acts = s.idm.clip(s.idm.decode(out.float(), s.st), s.st)"
+   }
+  },
+  {
+   "from": "idm_euler",
+   "to": "action",
+   "label": "if idm_ens: mean of the chunks of several IDM seeds reading the same plan",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 285,
+    "excerpt": "out = torch.stack([out] + [en(x, zw=wh, zp=ph).float() for en in s.enets]).mean(0)"
+   }
+  },
+  {
+   "from": "idm_euler",
+   "to": "action",
+   "label": "if ensemble >= 0: temporal ensembling with the overlapping chunks of earlier decisions",
+   "kind": "infer_only",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 325,
+    "excerpt": "acts = temporal_ensemble(acts, sl, dict(zip(sl, fl)), s._ens, s.a.ensemble, s.a.exec)"
+   }
+  },
+  {
+   "from": "e_vis",
+   "to": "gt_future",
+   "label": "z_{t+k_j}",
+   "kind": "train_only",
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 231,
+    "excerpt": "tgt = data.get(fi if cmap is None else cmap[fi]).flatten(1, 2)"
+   }
+  },
+  {
+   "from": "gt_future",
+   "to": "interp",
+   "label": "z_{t+k_j}",
+   "kind": "train_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 38,
+    "excerpt": "xt, v = (1 - t) * e + t * x1, x1 - e"
+   }
+  },
+  {
+   "from": "noise",
+   "to": "interp",
+   "label": "ε_j",
+   "kind": "train_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 38,
+    "excerpt": "xt, v = (1 - t) * e + t * x1, x1 - e"
+   }
+  },
+  {
+   "from": "sched",
+   "to": "roll_noise",
+   "label": "σ_α applied to the sorted u",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 35,
+    "excerpt": "shift(ur, alpha)"
+   }
+  },
+  {
+   "from": "sched",
+   "to": "roll_noise",
+   "label": "if roll_sort: u = i.i.d. U(0,1) sorted in descending order",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 31,
+    "excerpt": "ur = torch.rand(B, slots, device=dev).sort(1, descending=True).values"
+   }
+  },
+  {
+   "from": "sched",
+   "to": "roll_noise",
+   "label": "if not roll_sort: u_j = 1 − (j + φ)/M, evenly spaced",
+   "kind": "control",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 33,
+    "excerpt": "ur = 1 - (torch.arange(slots, device=dev) + torch.rand(B, 1, device=dev)) / slots"
+   }
+  },
+  {
+   "from": "roll_noise",
+   "to": "interp",
+   "label": "if roll: τ_j per slot (this profile with probability roll, else one level shared by all slots)",
+   "kind": "train_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 35,
+    "excerpt": "ts = torch.where(torch.rand(B, 1, device=dev) < roll, shift(ur, alpha), ts[:, :1].expand(-1, slots))"
+   }
+  },
+  {
+   "from": "sched",
+   "to": "interp",
+   "label": "if not roll: one level per sample",
+   "kind": "train_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 43,
+    "excerpt": "t = torch.where(torch.rand(B, device=dev) < p_uni, u, shift(u, alpha))[:, None, None]"
+   }
+  },
+  {
+   "from": "roll_noise",
+   "to": "dit_tau",
+   "label": "τ_j, one level per slot",
+   "kind": "train_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 39,
+    "excerpt": "u = model(xt, ts, kvs)"
+   }
+  },
+  {
+   "from": "interp",
+   "to": "near_slots",
+   "label": "x_j^(τ_j)",
+   "kind": "train_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 39,
+    "excerpt": "u = model(xt, ts, kvs)"
+   }
+  },
+  {
+   "from": "interp",
+   "to": "far_slots",
+   "label": "x_j^(τ_j)",
+   "kind": "train_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 39,
+    "excerpt": "u = model(xt, ts, kvs)"
+   }
+  },
+  {
+   "from": "interp",
+   "to": "canon_slot",
+   "label": "if canon_slot: x_0^(τ_0), the target is the clean-rendered current frame",
+   "kind": "train_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 39,
+    "excerpt": "u = model(xt, ts, kvs)"
+   }
+  },
+  {
+   "from": "dit_head",
+   "to": "loss_wm",
+   "label": "v_θ",
+   "kind": "loss",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 41,
+    "excerpt": "(((u.float() - v.float()) ** 2).mean(-1) * w).mean()"
+   }
+  },
+  {
+   "from": "gt_future",
+   "to": "loss_wm",
+   "label": "v* = z − ε",
+   "kind": "loss",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 38,
+    "excerpt": "xt, v = (1 - t) * e + t * x1, x1 - e"
+   }
+  },
+  {
+   "from": "hist",
+   "to": "loss_wm",
+   "label": "if lw_motion: per-patch weight from the change between the target and the current frame",
+   "kind": "train_only",
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 238,
+    "excerpt": "mo = (tgt.float() - ctx[:, -1, :a.tgt_tok or ctx.shape[2]].float().repeat(1, a.n_fut, 1)).pow(2).mean(-1)"
+   }
+  },
+  {
+   "from": "gt_action",
+   "to": "noisy_act",
+   "label": "(1 − s) ξ + s a_t",
+   "kind": "train_only",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 45,
+    "excerpt": "xt, v = (1 - t) * e + t * x1, x1 - e"
+   }
+  },
+  {
+   "from": "idm_head",
+   "to": "loss_idm",
+   "label": "v_φ",
+   "kind": "loss",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 47,
+    "excerpt": "return F.mse_loss(u.float(), v.float()) if pw is None"
+   }
+  },
+  {
+   "from": "gt_action",
+   "to": "loss_idm",
+   "label": "a_t − ξ",
+   "kind": "loss",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 45,
+    "excerpt": "xt, v = (1 - t) * e + t * x1, x1 - e"
+   }
+  }
+ ],
+ "hyperparameters": [
+  {
+   "name": "K (history frames)",
+   "value": 4,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 44,
+    "excerpt": "a(\"--K\", type=int, default=4, help=\"history frames\")"
+   }
+  },
+  {
+   "name": "WM d / depth / heads (defaults)",
+   "value": "512 / 8 / 8",
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 46,
+    "excerpt": "a(\"--d\", type=int, default=512); a(\"--depth\", type=int, default=8); a(\"--heads\", type=int, default=8)"
+   }
+  },
+  {
+   "name": "ctx_depth (context-encoder blocks)",
+   "value": 2,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 47,
+    "excerpt": "a(\"--ctx_depth\", type=int, default=2, help=\"context-encoder blocks\")"
+   }
+  },
+  {
+   "name": "head_w (output-head width)",
+   "value": 1024,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 47,
+    "excerpt": "a(\"--head_w\", type=int, default=1024, help=\"output-head width\")"
+   }
+  },
+  {
+   "name": "tgt_offs / n_fut (example command)",
+   "value": "1..8, 16, 24, 32 / 11",
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 3,
+    "excerpt": "--tgt_offs 1,2,3,4,5,6,7,8,16,24,32 --n_fut 11"
+   }
+  },
+  {
+   "name": "tgt_tok",
+   "value": {
+    "default": 0,
+    "meaning": ">0 switches the wrist context tokens on: only the first tgt_tok tokens per frame are predicted"
+   },
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 52,
+    "excerpt": "a(\"--tgt_tok\", type=int, default=0"
+   }
+  },
+  {
+   "name": "xin_zero",
+   "value": false,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 53,
+    "excerpt": "a(\"--xin_zero\", action=\"store_true\""
+   }
+  },
+  {
+   "name": "xtok_last",
+   "value": false,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 54,
+    "excerpt": "a(\"--xtok_last\", action=\"store_true\""
+   }
+  },
+  {
+   "name": "canon_slot",
+   "value": false,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 67,
+    "excerpt": "a(\"--canon_slot\", action=\"store_true\""
+   }
+  },
+  {
+   "name": "canon (separate canonicaliser)",
+   "value": "\"\" (off)",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 56,
+    "excerpt": "a(\"--canon\", default=\"\", help=\"feature canonicalizer checkpoint"
+   }
+  },
+  {
+   "name": "alpha (example command)",
+   "value": 13,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 4,
+    "excerpt": "--roll 0.5 --roll_sort --hw 0.5 --far_clamp 8 --alpha 13 --txt_noise 0.3"
+   }
+  },
+  {
+   "name": "alpha (default)",
+   "value": 3.0,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 56,
+    "excerpt": "a(\"--alpha\", type=float, default=3.0"
+   }
+  },
+  {
+   "name": "roll (default; 0.5 in the example command)",
+   "value": 0.0,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 60,
+    "excerpt": "a(\"--roll\", type=float, default=0.0"
+   }
+  },
+  {
+   "name": "roll_sort (default; set in the example command)",
+   "value": false,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 61,
+    "excerpt": "a(\"--roll_sort\", action=\"store_true\""
+   }
+  },
+  {
+   "name": "p_uni",
+   "value": 0.3,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 57,
+    "excerpt": "a(\"--p_uni\", type=float, default=0.3"
+   }
+  },
+  {
+   "name": "p_drop (language dropout)",
+   "value": 0.1,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 58,
+    "excerpt": "a(\"--p_drop\", type=float, default=0.1"
+   }
+  },
+  {
+   "name": "hw (per-slot loss weight exponent; 0.5 in the example command)",
+   "value": 0.0,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 62,
+    "excerpt": "a(\"--hw\", type=float, default=0.0"
+   }
+  },
+  {
+   "name": "lw_motion",
+   "value": 0.0,
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 63,
+    "excerpt": "a(\"--lw_motion\", type=float, default=0.0"
+   }
+  },
+  {
+   "name": "cfg (inference)",
+   "value": 3.0,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 50,
+    "excerpt": "a(\"--cfg\", type=float, default=3.0"
+   }
+  },
+  {
+   "name": "roll k, delta, W (inference)",
+   "value": "1, 0, 8: one Euler step, no extra re-noising, borrow within 8 frames",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 51,
+    "excerpt": "a(\"--roll\", default=\"1,0,8\""
+   }
+  },
+  {
+   "name": "sampler (first decision)",
+   "value": "scratch4 = 4 Euler steps",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 49,
+    "excerpt": "a(\"--sampler\", default=\"scratch4\""
+   }
+  },
+  {
+   "name": "idm_stale (SwiftWAM-Async)",
+   "value": "\"\" (off); \"obs\" = async",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 54,
+    "excerpt": "a(\"--idm_stale\", default=\"\", choices=[\"\", \"obs\"]"
+   }
+  },
+  {
+   "name": "fsteps (IDM Euler steps at inference)",
+   "value": 2,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 53,
+    "excerpt": "a(\"--fsteps\", type=int, default=2"
+   }
+  },
+  {
+   "name": "exec (actions executed per decision)",
+   "value": 2,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 60,
+    "excerpt": "a(\"--exec\", type=int, default=2"
+   }
+  },
+  {
+   "name": "ensemble",
+   "value": -1.0,
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 61,
+    "excerpt": "a(\"--ensemble\", type=float, default=-1.0"
+   }
+  },
+  {
+   "name": "idm_ens",
+   "value": "\"\" (one IDM)",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 47,
+    "excerpt": "a(\"--idm_ens\", default=\"\""
+   }
+  },
+  {
+   "name": "IDM H / ih / d / depth / wrist (example command)",
+   "value": "8 / 3 / 512 / 4 / 1",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 19,
+    "excerpt": "--H 8 --ih 3 --d 512 --depth 4"
+   }
+  },
+  {
+   "name": "IDM d / depth (defaults)",
+   "value": "256 / 2",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 376,
+    "excerpt": "a(\"--d\", type=int, default=256); a(\"--depth\", type=int, default=2)"
+   }
+  },
+  {
+   "name": "IDM heads (no flag)",
+   "value": 4,
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 49,
+    "excerpt": "def __init__(s, D, T, n_in, n_act, d=256, depth=2, heads=4, n_w=0, n_p=0, T_w=0, ad=7):"
+   }
+  },
+  {
+   "name": "IDM input frames",
+   "value": "ih + 1 + H = 3 + 1 + 8 = 12",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 98,
+    "excerpt": "return torch.arange(-a.ih, a.H + 1)"
+   }
+  },
+  {
+   "name": "IDM actions per chunk",
+   "value": "2H = 16 (STRIDE = 2 environment steps per visual frame)",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 39,
+    "excerpt": "STRIDE = 2  # render stride: one visual frame = two environment steps"
+   }
+  },
+  {
+   "name": "wrist (IDM wrist frames)",
+   "value": "default 0 (off)",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 382,
+    "excerpt": "a(\"--wrist\", type=int, default=0"
+   }
+  },
+  {
+   "name": "proprio (IDM state keys)",
+   "value": "default \"\" (off)",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 386,
+    "excerpt": "a(\"--proprio\", default=\"\""
+   }
+  },
+  {
+   "name": "IDM flow-time schedule",
+   "value": "fm.loss defaults: alpha 3, 30 % uniform",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 14,
+    "excerpt": "def loss(model, kvs, x1, mode=\"abs\", alpha=3.0, p_uni=0.3"
+   }
+  },
+  {
+   "name": "encoder layers averaged",
+   "value": "3, 6, 9, 12",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 87,
+    "excerpt": "return {\"base\": base, \"layers\": [3, 6, 9, 12], \"img\": 224 if base.startswith(\"dinov2\") else 256}"
+   }
+  }
+ ],
+ "train_vs_infer": [
+  {
+   "what": "The IDM reads ground-truth future features (dataset frames t+1..t+H) in training and the WM’s plan at inference",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 4,
+    "excerpt": "the near-term visual plan z_{t+1..t+H} (WM prediction at test time,"
+   }
+  },
+  {
+   "what": "IDM.forward returns the flow-matching loss when the target chunk is given and samples a chunk with Euler steps otherwise",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 83,
+    "excerpt": "if y is not None:"
+   }
+  },
+  {
+   "what": "Language is dropped at random in training (p_drop) and dropped once per decision for the unconditional CFG pass at inference",
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 274,
+    "excerpt": "drop = torch.rand(a.bs, device=dev) < a.p_drop"
+   }
+  },
+  {
+   "what": "Text-embedding noise (relative to each token’s RMS) and random paraphrase rows only in training",
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 217,
+    "excerpt": "txt = txt + a.txt_noise * txt.pow(2).mean(-1, keepdim=True).sqrt() * torch.randn_like(txt) * tm[..., None]"
+   }
+  },
+  {
+   "what": "Optional camera dropout (--cam_drop) zeroes the main-view or the wrist context tokens in WM training, and the observed main-view frames or the wrist input in IDM training",
+   "provenance": {
+    "file": "swiftwam/train.py",
+    "line": 245,
+    "excerpt": "if a.cam_drop and split == 0:"
+   }
+  },
+  {
+   "what": "Gaussian noise (std 0.1) is added to the IDM’s visual inputs only in training",
+   "provenance": {
+    "file": "swiftwam/idm.py",
+    "line": 379,
+    "excerpt": "a(\"--noise\", type=float, default=0.1, help=\"Gaussian noise added to the input features (normalized space)\")"
+   }
+  },
+  {
+   "what": "Slot flow times: drawn per sample in training (rolling profile or one shared level); fixed per slot index at inference; one shared level for all slots at the first decision of an episode",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 86,
+    "excerpt": "us = torch.where(has, (1 - (rk + 1) / n - churn).clamp_min(0)"
+   }
+  },
+  {
+   "what": "SwiftWAM-Async (--idm_stale obs): the IDM decodes first from the shifted cached plan, the action is returned to the host, then the WM context + rolling step run and write the cache; the first decision of an episode stays synchronous",
+   "provenance": {
+    "file": "swiftwam/policy.py",
+    "line": 290,
+    "excerpt": "s.roll_commit()"
+   }
+  },
+  {
+   "what": "The cache, the re-noising step and the rolling Euler step exist only at inference (fm.msroll runs without gradients)",
+   "provenance": {
+    "file": "swiftwam/fm.py",
+    "line": 92,
+    "excerpt": "def msroll(model, kv, c, has, alpha, k=1, churn=0.0, cfg=1.0, kv_null=None, init=None):"
+   }
+  }
+ ],
+ "assets": [
+  {
+   "what": "main-view frames of one episode (t−3..t and later frames) and the wrist frame at t",
+   "kind": "image",
+   "obtain": "user",
+   "for_component": "main_img",
+   "needs": [
+    "one robot episode"
+   ],
+   "note": "the repo ships no images or data"
+  },
+  {
+   "what": "predicted slot features of one decision (Policy.rolling output), e.g. as a PCA colour map per slot",
+   "kind": "image",
+   "obtain": "user",
+   "for_component": "plan",
+   "needs": [
+    "WM checkpoint",
+    "one episode",
+    "GPU"
+   ],
+   "note": "the repo has no script that visualises features; the model predicts encoder features, not pixels"
+  }
+ ],
+ "unclear": [
+  "Which model: the WM and the Flow-IDM are two networks; Policy.act (policy.py:264) joins them at inference, train.py and idm.py train them separately. The ids wm (the rolling step around the network) and dit (class WM, the network) follow the draft.",
+  "Language: the paper says e_ℓ is injected via cross-attention. In the code the language tokens first join the history and wrist tokens in one sequence and pass 2 self-attention context blocks (model.py:123-125); the target blocks then cross-attend to all encoded context tokens together. There is no separate language cross-attention.",
+  "Answers to the draft: history, wrist and language enter the WM as one context sequence (K, V of the cross-attention); the slot tokens are the target sequence (queries, with self-attention across all slots); τ_j enters by AdaLN on self-attention, MLP and output head, one level per slot.",
+  "Answer to the draft (Stage 1 without w_t): a Stage-1 WM has no wrist tokens in its context sequence at all; Stage 2 appends them (--tgt_tok), with a zero-initialised input layer when --xin_zero is set.",
+  "Answer to the draft (t+0 slot): its output replaces the current frame in the IDM’s history (policy.py:272-280). With the slot on, the IDM reads canonical features of the last 4 decisions instead of the raw z_{t−3:t}.",
+  "Two kinds of canonicalisation exist: the built-in t+0 slot (--canon_slot) and a separate pre-processing network (--canon) between the encoder and the history. The help text ties --canon to the LIBERO config; the paper’s 55M \"canon\" entry for LIBERO is probably this one.",
+  "Proprioception: the paper writes q_t; the code feeds the last ih+1 = 4 states as current value + frame differences, in one token.",
+  "Block counts: the recipe configs (configs/) and docs/ named in the comments are not in this snapshot, so the code gives defaults only (WM 512/8/8, IDM 256/2). The shapes in the code reproduce the paper’s Table 6 totals only with 2 context blocks + 12 target blocks (483M at d=1280, 310M at d=1024), and with an IDM depth that counts twice: 6 encoder layers + 6 action blocks at d=768 (127M), 4 + 4 at d=512 (39.5M). This is arithmetic on the shapes, not a cited line.",
+  "Not found: hist_pool / SwiftWAM-Hist (Pool(z_{0:t})). Policy.step and data.Feats keep only the last K frames; no history pooling, elapsed-time tag or MIKASA code in model.py, policy.py, data.py, train.py.",
+  "Not found: probe (the conditional information probe). No file of the repo estimates it; the slot offsets are a command-line argument.",
+  "Near and far slots are not separate in the code: one offset list, one network path. Only the slice the IDM reads (t+1..t+H) tells them apart.",
+  "Number of wrist context tokens: set by the feature library (T − n_tok); a comment says unpooled 16×16 per wrist for the RoboTwin recipe (policy.py:345). For one wrist view the pooling factor is inferred from the token counts.",
+  "xtok_last and xin_zero are off by default and the example command does not set them; the paper’s \"current-step\" wrist features correspond to xtok_last on.",
+  "The IDM takes its token count from the --wm checkpoint, main + wrist tokens (idm.py:110), but gets main-view tokens only at inference (policy.py:281); it therefore seems to be trained with a single-view (Stage 1) WM checkpoint as --wm. Not stated in the code."
+ ]
+}

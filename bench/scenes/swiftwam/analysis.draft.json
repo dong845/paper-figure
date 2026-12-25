@@ -1,0 +1,1612 @@
+{
+ "paper": {
+  "title": null,
+  "task": "From main and wrist camera images, a language instruction and proprioception, predict a short chunk of robot actions, by first planning future visual features and then decoding actions from the near-term part of that plan."
+ },
+ "components": [
+  {
+   "id": "main_img",
+   "name": "Main camera images",
+   "abbrev": null,
+   "role": "io",
+   "what": "main-view observation at decision step t",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "encodes the main and wrist camera images"
+   }
+  },
+  {
+   "id": "wrist_img",
+   "name": "Wrist camera images",
+   "abbrev": null,
+   "role": "io",
+   "what": "wrist-view observation at decision step t",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "encodes the main and wrist camera images"
+   }
+  },
+  {
+   "id": "lang",
+   "name": "Language instructions ℓ",
+   "abbrev": null,
+   "role": "io",
+   "what": "the task instruction",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Language instructions ℓ are encoded by a frozen Flan-T5- Large"
+   }
+  },
+  {
+   "id": "proprio",
+   "name": "Proprioception q_t",
+   "abbrev": null,
+   "role": "io",
+   "what": "current robot state; read by the Flow-IDM only",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "current wrist features w t , and proprioception q t"
+   }
+  },
+  {
+   "id": "e_vis",
+   "name": "Vision encoder E_vis",
+   "abbrev": null,
+   "role": "reused",
+   "what": "one frozen lightweight encoder for main and wrist images",
+   "parent": null,
+   "params": "frozen",
+   "details": [
+    {
+     "text": "DINOv2-S or DINOv3-S, 22M",
+     "quote": "DINOv2-S [30] or DINOv3-S [34], 22M parameters"
+    },
+    {
+     "text": "16×16 grids, N_p=256, D=384",
+     "quote": "16×16 spatial feature grids z t , w t ∈ R N p ×D (N p =256, D=384)"
+    },
+    {
+     "text": "mean of layers 3, 6, 9, 12",
+     "quote": "averaging patch features from layers 3, 6, 9, and 12 of frozen DINOv2-S or DINOv3-S"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "a frozen lightweight vision encoder E vis (DINOv2-S [30] or DINOv3-S [34], 22M parameters"
+   }
+  },
+  {
+   "id": "e_lang",
+   "name": "Language encoder E_lang",
+   "abbrev": null,
+   "role": "reused",
+   "what": "frozen text encoder giving e_ℓ = E_lang(ℓ)",
+   "parent": null,
+   "params": "frozen",
+   "details": [
+    {
+     "text": "Flan-T5-Large, 341M",
+     "quote": "a frozen Flan-T5- Large (341M)"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Language instructions ℓ are encoded by a frozen Flan-T5- Large (341M) [11] into e ℓ = E lang (ℓ)"
+   }
+  },
+  {
+   "id": "hist",
+   "name": "History H_t",
+   "abbrev": null,
+   "role": "data",
+   "what": "main-view feature history: a short recent window (H=4), or pooled full-episode history in SwiftWAM-Hist",
+   "parent": null,
+   "details": [
+    {
+     "text": "recent window, H=4",
+     "quote": "a short recent window H t = {z t−H+1 , . . . , z t } (H=4)"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "standard tasks use a short recent window H t = {z t−H+1 , . . . , z t } (H=4)"
+   }
+  },
+  {
+   "id": "hist_pool",
+   "name": "Pool(z_{0:t})",
+   "abbrev": null,
+   "role": "op",
+   "what": "history pooling operator, used only in the long-context variant SwiftWAM-Hist",
+   "parent": null,
+   "params": "none",
+   "details": [
+    {
+     "text": "only in SwiftWAM-Hist",
+     "quote": "the long-context variant (SwiftWAM-Hist) replaces it with spatially pooled full-episode history"
+    },
+    {
+     "text": "up to 64 past frames",
+     "quote": "uniformly samples up to 64 past frames"
+    },
+    {
+     "text": "4×4 average pooling",
+     "quote": "applies 4×4 spatial average pooling to each 16×16 patch grid"
+    },
+    {
+     "text": "16 tokens per frame",
+     "quote": "to produce 16 tokens per frame"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1; App. A",
+    "quote": "the history pooling operator Pool(z 0:t ) uniformly samples up to 64 past frames"
+   }
+  },
+  {
+   "id": "wrist_feat",
+   "name": "Wrist features w_t",
+   "abbrev": null,
+   "role": "data",
+   "what": "current-step wrist features; conditioning only, never predicted",
+   "parent": null,
+   "details": [
+    {
+     "text": "not predicted for the future",
+     "quote": "the world model does not predict future wrist frames"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Wrist features w t serve only as current-step conditioning"
+   }
+  },
+  {
+   "id": "wm",
+   "name": "Rolling multi-horizon flow-matching world model",
+   "abbrev": "WM",
+   "role": "proposed",
+   "what": "predicts the clean future main-view features at all slots in one rolling step: the visual plan",
+   "parent": null,
+   "params": "trainable",
+   "inner_parts": 12,
+   "details": [
+    {
+     "text": "trained from scratch",
+     "quote": "trained from random initialization using linear flow matching"
+    },
+    {
+     "text": "1-NFE rolling inference",
+     "quote": "1-NFE Rolling Inference"
+    },
+    {
+     "text": "483M on RoboTwin",
+     "quote": "1.23B (864M = 483M WM + 3×127M)"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "a rolling multi-horizon flow-matching world model (WM) operating in a frozen latent feature space"
+   }
+  },
+  {
+   "id": "cache",
+   "name": "Cache of clean latent estimates",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "stores clean one-step estimates z̃ by absolute future time, across decision steps",
+   "parent": "wm",
+   "inner_parts": 2,
+   "details": [
+    {
+     "text": "indexed by absolute future time",
+     "quote": "indexed by absolute future time"
+    },
+    {
+     "text": "init: 4-step Euler",
+     "quote": "initialized synchronously at episode start via 4-step Euler integration"
+    },
+    {
+     "text": "advances one frame per step",
+     "quote": "the cache advances by one frame"
+    },
+    {
+     "text": "borrows nearest within ±8 frames",
+     "quote": "borrowing the nearest cached estimate within ±8 frames"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "the world model maintains a cache of clean one-step latent estimates indexed by absolute future time"
+   }
+  },
+  {
+   "id": "renoise",
+   "name": "Re-noise",
+   "abbrev": null,
+   "role": "op",
+   "what": "re-noises each slot's cached estimate to its own start level τ_j^start",
+   "parent": "wm",
+   "details": [
+    {
+     "text": "near slots: partially denoised",
+     "quote": "near slots start partially denoised for coherent step-to-step refinement"
+    },
+    {
+     "text": "far slots: near-noise",
+     "quote": "sparse far slots refresh from near-noise every step"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "re-noises it with fresh Gaussian noise ϵ j ∼ N (0, I) to τ j start"
+   }
+  },
+  {
+   "id": "near_slots",
+   "name": "Near-term slots S_near",
+   "abbrev": null,
+   "role": "data",
+   "what": "dense slots, one per future frame 1..8",
+   "parent": "wm",
+   "details": [
+    {
+     "text": "k = 1, 2, …, 8",
+     "quote": "dense near-term slots S near = {1, 2, . . . , 8}"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "combines dense near-term slots S near = {1, 2, . . . , 8}"
+   }
+  },
+  {
+   "id": "far_slots",
+   "name": "Far-horizon slots S_far",
+   "abbrev": null,
+   "role": "data",
+   "what": "sparse slots at far future offsets",
+   "parent": "wm",
+   "details": [
+    {
+     "text": "{16,24,32} on LIBERO",
+     "quote": "we set S far = {16, 24, 32} (M =11) on LIBERO"
+    },
+    {
+     "text": "{16,24,32,48,64} on RoboTwin",
+     "quote": "S far = {16, 24, 32, 48, 64} (M =13) on the longer trajectories of RoboTwin 2.0"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "with sparse far-horizon slots S far"
+   }
+  },
+  {
+   "id": "canon_slot",
+   "name": "Canonicalization slot k=0",
+   "abbrev": null,
+   "role": "data",
+   "what": "optional t+0 slot, denoised like the others (its own start level), prepended when built-in feature canonicalization is enabled (Stage 2 on RoboTwin)",
+   "parent": "wm",
+   "details": [
+    {
+     "text": "optional; Stage 2 on RoboTwin",
+     "quote": "the built-in t+0 canonicalization slot on RoboTwin"
+    },
+    {
+     "text": "clean-rendered targets",
+     "quote": "all target slots (in- cluding t+0) use clean-rendered features as targets"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1; Sec. 3.3",
+    "quote": "When built-in feature canonicalization is enabled, an additional clean current- … frame slot k=0 is prepended"
+   }
+  },
+  {
+   "id": "dit",
+   "name": "DiT-style Transformer v_θ",
+   "abbrev": null,
+   "role": "reused",
+   "what": "the velocity network of the world model, run on all slots together",
+   "parent": "wm",
+   "params": "trainable",
+   "inner_parts": 1,
+   "repeat": {
+    "n": "12",
+    "of": "blocks",
+    "quote": "WM ( d /depth/heads, M ) … 1280 / 12 / 20, M =13 1280 / 12 / 20, M =13"
+   },
+   "details": [
+    {
+     "text": "text enters by cross-attention",
+     "quote": "injected into the world model via cross-attention"
+    },
+    {
+     "text": "RoboTwin: d=1280, 12 layers",
+     "quote": "WM ( d /depth/heads, M ) … 1280 / 12 / 20, M =13 1280 / 12 / 20, M =13"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "The world model v θ is a DiT-style Transformer trained from random initialization"
+   }
+  },
+  {
+   "id": "euler",
+   "name": "CFG-guided Euler step",
+   "abbrev": null,
+   "role": "op",
+   "what": "one batched Euler step with classifier-free guidance, reading out the clean plan",
+   "parent": "wm",
+   "details": [
+    {
+     "text": "one step for all slots (1-NFE)",
+     "quote": "1-NFE Rolling Inference … takes a single batched CFG-guided Euler step"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "takes a single batched CFG-guided Euler step"
+   }
+  },
+  {
+   "id": "plan",
+   "name": "Visual plan Ẑ_t",
+   "abbrev": null,
+   "role": "data",
+   "what": "updated clean latent estimates at all slots",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "updated clean visual plan Ẑ t = {ẑ t+k j }"
+   }
+  },
+  {
+   "id": "near_plan",
+   "name": "Near-term plan Ẑ_t^near",
+   "abbrev": null,
+   "role": "data",
+   "what": "the 8 near-term frames of the plan; the only part the Flow-IDM reads",
+   "parent": "plan",
+   "details": [
+    {
+     "text": "8 frames",
+     "quote": "the 8-frame near-term visual plan"
+    },
+    {
+     "text": "the only part passed to the IDM",
+     "quote": "passes only the near-term plan to a language-blind inverse dynamics model"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "the 8-frame near-term visual plan"
+   }
+  },
+  {
+   "id": "far_plan",
+   "name": "Far-horizon plan",
+   "abbrev": null,
+   "role": "data",
+   "what": "the plan at the far slots; not passed to the Flow-IDM",
+   "parent": "plan",
+   "provenance": {
+    "ref": "Sec. 3.1; Abstract",
+    "quote": "neither language embeddings e ℓ nor far slots"
+   }
+  },
+  {
+   "id": "idm",
+   "name": "Wrist Flow-IDM",
+   "abbrev": "Flow-IDM",
+   "role": "proposed",
+   "what": "language-blind inverse dynamics model: a conditional flow-matching network v_φ that decodes the action chunk",
+   "parent": null,
+   "params": "trainable",
+   "inner_parts": 4,
+   "details": [
+    {
+     "text": "language-blind",
+     "quote": "a language-blind inverse dynamics model (Flow-IDM)"
+    },
+    {
+     "text": "no far slots",
+     "quote": "neither language embeddings e ℓ nor far slots"
+    },
+    {
+     "text": "2 Euler steps",
+     "quote": "samples with 2 Euler steps at inference"
+    },
+    {
+     "text": "127M on RoboTwin",
+     "quote": "1.23B (864M = 483M WM + 3×127M)"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "a language-blind inverse dynamics model (Flow-IDM) that reads only the near-term visual plan"
+   }
+  },
+  {
+   "id": "act_noise",
+   "name": "Gaussian noise ξ",
+   "abbrev": null,
+   "role": "data",
+   "what": "noise of the action flow, a draw of its own (not ε_j)",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "features along a t = (1 − s)ξ + sa t (s ∈ [0, 1], ξ ∼ N (0, I))"
+   }
+  },
+  {
+   "id": "noisy_act",
+   "name": "Noised action chunk a_t^(s)",
+   "abbrev": null,
+   "role": "data",
+   "what": "the flow state the Flow-IDM denoises: (1 − s)ξ + s a_t",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "features along a t = (1 − s)ξ + sa t (s ∈ [0, 1], ξ ∼ N (0, I))"
+   }
+  },
+  {
+   "id": "action",
+   "name": "Action chunk a_t",
+   "abbrev": null,
+   "role": "io",
+   "what": "K-step action chunk decoded by the Flow-IDM",
+   "parent": null,
+   "details": [
+    {
+     "text": "16 low-level control steps",
+     "quote": "16 low- level control steps spanning the 8 near-term visual frames"
+    },
+    {
+     "text": "spans the 8 near-term frames",
+     "quote": "control steps spanning the 8 near-term visual frames"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "For a K-step action chunk a t = a t:t+K−1 ∈ R K×d a"
+   }
+  },
+  {
+   "id": "noise",
+   "name": "Gaussian noise ε_j",
+   "abbrev": null,
+   "role": "data",
+   "what": "fresh noise per slot, in training and at every inference step",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "fresh Gaussian noise ϵ j ∼ N (0, I)"
+   }
+  },
+  {
+   "id": "sched",
+   "name": "Shifted schedule σ_α",
+   "abbrev": null,
+   "role": "reused",
+   "what": "fixed noise-biased shift mapping u to a flow time; used by the training profile and by the inference start levels",
+   "parent": null,
+   "params": "none",
+   "details": [
+    {
+     "text": "fixed α = 13",
+     "quote": "a noise-biased shifted schedule (fixed α = 13)"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "we apply a noise-biased shifted schedule (fixed α = 13)"
+   }
+  },
+  {
+   "id": "roll_noise",
+   "name": "Monotonic rolling noise profile",
+   "abbrev": null,
+   "role": "proposed",
+   "what": "training only, with probability p_roll = 0.5: per-slot flow times sorted so that near slots are cleaner than far slots; otherwise all slots share one time",
+   "parent": null,
+   "inner_parts": 2,
+   "details": [
+    {
+     "text": "near cleaner than far",
+     "quote": "near slots are always cleaner than far slots"
+    },
+    {
+     "text": "p_roll = 0.5",
+     "quote": "with probability p roll = 0.5"
+    },
+    {
+     "text": "else one shared time τ_0",
+     "quote": "With probability 1 − p roll , all slots share a synchronous time τ j = τ 0"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "each sample uses a monotonic rolling noise profile with probability p roll = 0.5"
+   }
+  },
+  {
+   "id": "gt_future",
+   "name": "Target future latents Z_t",
+   "abbrev": null,
+   "role": "data",
+   "what": "training only: main-view features at the slots' future offsets; clean-rendered features when built-in canonicalization is enabled",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "We denote the target future latent sequence as Z t = {z t+k j }"
+   }
+  },
+  {
+   "id": "interp",
+   "name": "Linear interpolant",
+   "abbrev": null,
+   "role": "op",
+   "what": "training only: mixes the target latents and noise at each slot's flow time",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Forming linear interpolants x j j = (1 − τ j )ϵ j + τ j z t+k j (ϵ j ∼ N (0, I))"
+   }
+  },
+  {
+   "id": "gt_action",
+   "name": "Target action chunk a_t",
+   "abbrev": null,
+   "role": "data",
+   "what": "training only: the action chunk the Flow-IDM learns to produce",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "For a K-step action chunk a t … it is trained independently on ground-truth future"
+   }
+  },
+  {
+   "id": "loss_wm",
+   "name": "L_WM",
+   "abbrev": null,
+   "role": "loss",
+   "what": "horizon-weighted velocity loss",
+   "parent": null,
+   "details": [
+    {
+     "text": "w_j ∝ max(k_j, 1)^0.5",
+     "quote": "horizon loss weighting w j ∝ max(k j , 1) 0.5"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (2)",
+    "quote": "we minimize the horizon-weighted velocity loss"
+   }
+  },
+  {
+   "id": "loss_idm",
+   "name": "L_IDM",
+   "abbrev": null,
+   "role": "loss",
+   "what": "velocity loss of the Flow-IDM",
+   "parent": null,
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (4)",
+    "quote": "L IDM (ϕ) = E t, s, ξ ⃦ v ϕ a t , s; H t IDM , Z near , w t , q t − (a t − ξ) ⃦ 2"
+   }
+  },
+  {
+   "id": "probe",
+   "name": "Conditional information probe",
+   "abbrev": null,
+   "role": "reused",
+   "what": "training-free analysis, run before any policy training, that guides the far-slot offsets",
+   "parent": null,
+   "details": [
+    {
+     "text": "training-free",
+     "quote": "a training-free information-theoretic probe"
+    },
+    {
+     "text": "90% saturation horizon k_90",
+     "quote": "we measure the 90% saturation horizon k 90"
+    },
+    {
+     "text": "lightweight MLP probes",
+     "quote": "Using lightweight MLP probes trained with trajectory-level 5-fold cross-validation"
+    }
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2",
+    "quote": "we run a training-free information-theoretic probe across all three benchmark families before training any policy"
+   }
+  }
+ ],
+ "data_flow": [
+  {
+   "from": "main_img",
+   "to": "e_vis",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "encodes the main and wrist camera images into 16×16 spatial feature grids z t , w t"
+   }
+  },
+  {
+   "from": "wrist_img",
+   "to": "e_vis",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "encodes the main and wrist camera images into 16×16 spatial feature grids z t , w t"
+   }
+  },
+  {
+   "from": "lang",
+   "to": "e_lang",
+   "label": "ℓ",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Language instructions ℓ are encoded by a frozen Flan-T5- Large"
+   }
+  },
+  {
+   "from": "e_vis",
+   "to": "hist",
+   "label": "z_t",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "feature grids z t , w t … standard tasks use a short recent window H t = {z t−H+1 , . . . , z t }"
+   }
+  },
+  {
+   "from": "e_vis",
+   "to": "hist_pool",
+   "label": "z_{0:t}",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "the long-context variant (SwiftWAM-Hist) replaces it with spatially pooled full-episode history H t = Pool(z 0:t )"
+   }
+  },
+  {
+   "from": "hist_pool",
+   "to": "hist",
+   "label": "SwiftWAM-Hist only",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "the long-context variant (SwiftWAM-Hist) replaces it with spatially pooled full-episode history H t = Pool(z 0:t )"
+   }
+  },
+  {
+   "from": "e_vis",
+   "to": "wrist_feat",
+   "label": "w_t",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "encodes the main and wrist camera images into 16×16 spatial feature grids z t , w t"
+   }
+  },
+  {
+   "from": "e_lang",
+   "to": "dit",
+   "label": "e_ℓ (cross-attention)",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "into e ℓ = E lang (ℓ) and injected into the world model via cross-attention"
+   }
+  },
+  {
+   "from": "hist",
+   "to": "dit",
+   "label": "H_t",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "We write the visual conditioning context as C t = (H t , w t )"
+   }
+  },
+  {
+   "from": "wrist_feat",
+   "to": "dit",
+   "label": "w_t",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Wrist features w t serve only as current-step conditioning; the world model does not predict future wrist frames"
+   }
+  },
+  {
+   "from": "probe",
+   "to": "far_slots",
+   "label": null,
+   "kind": "control",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Guided by the conditional information saturation ranges in §3.2, we set S far"
+   }
+  },
+  {
+   "from": "near_slots",
+   "to": "dit",
+   "label": "x_j",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "The future slot set S = S near ∪ S far … where X = {x j } M j=0 , and Ẑ t is written back"
+   }
+  },
+  {
+   "from": "far_slots",
+   "to": "dit",
+   "label": "x_j",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "The future slot set S = S near ∪ S far … where X = {x j } M j=0 , and Ẑ t is written back"
+   }
+  },
+  {
+   "from": "canon_slot",
+   "to": "dit",
+   "label": null,
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "an additional clean current- … frame slot k=0 is prepended"
+   }
+  },
+  {
+   "from": "e_vis",
+   "to": "gt_future",
+   "label": "z_{t+k_j}",
+   "kind": "train_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "feature grids z t , w t … We denote the target future latent sequence as Z t = {z t+k j }"
+   }
+  },
+  {
+   "from": "sched",
+   "to": "roll_noise",
+   "label": "σ_α",
+   "kind": "control",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "set τ j = σ α (u (j) ) so near slots are always cleaner than far slots"
+   }
+  },
+  {
+   "from": "roll_noise",
+   "to": "interp",
+   "label": "τ_j",
+   "kind": "train_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Forming linear interpolants x j j = (1 − τ j )ϵ j + τ j z t+k j (ϵ j ∼ N (0, I))"
+   }
+  },
+  {
+   "from": "noise",
+   "to": "interp",
+   "label": "ε_j",
+   "kind": "train_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Forming linear interpolants x j j = (1 − τ j )ϵ j + τ j z t+k j (ϵ j ∼ N (0, I))"
+   }
+  },
+  {
+   "from": "gt_future",
+   "to": "interp",
+   "label": "z_{t+k_j}",
+   "kind": "train_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Forming linear interpolants x j j = (1 − τ j )ϵ j + τ j z t+k j (ϵ j ∼ N (0, I))"
+   }
+  },
+  {
+   "from": "interp",
+   "to": "near_slots",
+   "label": "x_j^(τ_j)",
+   "kind": "train_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "The future slot set S = S near ∪ S far … where X (τ ) = {x j j } M (normalized to unit mean"
+   }
+  },
+  {
+   "from": "interp",
+   "to": "far_slots",
+   "label": "x_j^(τ_j)",
+   "kind": "train_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "The future slot set S = S near ∪ S far … where X (τ ) = {x j j } M (normalized to unit mean"
+   }
+  },
+  {
+   "from": "roll_noise",
+   "to": "dit",
+   "label": "τ",
+   "kind": "train_only",
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (2)",
+    "quote": "w j ⃦ v θ X , τ ; C t , e ℓ j − v j ⋆ ⃦ 2 ⎦"
+   }
+  },
+  {
+   "from": "dit",
+   "to": "loss_wm",
+   "label": "v_θ",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (2)",
+    "quote": "w j ⃦ v θ X , τ ; C t , e ℓ j − v j ⋆ ⃦ 2 ⎦"
+   }
+  },
+  {
+   "from": "gt_future",
+   "to": "loss_wm",
+   "label": "v_j^⋆ = z_{t+k_j} − ε_j",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "target velocities v j ⋆ = z t+k j − ϵ j , we minimize the horizon-weighted velocity loss"
+   }
+  },
+  {
+   "from": "cache",
+   "to": "renoise",
+   "label": "z̃_{t+k_j}",
+   "kind": "infer_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Each slot k j retrieves its cached estimate z̃ t+k j … re-noises it with fresh Gaussian noise"
+   }
+  },
+  {
+   "from": "noise",
+   "to": "renoise",
+   "label": "ε_j",
+   "kind": "infer_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "re-noises it with fresh Gaussian noise ϵ j ∼ N (0, I)"
+   }
+  },
+  {
+   "from": "sched",
+   "to": "renoise",
+   "label": "τ_j^start",
+   "kind": "control",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "to τ j start = σ α (1 − j+1 M )"
+   }
+  },
+  {
+   "from": "renoise",
+   "to": "near_slots",
+   "label": "x_j",
+   "kind": "infer_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "near slots start partially denoised for coherent step-to-step refinement"
+   }
+  },
+  {
+   "from": "renoise",
+   "to": "far_slots",
+   "label": "x_j",
+   "kind": "infer_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "sparse far slots refresh from near-noise every step"
+   }
+  },
+  {
+   "from": "sched",
+   "to": "dit",
+   "label": "τ^start",
+   "kind": "infer_only",
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (3)",
+    "quote": "ẑ t+k j = x j + 1 − τ j start ṽ θ,j X, τ start ; C t , e ℓ"
+   }
+  },
+  {
+   "from": "renoise",
+   "to": "euler",
+   "label": "x_j",
+   "kind": "skip",
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (3)",
+    "quote": "ẑ t+k j = x j + 1 − τ j start ṽ θ,j X, τ start ; C t , e ℓ"
+   }
+  },
+  {
+   "from": "dit",
+   "to": "euler",
+   "label": "ṽ_θ",
+   "kind": "infer_only",
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (3)",
+    "quote": "ẑ t+k j = x j + 1 − τ j start ṽ θ,j X, τ start ; C t , e ℓ"
+   }
+  },
+  {
+   "from": "euler",
+   "to": "plan",
+   "label": "Ẑ_t",
+   "kind": "infer_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "takes a single batched CFG-guided Euler step … to read out the … updated clean visual plan Ẑ t"
+   }
+  },
+  {
+   "from": "plan",
+   "to": "cache",
+   "label": "write back",
+   "kind": "infer_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Ẑ t is written back to the cache"
+   }
+  },
+  {
+   "from": "near_plan",
+   "to": "idm",
+   "label": "Ẑ_t^near",
+   "kind": "infer_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "the 8-frame near-term visual plan … replaced by Ẑ near at test time"
+   }
+  },
+  {
+   "from": "cache",
+   "to": "idm",
+   "label": "previous cycle's near-term plan (SwiftWAM-Async)",
+   "kind": "infer_only",
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "lets the lightweight wrist Flow-IDM decode actions immediately from the cached near-term plan of the previous cycle (shifted by one frame) together with the latest wrist and proprioceptive observations"
+   }
+  },
+  {
+   "from": "gt_future",
+   "to": "idm",
+   "label": "Z_t^near",
+   "kind": "train_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "the 8-frame near-term visual plan (Z near = {z t+1 , . . . , z t+8 } t during training"
+   }
+  },
+  {
+   "from": "hist",
+   "to": "idm",
+   "label": "H_t^IDM = z_{t−3:t}",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "conditioned only on recent main-camera features H t IDM = z t−3:t"
+   }
+  },
+  {
+   "from": "wrist_feat",
+   "to": "idm",
+   "label": "w_t",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "conditioned only on recent main-camera features H t IDM = z t−3:t , the 8-frame near-term visual plan (Z near = {z t+1 , . . . , z t+8 } t during training, replaced by Ẑ near at test time), current wrist features w t , and proprioception q t"
+   }
+  },
+  {
+   "from": "proprio",
+   "to": "idm",
+   "label": "q_t",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "conditioned only on recent main-camera features H t IDM = z t−3:t , the 8-frame near-term visual plan (Z near = {z t+1 , . . . , z t+8 } t during training, replaced by Ẑ near at test time), current wrist features w t , and proprioception q t"
+   }
+  },
+  {
+   "from": "noisy_act",
+   "to": "idm",
+   "label": "a_t^(s), s",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (4)",
+    "quote": "L IDM (ϕ) = E t, s, ξ ⃦ v ϕ a t , s; H t IDM , Z near , w t , q t − (a t − ξ) ⃦ 2"
+   }
+  },
+  {
+   "from": "gt_action",
+   "to": "noisy_act",
+   "label": "a_t",
+   "kind": "train_only",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "features along a t = (1 − s)ξ + sa t"
+   }
+  },
+  {
+   "from": "idm",
+   "to": "action",
+   "label": "a_t",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "The action decoder v ϕ is a lightweight conditional flow-matching network … For a K-step action chunk a t"
+   }
+  },
+  {
+   "from": "idm",
+   "to": "loss_idm",
+   "label": "v_φ",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (4)",
+    "quote": "L IDM (ϕ) = E t, s, ξ ⃦ v ϕ a t , s; H t IDM , Z near , w t , q t − (a t − ξ) ⃦ 2"
+   }
+  },
+  {
+   "from": "gt_action",
+   "to": "loss_idm",
+   "label": "a_t − ξ",
+   "kind": "loss",
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (4)",
+    "quote": "L IDM (ϕ) = E t, s, ξ ⃦ v ϕ a t , s; H t IDM , Z near , w t , q t − (a t − ξ) ⃦ 2"
+   }
+  },
+  {
+   "from": "renoise",
+   "to": "canon_slot",
+   "label": "x_0",
+   "kind": "infer_only",
+   "provenance": {
+    "ref": "App. A",
+    "quote": "Stage 2 with the t+0 canonicalization slot has M =14, τ 0 start =0.50"
+   }
+  },
+  {
+   "from": "interp",
+   "to": "canon_slot",
+   "label": "x_0^(τ_0)",
+   "kind": "train_only",
+   "provenance": {
+    "ref": "App. A",
+    "quote": "When built-in feature canonicalization is enabled, all target slots (in- cluding t+0) use clean-rendered features as targets"
+   }
+  },
+  {
+   "from": "act_noise",
+   "to": "noisy_act",
+   "label": "ξ",
+   "kind": "data",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "features along a t = (1 − s)ξ + sa t (s ∈ [0, 1], ξ ∼ N (0, I))"
+   }
+  },
+  {
+   "from": "action",
+   "to": "wm",
+   "label": null,
+   "kind": "control",
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "The current-step WM update then runs asynchronously after the action is issued"
+   }
+  }
+ ],
+ "stages": [
+  {
+   "id": "stage1",
+   "name": "Stage 1: world model on main-view history and language",
+   "kind": "stage",
+   "members": [
+    "main_img",
+    "lang",
+    "e_vis",
+    "e_lang",
+    "hist",
+    "near_slots",
+    "far_slots",
+    "dit",
+    "noise",
+    "sched",
+    "roll_noise",
+    "gt_future",
+    "interp",
+    "loss_wm"
+   ],
+   "losses": [
+    "loss_wm"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "Stage 1 trains the multi-horizon world model using only main-view history and language conditioning"
+   }
+  },
+  {
+   "id": "stage2",
+   "name": "Stage 2: adds current-frame wrist conditioning, joint fine-tuning",
+   "kind": "stage",
+   "members": [
+    "main_img",
+    "lang",
+    "e_vis",
+    "e_lang",
+    "hist",
+    "near_slots",
+    "far_slots",
+    "dit",
+    "noise",
+    "sched",
+    "roll_noise",
+    "gt_future",
+    "interp",
+    "loss_wm",
+    "wrist_img",
+    "wrist_feat",
+    "canon_slot"
+   ],
+   "losses": [
+    "loss_wm"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "Stage 2 adds current-frame wrist condi- tioning (and the built-in t+0 canonicalization slot on RoboTwin) for joint fine-tuning"
+   }
+  },
+  {
+   "id": "idm_train",
+   "name": "Flow-IDM, trained separately on frozen visual features",
+   "kind": "stream",
+   "members": [
+    "main_img",
+    "wrist_img",
+    "e_vis",
+    "hist",
+    "wrist_feat",
+    "proprio",
+    "gt_future",
+    "gt_action",
+    "noisy_act",
+    "idm",
+    "loss_idm",
+    "act_noise"
+   ],
+   "losses": [
+    "loss_idm"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "The wrist Flow-IDM is trained separately on frozen visual features"
+   }
+  }
+ ],
+ "losses": [
+  {
+   "name": "L_WM",
+   "inputs": [
+    "dit",
+    "gt_future"
+   ],
+   "positives": "none",
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (2)",
+    "quote": "we minimize the horizon-weighted velocity loss"
+   }
+  },
+  {
+   "name": "L_IDM",
+   "inputs": [
+    "idm",
+    "gt_action"
+   ],
+   "positives": "none",
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (4)",
+    "quote": "L IDM (ϕ) = E t, s, ξ ⃦ v ϕ a t , s; H t IDM , Z near , w t , q t − (a t − ξ) ⃦ 2"
+   }
+  }
+ ],
+ "train_vs_infer": [
+  {
+   "what": "The Flow-IDM reads ground-truth near-term features in training and the world model's near-term plan at test time",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "during training, replaced by Ẑ near at test time"
+   }
+  },
+  {
+   "what": "The cache and the one-step rolling update exist only at test time",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "At test time, the world model maintains a cache of clean one-step latent estimates"
+   }
+  },
+  {
+   "what": "At episode start the cache is filled by 4-step synchronous Euler integration from noise; every later step is 1-NFE",
+   "provenance": {
+    "ref": "App. A",
+    "quote": "the first episode step initializes the clean-estimate cache from noise via 4-step synchronous Euler integration, followed by 1-NFE rolling updates"
+   }
+  },
+  {
+   "what": "Training draws per-slot flow times (rolling with p_roll = 0.5, else one shared time); inference uses fixed per-slot start levels τ_j^start",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "During training, each sample uses a monotonic rolling noise profile with probability p roll = 0.5"
+   }
+  },
+  {
+   "what": "Language dropout (for CFG) and text-embedding noise are applied only in training",
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "During training, … we apply language dropout (e ℓ ← ∅) for classifier-free guidance (CFG) and add text-embedding noise"
+   }
+  },
+  {
+   "what": "The Flow-IDM samples with 2 Euler steps at inference",
+   "provenance": {
+    "ref": "App. A",
+    "quote": "samples with 2 Euler steps at inference"
+   }
+  },
+  {
+   "what": "Synchronous SwiftWAM runs visual encoding, the 1-NFE WM update and IDM decoding one after another at every step",
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "Standard synchronous inference (SwiftWAM) runs visual encoding, 1-NFE WM update, and IDM decoding sequentially at every step"
+   }
+  },
+  {
+   "what": "SwiftWAM-Async: the Flow-IDM decodes at once from the previous cycle's cached near-term plan (shifted by one frame) with the latest wrist and proprioceptive observations",
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "lets the lightweight wrist Flow-IDM decode actions immediately from the cached near-term plan of the previous cycle (shifted by one frame) together with the latest wrist and proprioceptive observations"
+   }
+  },
+  {
+   "what": "SwiftWAM-Async: the current-step WM update runs after the action is issued, off the critical path",
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "The current-step WM update then runs asynchronously after the action is issued, taking the world model off the critical path"
+   }
+  }
+ ],
+ "contributions": [
+  {
+   "text": "Long-range context relationships: task-conditioning cues concentrate at far future horizons; sparse far-horizon prediction reduces the model size needed",
+   "components": [
+    "wm"
+   ],
+   "provenance": {
+    "ref": "Introduction",
+    "quote": "we show that task-conditioning cues concentrate at far future horizons. Sparse far-horizon prediction reduces the model size needed for diverse manipulation tasks"
+   }
+  },
+  {
+   "text": "SwiftWAM and SwiftWAM-Async: a 1-NFE rolling multi-horizon latent world model paired with a language-blind wrist Flow-IDM on frozen compact visual features, trained from scratch; 15–30 Hz on a single RTX 4090",
+   "components": [
+    "wm",
+    "cache",
+    "roll_noise",
+    "idm"
+   ],
+   "provenance": {
+    "ref": "Introduction",
+    "quote": "a 1-NFE rolling multi- horizon latent world model paired with a language-blind wrist Flow-IDM on frozen compact visual features"
+   }
+  },
+  {
+   "text": "Competitive cross-benchmark performance from scratch",
+   "components": [],
+   "provenance": {
+    "ref": "Introduction",
+    "quote": "Competitive Cross-Benchmark Performance"
+   }
+  }
+ ],
+ "existing_figures": [
+  {
+   "ref": "Fig. 2(a)",
+   "caption": null,
+   "shows": [
+    "wm",
+    "idm"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "As shown in Figure 2(a), SwiftWAM decouples visual planning from action execution into two compact modules"
+   }
+  },
+  {
+   "ref": "Fig. 2(b)",
+   "caption": null,
+   "shows": [
+    "sched",
+    "near_slots",
+    "far_slots"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Under this shifted schedule (Figure 2(b)), near slots start partially denoised"
+   }
+  },
+  {
+   "ref": "Fig. 2(c)",
+   "caption": null,
+   "shows": [
+    "cache",
+    "idm",
+    "wm"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.3",
+    "quote": "As shown in Figure 2(c), SwiftWAM-Async folds RoboTwin feature canonicalization into the WM’s t+0 slot"
+   }
+  },
+  {
+   "ref": "Fig. 3",
+   "caption": null,
+   "shows": [
+    "probe"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2",
+    "quote": "As shown in Figure 3, the resulting profiles are consistent across DINOv3-S and DINOv2-S"
+   }
+  }
+ ],
+ "equations": [
+  {
+   "id": "eq_sched",
+   "text": "σ_α(u) = u / (α − (α − 1)u), u ∈ [0, 1]",
+   "relates": [
+    "sched"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (1)",
+    "quote": "u , u ∈ [0, 1]. (1) σ α (u) = α − (α − 1)u"
+   }
+  },
+  {
+   "id": "eq_roll",
+   "text": "τ_j = σ_α(u_(j)), with u_(0) ≥ … ≥ u_(M−1) drawn from U(0, 1) and sorted",
+   "relates": [
+    "roll_noise",
+    "sched"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "sort them in descending order u (0) ≥ · · · ≥ u (M −1) , and set τ j = σ α (u (j) )"
+   }
+  },
+  {
+   "id": "eq_interp",
+   "text": "x_j^(τ_j) = (1 − τ_j) ε_j + τ_j z_{t+k_j}",
+   "relates": [
+    "interp"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "Forming linear interpolants x j j = (1 − τ j )ϵ j + τ j z t+k j (ϵ j ∼ N (0, I))"
+   },
+   "form": {
+    "op": "weighted_sum",
+    "output": "interp",
+    "terms": [
+     {
+      "from": "noise",
+      "weight": "1 − τ_j"
+     },
+     {
+      "from": "gt_future",
+      "weight": "τ_j"
+     }
+    ]
+   }
+  },
+  {
+   "id": "eq_wm_loss",
+   "text": "L_WM(θ) = E_{t,τ,ε} [ (1/M) Σ_{j=0}^{M−1} w_j ‖ v_θ(X^(τ), τ; C_t, e_ℓ)_j − v_j^⋆ ‖_2^2 ], v_j^⋆ = z_{t+k_j} − ε_j, w_j ∝ max(k_j, 1)^0.5",
+   "relates": [
+    "loss_wm",
+    "dit"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (2)",
+    "quote": "w j ⃦ v θ X , τ ; C t , e ℓ j − v j ⋆ ⃦ 2 ⎦ , M −1 ∑︂ 1 M j=0 L WM (θ) = E t, τ , ϵ"
+   }
+  },
+  {
+   "id": "eq_start",
+   "text": "τ_j^start = σ_α(1 − (j + 1)/M), or 0 if uncached",
+   "relates": [
+    "renoise",
+    "sched"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "τ j start = σ α (1 − j+1 M ) (or … 0 if uncached), and takes a single batched"
+   }
+  },
+  {
+   "id": "eq_renoise",
+   "text": "x_j = τ_j^start z̃_{t+k_j} + (1 − τ_j^start) ε_j",
+   "relates": [
+    "renoise"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (3)",
+    "quote": "x j = τ j start z̃ t+k j + 1 − τ j start ϵ j"
+   },
+   "form": {
+    "op": "weighted_sum",
+    "output": "renoise",
+    "terms": [
+     {
+      "from": "cache",
+      "weight": "τ_j^start"
+     },
+     {
+      "from": "noise",
+      "weight": "1 − τ_j^start"
+     }
+    ]
+   }
+  },
+  {
+   "id": "eq_cfg",
+   "text": "ṽ_θ = v_θ^∅ + γ (v_θ^ℓ − v_θ^∅)",
+   "relates": [
+    "euler",
+    "dit"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1",
+    "quote": "a single batched CFG-guided Euler step (ṽ θ = v θ + γ(v θ − v θ ))"
+   }
+  },
+  {
+   "id": "eq_euler",
+   "text": "ẑ_{t+k_j} = x_j + (1 − τ_j^start) ṽ_{θ,j}(X, τ^start; C_t, e_ℓ)",
+   "relates": [
+    "euler"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (3)",
+    "quote": "ẑ t+k j = x j + 1 − τ j start ṽ θ,j X, τ start ; C t , e ℓ"
+   },
+   "form": {
+    "op": "weighted_sum",
+    "output": "euler",
+    "terms": [
+     {
+      "from": "renoise"
+     },
+     {
+      "from": "dit",
+      "weight": "1 − τ_j^start"
+     }
+    ]
+   }
+  },
+  {
+   "id": "eq_idm_loss",
+   "text": "L_IDM(φ) = E_{t,s,ξ} ‖ v_φ(a_t^(s), s; H_t^IDM, Z_t^near, w_t, q_t) − (a_t − ξ) ‖_2^2, a_t^(s) = (1 − s) ξ + s a_t",
+   "relates": [
+    "loss_idm",
+    "idm",
+    "noisy_act"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.1, Eq. (4)",
+    "quote": "L IDM (ϕ) = E t, s, ξ ⃦ v ϕ a t , s; H t IDM , Z near , w t , q t − (a t − ξ) ⃦ 2"
+   }
+  },
+  {
+   "id": "eq_probe",
+   "text": "Î(c; z_{t±k} | R_t) = (1/ln 2) ( H_CE(c | R_t) − H_CE(c | R_t, z_{t±k}) )",
+   "relates": [
+    "probe"
+   ],
+   "provenance": {
+    "ref": "Sec. 3.2, Eq. (5)",
+    "quote": "H CE (c | R t ) − H CE (c | R t , z t±k )"
+   }
+  }
+ ],
+ "assets": [
+  {
+   "what": "main camera frames: the recent window and later frames of one episode",
+   "kind": "image",
+   "obtain": "user",
+   "for_component": "main_img",
+   "needs": [
+    "one robot episode with a main-view camera"
+   ]
+  },
+  {
+   "what": "wrist camera frame at the same time step",
+   "kind": "image",
+   "obtain": "user",
+   "for_component": "wrist_img",
+   "needs": [
+    "the wrist view of the same episode and step"
+   ]
+  },
+  {
+   "what": "main camera frames at the slot offsets (t+1..t+8, t+16, t+24, t+32, …), standing for the future latents",
+   "kind": "image",
+   "obtain": "user",
+   "for_component": "gt_future",
+   "note": "the model predicts frozen encoder features, not pixels: a real frame at a predicted slot must be labelled as the frame, not as a model output"
+  },
+  {
+   "what": "the episode's task instruction as text",
+   "kind": "other",
+   "obtain": "user",
+   "for_component": "lang"
+  }
+ ],
+ "unclear": [
+  "How the visual context C_t = (H_t, w_t), the slot tokens and the flow times τ enter the DiT-style Transformer is not stated (only language is: cross-attention).",
+  "How the Flow-IDM v_φ takes in its conditions (history, near-term plan, wrist features, proprioception) and what layers it has is not stated; only width / depth (768 / 6, or 512 / 4) is.",
+  "Stage 1 trains without wrist features, yet Eq. (2) writes C_t = (H_t, w_t) for both stages; how w_t is left out in Stage 1 is not stated.",
+  "Canonicalization: the text prepends a clean k=0 slot (Stage 2 on RoboTwin), but Table 6 also lists 55M 'canon' parameters for LIBERO, a separate part the method text does not describe. What reads the t+0 slot's output is not stated.",
+  "Stage 2 on LIBERO 'adds a motion-weighted loss', omitted on RoboTwin and MIKASA. It has no equation and no stated inputs, so it is not recorded as a component.",
+  "SwiftWAM-Async: the order (IDM first from the cached plan, action issued, then the WM update) is stated as timing, not as data passed from the action to the world model; no such connection is recorded.",
+  "SwiftWAM-Hist: H_t becomes pooled full-episode history, while the Flow-IDM's history stays H_t^IDM = z_{t−3:t}. With H = 4 the two are the same window; in the Hist variant they differ, so the pooled history does not feed the Flow-IDM.",
+  "The rolling noise profile is marked proposed because 'rolling' is in the contribution sentence; the shifted schedule ('we apply') and the information probe ('following the conditional forecastability framework [4]') take the weaker role, reused.",
+  "The text calls the inference start of the Flow-IDM only 'samples with 2 Euler steps'; that it starts from ξ ∼ N(0, I) follows from the training path but is not said.",
+  "Garbled passages: Eqs. (1)-(3), the Ẑ_t definition and the CFG formula lost their fraction bars, brackets or superscripts, and no page image was given. The readings follow the symbols present; τ_j^start = σ_α(1 − (j+1)/M) reproduces the printed values (M = 13: 0.48 for j = 0, ≤ 0.033 for the far slots). Bold or calligraphic letter styles are unknown and written plain.",
+  "Fig. 2 is the paper's own overview (parts a-c), not a figure of a single module."
+ ],
+ "taxonomy": {
+  "family": "vla-robot-policy",
+  "paradigm": "Flow-Matching",
+  "architecture": [
+   "multi-stage",
+   "tokenizer-latent",
+   "memory-bank",
+   "transformer-stack"
+  ],
+  "training": [
+   "denoising-diffusion",
+   "multi-stage-training"
+  ],
+  "modality": [
+   "image",
+   "text",
+   "action"
+  ],
+  "note": "a world-action model: a latent flow-matching world model (DiT-style) plans future features, an inverse dynamics model turns the near-term part into actions; also close to the family world-model"
+ }
+}

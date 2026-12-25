@@ -1,0 +1,34 @@
+<!doctype html><html lang="{{LANG}}"><head><meta charset="utf-8"><style>{{STYLE}}
+body{padding:44px 50px 46px}
+.whole,.row{display:grid;grid-template-columns:600px 1fr 600px;column-gap:34px;align-items:center}
+h2{font-size:38px;letter-spacing:-.01em;margin-bottom:16px}
+.whole{align-items:start;margin-bottom:34px}
+.whole .card{padding:12px;position:relative}
+.whole .mid{padding-top:96px;text-align:center;font-size:30px;line-height:1.4;color:var(--soft)}
+.whole .mid b{display:block;font-size:46px;line-height:1.2;color:var(--ink);letter-spacing:-.01em;margin-bottom:8px}
+.row{border-top:2px solid var(--line);padding:30px 0}
+.crop{width:600px;height:330px;overflow:hidden;position:relative;border-radius:12px;background:#fff}
+.crop img{position:absolute;max-width:none}
+.bad .crop,.crop.bad{box-shadow:inset 0 0 0 0 transparent,0 0 0 5px var(--wrong)}
+.crop.good{box-shadow:0 0 0 5px var(--right)}
+.say{font-size:33px;line-height:1.32}
+.say p{padding-left:52px;position:relative}
+.say p,.mid{text-wrap:balance}
+.say p+p{margin-top:22px}
+.say p:before{content:"";position:absolute;left:0;top:1px;width:38px;height:38px;border-radius:50%;background-size:38px}
+.say .no{color:var(--wrong)} .say .yes{color:var(--right)}
+.say .no:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Ccircle cx='19' cy='19' r='19' fill='%23c23b2e'/%3E%3Cpath d='M12.5 12.5l13 13m0-13l-13 13' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")}
+.say .yes:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Ccircle cx='19' cy='19' r='19' fill='%231d7a4f'/%3E%3Cpath d='M11 19.5l5.5 5.5L27.5 13.5' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E")}
+.n{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;color:#fff;font-size:22px;font-weight:700;line-height:34px;text-align:center;border:0}
+.n.r{background:var(--wrong)} .n.g{background:var(--right)}
+.hold{position:relative}
+.n.at{left:2px;top:2px;width:54px;height:54px;line-height:54px;font-size:32px;margin:-24px 0 0 -24px}
+.n{font-style:normal}
+</style></head><body>
+<div class="whole">
+ <div><h2>{{DRAFT}}</h2><div class="card"><img src="{{BEFORE}}" style="width:576px">{{MARKS_B}}</div></div>
+ <div class="mid"><b>{{MID1}}</b>{{MID2}}</div>
+ <div><h2>{{FINAL}}</h2><div class="card"><img src="{{AFTER}}" style="width:576px">{{MARKS_A}}</div></div>
+</div>
+{{ROWS}}
+</body></html>
