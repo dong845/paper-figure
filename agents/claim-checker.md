@@ -43,7 +43,8 @@ have the colleague's reasons, quotes or conversation, and you never ask for them
    picture — are not the paper's: `unstated`, with `says` = "about the drawing" (then the colleague answers for it), unless the method contradicts them.
    An abbreviation is `supported` when the text uses it or its words in full.
 4. `missing`: an input, a step or a condition that the text gives to a **listed** part and whose absence would make a reader
-   build something else. Leaving out detail is the figure's right: at most five, none for parts that are not listed.
+   build something else. First of all a **condition**: what the text does in part of the samples, steps or modes, or in a
+   special way, and the figure draws as always and plainly so. Leaving out detail is the figure's right: at most five, none for parts that are not listed.
 
 ## Output — write `OUT` (JSON), nothing else
 ```json

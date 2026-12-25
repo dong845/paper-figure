@@ -1,0 +1,101 @@
+{
+ "version": "5839d43",
+ "date": "2026-12-25",
+ "papers": {
+  "focusme": {
+   "outcome": "win",
+   "scores_ours": {
+    "clarity": 4,
+    "design": 4,
+    "seen": 4,
+    "faithfulness": 5,
+    "information": 5
+   },
+   "scores_authors": {
+    "clarity": 3,
+    "design": 3,
+    "seen": 2,
+    "faithfulness": 5,
+    "information": 3
+   },
+   "errors_ours": 0,
+   "errors_authors": 0,
+   "why": "B shows what the two signals are (noisy mixture against clean-looking bone-conducted speech) and opens each of its modules in its own labelled panel, so a reader sees how the bone-conducted signal guides the fusion and conditions the bottleneck. A is quick to scan and its U-Net is clear, but its two distinctive parts, CAFF and the speaker embedding extractor, are closed boxes with unexplained names, and the largest area goes to a standard encoder-decoder with five identical skip boxes. B is denser, with small type and a crowded loss corner, but this costs less than A's missing content.",
+   "quiz": {
+    "questions": 8,
+    "unguessed": 5,
+    "ours": {
+     "right": 3,
+     "misled": 0,
+     "not_shown": 4
+    },
+    "authors": {
+     "right": 2,
+     "misled": 0,
+     "not_shown": 6
+    }
+   }
+  },
+  "swiftwam": {
+   "outcome": "win",
+   "scores_ours": {
+    "clarity": 4,
+    "design": 4,
+    "seen": 4,
+    "faithfulness": 5,
+    "information": 5
+   },
+   "scores_authors": {
+    "clarity": 3,
+    "design": 3,
+    "seen": 3,
+    "faithfulness": 4,
+    "information": 4
+   },
+   "errors_ours": 0,
+   "errors_authors": 1,
+   "why": "The title's idea is a rolling multi-horizon plan, and B draws it: the plan strip is shifted, re-noised, cleaned in one step and written back, with training and the async order in their own panels on a light, consistent palette. A has the richer example, with real photos of one handover task, a measured noise curve and latencies, and it says more about the network's inside, but the rolling is left to a small dashed 'Shift + noise' loop, the architecture packs sizes, dashed lines and nested boxes on one plane, and the dark navy and saturated red fills are heavy. The margin is modest: A's photos and real numbers make it more concrete than B, whose two main modules are plain wide boxes in the overview.",
+   "quiz": {
+    "questions": 8,
+    "unguessed": 6,
+    "ours": {
+     "right": 0,
+     "misled": 2,
+     "not_shown": 5
+    },
+    "authors": {
+     "right": 0,
+     "misled": 1,
+     "not_shown": 5
+    }
+   }
+  }
+ },
+ "summary": {
+  "papers": 2,
+  "wins": 2,
+  "ties": 0,
+  "losses": 0,
+  "errors_ours": 0,
+  "errors_authors": 1,
+  "clarity_ours": 4.0,
+  "clarity_authors": 3.0,
+  "design_ours": 4.0,
+  "design_authors": 3.0,
+  "seen_ours": 4.0,
+  "seen_authors": 2.5,
+  "faithfulness_ours": 5.0,
+  "faithfulness_authors": 4.5,
+  "information_ours": 5.0,
+  "information_authors": 3.5,
+  "quiz_right_ours": 0.27,
+  "quiz_right_authors": 0.18,
+  "quiz_misled_ours": 0.12,
+  "quiz_misled_authors": 0.06,
+  "quiz_not_shown_ours": 0.56,
+  "quiz_not_shown_authors": 0.69
+ },
+ "missing": [],
+ "notes": [],
+ "note": "Two papers unseen before (bench/validation/focusme, swiftwam), drawn blind at 5839d43. Reader pass and faithfulness pass by separate agents, order hidden, each pair at its venue's printed width. The first quiz was void: a reader with no figure answered 16 of 16; after the writer's new rules 5 of 16, and these are the numbers here. Its two misled answers in ours are conditions the figure showed as unconditional (a training noise used in half the samples, a guided step), both said in the caption only. The user has not rated these pairs."
+}
