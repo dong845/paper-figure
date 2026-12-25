@@ -63,7 +63,8 @@ is made of real draw.io exports of the InstantProtect figure's panel (b) before 
 
 2. **References.** Content references are figures of the most similar methods, found by method rather than topic, from
     a knowledge base of **518 annotated figures from top venues across 24 research areas** plus a live search. Style
-    references are the field's best-designed figures, with measured palettes. **You pick both.**
+    references are the field's best-designed figures, with measured palettes. **You pick both.** They are only studied
+    during the run, never shipped or stored in this repository.
 
 3. **Level & budget.** The skill decides what the figure leaves out before anything is drawn:
     - main line, contribution and detail tiers;
@@ -123,7 +124,8 @@ it takes the stated default and records why.
 
 - **Your venue's rules on AI images come first.** Before anything is drawn, it quotes what your venue says about
   figures made with an image model, with the page it was read on. Where generated pictures are not allowed, they block
-  delivery; where use must be disclosed, the report drafts the disclosure. For a venue whose page nobody has read yet
+  delivery; where use must be disclosed, the report drafts the disclosure. Elsevier's journals, Cell Press included,
+  forbid general-purpose AI tools for graphical abstracts: there it stops unless you have the editor's written permission. For a venue whose page nobody has read yet
   (ICCV and IJCAI, for example), it says so instead of guessing: check that page yourself.
 
 ## What you get
@@ -169,24 +171,12 @@ Then ask Claude Code for a figure. The skill triggers on requests like *"draw th
 repo"*, *"make a teaser figure for our NeurIPS submission"* or *"把这个模块画成细节图"*. It asks up front for the venue,
 the figure type, figures you'd like it to follow, and any real images to show.
 
-## Scope and limits
+It draws overviews, teasers and module details, graphical abstracts to JCB's stated rules, and a survey's taxonomy tree or
+timeline (laid out from a spec checked against your draft and .bib, never by an image model). It does not plot results.
 
-- It draws **method figures**: overviews, teasers and module details. It also draws **graphical abstracts**
-  to JCB's stated size, type and font rules, and a survey's **taxonomy tree** or **timeline**. Elsevier's journals,
-  Cell Press included, forbid general-purpose AI tools for graphical abstracts, so for them it stops unless you have
-  the editor's written permission. Survey figures are laid out from a spec whose every name, year and category is checked against
-  your draft and .bib, never drawn by an image model. It does not plot results.
-- **Cost:** a full run takes about half an hour. It uses a few hundred thousand tokens across its subagents (analyst,
-  scout, critic), about 100,000 more for each of the two statement checks (2 to 3 minutes each), and three Codex image
-  renders on your ChatGPT plan, never a paid API. For a routine module or architecture figure, the **fast tier** skips
-  the scout, the check of the reading, the concept critic and the independent review and makes two renders; every check
-  on the figure itself still runs.
-
-- **Pictures:** concept renders contain generated pictures. Data pictures in the final figure come from your files,
-  one licensed dataset sample, or a stand-in marked schematic.
-
-- **Export** needs draw.io desktop. The skill is developed on macOS; on Linux, run draw.io under `xvfb-run`.
-- **Reference figures** are only studied during a run; they are never shipped or stored in this repository.
+A full run takes about 45 minutes and roughly a million tokens across its subagents, plus three image renders on your
+ChatGPT plan, never a paid API. For a routine module or architecture figure, ask for the **fast tier**: two renders and
+fewer independent readers, with every check on the figure itself still run.
 
 ## Credits
 
