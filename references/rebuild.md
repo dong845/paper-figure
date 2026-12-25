@@ -149,7 +149,8 @@ the concept prompts' STYLE paragraph.
   or lands within 12 % of a side's end — it should enter square-on, near the side's middle. `near`: a part less
   than 2 pt from a panel or group it is not in (they touch in print and read as one). `line-end-invisible`: a
   line meeting a group with no fill and no outline more than 4 pt from anything visible in it (it seems to stop in
-  empty space). `void`: the largest empty square is larger than on 90 % of published method figures (the message
+  empty space). `line-end-group`: such a group holds parts set apart by a gap and its lines touch only some of them; the others
+  look unconnected, though the facts gate counts them. `void`: the largest empty square is larger than on 90 % of published method figures (the message
   says where); move the parts beside it into it, or fit the figure to its content. `fill-dark`: a near-black part,
   or a dark fill (L* < 55) on a block, band, panel or title band — light tints with a darker outline instead (SKILL
   ③); dots and cells under 10 pt may be mid tones. `op-symbol` (info): a step the analysis names, titled by
