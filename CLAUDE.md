@@ -31,7 +31,8 @@ General rules (think first, keep it simple, surgical diffs, verify on the real a
 - Blind runs (agent tokens) are separate: `bench/phase1/RUNNER.md`, configs in `bench/phase1/` and `bench/validation/`.
 - **Render path (the default) — blind pair evaluation.** Fixed inputs: the papers in `bench/eval.json`, each drawn blind
   (`bench/phase1/RUNNER.md`) from `bench/validation/<paper>/config.json`. Then
-  `paperfig bench pairs --runs ~/.cache/paper-figure/runs --out EVAL --seed <date>`; per paper, fresh agents each:
+  `paperfig bench pairs --runs ~/.cache/paper-figure/runs --out EVAL --seed <date>`; per paper, fresh agents each, sent to the
+  copies of their prompts that `pairs` wrote (the manifest's `prompts`; a file read inside the repo brings this CLAUDE.md into the reader's context):
   `agents/pair-judge.md` four times — SHEET + TITLE only, no criteria — twice on the manifest's `pair` → `judgments/<paper>.pair-1|2.json`, twice on its
   `swapped` → `judgments/<paper>.swapped-1|2.json` (3 of 4 is a preference, 2 of 4 a tie); and `agents/pair-checker.md` once (PAIR + METHOD_TEXT + CODE →
   `judgments/<paper>.facts.json`): each difference is an error, missing, a choice, or authors-only. Only errors and missing points are defects.

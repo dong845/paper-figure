@@ -244,6 +244,11 @@ def pairs(eval_json, runs_root, out_dir, seed: str = "", print_dpi: int | None =
     eval_json, out = Path(eval_json).resolve(), Path(out_dir)
     root = eval_json.parent.parent
     (out / "pairs").mkdir(parents=True, exist_ok=True)
+    (out / "prompts").mkdir(exist_ok=True)
+    prompts = {}
+    for f in (Path(__file__).resolve().parents[1] / "agents" / f"{n}.md" for n in ("pair-judge", "pair-checker", "quiz-writer", "quiz-reader")):
+        # out of the repo: an agent that reads a file in it is handed its CLAUDE.md, with what we think of our figures (2026-12-25: 16 reads void)
+        prompts[f.stem] = str(shutil.copyfile(f, out / "prompts" / f.name).resolve())
     manifest, key, missing = [], {}, []
     for paper in json.loads(eval_json.read_text(encoding="utf-8"))["papers"]:
         c = load_config(root / "bench" / "validation" / paper / "config.json")
@@ -266,7 +271,8 @@ def pairs(eval_json, runs_root, out_dir, seed: str = "", print_dpi: int | None =
         single = {}
         for side, f in (("A", first), ("B", second)):  # the quiz's readers see one figure each
             single[side] = str(compose([("", f)], out / "pairs" / f"{paper}-{side}.png", width=width).resolve())
-        manifest.append({"paper": paper, "title": c["title"], "pair": str(sheet.resolve()), "swapped": str(swapped.resolve()), "single": single, "method": str(prep / "method.txt"),
+        manifest.append({"paper": paper, "title": c["title"], "pair": str(sheet.resolve()), "swapped": str(swapped.resolve()), "single": single, "prompts": prompts,
+                         "method": str(prep / "method.txt"),
                          **({"code": str(prep / "code")} if (prep / "code").is_dir() else {}),
                          **({"print_dpi": print_dpi} if print_dpi else {})})
         key[paper] = {"A": a_is, "B": "authors" if a_is == "ours" else "ours", "run": str(found[0].parent),

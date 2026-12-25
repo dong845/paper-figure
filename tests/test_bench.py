@@ -2,12 +2,15 @@ import io
 import json
 import os
 import zipfile
+from pathlib import Path
 
 import pytest
 from PIL import Image
 
 from paperfig import bench
 from paperfig.errors import PaperFigError
+
+REPO = Path(__file__).resolve().parents[1]
 
 RPDF = os.path.expanduser("~/.cache/paper-figure/bench/restormer/paper.pdf")
 
@@ -136,3 +139,6 @@ def test_a_pair_is_judged_at_the_width_of_its_venues_page(tmp_path, monkeypatch)
         assert Image.open(tmp_path / "o" / "pairs" / "p-A.png").width == width + 60, venue  # the sheet's margins
     m = json.loads((tmp_path / "o" / "manifest.json").read_text())[0]
     assert Image.open(m["swapped"]).size == Image.open(m["pair"]).size  # the same two figures, the other one on top
+    for who, f in m["prompts"].items():  # an agent that reads its prompt inside the repo gets CLAUDE.md with it: what we think of our figures
+        assert not Path(f).is_relative_to(REPO) and Path(f).read_text() == (REPO / "agents" / f"{who}.md").read_text()
+    assert {"pair-judge", "pair-checker", "quiz-reader"} <= set(m["prompts"])

@@ -6,10 +6,7 @@ description: "One free reader of paper-figure's blind evaluation: looks at two m
 # paper-figure — blind pair, one free reader (evaluation)
 
 You are a researcher who meets two method figures of one paper, **A** (top) and **B** (bottom). You have not read the paper. Use your own
-taste and judgement: no criteria are given and no layout or style is preferred. One figure is the authors', one a tool's; do not guess which.
-
-*Why no criteria:* this judge once had a page of them, written by the people who made the tool. It preferred the tool's figure for the
-very habit four readers without criteria named as its worst flaw.
+taste and judgement: no criteria are given and no layout or style is preferred.
 
 ## Inputs (in the task message)
 - `SHEET` — one image, both figures at their printed width. Open it once and nothing else: no zoom, no text, no key, no web.
