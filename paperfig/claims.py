@@ -28,6 +28,7 @@ STATE = {"frozen": "frozen", "tuned": "partly tuned", "trainable": "trained", "n
 SHAPE = {"solid": "block", "stack": "stack", "picture": "picture", "box": "box"}
 ROLE = {"proposed": "new in this paper", "reused": "not claimed as new", "io": "input or output", "op": "operation"}
 NEAR = 40.0  # render px between a picture and the label that names it
+MEASURE = re.compile(r"\S*\s?×\s?\S*|x\s?\d+")  # "×4", "T×F×6": how often or how large, not what
 
 
 def words(t) -> str:
@@ -56,7 +57,8 @@ def labels(scene: dict, legend=()) -> dict[str, str]:
     import numpy as np
     from scipy.optimize import linear_sum_assignment
     ends = {x for e in scene.get("edges", []) for x in (e["from"], e["to"]) if isinstance(x, str)}  # a text with a line is a part itself
-    texts = [e for e in els.values() if e.get("kind") == "text" and e.get("box") and e["id"] not in legend and e["id"] not in ends]
+    texts = [e for e in els.values() if e.get("kind") == "text" and e.get("box") and e["id"] not in legend and e["id"] not in ends
+             and not MEASURE.fullmatch(words(e.get("text")))]
     boxed = {i for i, e in els.items() if words(e.get("text")) and e.get("kind") not in ("panel", "lane")}
     bare = [e for e in els.values() if e.get("box") and not words(e.get("text")) and e.get("kind") not in ("text", "key", "port", "panel", "lane", "dots")
             and not (e.get("depicts") == "icon" and e.get("in") in boxed)]  # an icon in a named box is its mark
@@ -64,13 +66,26 @@ def labels(scene: dict, legend=()) -> dict[str, str]:
         return {}
     count = lambda es, p: sum(e.get("in") == p for e in es)  # noqa: E731
     titled = {e["id"] for e in bare if 0 < count(texts, e["id"]) < count(bare, e["id"])}  # fewer labels than parts: they title the group
+    level = lambda a, b: a.get("in") == b.get("in") and abs(a["box"][1] - b["box"][1]) < 4 and abs(a["box"][3] - b["box"][3]) < 4  # noqa: E731
+
+    def row(t):  # words that run along several parts of a row are about the row, or name the group that holds it: never one part
+        tx, _, tw, _ = t["box"]
+        under = [b for b in bare if b["id"] != t.get("in") and _gap(b["box"], t["box"]) <= NEAR and tx <= b["box"][0] + b["box"][2] / 2 <= tx + tw]
+        return {b["id"] for a in under if sum(level(a, x) for x in under) > 1 for b in bare if level(a, b)}
+
+    def cell(e, t):  # words as wide as one part of a group's row and in line with it name that part, not the group, from outside too
+        (x, _, w, _), (tx, _, tw, _) = e["box"], t["box"]
+        return (e.get("in") in els and els[e["in"]].get("in") == t.get("in") and tw <= 1.2 * w and x <= tx + tw / 2 <= x + w
+                and _gap(e["box"], t["box"]) <= NEAR and sum(level(e, b) for b in bare) > 1)
+    rows = [row(t) for t in texts]
     far = 1e4
     cost = np.full((len(bare), len(texts) + len(bare)), far)
     cost[:, len(texts):] = 2 * NEAR  # a part may stay unlabelled
     for r, e in enumerate(bare):
         x, y, w, h = e["box"]
         for c, t in enumerate(texts):
-            if t.get("in") not in (None, e["id"], e.get("in")) or t.get("in") in titled - {e["id"]}:
+            if (t.get("in") not in (None, e["id"], e.get("in")) and not cell(e, t) or t.get("in") in titled - {e["id"]} or e["id"] in rows[c]
+                    or any(cell(b, t) for b in bare if b.get("in") == e["id"])):
                 continue
             tx, ty, tw, th = t["box"]
             gap, dx, dy = _gap(e["box"], t["box"]), abs(x + w / 2 - tx - tw / 2), abs(y + h / 2 - ty - th / 2)
@@ -169,8 +184,8 @@ def of_scene(scene: dict) -> list[dict]:
     used = set(named.values()) | legend
     for t in texts:
         if t["id"] not in used and words(t["text"]):
-            out.append(_claim(t["id"], f"The figure says “{words(t['text'])}”" + (f" in {name(up[t['id']])}." if up.get(t["id"]) in els and called(up[t["id"]])
-                                                                                else ".")))
+            where = name(up[t["id"]]) if up.get(t["id"]) in els else ""  # an unnamed block is named by what it holds
+            out.append(_claim(t["id"], f"The figure says “{words(t['text'])}”" + (f" in {where}." if where and not where.startswith("an unlabelled") else ".")))
     return out
 
 

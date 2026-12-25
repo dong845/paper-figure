@@ -258,3 +258,26 @@ def test_the_final_check_ignores_only_how_a_path_is_written():
         c = json.loads(json.dumps(a))
         change(c)
         assert not run._same_but_paths(c, b)
+
+
+def test_a_group_does_not_take_the_name_of_one_of_its_parts():
+    """Four past frames in a frameless group were called "z_{t−3}", a row's note named one slot and "×4" named a block: false
+    statements made by the program, not by the figure (blind runs 2026-12-25)."""
+    cell = lambda i, x, p: {"id": i, "kind": "solid", "box": [x, 100, 50, 50], "in": p}  # noqa: E731
+    text = lambda i, x, w, t, p, y=152: {"id": i, "kind": "text", "box": [x, y, w, 24], "text": t, "in": p}  # noqa: E731
+    s = {"elements": [
+        {"id": "p", "kind": "panel", "box": [0, 0, 900, 400], "text": "(a)"},
+        {"id": "hist", "kind": "box", "box": [98, 98, 224, 54], "in": "p"},
+        *[cell(f"h{k}", 100 + 57 * k, "hist") for k in range(4)],
+        text("l0", 98, 54, "z<sub>t−3</sub>", "p"), text("l3", 269, 54, "z<sub>t</sub>", "p"),
+        *[cell(f"n{k}", 400 + 57 * k, "p") for k in range(8)],
+        text("m0", 398, 54, "+1", "p"), text("mid", 500, 224, "frames ahead", "p"), text("m7", 797, 54, "+8", "p"),
+        {"id": "blk", "kind": "box", "box": [100, 220, 300, 120], "in": "p"},
+        {"id": "conv", "kind": "box", "box": [120, 250, 100, 40], "in": "blk", "text": "Conv"},
+        {"id": "rep", "kind": "text", "box": [350, 310, 40, 24], "in": "blk", "text": "×4"},
+        {"id": "size", "kind": "text", "box": [200, 194, 100, 24], "in": "p", "text": "C<sub>m</sub>×T"}],
+        "edges": [{"from": "hist", "to": "conv"}]}
+    assert C.labels(s) == {"h0": "l0", "h3": "l3", "n0": "m0", "n7": "m7"}
+    said = {c["id"].split("#")[0]: c["text"] for c in C.of_scene(s)}
+    assert "“z_{t−3}”, “z_t”" in said["conv"] and "frames ahead" in said["mid"]
+    assert "×4" in said["rep"] and "Conv" in said["rep"]  # which part it repeats
