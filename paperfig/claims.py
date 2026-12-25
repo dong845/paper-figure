@@ -247,7 +247,7 @@ def unjudged(claims: list[dict], files: list[dict], text: str | None = None) -> 
 
 
 def problems(claims: list[dict], files: list[dict], answers: dict, text: str) -> list[str]:
-    from .artifacts import normalise, quote_in
+    from .artifacts import normalise, quote_fault, quote_in
     paper, done, out = normalise(text), _judged(files), []
     cut = lambda q: " ".join(str(q or "").split())[:160]  # noqa: E731
     said = lambda i: len(normalise(str(answers.get(i) or ""))) >= 6  # noqa: E731 — a reason in any language, not "ok"
@@ -259,12 +259,13 @@ def problems(claims: list[dict], files: list[dict], answers: dict, text: str) ->
             if not said(i):
                 out.append(f"{i}: the paper does not state it — {c['text']} Take it out, or say in critic/answers.json why it stays")
         elif not quote_in(str(v.get("quote", "")), paper):
-            out.append(f"{i}: the verdict's quote is not in the method text: “{cut(v.get('quote'))}”")
+            out.append(f"{i}: the verdict's quote is {quote_fault(str(v.get('quote', '')))}: “{cut(v.get('quote'))}”")
         elif v["verdict"] == "wrong":
             a = answers.get(i)
             if not (isinstance(a, dict) and str(a.get("why", "")).strip() and quote_in(str(a.get("quote", "")), paper)):
                 out.append(f"{i}: wrong — {c['text']} The paper: {v.get('says', '')} (“{cut(v['quote'])}”). Correct it, or dispute it in "
-                           "critic/answers.json with {why, quote}")
+                           "critic/answers.json with {why, quote}"
+                           + (f" — its quote is {quote_fault(str(a['quote']))}" if isinstance(a, dict) and a.get("quote") else ""))
     part = lambda x: str(x).split("#")[0]  # noqa: E731
     for n, f in enumerate(files):
         later = {part(v.get("id")) for g in files[n + 1:] for v in g.get("verdicts") or []}  # judged again: it says what is still missing

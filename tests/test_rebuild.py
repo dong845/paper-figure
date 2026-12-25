@@ -272,6 +272,30 @@ def test_a_stub_is_not_a_drawn_fact(tmp_path):
     assert len(stubs) == 1 and "line stub " in stubs[0], stubs  # the branch off the a→pic line is fine
 
 
+def test_a_line_that_leaves_another_part_than_it_names_says_so(tmp_path):
+    p = _scene(tmp_path)
+    s = json.loads(p.read_text())
+    s["elements"].append({"id": "sum", "kind": "op", "symbol": "+", "box": [420, 330, 28, 28]})
+    s["edges"].append({"id": "x", "from": "sum", "to": "b", "of": ["a", "b"]})
+    p.write_text(json.dumps(s))
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "out", formats=())
+    said = [m for _, c, m in rb._line_problems() if c == "line-stub"]
+    assert len(said) == 1 and "leaves 'sum'" in said[0] and "bare point" not in said[0]
+
+
+def test_colours_of_a_sliver_are_read_without_a_warning():
+    import warnings
+
+    import numpy as np
+    a = np.full((60, 60, 3), 255, np.uint8)
+    a[20:21, 10:50] = (30, 60, 120)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        RB._colors(a, (10, 20, 40, 1))
+        RB._colors(a, (10, 5, 1, 40))
+
+
 # ---- leaving out (user, 2026-12-11: "学会取舍") ----
 
 def _fact_scene(tmp_path, must):
@@ -293,7 +317,7 @@ def test_drawn_facts_must_be_right_and_details_may_be_left_out(tmp_path):
     codes = [c for _, c, _ in found]
     assert "fact-reversed" in codes or "fact-missing" in codes  # f3: both ends drawn, wrong direction
     assert not any("hidden_op" in m for sev, _, m in found if sev == "error")  # f2: a detail, not an error
-    assert any("1 details left out" in m for _, c, m in found if c == "facts-covered")
+    assert any("1 details left out (f2 a→hidden_op)" in m for _, c, m in found if c == "facts-covered")
     s["facts"]["must_draw"] = ["a", "b", "hidden_op"]
     assert any(c == "must-draw-missing" for _, c, _ in RB.check_scene(s, facts))
 
@@ -823,13 +847,21 @@ def test_field_conventions_and_compositions_from_published_arrangements(tmp_path
     m, s = _manifest(tmp_path, good, [1, 2, 1])
     (tmp_path / "arrangements.json").write_text("[]")  # the run asked kb arrangements: compositions must cite it
     assert any("composition_ref" in p for p in RB.check_concepts(m, s))
+    from paperfig.kb import load_kb
+    a, b, c3 = list(load_kb().cards)[:3]
     items = json.loads(m.read_text())
-    for it, ref in zip(items, ("a-fig1", "b-fig2", "a-fig1")):
+    for it, ref in zip(items, (a, b, a)):
         it["composition_ref"] = ref
     m.write_text(json.dumps(items))
     assert any("same arrangement" in p for p in RB.check_concepts(m, s))
-    items[2]["composition_ref"] = "c-fig3"
+    items[2]["composition_ref"] = c3
     m.write_text(json.dumps(items))
+    assert RB.check_concepts(m, s) == []
+    items[2]["composition_ref"] = "no-such-paper-2024-fig3"
+    m.write_text(json.dumps(items))
+    assert any("no-such-paper-2024-fig3" in p for p in RB.check_concepts(m, s))
+    (tmp_path / "cards").mkdir()
+    (tmp_path / "cards" / "no-such-paper-2024-fig3.json").write_text("{}")  # a card the scout made in this run
     assert RB.check_concepts(m, s) == []
 
 
@@ -1290,6 +1322,26 @@ def test_a_line_into_an_invisible_group_far_from_its_parts_warns(tmp_path):
     rb = RB.Rebuild(p)
     rb.build(tmp_path / "o", formats=())
     assert any(c == "line-end-invisible" for _, c, _ in rb._line_problems())
+
+
+def test_a_line_into_an_invisible_group_of_separate_parts_warns(tmp_path):
+    """The noisy actions stood beside the latents in one invisible group: the line met the latents only, the program took both as
+    read (blind run 2026-12-25). An even row, or a group with an outline, is one thing."""
+    nos = {"snap": False}
+
+    def codes(xs, **grp):
+        p = _scene(tmp_path, elements=[
+            {"id": "a", "kind": "box", "box": [xs[0], 60, 100, 60], "text": "a", **nos},
+            {"id": "grp", "kind": "box", "box": [xs[0], 200, xs[-1] + 100 - xs[0], 60], "fill": "none", "stroke": "none", **nos, **grp},
+            *[{"id": f"p{n}", "kind": "solid", "box": [x, 200, 100, 60], "in": "grp", "fill": "#dbe7f7", **nos} for n, x in enumerate(xs)]],
+            edges=[{"from": "a", "to": "grp", "x": xs[0] + 50}])
+        rb = RB.Rebuild(p)
+        rb.build(tmp_path / "o", formats=())
+        return [m for _, c, m in rb._line_problems() if c == "line-end-group"]
+    hit = codes([100, 230])
+    assert len(hit) == 1 and "'p1'" in hit[0] and "outline" in hit[0]
+    assert codes([100, 205, 310, 440]) and not codes([100, 205, 310]) and not codes([100, 230, 360])
+    assert not codes([100, 230], stroke="#aab1bc")
 
 
 # ---- 2026-12-16: a figure the user rejected for an empty side; a leak with no name in it ----

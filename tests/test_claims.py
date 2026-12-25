@@ -144,7 +144,7 @@ def test_every_statement_needs_a_sourced_verdict_and_none_may_be_wrong():
     assert "agg" in p and "sum over queries" in p
     invented = _verdicts(claims)
     invented["verdicts"][0]["quote"] = "a sentence that the paper never contains"
-    assert any("not in the method text" in p for p in probs(invented))
+    assert any("not found in the method text" in p for p in probs(invented))
 
 
 def test_a_changed_statement_is_judged_again_and_the_others_are_not():
@@ -281,3 +281,10 @@ def test_a_group_does_not_take_the_name_of_one_of_its_parts():
     said = {c["id"].split("#")[0]: c["text"] for c in C.of_scene(s)}
     assert "“z_{t−3}”, “z_t”" in said["conv"] and "frames ahead" in said["mid"]
     assert "×4" in said["rep"] and "Conv" in said["rep"]  # which part it repeats
+
+
+def test_a_quote_too_short_to_look_up_says_so():
+    from paperfig.artifacts import quote_fault, quote_in
+    text = "xt=atx0+(1-at)eandtherestofthepaper"
+    assert "12" in quote_fault("x_t = a") and "12" in quote_fault("the rest of the paper … x_t")
+    assert "not found" in quote_fault("a phrase the paper never uses") and not quote_in("x_t = a", text)

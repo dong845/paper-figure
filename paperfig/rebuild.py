@@ -191,10 +191,10 @@ def _colors(a: np.ndarray, box) -> tuple[str, str]:
         ys = slice(max(0, y + int(0.25 * h)), min(H, y + int(0.75 * h)))
         xs = slice(max(0, x + int(0.25 * w)), min(W, x + int(0.75 * w)))
         for col in (xa, xb):
-            if 0 <= col < W:
+            if 0 <= col < W and ys.start < ys.stop:
                 ring.append(a[ys, col])
         for row in (ya, yb):
-            if 0 <= row < H:
+            if 0 <= row < H and xs.start < xs.stop:
                 ring.append(a[row, xs])
         if not ring:
             continue
@@ -1545,6 +1545,21 @@ class Rebuild:
                 return e["from"] if isinstance(e["from"], str) else None
         return None
 
+    def _apart(self, parts, at) -> list[str]:
+        """The parts of a group that a gap wider than its others (3 pt or more) sets apart from the ones nearest `at`."""
+        parts = [p for p in parts if p.kind != "text"]
+        for ax in (0, 1):
+            row, gaps = sorted(parts, key=lambda p: p.box[ax]), []
+            end = row[0].box[ax] + row[0].box[ax + 2] if row else 0
+            for n, p in enumerate(row[1:], 1):
+                gaps.append((p.box[ax] - end, n))
+                end = max(end, p.box[ax] + p.box[ax + 2])
+            gaps.sort(reverse=True)
+            if gaps and gaps[0][0] * self.k >= 3.0 and (len(gaps) == 1 or gaps[0][0] >= 2 * gaps[1][0]):
+                n = gaps[0][1]
+                return [p.id for p in (row[n:] if at[ax] < row[n].box[ax] - gaps[0][0] / 2 else row[:n])]
+        return []
+
     def _line_problems(self) -> list[tuple[str, str, str]]:
         """The reader's line rules (user: straight runs, nothing through text): a slanted segment, or a line that
         crosses an element other than its own two ends."""
@@ -1581,7 +1596,9 @@ class Rebuild:
                                 near = (dd, px, py, oid)
                     hint = (f" — the drawn line {near[3]} passes [{near[1]:.0f}, {near[2]:.0f}], {near[0]:.0f} px away: "
                             "start there" if near and near[0] <= 60 else "")
-                    out.append(("error", "line-stub", f"line {eid} starts at a bare point and stands for '{src}' → … — "
+                    begins = self._edge_from(eid)
+                    out.append(("error", "line-stub", f"line {eid} " + (f"leaves '{begins}'" if begins else "starts at a bare point")
+                                + f" and stands for '{src}' → … — "
                                 "draw it from its source (or branch it off a drawn line); a stub is not a drawn fact"
                                 + hint))
         for eid, pts, ends in self.lines:  # a line that travels far around for a short distance (a loop across the figure)
@@ -1641,6 +1658,7 @@ class Rebuild:
                             "corner — move its last bend so it enters the middle of the side"))
         # a line that starts or ends on an element with no fill and no outline seems to stop in empty space (a group
         # drawn invisible; a blind run's reviewer found two)
+        untouched: dict = {}  # invisible group → its parts that no line reaches, though the lines count as reading the group
         for eid, pts, ends in self.lines:
             for end in ends:
                 el = self.els.get(end) if isinstance(end, str) else None
@@ -1652,12 +1670,19 @@ class Rebuild:
                     kids = [self.els[c].box for c in el.children]
                     gap = min((max(kx - x, 0, x - kx - kw) + max(ky - y, 0, y - ky - kh) for kx, ky, kw, kh in kids),
                               default=1e9)
-                    if gap * self.k <= 4.0:
-                        continue  # a wrapper hugging its visible parts (within 4 pt): the line meets what is seen
+                    if gap * self.k <= 4.0:  # a wrapper hugging its visible parts (within 4 pt): the line meets what is seen
+                        apart = {i for i in self._apart([self.els[c] for c in el.children], (x, y)) if not any(i in e for _, _, e in self.lines)}
+                        untouched[el.id] = untouched.get(el.id, apart) & apart
+                        continue
                     out.append(("warn", "line-end-invisible", f"line {eid} meets '{el.id}', which has no fill and no "
                                 f"outline, {gap * self.k:.0f} pt from anything visible — the line seems to stop in empty "
                                 "space; attach it to a visible part, or give the group an outline"))
                     break
+        for gid, ids in untouched.items():
+            if ids:
+                out.append(("warn", "line-end-group", f"the lines at the invisible group '{gid}' touch only a part of it: a gap sets "
+                            + ", ".join(f"'{i}'" for i in sorted(ids)) + " apart, and a reader sees no line there — give the group an "
+                            "outline, or each part its line"))
         # a fork must show its stem: lines from one source that leave at one point and split there read as separate
         # lines growing out of the source (user, 2026-12-15: "the lines have no shared part"; the stem was 2.4 pt)
         forks: dict = {}
@@ -1681,6 +1706,8 @@ class Rebuild:
                 for el in self.els.values():
                     if el.kind not in ("panel", "lane", "box", "chip", "solid", "stack", "picture") or (eid, el.id) in hugged:
                         continue
+                    if all(str(el.spec.get(k, "")).lower() in ("none", "transparent") for k in ("fill", "stroke")):
+                        continue  # no border to see
                     x, y, w, h = el.box
                     if el.kind in ("solid", "stack", "picture") and all(
                             x <= px <= x + w and y <= py <= y + h for px, py in ((ax, ay), (bx, by))):
@@ -2199,7 +2226,8 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
                     out.append((f.severity, f.code, f.message))
         missing = sum(1 for x in out if x[1] in ("fact-missing", "fact-reversed", "fact-unknown-id"))
         out.append(("info", "facts-covered", f"{len(keep) - missing} of {len(facts)} facts drawn, "
-                    f"{len(details)} details left out, {len(omitted)} omitted with a reason"))
+                    f"{len(details)} details left out" + (" (" + ", ".join(f"{f['id']} {f['from']}→{f['to']}" for f in details) + ")" if details else "")
+                    + f", {len(omitted)} omitted with a reason"))
         for fid in omitted:
             out.append(("info", "fact-omitted", f"{fid}: {omitted[fid].get('reason', '')} → {omitted[fid].get('where', '')}"
                         if isinstance(omitted[fid], dict) else fid))
@@ -2543,7 +2571,12 @@ def check_concepts(manifest, style=None, renders: int = 3) -> list[str]:
         if any(not r for r in refs_):
             probs.append("name the published arrangement each composition follows (`composition_ref`: a card id from "
                          "refs/arrangements.json)")
-        elif len(set(refs_)) < len(refs_):
+        else:
+            from .kb import load_kb
+            cards = set(load_kb().cards) | {p.stem for p in (arr.parent / "cards").glob("*.json")}  # the scout's own cards too
+            probs += [f"composition_ref '{r}' is no card of the knowledge base or of refs/cards — copy an id from refs/arrangements.json"
+                      for r in refs_ if r not in cards]
+        if all(refs_) and len(set(refs_)) < len(refs_):
             probs.append("two renders follow the same arrangement — give each a different composition_ref")
     if style:  # the renders follow the references point: content references shape composition A
         refs = Path(style).resolve().parent.parent / "refs.json"
