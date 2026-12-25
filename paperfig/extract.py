@@ -595,7 +595,7 @@ def beyond_method(d: Draft, method: str) -> str:
         t = _heading_title(s.title)
         nxt = next((x for x in secs[i + 1:] if x.level <= s.level), None)
         leaf = i + 1 == len(secs) or secs[i + 1].level <= s.level
-        n = 900 if DETAIL_RE.search(t) else 350 if SPEED_RE.search(t) and leaf else 0
+        n = 0 if re.search(r"\bbaselines?\b", t, re.I) else 900 if DETAIL_RE.search(t) else 350 if SPEED_RE.search(t) and leaf else 0
         body = d.text[s.start:nxt.start if nxt else len(d.text)].strip()
         if n and body not in method and not any(body in p for _, p in parts):
             parts.append((s.title.strip(), cut(body, n)))

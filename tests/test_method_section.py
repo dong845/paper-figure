@@ -190,7 +190,8 @@ FULL = [("", 1, "A Title\nAn Author, A University\n\nAbstract\n\nWe roll one pla
         ("2 Method", 1, "The plan rolls."), ("3 Experiments", 1, "We test."), ("3.1 Implementation Details", 2, "Batch 8."),
         ("3.2 Main Results", 2, "We win."), ("4 Scaling and Efficiency Studies", 1, "Overview."), ("4.1 Capacity", 2, "Bigger is better."),
         ("4.2 Deployment Efficiency", 2, "One call takes 50 ms."), ("5 Conclusion", 1, "Done."),
-        ("A Implementation Details and Protocols", 1, "Width 1280."), ("A.1 Depth", 2, "Twelve layers."), ("B Additional Results", 1, "More wins.")]
+        ("A Implementation Details and Protocols", 1, "Width 1280."), ("A.1 Depth", 2, "Twelve layers."), ("B Baseline Implementation Details", 1, "Theirs."),
+        ("C Additional Results", 1, "More wins.")]
 
 
 def test_the_method_text_carries_what_other_chapters_say_about_the_method():
@@ -199,13 +200,13 @@ def test_the_method_text_carries_what_other_chapters_say_about_the_method():
     more = X.beyond_method(d, m)
     for said in ("We roll one plan forward", "Our contributions: a rolling plan", "One call takes 50 ms", "Width 1280", "Twelve layers"):
         assert said in more and said not in m
-    for other in ("An Author", "We win", "Bigger is better", "More wins", "Batch 8", "The plan rolls", "Robots act"):
+    for other in ("An Author", "We win", "Bigger is better", "More wins", "Batch 8", "Theirs", "The plan rolls", "Robots act"):
         assert other not in more
     assert "A Implementation Details and Protocols" in more.split("Width 1280")[0]  # each part says where it stands
 
 
 def test_a_long_appendix_does_not_drown_the_method():
-    d = paper(*FULL[:-3], ("A Implementation Details", 1, "deep " * 9000))
+    d = paper(*FULL[:-4], ("A Implementation Details", 1, "deep " * 9000))
     assert len(X.beyond_method(d, X.method_section(d)).split()) < 2600
 
 
