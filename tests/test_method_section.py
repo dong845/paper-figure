@@ -143,6 +143,21 @@ def test_a_heading_that_opens_a_page_and_a_first_page_with_a_narrow_abstract_are
     assert sum(t.startswith("the quick") for t in text) == 4
 
 
+def test_an_equation_between_the_text_and_a_figure_is_not_the_figures_text():
+    """The first equation of one paper, and the headings above figures of many, stood between the last paragraph and the
+    figure and were dropped with the figure's own labels (2026-12-25)."""
+    def one(x, y, t, h=9):
+        return Block(x, y, x + 5 * len(t), y + h, [Line(x, y, x + 5 * len(t), y + h, t)])
+    eq, where = one(272, 160, "x = s + n + i,"), one(108, 178, "where s, n, i denote speech, noise and interference.")
+    title, label, below = one(250, 200, "Stage one"), one(200, 250, "conv"), one(250, 341, "(a) training")
+    region, graphics = (102, 152, 510, 354), (122, 205, 496, 338)
+    blocks = [eq, where, title, label, below]
+    assert X._figure_text(blocks, region, graphics, "above", 9.0) == {id(title), id(label), id(below)}
+    # a caption above its figure: the text that follows the figure is the paper's
+    after = one(108, 372, "The encoder then maps it.")
+    assert X._figure_text([label, below, after], (102, 180, 510, 400), graphics, "below", 9.0) == {id(label), id(below)}
+
+
 CACHE = Path.home() / ".cache/paper-figure/refs"
 REAL = {"2310.11511": "3 self-?rag", "2407.08608": "3 flash", "2008.13535": "3 proposed architecture", "2101.03961": "2 switch",
         "2410.10762": r"\d the design details", "2203.02155": "3 methods and", "2106.05346": "2 model", "2306.12059": "3 e ?quiformer", "2205.10803": "3 the graphmae", "2307.08621": r"(2 )?retentive", "2305.06500": "2 vision-language", "2111.09881": "3 method", "2412.13303": "3 architecture", "1808.09781": "iii methodology",

@@ -154,15 +154,12 @@ def _pdf_blocks(path: Path, blind: bool, headings=frozenset()) -> tuple:
     renders = refs._Renders(doc, 72)
     try:
         for c in fig_caps:
-            side, ra, rb, _, _, _, barriers = refs._decide(doc, c, caps, renders, cap_ids)
-            region = ra if side in ("above", "left", "right") else rb if side == "below" else None
-            if region is None:
+            side, ra, rb, ga, gb, _, barriers = refs._decide(doc, c, caps, renders, cap_ids)
+            if side is None:
                 continue
-            for b in doc.pages[c.page - 1].blocks:
-                if id(b) in barriers or id(b) in cap_ids or {(c.page, _flat(b.text)), (c.page, _flat(SEC_NUM.sub("", b.text)))} & headings:
-                    continue
-                if b.x0 >= region[0] - 1 and b.x1 <= region[2] + 1 and b.y0 >= region[1] - 1 and b.y1 <= region[3] + 1:
-                    inside.add(id(b))
+            free = [b for b in doc.pages[c.page - 1].blocks if id(b) not in barriers and id(b) not in cap_ids
+                    and not {(c.page, _flat(b.text)), (c.page, _flat(SEC_NUM.sub("", b.text)))} & headings]
+            inside |= _figure_text(free, *((rb, gb) if side == "below" else (ra, ga)), side, doc.body_h or 9.0)
     finally:
         renders.close()
     drop_caps = {i for c in fig_caps for i in c.blocks} if blind else set()
@@ -199,6 +196,18 @@ def _pdf_blocks(path: Path, blind: bool, headings=frozenset()) -> tuple:
         else:
             out += [(pg.number, b) for b in _reading(keep)]
     return out, doc.body_h
+
+
+def _figure_text(blocks: list, region: tuple, graphics: tuple, side: str, body_h: float) -> set:
+    """ids of the blocks in a figure's `region` that belong to the figure. Its labels touch the drawing or each other; an
+    equation or a heading at the end away from the caption has more than a line of white before the drawing and stays."""
+    left = [b for b in blocks if b.x0 >= region[0] - 1 and b.x1 <= region[2] + 1 and b.y0 >= region[1] - 1 and b.y1 <= region[3] + 1]
+    out, y0, y1, gap = set(), graphics[1], graphics[3], 1.3 * body_h
+    while near := [b for b in left if b.y1 >= y0 - gap and b.y0 <= y1 + gap]:
+        out |= {id(b) for b in near}
+        y0, y1 = min([y0] + [b.y0 for b in near]), max([y1] + [b.y1 for b in near])
+        left = [b for b in left if id(b) not in out]
+    return out | {id(b) for b in left if (b.y1 < y0) == (side == "below")}  # between the drawing and its caption
 
 
 def _pdf(path: Path, blind: bool) -> Draft:
