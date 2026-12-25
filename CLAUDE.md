@@ -31,9 +31,11 @@ General rules (think first, keep it simple, surgical diffs, verify on the real a
 - Blind runs (agent tokens) are separate: `bench/phase1/RUNNER.md`, configs in `bench/phase1/` and `bench/validation/`.
 - **Render path (the default) — blind pair evaluation.** Fixed inputs: the papers in `bench/eval.json`, each drawn blind
   (`bench/phase1/RUNNER.md`) from `bench/validation/<paper>/config.json`. Then
-  `paperfig bench pairs --runs ~/.cache/paper-figure/runs --out EVAL --seed <date>`; per pair, two independent agents:
-  `agents/pair-judge.md` (the reader pass: PAIR, PRINT_DPI and TITLE only, never the method text → `judgments/<paper>.json`,
-  the preference) and `agents/pair-checker.md` (PAIR + METHOD_TEXT → `judgments/<paper>.facts.json`, the errors).
+  `paperfig bench pairs --runs ~/.cache/paper-figure/runs --out EVAL --seed <date>`; per paper, fresh agents each:
+  `agents/pair-judge.md` four times — SHEET + TITLE only, no criteria — twice on the manifest's `pair` → `judgments/<paper>.pair-1|2.json`, twice on its
+  `swapped` → `judgments/<paper>.swapped-1|2.json` (3 of 4 is a preference, 2 of 4 a tie); and `agents/pair-checker.md` once (PAIR + METHOD_TEXT + CODE →
+  `judgments/<paper>.facts.json`): each difference is an error, missing, a choice, or authors-only. Only errors and missing points are defects.
+  *Why:* until 2026-12-25 one judge read our own criteria first; it praised the equal lettered panels that readers without criteria called the worst flaw.
   The reading test, per paper: `agents/quiz-writer.md` (METHOD_TEXT → `quiz/<paper>.json`; reuse an earlier one, so
   versions answer the same questions), then fresh `agents/quiz-reader.md` on the questions without their answers: first one with no
   figure (`quiz/<paper>.none.json`; what it gets right goes back to the writer as `GUESSED`, at most twice), then one on the
@@ -43,6 +45,9 @@ General rules (think first, keep it simple, surgical diffs, verify on the real a
   errors or more misled answers in ours). Results are kept in `bench/eval-results/<date>-<sha>.json`. Shipped guidance never names these
   papers nor carries their `signatures` (counts, sizes, model names; `tests/test_skill_md.py`): write a lesson
   learnt from one of them without its details.
+- **A defect found in a comparison is sorted before it is fixed.** `bench/defect-classes.md` lists the classes seen so far. Draw several unseen papers with the
+  skill frozen, sort every error and missing point, and change the skill only for a class seen in two papers or more; otherwise fix the figure. A round
+  counts its classes that are not in the list: the skill is settling when that count falls, not when one pair is won.
 - **The user's blind rating decides design** (`bench/human-ratings/`); the AI judge is supporting evidence. On the
   five human-rated pairs (`bench/eval-results/2026-12-17-judge-calibration.json`) the single-pass judge, which read
   the method text first, matched 2 and erred 3 times, always towards ours; the reader pass (no text) matched 3 and

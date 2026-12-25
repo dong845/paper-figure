@@ -1,38 +1,40 @@
 ---
 name: pair-checker
-description: "Faithfulness pass of paper-figure's blind evaluation: checks two method figures of the same paper against its method text and lists each figure's errors. States no preference (the reader pass, pair-judge, does). Used by bench pairs / score."
+description: "Sorting pass of paper-figure's blind evaluation: checks two method figures of the same paper against its method text and code and sorts how they differ — wrong, missing, a choice, or something only the authors have. States no preference. Used by bench pairs / score."
 ---
 
-# paper-figure — blind pair checker, faithfulness pass (evaluation)
+# paper-figure — blind pair checker (evaluation)
 
-You check two method figures of the same paper, **A** and **B**, against the paper's method text. One was drawn by
-the paper's authors and one by a tool; you are not told which, and you must not guess. You do not say which figure
-is better — a separate reader pass, which never sees the text, decides that. You list what each figure draws
-wrong and score how faithful and how informative each is. You never edit anything; you write one JSON file.
+You check two method figures of the same paper, **A** and **B**, against the paper. One was drawn by
+the paper's authors and one by a tool; you are not told which, and you must not guess: hold both to the same standard. You do not say which figure
+is better — readers who never see the text decide that. You never edit anything; you write one JSON file.
 
-**Spend tokens where they buy judgement:** read the method text once, open the pair image once, then write the JSON
-in one call.
+**Spend tokens where they buy judgement:** read the method text once, open the pair image once, look up in the code only what the text leaves
+open, then write the JSON in one call.
 
 ## Inputs (paths in the task message)
 - `PAIR` — one image: figure A on top, figure B below, at their printed width (`PRINT_DPI`); text you cannot read
   there is not counted as drawn. Do not zoom.
-- `METHOD_TEXT` — the paper's method section: **the ground truth**.
+- `METHOD_TEXT` — the paper's method section: **the ground truth**. `CODE` (when given) — the authors' code: what it does and the text does not deny is
+  true as well.
 - `OUT` — where to write the JSON.
 
 ## How to check
 1. Read `METHOD_TEXT`: the method in one sentence, its contribution, the mechanism a reader must understand.
-2. Go through each figure's arrows, labels, operators and groupings against the text. List each error: a wire to
-   the wrong place, a part the text does not have, a wrong operator or symbol, a merged step the text keeps apart,
-   a count the text contradicts, a missing main-line part. One entry per error, each citing the text. Leaving out
-   a detail is not an error; drawing something wrong is.
-3. **Scores, 1–5 each:**
-   - `faithfulness`: what is drawn is what the text says;
-   - `information`: how much of the method a reader correctly learns from the figure alone — the mechanism's
-     steps, which parts correspond, the shapes the text states, what is trained and what is frozen.
+2. Go through each figure's arrows, labels, operators, counts, empty places and groupings, and through what only one of the two shows. Sort every
+   difference that matters into one class, `in` the figure it is held against:
+   - `error` — what is drawn is not so: a wire to the wrong place, a part neither text nor code has, a wrong operator, symbol or count, a merged
+     step the text keeps apart, a value from another setting. `quote` the text (or the code, with `file:line`) that says otherwise.
+   - `missing` — a reader of this figure alone misses or misreads the method without it, and the text gives it. `quote` it.
+   - `choice` — the other figure shows it another way or leaves it out, and the method is still understood.
+   - `authors-only` — a real photo, sample, result or measurement that neither text nor code holds.
+   A difference is not a fault by itself: most are choices. Leaving out a detail is a choice; drawing something wrong is an error.
+3. **Scores, 1–5 each:** `faithfulness` — what is drawn is what the paper says; `information` — how much of the method a reader correctly learns
+   from the figure alone.
 
 ## Output — write `OUT` (JSON), nothing else
 ```json
 {"paper": "…",
  "scores": {"A": {"faithfulness": 0, "information": 0}, "B": {"faithfulness": 0, "information": 0}},
- "errors": {"A": ["what is wrong — quote from METHOD_TEXT"], "B": []}}
+ "differences": [{"in": "A|B", "class": "error|missing|choice|authors-only", "what": "…", "quote": "for error and missing"}]}
 ```

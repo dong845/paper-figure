@@ -134,3 +134,5 @@ def test_a_pair_is_judged_at_the_width_of_its_venues_page(tmp_path, monkeypatch)
         (tmp_path / "bench" / "validation" / "p" / "config.json").write_text(json.dumps(c))
         assert bench.pairs(tmp_path / "bench" / "eval.json", tmp_path / "runs", tmp_path / "o", print_dpi=100) == {"pairs": 1, "missing": []}
         assert Image.open(tmp_path / "o" / "pairs" / "p-A.png").width == width + 60, venue  # the sheet's margins
+    m = json.loads((tmp_path / "o" / "manifest.json").read_text())[0]
+    assert Image.open(m["swapped"]).size == Image.open(m["pair"]).size  # the same two figures, the other one on top

@@ -1,0 +1,30 @@
+{
+ "paper": "cpformer",
+ "title": "CPformer: A Multi-Scale Cross-Patch Transformer for Time Series Forecasting",
+ "arxiv_id": "2612.40413",
+ "venue": "iclr",
+ "width": "double",
+ "figure": 2,
+ "figure_type": "overview",
+ "focus": null,
+ "domain": "time-series",
+ "blind": true,
+ "path": "render",
+ "code": {
+  "repo": "sanzexstha/cpformer",
+  "ref": "e722ea9560074f8418a7ee5ef6988a69004d404c",
+  "paths": [
+   "models/my_method/trend_multipatch.py",
+   "models/my_method/build_model_util.py",
+   "models/my_method/Attentions/intra_scale_dozer.py",
+   "models/my_method/mscale_enc.py",
+   "models/my_method/dozerformer_EncDec.py",
+   "models/my_method/mcformer.py",
+   "models/REVIN.py"
+  ]
+ },
+ "note": "unseen-paper batch of 2026-12-25 (skill frozen while the four are drawn); picked from the week's cs.CV/LG/CL listing by title and caption text only: a named method, released code, an overview figure of the whole method, four different domains",
+ "signatures": [
+  "CPformer"
+ ]
+}

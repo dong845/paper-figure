@@ -1,0 +1,32 @@
+{
+ "paper": "skillweave",
+ "title": "Evolving Agent Expertise from Conversational Feedback",
+ "arxiv_id": "2612.41207",
+ "venue": "iclr",
+ "width": "double",
+ "figure": 1,
+ "figure_type": "overview",
+ "focus": null,
+ "domain": "llm-agents",
+ "blind": true,
+ "path": "render",
+ "code": {
+  "repo": "bebr2/SkillWeave",
+  "ref": "9f65b3c37b39f70bd9860e478b3eed5331c36332",
+  "paths": [
+   "skillweave/pipeline.py",
+   "skillweave/evolution.py",
+   "skillweave/agent.py",
+   "skillweave/skill.py",
+   "skillweave/knowledge.py",
+   "skillweave/knowledge_base.py",
+   "skillweave/retrieval.py",
+   "skillweave/log_store.py",
+   "skillweave/prompts.py"
+  ]
+ },
+ "note": "unseen-paper batch of 2026-12-25 (skill frozen while the four are drawn); picked from the week's cs.CV/LG/CL listing by title and caption text only: a named method, released code, an overview figure of the whole method, four different domains",
+ "signatures": [
+  "SkillWeave"
+ ]
+}

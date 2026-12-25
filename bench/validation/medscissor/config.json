@@ -1,0 +1,25 @@
+{
+ "paper": "medscissor",
+ "title": "MedScissor: Towards General and Efficient Medical Image Understanding with Vision-Language Models",
+ "arxiv_id": "2612.40296",
+ "venue": "iclr",
+ "width": "double",
+ "figure": 2,
+ "figure_type": "overview",
+ "focus": null,
+ "domain": "medical-imaging",
+ "blind": true,
+ "path": "render",
+ "code": {
+  "repo": "Celina-love-sweet/MedScissor",
+  "ref": "236efdefd1e69a46458bee24b7c38fb019c1681a",
+  "paths": [
+   "Prune/Lingshu/MedScissor/modeling_qwen2_5_vl.py",
+   "Prune/Hulu-Med/_medscissor_common.py"
+  ]
+ },
+ "note": "unseen-paper batch of 2026-12-25 (skill frozen while the four are drawn); picked from the week's cs.CV/LG/CL listing by title and caption text only: a named method, released code, an overview figure of the whole method, four different domains",
+ "signatures": [
+  "MedScissor"
+ ]
+}

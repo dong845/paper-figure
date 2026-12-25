@@ -804,36 +804,58 @@ def test_delivery_writes_a_latex_float_with_the_caption(tmp_path):
 
 
 def test_blind_pairs_are_scored_against_the_authors_and_a_baseline(tmp_path):
+    """The preference is a vote of readers who are given no criteria, half of them with the figures in the other order (2026-12-25): one judge with a
+    rubric preferred ours where four free readers were split, and praised the flaw all four named."""
     from paperfig import bench
     assert bench._order("x", "s") == bench._order("x", "s")  # the hidden order is reproducible
     (tmp_path / "judgments").mkdir()
     (tmp_path / "key.json").write_text(json.dumps({"p1": {"A": "ours", "B": "authors"}, "p2": {"A": "authors", "B": "ours"}}))
-    def judge(p, pref, err_a, err_b):
-        (tmp_path / "judgments" / f"{p}.json").write_text(json.dumps({
-            "preferred": pref, "scores": {"A": {"clarity": 4, "faithfulness": 4, "design": 4},
-                                          "B": {"clarity": 3, "faithfulness": 3, "design": 3}},
-            "errors": {"A": ["e"] * err_a, "B": ["e"] * err_b}, "why": "-"}))
-    judge("p1", "A", 0, 2)  # ours preferred, no errors
-    judge("p2", "A", 0, 1)  # the authors' preferred; ours (B) has one error
+
+    def read(p, name, pref, worst=("flat",)):
+        (tmp_path / "judgments" / f"{p}.{name}.json").write_text(json.dumps({
+            "preferred": pref, "sure": 60, "A": {"strong": [], "weak": list(worst), "remember": "a"}, "B": {"strong": [], "weak": ["dense"], "remember": "b"}}))
+
+    def facts(p, **sides):
+        (tmp_path / "judgments" / f"{p}.facts.json").write_text(json.dumps({
+            "scores": {s: {"faithfulness": 4, "information": 4} for s in "AB"},
+            "differences": [{"in": s, "class": c, "what": "x", "quote": "q"} for s, cs in sides.items() for c in cs]}))
+    for name, pref in (("pair-1", "A"), ("pair-2", "A"), ("swapped-1", "B"), ("swapped-2", "A")):  # swapped: ours is B there
+        read("p1", name, pref)
+    for name, pref in (("pair-1", "A"), ("swapped-1", "A")):  # the upper one each time: that is the place, not the figure
+        read("p2", name, pref)
+    facts("p1", A=["choice"], B=["error", "error"])
+    facts("p2", B=["error", "missing", "authors-only"])
     r = bench.score(tmp_path)
-    assert r["summary"]["wins"] == 1 and r["summary"]["losses"] == 1 and r["papers"]["p2"]["errors_ours"] == 1
+    p1, p2 = r["papers"]["p1"], r["papers"]["p2"]
+    assert p1["votes"] == {"ours": 3, "authors": 1, "tie": 0} and p1["outcome"] == "win"
+    assert p2["votes"] == {"ours": 1, "authors": 1, "tie": 0} and p2["outcome"] == "tie"
+    assert p1["errors_authors"] == 2 and p1["errors_ours"] == 0 and p2["errors_ours"] == 1
+    assert p2["differences_ours"] == {"error": 1, "missing": 1, "authors-only": 1}  # a missing real photo is not a mistake
+    assert "flat" in p1["weak_ours"] and "dense" in p1["weak_ours"]  # what the readers said of ours, whichever place it had
+    assert r["summary"]["wins"] == 1 and r["summary"]["ties"] == 1 and r["summary"]["votes_ours"] == 4
     base = tmp_path / "base.json"
     base.write_text(json.dumps(r))
-    judge("p1", "B", 1, 2)  # now ours loses p1 and has an error there
+    for name, pref in (("pair-1", "B"), ("pair-2", "B"), ("swapped-1", "A")):
+        read("p1", name, pref)
+    facts("p1", A=["error"], B=["error", "error"])
     r2 = bench.score(tmp_path, base)
     assert any("WORSE p1: win → loss" in w for w in r2["vs_baseline"]["worse"])
     assert any("WORSE p1: faithfulness errors 0 → 1" in w for w in r2["vs_baseline"]["worse"])
-    # split passes: the reader's preference, the checker's errors and scores (2026-12-17)
-    (tmp_path / "judgments" / "p1.json").write_text(json.dumps({
-        "preferred": "A", "scores": {"A": {"clarity": 4, "design": 4, "seen": 4}, "B": {"clarity": 3, "design": 3, "seen": 3}},
-        "why": "-"}))
-    (tmp_path / "judgments" / "p1.facts.json").write_text(json.dumps({
-        "scores": {"A": {"faithfulness": 3, "information": 4}, "B": {"faithfulness": 5, "information": 4}},
-        "errors": {"A": ["e", "e"], "B": []}}))
-    r3 = bench.score(tmp_path)
-    p1 = r3["papers"]["p1"]
-    assert p1["outcome"] == "win" and p1["errors_ours"] == 2 and p1["scores_ours"]["faithfulness"] == 3
-    assert p1["scores_ours"]["seen"] == 4 and r3["summary"]["seen_ours"] is not None
+    old = json.loads(base.read_text())
+    del old["papers"]["p1"]["votes"]  # a baseline judged with the old rubric: its preference is not comparable
+    base.write_text(json.dumps(old))
+    r3 = bench.score(tmp_path, base)
+    assert not any("win → loss" in w for w in r3["vs_baseline"]["worse"]) and any("another judge" in n for n in r3["notes"])
+
+
+def test_a_preference_read_in_one_order_only_is_refused(tmp_path):
+    from paperfig import bench
+    from paperfig.errors import PaperFigError
+    (tmp_path / "judgments").mkdir()
+    (tmp_path / "key.json").write_text(json.dumps({"p1": {"A": "ours", "B": "authors"}}))
+    (tmp_path / "judgments" / "p1.pair-1.json").write_text(json.dumps({"preferred": "A"}))
+    with pytest.raises(PaperFigError, match="swapped"):
+        bench.score(tmp_path)
 
 
 def test_field_conventions_and_compositions_from_published_arrangements(tmp_path):
@@ -1699,7 +1721,8 @@ def test_a_reader_answers_questions_from_one_figure(tmp_path):
     (tmp_path / "judgments").mkdir()
     (tmp_path / "quiz").mkdir()
     (tmp_path / "key.json").write_text(json.dumps({"p1": {"A": "authors", "B": "ours"}}))
-    (tmp_path / "judgments" / "p1.json").write_text(json.dumps({"preferred": "B", "scores": {}}))
+    for name, pref in (("pair-1", "B"), ("swapped-1", "A")):
+        (tmp_path / "judgments" / f"p1.{name}.json").write_text(json.dumps({"preferred": pref}))
     q = [{"id": f"q{i}", "question": "?", "options": {"a": "1", "b": "2", "c": "3"}, "answer": "a", "quote": "x"} for i in range(1, 6)]
     (tmp_path / "quiz" / "p1.json").write_text(json.dumps({"paper": "p1", "questions": q}))
 

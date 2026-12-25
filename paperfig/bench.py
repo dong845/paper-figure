@@ -226,9 +226,9 @@ def report(bench_dir, runs_root, out_dir) -> dict:
 
 # ---------------------------------------------------------------- blind pair evaluation (render path)
 # The fixed evaluation set (bench/eval.json): each paper's delivered figure beside the authors', in an order the judge
-# cannot know; a reader judge (agents/pair-judge.md, without the method text) prefers one, a checker
-# (agents/pair-checker.md, with it) counts faithfulness errors in each; `score` unblinds and
-# compares with the last baseline. A change to the skill is kept only if it is not worse here (CLAUDE.md, Acceptance).
+# cannot know; readers who are given no criteria (agents/pair-judge.md) each say which they would rather see, half of them with the
+# order swapped; a checker (agents/pair-checker.md, with the method text and the code) sorts what each figure lacks or gets wrong; `score`
+# unblinds, counts the votes and compares with the last baseline. A change to the skill is kept only if it is not worse here (CLAUDE.md, Acceptance).
 
 def _order(paper: str, seed: str) -> str:
     import hashlib
@@ -262,10 +262,12 @@ def pairs(eval_json, runs_root, out_dir, seed: str = "", print_dpi: int | None =
             # enlarged, a dense figure's 5 pt labels read fine and its information scored as if a reader could get it)
             width = round(venue_width(Figure(c["figure_type"], c["venue"], c.get("width", "double"))) * print_dpi)
         sheet = compose([("A", first), ("B", second)], out / "pairs" / f"{paper}.png", width=width)
+        swapped = compose([("A", second), ("B", first)], out / "pairs" / f"{paper}-swapped.png", width=width)
         single = {}
         for side, f in (("A", first), ("B", second)):  # the quiz's readers see one figure each
             single[side] = str(compose([("", f)], out / "pairs" / f"{paper}-{side}.png", width=width).resolve())
-        manifest.append({"paper": paper, "title": c["title"], "pair": str(sheet.resolve()), "single": single, "method": str(prep / "method.txt"),
+        manifest.append({"paper": paper, "title": c["title"], "pair": str(sheet.resolve()), "swapped": str(swapped.resolve()), "single": single, "method": str(prep / "method.txt"),
+                         **({"code": str(prep / "code")} if (prep / "code").is_dir() else {}),
                          **({"print_dpi": print_dpi} if print_dpi else {})})
         key[paper] = {"A": a_is, "B": "authors" if a_is == "ours" else "ours", "run": str(found[0].parent),
                       "round": delivered.get("round")}
@@ -299,32 +301,57 @@ def _quiz(out: Path, paper: str, ours: str) -> dict | None:
     return {"questions": len(key), "unguessed": len(unguessed), "ours": tally(ours), "authors": tally("B" if ours == "A" else "A")}
 
 
+CLASSES = ("error", "missing", "choice", "authors-only")
+CLEAR = 0.6  # of the readers: 3 of 4 is a preference, 2 of 4 is none
+
+
+def _votes(out: Path, paper: str, ours: str) -> dict | None:
+    """`judgments/<paper>.pair-N.json` and `.swapped-N.json`: one free reader each, unblinded; None when nobody has read the pair."""
+    reads = {o: sorted((out / "judgments").glob(f"{paper}.{o}-*.json")) for o in ("pair", "swapped")}
+    if not any(reads.values()):
+        return None
+    if len(reads["pair"]) != len(reads["swapped"]):
+        raise PaperFigError(f"{paper}: {len(reads['pair'])} reader(s) of the pair and {len(reads['swapped'])} of the swapped sheet — "
+                            "as many of each, or the place on the sheet decides")
+    got: dict = {"votes": {"ours": 0, "authors": 0, "tie": 0}, "weak_ours": [], "weak_authors": [], "strong_ours": [], "strong_authors": []}
+    for order, files in reads.items():
+        at = ours if order == "pair" else "AB".replace(ours, "")
+        for f in files:
+            j = json.loads(f.read_text(encoding="utf-8"))
+            pref = j.get("preferred")
+            if pref not in ("A", "B", "tie"):
+                raise PaperFigError(f"{f.name}: `preferred` is A, B or tie, not {pref!r}")
+            got["votes"]["tie" if pref == "tie" else "ours" if pref == at else "authors"] += 1
+            for side in "AB":
+                for k in ("weak", "strong"):
+                    got[f"{k}_{'ours' if side == at else 'authors'}"] += (j.get(side) or {}).get(k) or []
+    n = sum(got["votes"].values())
+    return {"outcome": next((o for o, w in (("win", "ours"), ("loss", "authors")) if got["votes"][w] / n > CLEAR), "tie"), **got}
+
+
 def score(out_dir, baseline=None) -> dict:
-    """Unblind the judgments: per paper, did ours win, tie or lose against the authors' figure, the judge's scores
-    and the faithfulness errors it found in each; with `baseline` (an earlier results.json), what got worse."""
+    """Unblind the judgments: per paper, whose figure the readers would rather see, and what the checker found wrong, missing, or only
+    different in each; with `baseline` (an earlier results.json), what got worse."""
     import subprocess
     out = Path(out_dir)
     key = json.loads((out / "key.json").read_text(encoding="utf-8"))
     papers, missing = {}, []
     for paper, k in key.items():
-        jf = out / "judgments" / f"{paper}.json"
-        if not jf.is_file():
-            missing.append(paper)
-            continue
-        j = json.loads(jf.read_text(encoding="utf-8"))
-        ff = out / "judgments" / f"{paper}.facts.json"  # the faithfulness pass (agents/pair-checker.md), when it ran
-        if ff.is_file():
-            f = json.loads(ff.read_text(encoding="utf-8"))
-            j["errors"] = f.get("errors", {})
-            for side in ("A", "B"):
-                j.setdefault("scores", {}).setdefault(side, {}).update(f.get("scores", {}).get(side, {}))
         ours = "A" if k["A"] == "ours" else "B"
         theirs = "B" if ours == "A" else "A"
-        pref = j.get("preferred")
-        papers[paper] = {"outcome": "tie" if pref == "tie" else ("win" if pref == ours else "loss"),
-                         "scores_ours": j.get("scores", {}).get(ours, {}), "scores_authors": j.get("scores", {}).get(theirs, {}),
-                         "errors_ours": len(j.get("errors", {}).get(ours, [])),
-                         "errors_authors": len(j.get("errors", {}).get(theirs, [])), "why": j.get("why", "")}
+        votes = _votes(out, paper, ours)
+        if votes is None:
+            missing.append(paper)
+            continue
+        papers[paper] = votes
+        ff = out / "judgments" / f"{paper}.facts.json"  # the checker's pass (agents/pair-checker.md), when it ran
+        f = json.loads(ff.read_text(encoding="utf-8")) if ff.is_file() else {}
+        for who, side in (("ours", ours), ("authors", theirs)):
+            kinds = [x.get("class") for x in f.get("differences") or [] if x.get("in") == side]
+            if not set(kinds) <= set(CLASSES):
+                raise PaperFigError(f"{ff.name}: a difference's class is one of {', '.join(CLASSES)}")
+            papers[paper] |= {f"scores_{who}": f.get("scores", {}).get(side, {}), f"errors_{who}": kinds.count("error"),
+                              f"differences_{who}": {c: kinds.count(c) for c in CLASSES if c in kinds}}
         quiz = _quiz(out, paper, ours)
         if quiz:
             papers[paper]["quiz"] = quiz
@@ -337,7 +364,9 @@ def score(out_dir, baseline=None) -> dict:
                "losses": sum(p["outcome"] == "loss" for p in papers.values()),
                "errors_ours": sum(p["errors_ours"] for p in papers.values()),
                "errors_authors": sum(p["errors_authors"] for p in papers.values()),
-               **{f"{f}_{w}": mean(f, w) for f in ("clarity", "design", "seen", "faithfulness", "information") for w in ("ours", "authors")}}
+               **{f"votes_{w}": sum(p["votes"][w] for p in papers.values()) for w in ("ours", "authors", "tie")},
+               **{f"missing_{w}": sum(p[f"differences_{w}"].get("missing", 0) for p in papers.values()) for w in ("ours", "authors")},
+               **{f"{f}_{w}": mean(f, w) for f in ("faithfulness", "information") for w in ("ours", "authors")}}
     quizzes = {p: v["quiz"] for p, v in papers.items() if "quiz" in v}
     for f, of in (("right", "unguessed"), ("misled", "questions"), ("not_shown", "questions")) if quizzes else ():
         n_of = sum(q[of] for q in quizzes.values())
@@ -354,8 +383,10 @@ def score(out_dir, baseline=None) -> dict:
     if baseline:
         b = json.loads(Path(baseline).read_text(encoding="utf-8"))
         rank = {"loss": 0, "tie": 1, "win": 2}
+        voted = {p for p in papers if "votes" in b.get("papers", {}).get(p, {})}  # before 2026-12-25 one judge with a rubric decided
+        notes += [f"{p}: the baseline's preference came from another judge — not compared" for p in papers if p in b.get("papers", {}) and p not in voted]
         worse = [f"WORSE {p}: {b['papers'][p]['outcome']} → {v['outcome']}" for p, v in papers.items()
-                 if p in b.get("papers", {}) and rank[v["outcome"]] < rank[b["papers"][p]["outcome"]]]
+                 if p in voted and rank[v["outcome"]] < rank[b["papers"][p]["outcome"]]]
         worse += [f"WORSE {p}: faithfulness errors {b['papers'][p]['errors_ours']} → {v['errors_ours']}"
                   for p, v in papers.items() if p in b.get("papers", {}) and v["errors_ours"] > b["papers"][p]["errors_ours"]]
         misled = lambda p: p["quiz"]["ours"]["misled"]  # noqa: E731

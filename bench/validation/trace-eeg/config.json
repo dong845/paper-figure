@@ -1,0 +1,31 @@
+{
+ "paper": "trace-eeg",
+ "title": "Rethinking EEG-to-Image Decoding: From Fine-Grained Temporal Encoding to Hierarchy-Consistent Design",
+ "arxiv_id": "2612.39051",
+ "venue": "iclr",
+ "width": "double",
+ "figure": 2,
+ "figure_type": "overview",
+ "focus": null,
+ "domain": "image-generation",
+ "blind": true,
+ "path": "render",
+ "code": {
+  "repo": "xmed-lab/TRACE",
+  "ref": "07d2708f9c32f5928c72dfcdbf8fa1510e3a552e",
+  "paths": [
+   "train.py",
+   "train_recon.py",
+   "infer_recon.py",
+   "module/model_recon.py",
+   "module/var/var_eeg.py",
+   "module/eeg_encoder/model.py",
+   "module/dataset.py"
+  ]
+ },
+ "note": "unseen-paper batch of 2026-12-25 (skill frozen while the four are drawn); picked from the week's cs.CV/LG/CL listing by title and caption text only: a named method, released code, an overview figure of the whole method, four different domains",
+ "signatures": [
+  "TRACE",
+  "EEGProject"
+ ]
+}
