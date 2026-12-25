@@ -23,6 +23,7 @@ REPO_CARDS = REPO_ROOT / "cards"
 # The release zip (tools/release_zip.py) ships the repo cards as one gzip file in the kb dir instead of cards/*.json:
 # the same cards, byte for byte, in a fifth of the space (a skill host caps the unpacked package at 3 MB).
 CARDS_PACK = "cards.json.gz"
+_ABSENT = "\u0000"  # in the pack: this card has no such field
 REPO_DOMAINS = REPO_ROOT / "domains"
 CARD_SCHEMA = REPO_ROOT / "schemas" / "card.schema.json"
 PALETTE_KINDS = {"qualitative", "sequential", "diverging"}
@@ -544,8 +545,9 @@ def write_cards_pack(cards_dir: Path, out: Path) -> int:
     if not cards:
         raise PaperFigError(f"no cards to pack in {cards_dir}")
     cards.sort(key=lambda c: (str((c.get("domains") or [""])[0]), str(c.get("figure_type"))))  # alike cards side by side: 24 KB less
+    fields = {k: [c.get(k, _ABSENT) for c in cards] for k in dict.fromkeys(k for c in cards for k in c)}  # by field: 30 KB less again
     body = json.dumps({"about": "The repo's cards/*.json in one file (tools/release_zip.py) — do not edit; edit "
-                                "cards/<id>.json in the repo.", "count": len(cards), "cards": cards},
+                                "cards/<id>.json in the repo.", "count": len(cards), "cards": fields},
                       separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     Path(out).write_bytes(gzip.compress(body, compresslevel=9, mtime=0))
     return len(cards)
@@ -557,10 +559,11 @@ def _read_pack(pack: Path) -> list[dict]:
         data = json.loads(gzip.decompress(pack.read_bytes()).decode("utf-8"))
     except (OSError, EOFError, ValueError) as e:
         raise PaperFigError(f"{pack}: unreadable card pack ({e}) — reinstall the skill") from e
-    cards = data.get("cards") if isinstance(data, dict) else None
-    if not isinstance(cards, list) or data.get("count") != len(cards):
+    fields = data.get("cards") if isinstance(data, dict) else None
+    if not isinstance(fields, dict) or not fields or {len(v) for v in fields.values()} != {data.get("count")}:
         raise PaperFigError(f"{pack}: not a card pack (needs 'cards' and a matching 'count') — reinstall the skill")
-    return sorted(cards, key=lambda c: f"{c.get('id')}.json" if isinstance(c, dict) else "")  # the loose files' order
+    cards = [{k: v[i] for k, v in fields.items() if v[i] != _ABSENT} for i in range(data["count"])]
+    return sorted(cards, key=lambda c: f"{c.get('id')}.json")  # the loose files' order
 
 
 def _load_cards(d: Path, layer: str, k: KB, pack: Path | None = None) -> None:
