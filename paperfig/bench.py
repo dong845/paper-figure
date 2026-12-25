@@ -238,7 +238,9 @@ def _order(paper: str, seed: str) -> str:
 def pairs(eval_json, runs_root, out_dir, seed: str = "", print_dpi: int | None = None) -> dict:
     """One blind pair sheet per evaluation paper (ours vs the authors', order hidden), the judges' manifest and the
     key, which only `score` reads."""
+    from .blueprint import Figure
     from .contact import compose
+    from .pipeline import venue_width
     eval_json, out = Path(eval_json).resolve(), Path(out_dir)
     root = eval_json.parent.parent
     (out / "pairs").mkdir(parents=True, exist_ok=True)
@@ -258,8 +260,7 @@ def pairs(eval_json, runs_root, out_dir, seed: str = "", print_dpi: int | None =
         width = 1600
         if print_dpi:  # both at the printed width, so small type is as small as on paper (2026-12-16: judged
             # enlarged, a dense figure's 5 pt labels read fine and its information scored as if a reader could get it)
-            pw = 7.0 if c.get("width", "double") == "double" else 3.3
-            width = round(pw * print_dpi)
+            width = round(venue_width(Figure(c["figure_type"], c["venue"], c.get("width", "double"))) * print_dpi)
         sheet = compose([("A", first), ("B", second)], out / "pairs" / f"{paper}.png", width=width)
         single = {}
         for side, f in (("A", first), ("B", second)):  # the quiz's readers see one figure each

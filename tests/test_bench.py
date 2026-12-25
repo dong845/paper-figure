@@ -113,3 +113,24 @@ def test_report_lists_papers_without_a_run(tmp_path, monkeypatch):
     write_cfg(tmp_path, cfg())
     base = bench.report(tmp_path / "bench", tmp_path / "runs", tmp_path / "out")
     assert base["papers"]["restormer"]["status"] == "no run"
+
+def test_a_pair_is_judged_at_the_width_of_its_venues_page(tmp_path, monkeypatch):
+    """Both figures were shown 7 in wide whatever the venue: a page of a 5.5 in venue was judged enlarged (2026-12-25)."""
+    from PIL import Image
+
+    from paperfig import bench
+    (tmp_path / "bench" / "validation" / "p").mkdir(parents=True)
+    (tmp_path / "cache" / "bench" / "p" / "original").mkdir(parents=True)
+    out = tmp_path / "runs" / "r" / "deliver"
+    out.mkdir(parents=True)
+    for f in (tmp_path / "cache" / "bench" / "p" / "original" / "fig1.png", out / "fig.png"):
+        Image.new("RGB", (900, 400), "white").save(f)
+    monkeypatch.setattr(bench, "cache_root", lambda: tmp_path / "cache")
+    monkeypatch.setattr(bench, "_find_run", lambda root, arxiv: (out.parent / "run.json", {"delivered": {"dir": str(out)}}))
+    (tmp_path / "bench" / "eval.json").write_text(json.dumps({"papers": ["p"]}))
+    for venue, width in (("iclr", 550), ("aaai", 700)):
+        c = {"paper": "p", "title": "T", "arxiv_id": "1", "venue": venue, "width": "double", "figure": 1, "figure_type": "overview",
+             "focus": None, "domain": "x", "draft_only": True}
+        (tmp_path / "bench" / "validation" / "p" / "config.json").write_text(json.dumps(c))
+        assert bench.pairs(tmp_path / "bench" / "eval.json", tmp_path / "runs", tmp_path / "o", print_dpi=100) == {"pairs": 1, "missing": []}
+        assert Image.open(tmp_path / "o" / "pairs" / "p-A.png").width == width + 60, venue  # the sheet's margins
