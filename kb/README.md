@@ -65,14 +65,13 @@ repo card with the same id or the same paper + figure.
 ## Template keys vs venue keys
 
 Where a venue's template could be read directly, the key is the venue (`cvpr`, `iccv`, `eccv`, `icml`, `neurips`,
-`iclr`, `acl`, `emnlp`, `naacl`, `ijcai`). Where only the class file was read and the venue → template mapping was
+`iclr`, `acl`, `emnlp`, `naacl`, `aaai`, `ijcai`). Where only the class file was read and the venue → template mapping was
 not verified, the key is the template (`ieee-conference`, `ieee-journal`, `ieee-compsoc-journal`,
 `ieee-compsoc-conference`, `acm-sigconf`, `acm-tog`, `lncs`); use it as `figure.venue`, or give `figure.width`
 in inches.
 
 ## TODO (not verified, therefore absent)
 
-- **AAAI** — the official author kit (aaai.org/authorkit26) could not be downloaded from a primary source.
 - **Venue → template mappings** to confirm from each venue's call for papers: MICCAI (LNCS), KDD and WWW (acm-sigconf),
   SIGGRAPH (acm-tog), ICRA / CoRL (IEEE conference), TPAMI (IEEE compsoc journal), IEEE TMI (IEEE journal).
 - **Own templates not read yet**: ICASSP (spconf.sty), Interspeech, RSS, Medical Image Analysis (Elsevier),

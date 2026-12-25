@@ -19,7 +19,7 @@ of the U in place and zoom its parts from there (lint `zoom-nested`).
  "root": {group}, "edges": [edge, …], "annotations": [bracket, …], "discrepancies": [ … ], "notes": "…"}
 ```
 - `venue` — a key of `kb/formats.json` (`cvpr`, `iccv`, `eccv`, `neurips`, `icml`, `iclr`, `acl`, `emnlp`, `naacl`,
-  `ijcai`, `ieee-conference`, `acm-sigconf`, `lncs`, `nature`, …); `width` — `"double"` (text width), `"single"`
+  `aaai`, `ijcai`, `ieee-conference`, `acm-sigconf`, `lncs`, `nature`, …); `width` — `"double"` (text width), `"single"`
   (column width) or a number of inches. Lint checks font sizes at this printed width.
 - `highlight`: `"fill"` (default: the contribution gets its tinted fill) or `"outline"` (white with a heavy accent
   outline — for figures whose data or images should carry the colour).

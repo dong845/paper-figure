@@ -127,6 +127,19 @@
    "edition": "acl-style-files master (2026-06)",
    "name": "NAACL"
   },
+  "aaai": {
+   "name": "AAAI",
+   "edition": "2027 (AuthorKit27)",
+   "columns": 2,
+   "textwidth_in": 7.0,
+   "columnsep_in": 0.375,
+   "columnwidth_in": 3.3125,
+   "body_pt": 10,
+   "scriptsize_pt": 7,
+   "evidence": "aaai2027.sty: \\setlength\\textwidth{7.0in}, \\setlength\\columnsep{0.375in}; \\def\\normalsize{\\@setfontsize\\normalsize\\@xpt{11}} (10 on 11); \\def\\scriptsize{\\@setfontsize\\scriptsize\\@viipt{10}} (7pt)",
+   "source_url": "https://aaai.org/authorkit27/",
+   "verified": "2026-12-25"
+  },
   "ijcai": {
    "name": "IJCAI",
    "edition": "2027 (FormattingGuidelines-IJCAI-27)",

@@ -186,6 +186,7 @@
   "acl": "acl",
   "emnlp": "acl",
   "naacl": "acl",
+  "aaai": "unread",
   "ijcai": "unread",
   "ieee-conference": "ieee",
   "ieee-journal": "ieee",
