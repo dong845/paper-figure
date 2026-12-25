@@ -73,8 +73,8 @@ in inches.
 ## TODO (not verified, therefore absent)
 
 - **Venue → template mappings** to confirm from each venue's call for papers: MICCAI (LNCS), KDD and WWW (acm-sigconf),
-  SIGGRAPH (acm-tog), ICRA / CoRL (IEEE conference), TPAMI (IEEE compsoc journal), IEEE TMI (IEEE journal).
-- **Own templates not read yet**: ICASSP (spconf.sty), Interspeech, RSS, Medical Image Analysis (Elsevier),
+  SIGGRAPH (acm-tog), ICRA (IEEE conference), TPAMI (IEEE compsoc journal), IEEE TMI (IEEE journal).
+- **Own templates not read yet**: ICASSP (spconf.sty), Interspeech, RSS, CoRL (corl_2026.sty), Medical Image Analysis (Elsevier),
   Nature Machine Intelligence (the `nature` entry is the Nature journal's own guide).
 - `scriptsize_pt` for acmart (9 pt body) — the size table was not read.
 - Typography: no rule is stored as universal (`applies_to: ["all"]`); every rule is tied to the venue whose guide says it.
