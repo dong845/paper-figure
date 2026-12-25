@@ -145,7 +145,7 @@ def prepare(config_path) -> dict:
     crop = crop_figures(pdf, d / "original", numbers={int(c["figure"])}, dpi=300)[0]  # ours is 300 dpi: same footing
     sha, files = _fetch_code(c["code"], d / "code") if c.get("code") else (None, [])
     rec = {"paper": c["paper"], "pdf": str(pdf), "method": str(d / "method.txt"), "method_words": len(method.split()),
-           "warnings": draft.warnings, "original": str(crop.png), "original_page": crop.page,
+           "warnings": draft.warnings, "chapters": draft.taken, "original": str(crop.png), "original_page": crop.page,
            "code_dir": str(d / "code") if c.get("code") else None, "repo": (c.get("code") or {}).get("repo"),
            "commit": sha, "code_files": len(files),
            "prepared": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),

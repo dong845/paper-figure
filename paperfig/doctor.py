@@ -37,10 +37,14 @@ def check() -> list[dict]:
     return out
 
 
+_IMAGE = r'"(?:type|kind)"\s*:\s*"(?:image_generation_call|image_gen\.generation)"[^\n]{0,20000}?"result"\s*:\s*"[A-Za-z0-9+/=]{100}'
+
+
 def codex_quota(sessions=None, now=None) -> list[dict]:
-    """A Codex usage limit still in force, from the newest session logs (`~/.codex/sessions`). `codex login status`
+    """A Codex usage limit still in force, from the session logs (`~/.codex/sessions`). `codex login status`
     says "logged in" while the quota is exhausted: one blind run found out only after 15 minutes and 220k tokens
-    (2026-12-16). Nothing is sent anywhere; no Codex call is made."""
+    (2026-12-16). The newest log that says anything about it decides: a limit, or an image made since (another plan
+    ends a limit before its date). Nothing is sent anywhere; no Codex call is made."""
     import datetime as dt
     import re
     from pathlib import Path
@@ -49,13 +53,20 @@ def codex_quota(sessions=None, now=None) -> list[dict]:
     if not root.is_dir():
         return []
     now = now or dt.datetime.now()
-    logs = sorted(root.rglob("rollout-*.jsonl"), key=lambda f: f.stat().st_mtime, reverse=True)[:20]
+    logs = sorted(root.rglob("rollout-*.jsonl"), key=lambda f: f.stat().st_mtime, reverse=True)
+    if sessions is None:  # a limit lasts a month at the most
+        logs = [f for f in logs if now.timestamp() - f.stat().st_mtime < 35 * 86400]
     for f in logs:
         try:
             txt = f.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        if "usage_limit_exceeded" not in txt:
+        limit = txt.rfind("usage_limit_exceeded")
+        image = max((m.start() for m in re.finditer(_IMAGE, txt)), default=-1)
+        if image > limit:
+            made = dt.datetime.fromtimestamp(f.stat().st_mtime)
+            return [{"name": "codex quota", "ok": True, "detail": f"last image made {made:%Y-%m-%d %H:%M}, no usage limit since"}]
+        if limit < 0:
             continue
         m = re.findall(r"try again at ([A-Z][a-z]{2} \d{1,2})(?:st|nd|rd|th)?, (\d{4}) (\d{1,2}:\d{2} [AP]M)", txt)
         if not m:

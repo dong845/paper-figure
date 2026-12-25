@@ -4,7 +4,9 @@
 description (phase-1 blind protocol)."""
 from __future__ import annotations
 
+import bisect
 import re
+import unicodedata
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -29,6 +31,8 @@ class Draft:
     sections: list[Section] = field(default_factory=list)
     source_kind: str = ""
     warnings: list[str] = field(default_factory=list)
+    taken: list[str] = field(default_factory=list)  # the chapters method_section took, and those it left
+    left: list[str] = field(default_factory=list)
 
 
 # ------------------------------------------------------------------ tex
@@ -119,11 +123,24 @@ def _detex(s: str) -> str:
 
 
 # ------------------------------------------------------------------ pdf
-CAPTION_START = re.compile(r"^\s*(Figure|Fig\.)\s*\d+[.:]", re.I)
+CAPTION_START = re.compile(r"^\s*(Figure|Fig\.)\s*\d+\s*[.:|∣│❘]", re.I)
 
 
-def _pdf_blocks(path: Path, blind: bool) -> list[str]:
-    """Text blocks in reading order, rebuilt from the PDF's own layout: within each band between full-width
+def _reading(blocks: list) -> list:
+    """Top to bottom; a bold heading that opens a paragraph is a block of its own, often a hair lower than the
+    paragraph's first line, and goes before it (the text named each mechanism after describing it, 2026-12-25)."""
+    out = sorted(blocks, key=lambda b: (b.y0, b.x0))
+    for b in [b for b in out if len(b.lines) == 1]:
+        i = out.index(b)
+        k = next((j for j in range(i) if out[j].lines[0].x0 >= b.x1 - 1 and out[j].lines[0].y1 - b.y0 > 0.6 * b.lines[0].h), None)
+        if k is not None:
+            out.insert(k, out.pop(i))
+    return out
+
+
+def _pdf_blocks(path: Path, blind: bool, headings=frozenset()) -> tuple:
+    """(page, block) pairs in reading order and the body line height; `headings`: the outline's (page, flat title), never
+    taken for text inside the figure above them. Reading order is rebuilt from the PDF's own layout: within each band between full-width
     blocks, the left column top to bottom, then the right column (pdftotext's default order can put a
     column's continuation before the heading above it). Text drawn inside figures, margin stamps, running
     heads and page numbers are dropped; figure captions too when ``blind``."""
@@ -142,7 +159,7 @@ def _pdf_blocks(path: Path, blind: bool) -> list[str]:
             if region is None:
                 continue
             for b in doc.pages[c.page - 1].blocks:
-                if id(b) in barriers or id(b) in cap_ids:
+                if id(b) in barriers or id(b) in cap_ids or {(c.page, _flat(b.text)), (c.page, _flat(SEC_NUM.sub("", b.text)))} & headings:
                     continue
                 if b.x0 >= region[0] - 1 and b.x1 <= region[2] + 1 and b.y0 >= region[1] - 1 and b.y1 <= region[3] + 1:
                     inside.add(id(b))
@@ -152,10 +169,13 @@ def _pdf_blocks(path: Path, blind: bool) -> list[str]:
     ty0, ty1 = doc.text_y or (0.0, 1e9)
     out = []
     for pg in doc.pages:
-        tx0, tx1 = pg.text_x or (0.0, pg.w)
+        spans_x = [x for x in (pg.text_x, doc.text_x) if x]  # a first page's narrow abstract is not the page's text area
+        tx0, tx1 = (min(x[0] for x in spans_x), max(x[1] for x in spans_x)) if spans_x else (0.0, pg.w)
         keep = [b for b in pg.blocks if id(b) not in inside and id(b) not in drop_caps
                 and b.x1 > tx0 - 4 and b.x0 < tx1 + 4 and b.x0 > tx0 - 12  # margin stamps / line numbers
-                and b.y1 > ty0 - 8 and b.y0 < ty1 + 8]  # running heads, page numbers
+                and b.y0 < ty1 + 8  # page numbers
+                # running heads; a chapter heading that opens a page stands above the text too, in larger type
+                and b.y1 > ty0 - (40 if doc.body_h and b.lines[0].h > 1.08 * doc.body_h else 8)]
         if len(pg.cols) >= 2:
             gaps = list(zip(pg.cols, pg.cols[1:]))
             spans = sorted((b for b in keep if any(b.x0 < a[1] - 5 and b.x1 > n[0] + 5 for a, n in gaps)), key=lambda b: b.y0)
@@ -172,21 +192,135 @@ def _pdf_blocks(path: Path, blind: bool) -> list[str]:
             for edge in spans + [None]:
                 bottom = edge.y0 if edge is not None else 1e9
                 for col in cols:
-                    out += [b for b in sorted(col, key=lambda b: (b.y0, b.x0)) if top <= (b.y0 + b.y1) / 2 < bottom]
+                    out += [(pg.number, b) for b in _reading(col) if top <= (b.y0 + b.y1) / 2 < bottom]
                 if edge is not None:
-                    out.append(edge)
+                    out.append((pg.number, edge))
                     top = edge.y1
         else:
-            out += sorted(keep, key=lambda b: (b.y0, b.x0))
-    return ["\n".join(ln.text for ln in b.lines) for b in out]
+            out += [(pg.number, b) for b in _reading(keep)]
+    return out, doc.body_h
 
 
 def _pdf(path: Path, blind: bool) -> Draft:
-    paras = _pdf_blocks(path, blind)
-    if blind:
-        paras = [p for p in paras if not CAPTION_START.match(p)]
+    outline = _outline(path)
+    blocks, body_h = _pdf_blocks(path, blind, {(page, _flat(title)) for _, title, page in outline})
+    paras, lines, pos = [], [], 0
+    for page, b in blocks:
+        para = "\n".join(ln.text for ln in b.lines)
+        if blind and CAPTION_START.match(para):
+            continue
+        for ln in b.lines:
+            lines.append((pos, page, ln))
+            pos += len(ln.text) + 1
+        pos += 1  # the blank line between paragraphs
+        paras.append(para)
     text = "\n\n".join(paras)
-    return Draft(text, sections_for(text), "pdf")
+    lost: list = []
+    d = Draft(text, _outline_sections(outline, lines, lost) or _sized_sections(text, lines, body_h), "pdf")
+    if lost:
+        d.warnings.append("chapter(s) of the PDF's outline not found in its text: " + "; ".join(lost[:4]))
+    return d
+
+
+def _outline(path: Path) -> list[tuple]:
+    """The PDF's bookmarks as (level, title, page); [] when it has none. LaTeX with hyperref writes one per heading."""
+    import logging
+
+    from pypdf import PdfReader
+
+    out: list = []
+    logging.getLogger("pypdf").setLevel(logging.CRITICAL)
+    try:
+        r = PdfReader(str(path))
+
+        def walk(items, level):
+            for x in items:
+                if isinstance(x, list):
+                    walk(x, level + 1)
+                else:
+                    n = r.get_destination_page_number(x)
+                    title = re.sub(r"^([\dIVX.]*|[A-Z])\s*\.\s+", "", " ".join(str(x.title or "").split()))  # "1 . Introduction"
+                    out.append((level, title, None if n is None else n + 1))
+        walk(r.outline, 1)
+    except Exception:  # a damaged outline is no outline: the headings are then read from the page
+        return []
+    return out
+
+
+SEC_NUM = re.compile(r"^\s*(\d{1,2}(?:\.\d{1,2})*|[IVX]+|[A-Z](?:\.\d+)*)[.:]?\s+(?=\S)")
+
+
+def _flat(t: str) -> str:
+    return "".join(ch for ch in unicodedata.normalize("NFKD", t).lower() if ch.isalnum())
+
+
+def _outline_sections(outline: list[tuple], lines: list[tuple], lost: list | None = None) -> list[Section]:
+    """The outline's headings, each found on its page: titles as the author wrote them (small caps, digits and formulas
+    damage the page's text), and no table row or affiliation among them. [] when they are not this text's headings."""
+    levels = [lv for lv, _, _ in outline]
+    top = next((lv for lv, t, _ in outline if _flat(SEC_NUM.sub("", t)) == "introduction"),
+               next((lv for lv in sorted(set(levels)) if levels.count(lv) >= 3), None))
+    if top is None:
+        return []
+    on_page: dict = {}
+    for i, (_, page, _) in enumerate(lines):
+        on_page.setdefault(page, []).append(i)
+
+    def find(title: str, pages, after: int):
+        """(line, number) of the heading: of the lines that read like the title (a table column may be called "Model"
+        too), the one with a section number, then the one in the largest type."""
+        want, hits = {_flat(title), _flat(SEC_NUM.sub("", title))}, []
+        for i in (i for p in pages for i in on_page.get(p, []) if i > after and _flat(lines[i][2].text)):
+            joined = ""
+            for k in range(i, min(i + 5, len(lines))):
+                joined = f"{joined} {lines[k][2].text}".strip()
+                num = SEC_NUM.match(joined)
+                numbered = bool(num) and _flat(joined[num.end():]) in want
+                if numbered or _flat(joined) in want:
+                    hits.append((numbered, lines[k][2].h, -i, num.group(1) if numbered else None))
+                    break
+                if len(_flat(joined)) > len(_flat(title)) + 8:
+                    break
+        return (-max(hits)[2], max(hits)[3]) if hits else None
+
+    out, chapters, last = [], 0, -1
+    for level, title, page in outline:
+        if not top <= level <= top + 2 or page is None or len(_flat(title)) < 3:
+            continue
+        chapters += level == top
+        hit = find(title, (page,), last) or find(title, (page + 1,), last)
+        if hit is None:
+            if level == top and lost is not None and not any(MAIN_END.search(s.title) for s in out):
+                lost.append(title)
+            continue
+        last = hit[0]
+        bare = SEC_NUM.sub("", title) if hit[1] and title.startswith(hit[1]) else title
+        out.append(Section(f"{hit[1]} {bare}" if hit[1] else title, lines[last][0], level - top + 1))
+    found = sum(s.level == 1 for s in out)
+    if found >= 3 and found >= 0.6 * chapters:
+        return out
+    if lost:
+        lost.clear()  # another document's outline: nothing is missing from this text
+    return []
+
+
+STANDARD = re.compile(r"^(introduction|relatedworks?|background|preliminaries|experiments?|experimental(setup|results)|results|"
+                      r"evaluation|discussion|conclusions?|references)$")
+
+
+def _sized_sections(text: str, lines: list[tuple], body_h: float | None) -> list[Section]:
+    """The numbered headings, told from affiliations, numbered lists and table rows by their size: that of the paper's
+    own "Introduction", "Conclusion", … Where headings are larger than the text, a title may hold anything."""
+    std = sorted(ln.h for _, _, ln in lines  # "C ONCLUSION" in small caps has no number C
+                 if STANDARD.match(_flat(ln.text)) or STANDARD.match(_flat(SEC_NUM.sub("", ln.text))))
+    h0 = std[len(std) // 2] if len(std) >= 2 else 0
+    if not body_h or h0 < 1.05 * body_h:  # IEEE sets its headings in the size of the text
+        return sections_for(text)
+    starts = [at for at, _, _ in lines]
+
+    def is_chapter(at: int) -> bool:
+        return abs(lines[bisect.bisect_right(starts, at) - 1][2].h - h0) <= 0.05 * h0
+    return _numbered_sections(text, is_chapter)
 
 
 def method_pages(path: Path, text: str, out_dir: Path, dpi: int = 130) -> list[Path]:
@@ -210,7 +344,8 @@ def method_pages(path: Path, text: str, out_dir: Path, dpi: int = 130) -> list[P
     return out
 
 
-def _numbered_sections(text: str) -> list[Section]:
+def _numbered_sections(text: str, is_chapter=None) -> list[Section]:
+    """`is_chapter(offset)`: whether the title there has the size of a chapter heading (PDF only)."""
     sections = []
     # the number and the title may be on separate lines (common in PDF layouts); the title may be upper case
     for m in re.finditer(r"(?m)^[ \t]*(\d+(?:\.\d+)*)\.?(?:[ \t]+|[ \t]*(?:\n[ \t]*){1,2})([A-Z][A-Za-z\-,: ]{2,70})$", text):
@@ -219,8 +354,16 @@ def _numbered_sections(text: str) -> list[Section]:
             continue  # table values such as "65.2 OK-VQA", "0.78 Bandit" or "4.61 PGD" are not headings
         if len(m.group(2).split()) > 8:
             continue  # a sentence after a footnote number ("2 While there are efficient methods to …"), not a title
+        if is_chapter and len(parts) == 1:
+            continue  # read below, by size
         sections.append(Section(f"{m.group(1)} {m.group(2).strip()}", m.start(), len(parts)))
-    sections = _in_order(sections)
+    if is_chapter:
+        for m in re.finditer(r"(?m)^[ \t]*(\d{1,2})\.?(?:[ \t]+|[ \t]*(?:\n[ \t]*){1,2})([A-Z][^\n]{1,90})$", text):
+            if 0 < int(m.group(1)) <= 20 and is_chapter(m.start(2)):
+                sections.append(Section(f"{m.group(1)} {m.group(2).strip()}", m.start(), 1))
+        sections.sort(key=lambda x: x.start)
+    intro = next((i for i, x in enumerate(sections) if x.level == 1 and _flat(SEC_NUM.sub("", x.title)) == "introduction"), 0)
+    sections = _in_order(sections[intro:])  # numbered lines before the introduction are affiliations
     # IEEE style: Roman top-level numbers, the title in small caps that the PDF splits ("III. M ETHOD",
     # "II. P ROBLEM F ORMULATION"); without this the method of every IEEE paper fell back to unnumbered names and
     # could start at a results-table column called "Methods" (I-FP-INR run, 2026-11-28)
@@ -285,6 +428,15 @@ def check_method_text(d: Draft, text: str) -> None:
     if digits > TABLE_DIGITS or (tables >= 3 and digits > TABLE_DIGITS / 2):
         d.warnings.append(f"the method text looks like tables ({digits:.0%} digits, {tables} table headings) — the "
                           "method section was probably not found; check the headings, or give the section by hand")
+
+
+def _check_chapter(d: Draft, text: str) -> None:
+    if re.search(r"(?m)^\s*(?:(?:1|I)\.?\s+)?(Introduction|I ?NTRODUCTION)\s*$", text):
+        d.warnings.append("the method text includes the introduction — the method chapter was probably not found: check the "
+                          "chapters listed, or give the section by hand")
+    if len(text.split()) < 300:
+        d.warnings.append(f"the method text has {len(text.split())} words — under 300 words usually means the method chapter "
+                          "was not found")
 
 
 def _txt(path: Path, blind: bool) -> Draft:
@@ -366,13 +518,17 @@ def extract_draft(path, blind: bool = False) -> Draft:
 
 
 START_SKIP = re.compile(r"^\s*(abstract|introduction|related\s+work|background|preliminar|problem\s+(statement|formulation|setting|definition)|notation|motivation)", re.I)
-END_RE = re.compile(r"(experiment|evaluation|results|empirical|discussion|conclusion|limitation|related\s+work|acknowledg|references|appendix|broader\s+impact|ablation)", re.I)
+EVAL_RE = re.compile(r"(experiment|evaluation|results|empirical|ablation)", re.I)
+END_RE = re.compile(r"(experiment|evaluation|results|empirical|discussion|conclusion|limitation|related\s+work|acknowledg|references|appendix|"
+                    r"supplement|broader\s+impact|ablation|ethics|reproducib|availability|author\s+contributions)", re.I)
+MAIN_END = re.compile(r"(conclusion|acknowledg|references|appendix|supplement|ethics|reproducib)", re.I)
 IMPL_RE = re.compile(r"(implementation\s+details?|training\s+details?|hyper-?\s*parameters)", re.I)
-METHOD_WORDS = re.compile(r"\b(method|methods|methodology|approach|model|models|framework|architecture|proposed|formulation|algorithm)\b", re.I)
+METHOD_TITLE = re.compile(r"^\s*(the\s+|our\s+)?((proposed|overall|materials\s+and|online)\s+)?(method|methods|methodology|methodologies|approach)\b"
+                          r"|\b(proposed|our)\s+(\w+\s+)?(method|approach|framework|model|architecture)\b|\bformulation\b", re.I)
 
 
 def _heading_title(t: str) -> str:
-    t = re.sub(r"^\s*\d+(\.\d+)*\.?\s*", "", t)
+    t = re.sub(r"^\s*(\d+(\.\d+)*\.?\s*|[IVX]+\.?\s+(?=[A-Z][a-z]))", "", t)
     return re.sub(r"\b([A-Z]) (?=[A-Z]{2,}\b)", r"\1", t)  # small caps extract as "E VALUATION"
 
 
@@ -382,6 +538,7 @@ def method_section(d: Draft) -> str:
     unnumbered standard headings are tried instead."""
     probe = Draft(d.text, list(d.sections), d.source_kind)
     out = _method_from(probe)
+    d.taken, d.left = probe.taken, probe.left
     tops = {s.title.split()[0].split(".")[0] for s in d.sections}
     weak = len(tops) < 3 or any("no method heading" in w or "no section headings" in w for w in probe.warnings)
     check_method_text(probe, out)
@@ -394,13 +551,32 @@ def method_section(d: Draft) -> str:
             check_method_text(alt_d, alt)
             if not any("looks like tables" in w or "no method heading" in w for w in alt_d.warnings):
                 d.warnings.append("no numbered method section; used the unnumbered heading structure")
+                d.taken, d.left = alt_d.taken, alt_d.left
+                _check_chapter(d, alt)
                 return alt
     d.warnings.extend(w for w in probe.warnings if w not in d.warnings)
+    _check_chapter(d, out)
     return out
 
 
+def _start_of(chapters: list[Section]) -> Section | None:
+    """The chapter the method starts at. Before the experiments: the one that says "method" (or the formulation it
+    rests on), else the first past introduction and background — a method is often titled with its own name, and a
+    later chapter that says "model" (a variant, a scaling study) does not outrank it. Then a method chapter after a
+    motivating study or, as journals have it, at the end."""
+    t = lambda s: _heading_title(s.title)  # noqa: E731
+    named = [s for s in chapters if METHOD_TITLE.search(t(s))]
+    n = next((i for i, s in enumerate(chapters) if EVAL_RE.search(t(s)) and s not in named), len(chapters))
+    main = next((i for i, s in enumerate(chapters) if MAIN_END.search(t(s)) and s not in named), len(chapters))
+    before = chapters[:min(n, main)]
+    own = [s for s in before if not START_SKIP.match(t(s)) and not END_RE.search(t(s))]
+    late = [s for s in chapters[n:main] if s in named and any(EVAL_RE.search(t(x)) for x in chapters[chapters.index(s) + 1:main])]
+    rest = [s for s in chapters if not START_SKIP.match(t(s)) and not END_RE.search(t(s))]
+    return next(iter([s for s in before if s in named] + late + own + named + rest), None)
+
+
 def _method_from(d: Draft) -> str:
-    """The method chapter: from the first top-level section that names the method (else the first after
+    """The method chapter: from `_start_of` (the chapter that names the method, else the first after
     introduction / related work / background) up to the first later top-level section that is experiments,
     results, discussion or conclusion. A method often spans sections (Model + Training)."""
     secs = sorted(d.sections, key=lambda s: s.start)
@@ -413,10 +589,7 @@ def _method_from(d: Draft) -> str:
     top = min(s.level for s in secs)
     lvl1 = [s for s in secs if s.level == top]
     num = lambda s: int(re.match(r"\s*(\d+)", s.title).group(1)) if re.match(r"\s*(\d+)", s.title) else None  # noqa: E731
-    start = next((s for s in lvl1 if METHOD_WORDS.search(_heading_title(s.title)) and not END_RE.search(_heading_title(s.title))), None)
-    if start is None:
-        start = next((s for s in lvl1 if not START_SKIP.match(_heading_title(s.title))
-                      and not END_RE.search(_heading_title(s.title))), None)
+    start = _start_of(lvl1)
     if start is None:
         d.warnings.append("no method heading found; using the whole draft")
         return d.text
@@ -427,15 +600,18 @@ def _method_from(d: Draft) -> str:
             continue
         if n0 is not None and num(s) is not None and num(s) <= n0:
             continue  # out-of-order or restarted numbering (two-column interleaving, appendix): not a successor
-        if END_RE.search(_heading_title(s.title)):
+        if END_RE.search(_heading_title(s.title)) and not METHOD_TITLE.search(_heading_title(s.title)):
             end = s
             break
     out = d.text[start.start:(end.start if end else len(d.text))]
+    d.taken = [s.title for s in lvl1 if start.start <= s.start < (end.start if end else len(d.text))]
+    d.left = [s.title for s in lvl1 if s.title not in d.taken]
     if end is not None:  # implementation details live under Experiments but describe the method (tools, sizes, rounds)
         for i, s in enumerate(secs):
             if s.start < end.start or s.level <= top or not IMPL_RE.search(_heading_title(s.title)):  # a subsection
                 continue
             nxt = next((t for t in secs[i + 1:] if t.level <= s.level), None)
             out += "\n\n" + d.text[s.start:(nxt.start if nxt else len(d.text))]
+            d.taken.append(s.title)
             break
     return out

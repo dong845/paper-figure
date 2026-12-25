@@ -503,7 +503,7 @@ def main(argv=None) -> int:
     mr.add_argument("--zoom", help="x,y,w,h: also write ×4 zooms of that region")
     mr.add_argument("--slice", type=int, help="slice along the last axis of a volume")
     mr.add_argument("--source", help='where the image is from, for the caption ("an IXI T1 slice (CC BY-SA 3.0)")')
-    zm = sub.add_parser("zoom", help="the figure in overlapping enlarged tiles: the 100 % pass for the review and audit")
+    zm = sub.add_parser("zoom", help="the figure in overlapping enlarged tiles: the 100 %% pass for the review and audit")
     zm.add_argument("png")
     zm.add_argument("--out", required=True)
     zm.add_argument("--tiles", type=int, default=3)
@@ -636,6 +636,8 @@ def main(argv=None) -> int:
             for w in d.warnings:
                 print(f"warning: {w}", file=sys.stderr)
             print(f"{a.out}: {len(text.split())} words, {len(d.sections)} sections ({d.source_kind}{', blind' if a.blind else ''})")
+            if a.method_only and d.taken:
+                print("  chapters taken: " + "; ".join(d.taken) + (" | left out: " + "; ".join(d.left[:14]) if d.left else ""))
             letters = notation.read(a.draft)
             if letters:
                 f = Path(a.out).with_name("notation.json")

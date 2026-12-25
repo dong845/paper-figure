@@ -650,7 +650,11 @@ def _is_heading(doc: Doc, b: Block, pg: Page) -> bool:
 
 # ---------------------------------------------------------------------------------------- captions
 _CAP_RE = re.compile(r"^(?P<kind>Figure|FIGURE|Fig\.?|FIG\.?|Table|TABLE)\s*(?P<num>\d+|[IVXL]+)\s*"
-                     r"(?P<sep>[:.|](?!\d)|$|\([A-Z][^()]{0,40}\)\s*(?:[:.|]|\s[A-Z]|$))")  # 'Figure 1 (Architecture) The …'
+                     r"(?P<sep>[:.|∣│❘](?!\d)|$|\([A-Z][^()]{0,40}\)\s*(?:[:.|∣│❘]|\s[A-Z]|$))")  # 'Figure 1 (Architecture) The …'
+
+# report templates set the number apart by space alone: 'Figure 2 Overview of …'. A sentence that opens a paragraph goes on
+# in lower case ('Figure 2 shows …'); read this way only in a paper with no punctuated figure caption at all
+_CAP_BARE_RE = re.compile(r"^(?P<kind>Figure|FIGURE|Fig\.?|FIG\.?|Table|TABLE)\s*(?P<num>\d+)\s+(?=[A-Z])")
 
 
 @dataclass
@@ -666,8 +670,8 @@ class Caption:
     blocks: list  # ids (id()) of blocks consumed by this caption
 
 
-def _cap_match(text: str):
-    m = _CAP_RE.match(text.strip())
+def _cap_match(text: str, pattern=_CAP_RE):
+    m = pattern.match(text.strip())
     if not m:
         return None
     kind = "table" if m.group("kind").lower().startswith("tab") else "figure"
@@ -715,6 +719,13 @@ def _captions(doc: Doc) -> list[Caption]:
                     caps.append((pg, b, i, m))
                     found.add((m[0], m[1]))
                     break
+    if not any(m[0] == "figure" for _, _, _, m in caps):
+        for pg in doc.pages:
+            for b in pg.blocks:
+                m = _cap_match(b.lines[0].text, _CAP_BARE_RE)
+                if m and id(b) not in starts:
+                    caps.append((pg, b, 0, m))
+                    starts.add(id(b))
     out = []
     for pg, b, i, (kind, num) in caps:
         lines = [b.lines[i]]
@@ -1203,7 +1214,7 @@ def crop_figures(pdf, out_dir, numbers=None, dpi: int = 200) -> list[FigureCrop]
     caps = _captions(doc)
     figs = [c for c in caps if c.kind == "figure"]
     if not figs:
-        raise PaperFigError(f"no figure caption ('Figure N.' / 'Fig. N:' at the start of a line) found in {pdf.name} — "
+        raise PaperFigError(f"no figure caption ('Figure N.' / 'Fig. N:' / 'Figure N Title' at the start of a line) found in {pdf.name} — "
                             "the PDF may have no text layer; crop this figure by hand")
     first = {}
     for c in figs:

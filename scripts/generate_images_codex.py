@@ -7,8 +7,8 @@ Generate slide visual plates from image_prompt_manifest.json via the **Codex CLI
 For Codex / ChatGPT-subscription users who don't want to provide an OpenAI API key: this shells out
 to `codex exec`, which calls Codex's hosted **image_generation** tool (a stable, on-by-default
 feature). The generated image lands as base64 in the Codex session rollout
-(`~/.codex/sessions/.../rollout-*.jsonl`, an `image_generation_call` payload); the agent decodes it
-to the target PNG, and this script verifies it (with a rollout-extraction fallback).
+(`~/.codex/sessions/.../rollout-*.jsonl`); this script takes it from the job's own rollout, and only
+without one from the PNG the agent saved.
 
 Ported from slides_maker (where a metered generate_images_openai.py sits beside it; paper-figure ships only this
 script), with the same manifest format:
@@ -77,9 +77,10 @@ INSTR = (
     "ones this message names.\n"
     "<<<IMAGE PROMPT {nonce}>>>\n{prompt}{orient}\n<<<END OF IMAGE PROMPT {nonce}>>>\n\n"
     "It MUST be a generated illustration — do NOT draw it with PIL/code and do NOT search for local "
-    "model files. The tool's base64 result appears in your session rollout JSONL as an "
-    "'image_generation_call' payload; decode that base64 and write the raw bytes to ./{fname} in the "
-    "current working directory, then run `ls -l ./{fname}`. Reply only 'OK' when the file exists, or "
+    "model files. If the tool reports the path it saved the image to, copy that file to ./{fname} in the "
+    "current working directory; otherwise its base64 is in your session rollout JSONL (an "
+    "'image_generation_call' payload): decode it and write the raw bytes to ./{fname}. Then run "
+    "`ls -l ./{fname}`. Reply only 'OK' when the file exists, or "
     "'TOOL_RETURNS_NO_FILE' if the hosted tool truly returns nothing saveable."
 )
 
@@ -206,9 +207,12 @@ def _rollout_for_thread(thread_id):
 
 
 def _image_b64(record):
-    """The base64 of an image_generation_call in one JSON record (rollout or --json event), or None."""
-    for node in (record.get("payload"), record.get("item"), record):
-        if isinstance(node, dict) and node.get("type") == "image_generation_call":
+    """The base64 of a generated image in one JSON record (rollout or --json event), or None: an
+    `image_generation_call`, or since codex-cli 0.154 an `Extension` item of kind `image_gen.generation`."""
+    payload = record.get("payload")
+    inner = payload.get("item") if isinstance(payload, dict) else None
+    for node in (payload, inner, record.get("item"), record):
+        if isinstance(node, dict) and (node.get("type") == "image_generation_call" or node.get("kind") == "image_gen.generation"):
             res = node.get("result")
             if isinstance(res, str) and len(res) > 100:
                 return res
@@ -229,7 +233,7 @@ def _image_from_events(stdout):
 
 
 def _extract_from_rollout(rollout, out_path):
-    """Fallback: pull the LAST image_generation_call base64 from this job's rollout and write it.
+    """Pull the LAST generated image's base64 from this job's rollout and write it.
 
     Read line by line — a transcript can be large, and nothing but the image payload is kept."""
     if not rollout or not rollout.exists():
@@ -242,7 +246,7 @@ def _extract_from_rollout(rollout, out_path):
                     rec = json.loads(line)
                 except Exception:
                     continue
-                if isinstance(rec, dict) and rec.get("type") == "response_item":
+                if isinstance(rec, dict):
                     b64 = _image_b64(rec) or b64
     except OSError:
         return False

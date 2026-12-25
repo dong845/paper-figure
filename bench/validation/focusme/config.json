@@ -1,0 +1,21 @@
+{
+ "paper": "focusme",
+ "title": "FocusMe: Bone-Conduction-Guided Speech Enhancement in Challenging Acoustic Scenarios",
+ "arxiv_id": "2612.34137",
+ "venue": "iclr",
+ "width": "double",
+ "figure": 1,
+ "figure_type": "overview",
+ "focus": null,
+ "domain": "speech",
+ "blind": true,
+ "path": "render",
+ "draft_only": true,
+ "note": "unseen-paper test (arXiv 2612.34137, submitted Dec 2026, ICLR 2027); picked by a rule fixed beforehand (first speech paper of the week with a named method, several new modules and an overview figure, no code released); 'figure' set from caption text only",
+ "signatures": [
+  "FocusMe",
+  "CAFF",
+  "ABCS",
+  "ESMB"
+ ]
+}

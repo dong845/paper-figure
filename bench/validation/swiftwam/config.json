@@ -1,0 +1,31 @@
+{
+ "paper": "swiftwam",
+ "title": "SwiftWAM: Rolling Multi-Horizon Latent World-Action Models from Scratch for Real-Time Manipulation",
+ "arxiv_id": "2612.29342",
+ "venue": "ieee-conference",
+ "width": "double",
+ "figure": 2,
+ "figure_type": "overview",
+ "focus": null,
+ "domain": "robotics",
+ "blind": true,
+ "path": "render",
+ "code": {
+  "repo": "DAGroup-PKU/SwiftWAM",
+  "ref": "f6a7fd11c3655c2a237b888399ec84abfe0615c9",
+  "paths": [
+   "swiftwam/model.py",
+   "swiftwam/fm.py",
+   "swiftwam/idm.py",
+   "swiftwam/policy.py",
+   "swiftwam/train.py",
+   "swiftwam/encode.py",
+   "swiftwam/data.py"
+  ]
+ },
+ "note": "unseen-paper test (arXiv 2612.29342, submitted Dec 2026); picked by a rule fixed beforehand (first cs.RO paper of the week with a named method, several new modules, released code and an overview figure of the whole method); 'figure' set from caption text only; venue unknown -> ieee-conference (the robotics conferences' template); code MIT",
+ "signatures": [
+  "SwiftWAM",
+  "COBOT MAGIC"
+ ]
+}

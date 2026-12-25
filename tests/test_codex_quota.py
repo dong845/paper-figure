@@ -35,3 +35,74 @@ def test_the_render_script_names_the_limit(tmp_path):
     spec.loader.exec_module(gic)
     why = gic._why_no_image(_rollout(tmp_path))
     assert why and "usage limit" in why and "Jan 11th, 2027 9:14 AM" in why
+
+
+def _with_image(d, name):
+    f = d / name
+    f.write_text(json.dumps({"type": "response_item", "payload": {"type": "image_generation_call", "result": "A" * 4000}}) + "\n")
+    return f
+
+
+def test_an_image_made_after_the_limit_means_the_limit_is_over(tmp_path):
+    """Signing in with another plan ends a limit before its reset time: the log of the old plan still names January
+    (2026-12-25: renders had worked for a day, and only the age of the log kept doctor from refusing them)."""
+    import os
+    day = tmp_path / "2026" / "12" / "16"
+    old = _rollout(day)
+    new = _with_image(day, "rollout-2026-12-24T17-00-00-def.jsonl")
+    now = dt.datetime(2026, 12, 25, 9, 0)
+    os.utime(old, (1000, 1000))
+    os.utime(new, (2000, 2000))
+    r = codex_quota(tmp_path, now=now)
+    assert r and r[0]["ok"] is True and "image" in r[0]["detail"]
+    os.utime(old, (3000, 3000))  # the limit came after the last image
+    r = codex_quota(tmp_path, now=now)
+    assert r[0]["ok"] is False
+
+
+def test_a_limit_is_found_however_many_sessions_followed(tmp_path):
+    """Sessions that asked for no image say nothing about the quota: twenty of them must not hide a limit in force."""
+    import os
+    day = tmp_path / "2026" / "12" / "16"
+    os.utime(_rollout(day), (1000, 1000))
+    for i in range(30):
+        f = day / f"rollout-2026-12-17T00-00-{i:02d}-x.jsonl"
+        f.write_text('{"type": "event_msg"}\n')
+        os.utime(f, (2000 + i, 2000 + i))
+    r = codex_quota(tmp_path, now=dt.datetime(2026, 12, 18, 0, 0))
+    assert r and r[0]["ok"] is False
+
+
+def _gic():
+    spec = importlib.util.spec_from_file_location("gic", ROOT / "scripts" / "generate_images_codex.py")
+    gic = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gic)
+    return gic
+
+
+def test_a_jobs_own_image_is_read_from_either_log_format(tmp_path):
+    """codex-cli 0.154 records the image as an `Extension` item, not an `image_generation_call`: the script no longer
+    found a job's own picture, and with it went the guard against saving a parallel job's (2026-12-25)."""
+    import base64
+    gic = _gic()
+    png = b"\x89PNG" + b"0" * 3000
+    b64 = base64.b64encode(png).decode()
+    old = {"type": "response_item", "payload": {"type": "image_generation_call", "result": b64}}
+    new = {"type": "event_msg", "payload": {"type": "item_completed", "item": {
+        "type": "Extension", "kind": "image_gen.generation", "status": "completed", "result": b64, "failure": None,
+        "savedPath": "/x/y.png"}}}
+    for i, rec in enumerate((old, new)):
+        f = tmp_path / f"r{i}.jsonl"
+        f.write_text(json.dumps({"type": "session_meta"}) + "\n" + json.dumps(rec) + "\n")
+        out = tmp_path / f"o{i}.png"
+        assert gic._extract_from_rollout(f, out) and out.read_bytes() == png, i
+
+
+def test_the_new_log_format_counts_as_an_image_for_doctor(tmp_path):
+    import os
+    day = tmp_path / "2026" / "12" / "16"
+    os.utime(_rollout(day), (1000, 1000))
+    f = day / "rollout-2026-12-24T17-00-00-def.jsonl"
+    f.write_text(json.dumps({"type": "event_msg", "payload": {"type": "item_completed", "item": {
+        "type": "Extension", "kind": "image_gen.generation", "result": "A" * 4000}}}) + "\n")
+    assert codex_quota(tmp_path, now=dt.datetime(2026, 12, 25, 9, 0))[0]["ok"] is True

@@ -555,3 +555,33 @@ def test_fetch_url_requires_a_pdf(monkeypatch, tmp_path):
         refs.fetch_url("https://example.org/paper", "other", cache=tmp_path)
     with pytest.raises(PaperFigError, match="https"):
         refs.fetch_url("http://example.org/paper.pdf", "plain", cache=tmp_path)
+
+
+def test_caption_without_punctuation_after_its_number():
+    """Report templates set the number apart by space alone: "Figure 2 Overview of …" (2026-12-25: a blind run could not
+    be prepared, and its blind text kept the authors' captions)."""
+    cap = [refs.Line(50, 300, 286, 308, "Figure 2 Overview of the model. (a) A frozen encoder and"),
+           refs.Line(50, 310, 286, 318, "a small decoder trained on its features")]
+    ref = [refs.Line(309, 300, 545, 309, "Figure 2 compares the matched models under one budget, and"),
+           refs.Line(309, 312, 545, 321, "the larger one wins on every split of the evaluation set")]
+    tab = [refs.Line(309, 400, 545, 408, "Table 1 Results on the three splits of the evaluation set")]
+    doc = _caption_doc(cap)
+    for ls in (ref, tab):
+        doc.pages[0].blocks.append(refs.Block(ls[0].x0, ls[0].y0, ls[-1].x1, ls[-1].y1, ls))
+    caps = refs._captions(doc)
+    assert [(c.kind, c.number) for c in caps] == [("figure", 2), ("table", 1)]
+    assert caps[0].text.startswith("Figure 2 Overview") and "trained on its features" in caps[0].text
+
+
+def test_a_paper_that_punctuates_its_captions_gets_no_bare_ones():
+    cap = [refs.Line(50, 300, 286, 308, "Figure 1. The overview of the model and of its two parts")]
+    ref = [refs.Line(309, 300, 545, 309, "Figure 2 In contrast shows nothing of the kind to the reader")]
+    doc = _caption_doc(cap)
+    doc.pages[0].blocks.append(refs.Block(309, 300, 545, 309, ref))
+    assert [c.number for c in refs._captions(doc)] == [1]
+
+
+def test_caption_after_a_divides_sign():
+    """One lab's template types the bar as U+2223: "Figure 1 ∣ Summary …"."""
+    caps = refs._captions(_caption_doc([refs.Line(50, 300, 286, 308, "Figure 1 ∣ Summary of our main results.")]))
+    assert [c.number for c in caps] == [1]
