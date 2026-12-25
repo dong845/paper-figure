@@ -179,12 +179,14 @@ def of_scene(scene: dict) -> list[dict]:
             s += f", drawn as {len(v)} bars of relative height " + ", ".join(f"{x:g}" for x in v)
         if e.get("state") in STATE:
             s += f", drawn as {STATE[e['state']]}"
+        if e.get("shape") == "trapezoid":  # the shape says it: an encoder or projector narrows, a decoder widens
+            s += ", drawn as " + ("widening (more values out than in)" if e.get("taper") == "out" else "narrowing (fewer values out than in)")
         if got:
             s += ("; enters it as a whole: " if group else "; receives exactly: ") + "; ".join(got)
         elif i in out_of and not group and not any(x in into for x in [*kids, *above(i)]):
             s += "; nothing enters it: the figure shows it as given"
         if parts and group:
-            s += "; groups: " + ", ".join(parts)
+            s += ("; groups: " if kind in ("panel", "lane") else "; drawn inside it, as its own parts: ") + ", ".join(parts)
         out.append(_claim(i, s + "."))
     used = set(named.values()) | legend
     for t in texts:
@@ -323,7 +325,8 @@ def _of_run(d: Path, which: str, scene: Path | None = None) -> list[dict]:
 
 
 def _text(d: Path) -> str:
-    return (d / "inputs" / "method.txt").read_text(encoding="utf-8")
+    from .artifacts import source_text
+    return source_text(d / "inputs" / "method.txt")
 
 
 def _files(d: Path, which: str) -> list[dict]:

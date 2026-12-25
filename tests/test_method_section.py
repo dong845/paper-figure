@@ -223,3 +223,54 @@ def test_extract_and_the_benchmark_give_the_agents_both(tmp_path, capsys):
     t = (tmp_path / "m.txt").read_text()
     assert t.index("The plan rolls") < t.index("Twelve layers") and "One call takes 50 ms" in t
     assert "also taken" in capsys.readouterr().out
+
+
+# ---- the whole paper beside the method text: in 12 of 37 cached papers the method chapter cites sections the agents never
+# got, and settings stand in chapters it does not cite (eight pictures were computed at made-up values; 2026-12-25)
+CITED = [("1 Introduction", 1, "Robots act."),
+         ("2 Method", 1, "Tiles are shuffled (Appendix A.2). Depth is in Sec. 3.1, the loss in Section 2.1; see Appendices B and Z.9."),
+         ("2.1 Loss", 2, "Cosine."), ("3 Experiments", 1, "We test."), ("3.1 Implementation Details", 2, "Twelve layers."),
+         ("3.2 Setup", 2, "The temperature is 0.07."), ("4 Conclusion", 1, "Done."), ("A More", 1, "Overview."),
+         ("A.1 Data", 2, "Two sets."), ("A.2 Augmentation Controls", 2, "A 16 x 16 grid of tiles."), ("B Proofs", 1, "Trivial.")]
+
+
+def test_the_method_text_says_where_the_sections_it_cites_stand():
+    d = paper(*CITED)
+    m = X.method_section(d)
+    index = X.cited(d, m, X.beyond_method(d, m))
+    lines = d.text.splitlines()
+    got = {t: (int(a), int(b)) for t, a, b in re.findall(r"^- (.+): lines (\d+)–(\d+)$", index, re.M)}
+    assert list(got) == ["A.2 Augmentation Controls", "B Proofs"]  # not 3.1 (given) or 2.1 (the chapter's own); Z.9 is not there
+    a, b = got["A.2 Augmentation Controls"]
+    assert lines[a - 1] == "A.2 Augmentation Controls" and any("16 x 16" in t for t in lines[a - 1:b]) and "Trivial" not in " ".join(lines[a - 1:b])
+    assert X.cited(paper(*FULL), "The plan rolls.", "") == ""
+
+
+def test_a_tex_reference_to_a_section_keeps_its_name(tmp_path):
+    (tmp_path / "m.tex").write_text(r"""\documentclass{article}\begin{document}
+\section{Introduction} Hi. \section{Method} Tiles are shuffled (Appendix~\ref{app:aug}), as in \cref{fig:x} and \eqref{eq:1}.
+\section{Experiments} E. \section{Conclusion} C. \appendix
+\section{Augmentation Controls}
+\label{app:aug}
+A 16 by 16 grid.
+\end{document}""")
+    d = X.extract_draft(tmp_path / "m.tex")
+    m = X.method_section(d)
+    assert "(Appendix~“Augmentation Controls”)" in m
+    assert "- Augmentation Controls: lines" in X.cited(d, m, "")
+
+
+def test_extract_puts_the_whole_paper_beside_the_method(tmp_path, capsys):
+    from paperfig.__main__ import main
+    f = tmp_path / "p.md"
+    f.write_text("\n\n".join("#" * lv + " " + t.split(" ", 1)[0] + " " + t.split(" ", 1)[1] + "\n\n" + b for t, lv, b in CITED))
+    run = tmp_path / "run"
+    run.mkdir()
+    assert main(["extract", str(f), "--method-only", "--out", str(run / "method.txt")]) == 0
+    whole, method = (run / "paper.txt").read_text(), (run / "method.txt").read_text()
+    assert "temperature is 0.07" in whole and "temperature" not in method and "paper.txt" in method and "A.2 Augmentation Controls: lines" in method
+    # a prepared text (a benchmark's) keeps the paper that lies beside it
+    again = tmp_path / "again"
+    again.mkdir()
+    assert main(["extract", str(run / "method.txt"), "--method-only", "--out", str(again / "method.txt")]) == 0
+    assert (again / "paper.txt").read_text() == whole

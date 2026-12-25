@@ -169,7 +169,7 @@ def resolve_problems(run_dir, text_path=None, repo=None) -> list[str]:
     `paper`: the method text settles it (the quote is checked there). `code`: the code settles it (checked at
     file:line). `user`: the author answered. `auto`: auto mode, nobody to ask — the figure draws the paper's account
     and the report says so. The findings are recomputed here, so a stale or hand-trimmed report cannot pass."""
-    from .artifacts import normalise, quote_in
+    from .artifacts import normalise, quote_in, source_text
 
     d = Path(run_dir)
     found = [f for f in compare(d / "analysis.draft.json", d / "analysis.code.json") if f["severity"] == "warn"]
@@ -185,7 +185,7 @@ def resolve_problems(run_dir, text_path=None, repo=None) -> list[str]:
         return [f"consistency.resolved.json: unreadable ({e})"]
     if not isinstance(res, dict):
         return ["consistency.resolved.json: must be an object keyed by the findings' keys"]
-    text = normalise(Path(text_path).read_text(encoding="utf-8")) if text_path and Path(text_path).is_file() else None
+    text = normalise(source_text(text_path)) if text_path and Path(text_path).is_file() else None
     try:
         mode = json.loads((d / "run.json").read_text(encoding="utf-8")).get("mode")
     except (OSError, ValueError):

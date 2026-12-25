@@ -103,16 +103,16 @@ review instead of looping.
 1. Draft → `$PAPERFIG extract DRAFT --method-only --out RUN/inputs/method.txt` (.tex file or directory, .pdf, .md, .txt,
    .docx; add `--blind` only when the config says `blind: true`). Under ~300 words usually means the method chapter was
    not found: extract without `--method-only` and cut the method part yourself. Below the chapter it puts what other chapters say
-   of the method (abstract, end of the introduction, implementation details, measured speed), each under a line naming it. Beside it, `extract` writes
-   `notation.json` (the paper's letter styles: calligraphic, bold, blackboard) and, from a PDF, `pages/` (the method's
+   of the method (abstract, end of the introduction, implementation details, measured speed), each under a line naming it, then where the sections it cites stand. Beside it, `extract` writes
+   `paper.txt` (the whole paper: every quote may come from it, and **every setting the figure draws is looked up in it**), `notation.json` (the paper's letter styles: calligraphic, bold, blackboard) and, from a PDF, `pages/` (the method's
    pages as images). Code → `$PAPERFIG codemap REPO --out
    RUN/inputs/code_map.json`.
-2. Dispatch **draft-analyst** (`METHOD_TEXT`, `PAGES=RUN/inputs/pages`, `NOTATION=RUN/inputs/notation.json` (each when it
+2. Dispatch **draft-analyst** (`METHOD_TEXT`, `PAPER_TEXT=RUN/inputs/paper.txt`, `PAGES=RUN/inputs/pages`, `NOTATION=RUN/inputs/notation.json` (each when it
    exists), `FIGURE_TYPE`, `FOCUS`, `BLIND`, `TAXONOMY=<this skill's directory>/kb/taxonomy.json`, `OUT_DIR=RUN`). With code, dispatch
    **code-analyst** after the draft analysis validates (`REPO`, `CODE_MAP`, `FIGURE_TYPE`, `FOCUS`,
    `DRAFT_ANALYSIS=RUN/analysis.draft.json` so both use the same ids, `OUT=RUN/analysis.code.json`), in parallel
    with the scout. It always runs when there is code, because the paper-vs-code check (step 5) needs it.
-   In parallel with the draft-analyst dispatch **must-show** (`METHOD_TEXT`, `PAGES`, `TITLE`, `FIGURE_TYPE`, `FOCUS`, `PRINT_WIDTH_IN`, `RUN`; nothing
+   In parallel with the draft-analyst dispatch **must-show** (`METHOD_TEXT`, `PAPER_TEXT`, `PAGES`, `TITLE`, `FIGURE_TYPE`, `FOCUS`, `PRINT_WIDTH_IN`, `RUN`; nothing
    else, not even your view of the paper): it lists what the figure must teach, two forms for it, and what to ask the authors.
    *Why:* every other check compares the figure with our own analysis; what we never thought of passes them all.
    - **Full mode** when the code has to carry the architecture: no draft (then add `TAXONOMY=<this skill's
@@ -137,7 +137,7 @@ review instead of looping.
    method text and code — never by loosening a quote.
 4. **Is the method understood?** The validators prove that the quotes exist, not that they say what the analysis says,
    and everything later is only as right as the analysis. `$PAPERFIG claims RUN understanding` writes the analysis
-   out as statements; dispatch **claim-checker** (`METHOD_TEXT`, `PAGES`, `CLAIMS=RUN/critic/understanding.claims.json`,
+   out as statements; dispatch **claim-checker** (`METHOD_TEXT`, `PAPER_TEXT`, `PAGES`, `CLAIMS=RUN/critic/understanding.claims.json`,
    `OUT=RUN/critic/understanding-1.json`; never the analysis or your reasons), in parallel with the scout.
    - `wrong`: re-read the passage (an equation on its page image) and correct `analysis.draft.json` and `facts.json`. If the
      checker is the one who is wrong, dispute it in `RUN/critic/answers.json`: `{"<id>": {"why", "quote"}}`.
@@ -205,7 +205,9 @@ makes about it.
 Read `references/design.md` §§ From contribution to composition · Drawing vocabulary · When the lines are the
 mechanism · Against the "AI look" now, then:
 1. **Tiers.** Sort every component of the analysis into one of three tiers, written in the file:
-   - **main line** (4–7 units, reading order): what the method does, end to end — always drawn;
+   - **main line** (4–7 units, reading order): what the method does, end to end — always drawn. Its names, read alone and in order, tell the
+     method (they become the scene's `lead`, ⑥2): a name any paper could use ("Encoder", "Stage 1") says nothing there. *Why:* in four of four
+     blind pairs the authors' main names stood 1.3–1.6 times above their small type, ours 1.0–1.2: everything was there and nothing came first;
    - **contribution**: each new module, drawn as one named unit that shows its defining idea in 2–4 small steps or
      pictures (*error map → opacity → visibility*), not its internal wiring. When the text only names it, its steps come
      from `analysis.code.json` (facts cited at `file:line`): what enters where, the layers in order, ×N. A large box
@@ -417,7 +419,8 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    warns `family-mismatch` where a shared component changes shape, colour or name): the
    render's composition and palette, the text of `content.md`, the corrections of `render_check.md`; element ids =
    analysis ids; `facts.must_draw` = the main-line and contribution ids of `content.md`, `facts.omitted` = the facts
-   left out for a reason, `facts.drawn_as` for copies and merges. The gate then checks that what is drawn is right
+   left out for a reason, `facts.drawn_as` for copies and merges; `lead` = the 3 to 8 parts whose words alone tell the
+   method, in reading order (their type is set larger: give them the room). The gate then checks that what is drawn is right
    (both ends drawn → a drawn path) and that every must-draw part is there; a detail left out is no error.
 3. Inputs, outputs and intermediates are drawn as what they are — a video as a stack of frames, an image as
    that image, a feature volume as a block with its axes, a score as a number or bar — and every copy of them
@@ -470,10 +473,11 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    representation *and* on a margin is two dashed lines); which tensor feeds which operator; the exact symbol (a
    normalized ẑ is not z); which parts are frozen, tuned, parameter-free. One run's first audit found four
    such errors after the gate had passed. Then open `fig.pictures.png` (every data picture at one size) and write one
-   line per subject: what you compared (side, shape, count), and whether they agree. Then open `fig.png` and `fig.compare.png`, and the 100 % tiles of `$PAPERFIG zoom … --out …/zoom` (whole, the figure
+   line per subject: what you compared (side, shape, count), and whether they agree. Then open `fig.glance.png` (the figure without its small
+   type): do the main line's words and the shapes tell what the method does? If not, change names, order or room before any detail. Then open `fig.png` and `fig.compare.png`, and the 100 % tiles of `$PAPERFIG zoom … --out …/zoom` (whole, the figure
    is shrunk to fit: a user caught a line on a border and a fork with no stem that a whole-figure look missed): a line running along or touching a box's or panel's edge; a fork whose lines split right at their source with no visible shared stem; an arrowhead crowding a label; neighbours not quite in line or peers not quite the same size; text touching its box's edge; a box much larger than its text.
    Look as a designer (`line-slanted`, `line-through`, `line-detour`,
-   `line-parallel`, `line-on-border`, `fork-stem`, `head-near-text`, `line-end-corner`, `line-end-invisible`, `line-end-group`, `near`, `title-room`, `band-short`, `overlap`, `notation`, `void`, `module-bare`, `repeat-lost`, `fill-dark`, `aspect-off`, `outline-lost`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers` and `type-title` warnings are
+   `line-parallel`, `line-on-border`, `fork-stem`, `head-near-text`, `line-end-corner`, `line-end-invisible`, `line-end-group`, `near`, `title-room`, `band-short`, `overlap`, `notation`, `void`, `module-bare`, `repeat-lost`, `fill-dark`, `aspect-off`, `outline-lost`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers`, `type-title`, `type-flat` and `glance` warnings are
    fixed, never kept — a figure is read by colour-blind reviewers and printed in greyscale): is anything worse than the render (hierarchy, type,
    fills, spacing)? *peers* — everything at one level drawn alike? *redundancy* — does an element repeat what another
    says? *precedent* — would a published figure do this? *necessity* — does each element help the reader? Edit the
@@ -482,12 +486,12 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
 
 ## ⑦ One review, one fix build
 1. `$PAPERFIG zoom RUN/build/r1/fig.png --out RUN/build/r1/zoom`, then dispatch **figure-reviewer**
-   (`agents/figure-reviewer.md`) with `PNG=RUN/build/r1/fig.png`, `ZOOM` = those tiles, `PICTURES=RUN/build/r1/fig.pictures.png` (when the build
+   (`agents/figure-reviewer.md`) with `GLANCE=RUN/build/r1/fig.glance.png`, `PNG=RUN/build/r1/fig.png`, `ZOOM` = those tiles, `PICTURES=RUN/build/r1/fig.pictures.png` (when the build
    wrote it), `RENDER=RUN/concepts/<chosen>.png`, `METHOD_TEXT`, `FACTS=RUN/facts.json`, `LINT=RUN/build/r1/fig.lint.md`,
    `PRINT_WIDTH_IN`, `MUST_SHOW=RUN/must_show.json`, `REFS` = the chosen render's arrangement card and its style card (`cards/<id>.json`),
    `OUT=RUN/critic/r1.json`. It works in a fresh context: pass paths, never your reasoning. At the same time write
    `## Caption draft` into `RUN/report.md` (⑧3 says how; written later, its sentences cost a check of their own), then
-   `$PAPERFIG claims RUN figure` and dispatch **claim-checker** (`METHOD_TEXT`, `PAGES`, `CLAIMS=RUN/critic/figure.claims.json`,
+   `$PAPERFIG claims RUN figure` and dispatch **claim-checker** (`METHOD_TEXT`, `PAPER_TEXT`, `PAGES`, `CLAIMS=RUN/critic/figure.claims.json`,
    `PNG`, `OUT=RUN/critic/figure-1.json`): it judges what every box, tag, operator and group **says**, which the facts gate cannot
    read. Settle its verdicts as at ①4; a `wrong` one is corrected in the scene, and a missing **condition** (only in some samples, only at the
    start, a guided step) goes into the label, never into the caption alone: readers of one delivered figure answered "always".

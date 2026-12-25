@@ -28,7 +28,7 @@ MUST = {"claim": "One cached plan, refined by one step per decision, makes plann
          "forms": [{"form": "axis", "why": "slot choice and noise both read from the place in time"},
                    {"form": "loop", "why": "the plan is written back at every decision"}],
          "ask": [{"id": "q1", "text": "one real episode: frames at every slot"}]}
-SCENE = {"render": "r.png", "elements": [
+SCENE = {"render": "r.png", "lead": ["p", "plan", "ctl"], "elements": [
     {"id": "p", "kind": "panel", "box": [0, 0, 900, 400], "text": "One step per decision"},
     {"id": "plan", "kind": "box", "box": [20, 60, 200, 40], "in": "p", "text": "Plan"},
     {"id": "ctl", "kind": "box", "box": [300, 60, 200, 40], "in": "p", "text": "Controller"},
@@ -119,6 +119,7 @@ def test_the_design_waits_for_the_brief_and_its_questions(tmp_path):
 
 def _critic(d, n, **over):
     c = {"viewed_png": True, "scores": {}, "issues": [], "first_look": {"lands_on": "the plan", "worst": ["small type", "no focal point"]},
+         "glance": {"told": "a cached plan is refined once per decision", "read": "yes"},
          "must_show": [{"id": f"m{k}", "read": "yes", "where": "x"} for k in (1, 2, 3, 4)], **over}
     (d / "critic" / f"r{n}.json").write_text(json.dumps(c))
     return d / "critic" / f"r{n}.json"
@@ -252,3 +253,16 @@ def test_published_arrangements_are_listed_form_by_form(tmp_path, capsys):
     assert main(["kb", "arrangements", "--relation", "iteration", "--form", "axis", "--form", "loop", "--n", "2", "--out", str(out)]) == 0
     assert [h["form"] for h in json.loads(out.read_text())["hits"]] == ["axis", "axis", "loop", "loop"]
     assert "axis:" in capsys.readouterr().out
+
+
+def test_a_round_says_what_a_glance_told(tmp_path):
+    """Without its small type the figure still says what the method is about: the reviewer tells it before reading anything else."""
+    d = _run(tmp_path)
+    with pytest.raises(PaperFigError, match="`lead`"):
+        run.record_round(d, 1, _build(d, 1, dict(SCENE, lead=[])), _critic(d, 1))
+    lint = _build(d, 2, SCENE)
+    with pytest.raises(PaperFigError, match="`glance`"):
+        run.record_round(d, 1, lint, _critic(d, 1, glance=None))
+    with pytest.raises(PaperFigError, match="no issue"):
+        run.record_round(d, 1, lint, _critic(d, 1, glance={"told": "boxes in a row", "read": "no"}))
+    run.record_round(d, 1, lint, _critic(d, 1, glance={"told": "a plan is refined at every step", "read": "yes"}))

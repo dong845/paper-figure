@@ -178,6 +178,28 @@ def test_check_reruns_the_scene_gate_on_the_last_build(tmp_path):
     assert any("scene.json changed after the last build" in p for p in probs), probs
 
 
+def test_a_build_nobody_recorded_is_not_the_figure(tmp_path):
+    """Two redrawn figures were handed over from build/r3 and r4 while every check still read r2 (2026-12-25)."""
+    import os
+
+    from paperfig import run
+    d = _render_run(tmp_path)
+    s = dict(json.loads(_scene(tmp_path).read_text()), render=str(tmp_path / "r.png"))
+    for n in (1, 2):
+        b = d / "build" / f"r{n}"
+        b.mkdir(parents=True)
+        (b / "fig.scene.json").write_text(json.dumps(s))
+        (b / "fig.lint.json").write_text(json.dumps({"ok": True, "counts": {"error": 0}}))
+    os.utime(d / "build" / "r1" / "fig.scene.json", (1, 1))
+    crit = d / "critic" / "r1.json"
+    crit.write_text(json.dumps({"viewed_png": True, "scores": {}, "issues": []}))
+    run.record_round(d, 1, d / "build" / "r1" / "fig.lint.json", crit)
+    said = lambda: [p for p in run.check(d) if "build/r2" in p]  # noqa: E731
+    assert len(said()) == 1 and "run round" in said()[0]
+    run.record_round(d, 2, d / "build" / "r2" / "fig.lint.json", None, "the user asked for another colour", by_user=True)
+    assert not said()
+
+
 # ---- what the first blind run (ISTA-Net, 2026-12-11) ran into ----
 
 def test_a_transparent_render_is_read_on_white_not_as_its_hidden_noise(tmp_path):
@@ -520,6 +542,20 @@ def test_every_code_in_the_figure_has_a_legend_entry(tmp_path):
     cells = _cells(tmp_path / "out" / "fig.drawio")
     assert "dashed=1" in cells["b"].get("style")  # parameter-free: a dashed border
     assert cells["k1.op"].get("value") == "−" and cells["k2.line"].get("edge") == "1" and "k3.state0" in cells
+
+
+def test_a_legend_line_is_drawn_like_the_lines_it_names(tmp_path):
+    # a finely dotted sample beside coarse dashes: the reader looks for a line the figure does not have
+    s = json.loads(_scene(tmp_path).read_text())
+    s["edges"].append({"id": "t", "from": "a", "to": "b", "line": "dot", "width": 3})
+    s["elements"].append({"id": "k", "kind": "key", "line": "dot", "box": [60, 330, 40, 24]})
+    p = tmp_path / "scene.json"
+    p.write_text(json.dumps(s))
+    RB.Rebuild(p).build(tmp_path / "out", formats=())
+    cells = _cells(tmp_path / "out" / "fig.drawio")
+    look = [{k: v for k, v in (x.split("=") for x in cells[c].get("style").split(";") if "=" in x)
+             if k in ("dashPattern", "strokeWidth")} for c in ("k.line", "t")]
+    assert look[0]["dashPattern"] == look[1]["dashPattern"] and float(look[0]["strokeWidth"]) == float(look[1]["strokeWidth"]) == 3
 
 
 def _cells(path):
@@ -1843,3 +1879,60 @@ def test_marked_cells_take_a_colour_of_their_own():
     cells = solid_cells(40, 40, 0, (4, 4, 1), fill="#d0f1db", stroke="#2f9e58", marks=0.5, mark_fill="#a9afb9")
     assert sum("fillColor=#a9afb9" in c["style"] for c in cells) == 8
     assert sum("fillColor=#d0f1db" in c["style"] for c in cells) == 8
+
+
+# ---- what a glance reads (2026-12-25): in four of four pairs the authors' main names stood 1.32-1.58 times above their small type and ours
+# 1.03-1.18, with no more words on the figure; the 7 pt goal had lifted every label to one size
+def _flat(tmp_path, n=36, **over):
+    p = _scene(tmp_path, venue="cvpr", width="double", figure_type="overview", **over)
+    s = json.loads(p.read_text())
+    s["elements"] += [{"id": f"t{k}", "kind": "text", "box": [30 + 125 * (k % 6), 90 + 45 * (k // 6), 110, 30], "in": "panel", "text": f"detail {k}"} for k in range(n)]
+    p.write_text(json.dumps(s))
+    return p
+
+
+def _found(p, out, code):
+    RB.Rebuild(p).build(out, formats=())
+    return [(f["severity"], f["message"]) for f in json.loads((out / "fig.lint.json").read_text())["findings"] if f["code"] == code]
+
+
+def test_the_main_line_is_set_larger_than_the_details(tmp_path):
+    p = _flat(tmp_path, lead=["panel", "a", "b"])
+    rb = RB.Rebuild(p)
+    rb.build(tmp_path / "o", formats=())
+    pts = {who: pt for pt, who in rb.min_pt}
+    assert min(pts[i] for i in ("panel", "a", "b")) >= 1.25 * pts["t0"] and pts["t0"] >= 6.99
+    assert not _found(p, tmp_path / "o", "type-flat") and not _found(p, tmp_path / "o", "type-peers")
+    told = _found(p, tmp_path / "o", "glance")
+    assert told[0][0] == "info" and "Stage → encoder → decoder" in told[0][1]
+    built = json.loads((tmp_path / "o" / "fig.scene.json").read_text())
+    assert "size" not in built["elements"][1]  # the scene stays as written: `run check` compares the two
+
+
+def test_much_text_in_one_size_is_named(tmp_path):
+    (sev, msg), = _found(_flat(tmp_path), tmp_path / "o", "type-flat")
+    assert sev == "warn" and "lead" in msg
+    assert not _found(_flat(tmp_path, n=4), tmp_path / "o", "type-flat")  # few words need no order of reading
+
+
+@pytest.mark.parametrize("lead, said", [(["a", "b"], "3 to 8"), (["panel", "a", "b", "nobody"], "nobody"), (["panel", "a", "b", "pic"], "pic")])
+def test_a_main_line_that_cannot_be_read_is_refused(tmp_path, lead, said):
+    (sev, msg), = [f for f in _found(_flat(tmp_path, lead=lead), tmp_path / "o", "glance") if f[0] == "error"]
+    assert said in msg
+
+
+def test_what_is_off_the_main_line_does_not_shout_beside_it(tmp_path):
+    p = _flat(tmp_path, lead=["panel", "a", "b"])
+    s = json.loads(p.read_text())
+    s["elements"][-1]["size"] = 60
+    p.write_text(json.dumps(s))
+    assert [m for sev, m in _found(p, tmp_path / "o", "glance") if sev == "warn" and "t35" in m]
+
+
+def test_the_glance_picture_keeps_the_main_line_only(tmp_path):
+    rb = RB.Rebuild(_flat(tmp_path, lead=["panel", "a", "b"]))
+    res = rb.build(tmp_path / "o", formats=("png",))
+    assert Path(res["glance"]).name == "fig.glance.png" and Path(res["glance"]).is_file()
+    root = ET.fromstring("<r>" + "".join(rb._glance_cells()) + "</r>")
+    said = {c.get("id"): c.get("value") for c in root.iter("mxCell") if c.get("value")}
+    assert set(said) == {"panel", "a", "b"}

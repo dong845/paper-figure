@@ -26,6 +26,13 @@ def normalise(s: str) -> str:
     return re.sub(r"[\W_]", "", unicodedata.normalize("NFKC", s or "").casefold())
 
 
+def source_text(path) -> str:
+    """What a quote is looked up in: the method text and, beside it, the whole paper (`extract` writes both)."""
+    p = Path(path)
+    whole = p.with_name("paper.txt")
+    return p.read_text(encoding="utf-8", errors="replace") + ("\n\n" + whole.read_text(encoding="utf-8", errors="replace") if whole.is_file() and whole != p else "")
+
+
 def quote_in(quote: str, norm_text: str) -> bool:
     parts = [normalise(p) for p in re.split(r"…|\.\.\.", quote or "")]
     parts = [p for p in parts if p]
@@ -937,7 +944,7 @@ def validate(kind: str, path, text=None, repo=None, analysis=None, facts=None, r
     norm = None
     if text is not None:
         try:
-            norm = normalise(Path(text).read_text(encoding="utf-8"))
+            norm = normalise(source_text(text))
         except OSError as e:
             raise PaperFigError(f"cannot read method text {text}: {e}") from e
     if kind == "facts":

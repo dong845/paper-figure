@@ -168,6 +168,10 @@ the concept prompts' STYLE paragraph.
 - `type-peers`: parts of one kind and role in one container print at sizes more than 0.6 pt apart. The fit shrank a
   long label alone; shorten it or widen its box so peers share one size. `type-title`: a panel's title prints no
   larger than text inside it, so lead with the title (about 1.2× the labels).
+- `"lead": [ids]` names the figure's main line: 3 to 8 parts with words, in reading order. Their type is set 1.3 times the labels' (as in
+  published figures with this much text) and `fig.glance.png` shows the figure without the rest of its words. `glance` (info) prints
+  the words in order; as a warning, a part outside the main line prints larger than one in it (usually the main line's box is too small: widen
+  it). `type-flat`: 31 lines of text or more at one size and no `lead`.
 
 ## Pictures — say what each one is (`depicts`)
 - `icon` / `glyph` (a snowflake, a U-Net's bars, a speech bubble): cropped from the render.
@@ -176,7 +180,8 @@ the concept prompts' STYLE paragraph.
   order) or set `"illustrative": true` (then the caption says "schematic"; the build warns). Without either the
   build fails. A file your own script computed (a synthetic signal, a toy map) is `"illustrative": "computed"`: also
   schematic, but the AI-use statement does not call it AI-generated. The scene then says `"computed_with"`: the method's values it was
-  made at — each hyperparameter the paper's own, else the code's default — with what follows from them (`picture-settings`; the claim checker judges it).
+  made at — each hyperparameter the paper's own (search `inputs/paper.txt`: experiments, appendix), else the code's default — with what follows from them (`picture-settings`; the claim checker judges it).
+  **What the paper's value does too little to be seen at the printed size is magnified, never made stronger**: show a close-up of the picture at that value.
   The caption names them where they are not the ones of the figure's numbers.
   A generated picture that a line enters says what it `shows` (`input` / `intermediate` / `output`; `picture-role`); one
   that stands for the method's output is an error (`output-generated`): the author's real output, or an icon or plain

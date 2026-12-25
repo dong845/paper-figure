@@ -117,10 +117,10 @@ def trim(path, pad: float = 0.03) -> None:
 def check_grounds(blueprint_path, text=None, repo=None) -> dict:
     """{node id: problem} for generated images whose grounds quote the source does not contain. A quote is found
     in the method text, or — with a `file:line` ref — within a few lines of that place in the code."""
-    from .artifacts import WINDOW, normalise, quote_in
+    from .artifacts import WINDOW, normalise, quote_in, source_text
     from .blueprint import load
     bp = load(blueprint_path)
-    norm = normalise(Path(text).read_text(encoding="utf-8")) if text else None
+    norm = normalise(source_text(text)) if text else None
     out = {}
     for n in bp.leaves():
         a = getattr(n, "asset", None)

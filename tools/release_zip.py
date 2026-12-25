@@ -1,11 +1,12 @@
 """Build the upload zip for skill hosts: `python3 tools/release_zip.py [--worktree] [OUT.zip]` (default
 out/paper-figure.zip; `--worktree` packs the tracked files as they are now, to check a change before committing it).
 
-What ships is `git archive HEAD` (so `.gitattributes` export-ignore applies and uncommitted edits do not), with two
+What ships is `git archive HEAD` (so `.gitattributes` export-ignore applies and uncommitted edits do not), with three
 changes that keep the unpacked package under the host's 3 MB cap without changing what a run sees:
 - cards/*.json (441 files, ~3.7 MB) become one gzip file, kb/cards.json.gz (~0.9 MB), which `kb.load_kb` reads;
 - kb/index.json (~2.3 MB) is left out: it is generated from the cards, and only `kb validate`'s staleness check
-  reads it (`kb index` rebuilds it from the pack when wanted).
+  reads it (`kb index` rebuilds it from the pack when wanted);
+- the other .json files are written without line breaks and indents.
 Before writing the zip it loads the knowledge base from the staged tree and checks every card is identical to the
 one in HEAD and `kb validate` finds nothing new, then refuses a package that breaks the host's limits
 (3 MB packed and unpacked, root/dir/file depth). Lives in tools/ (export-ignore): a maintainer's tool, not shipped.
@@ -84,6 +85,9 @@ def build(out: Path, worktree: bool = False) -> dict:
         n = _pack(stage)
         shutil.rmtree(stage / "cards")
         (stage / "kb" / "index.json").unlink(missing_ok=True)
+        for f in stage.rglob("*.json"):  # the same content without its layout: 78 KB less
+            if ".claude-plugin" not in f.parts:
+                f.write_text(json.dumps(json.loads(f.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
         want, got = _probe(ref, data), _probe(stage, data)
         if got["cards"] != want["cards"]:

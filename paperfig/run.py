@@ -241,8 +241,9 @@ def _must_show(run_dir, rec: dict, lint_json, crit: dict | None = None, name: st
     built = Path(lint_json).parent / "fig.scene.json"
     if not must_show.applies(rec) or not (Path(run_dir) / must_show.FILE).is_file() or not built.is_file():
         return  # a missing list is `run check`'s to report
-    bad = must_show.check(run_dir, json.loads(built.read_text(encoding="utf-8")))
-    bad += must_show.reviewed(run_dir, crit, name) if crit is not None else []
+    scene = json.loads(built.read_text(encoding="utf-8"))
+    bad = must_show.check(run_dir, scene)
+    bad += must_show.reviewed(run_dir, crit, name, scene) if crit is not None else []
     if bad:
         raise PaperFigError("this build is not a round yet:\n  " + "\n  ".join(bad))
 
@@ -676,6 +677,9 @@ def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
     if not built.is_file():
         out.append(f"last round's {built} is missing — build it with `paperfig rebuild build`")
         return out
+    newer = [p.parent for p in (d / "build").glob("*/fig.scene.json") if p.parent.resolve() != build.resolve() and p.stat().st_mtime > built.stat().st_mtime]
+    out += [f"build/{b.name} was built after the last round's build/{build.name}, and none of these checks reads it: record it (`paperfig run round`) "
+            "before anyone is shown it, or delete it" for b in newer]
     from .rebuild import check_scene
     try:
         scene_built = json.loads(built.read_text(encoding="utf-8"))

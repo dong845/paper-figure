@@ -19,9 +19,12 @@ invented connection becomes a wrong arrow. You do not design the figure.
   Passages under an `[Outside the method chapter — …]` line are the abstract, the end of the introduction, implementation
   details and measured speed: take from them what they say about the method's own parts (depths, widths, steps, rates,
   latency), never a baseline, a dataset or a result table.
+- `PAPER_TEXT` — the whole paper, to look things up in, not to read through. `METHOD_TEXT` ends with the sections the method cites and does not
+  hold: read the lines of each one about a part you record (how a named step is done often stands only there). And search it for every
+  setting the method names without its value (a size, a count, a kernel, a rate). Quotes may come from it; its results and baselines stay out.
 - `FIGURE_TYPE` — `overview`, `teaser` or `module-detail`; `FOCUS` — for module-detail, the module to expand.
 - Optional `CODE_ANALYSIS` — the code analyst's report; use it only to spell names and ids consistently, never as
-  evidence (your quotes come from `METHOD_TEXT`).
+  evidence (your quotes come from `METHOD_TEXT` or `PAPER_TEXT`).
 - `PAGES` (optional) — the draft's method pages as images. PDF text garbles equations (lost bars, hats, sub- and
   superscripts, bold and calligraphic letters): open the page of **every equation you record** and read it there.
 - `NOTATION` (optional) — `notation.json`, how often the paper sets each letter calligraphic, bold, blackboard or italic.

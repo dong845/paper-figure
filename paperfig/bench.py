@@ -130,7 +130,7 @@ def guidance_citing(arxiv_id: str, root=None, name: str | None = None, signature
 
 
 def prepare(config_path) -> dict:
-    from .extract import beyond_method, extract_draft, method_section
+    from .extract import extract_draft, for_agents
     from .refs import crop_figures
 
     c = load_config(config_path)
@@ -140,8 +140,9 @@ def prepare(config_path) -> dict:
     if not pdf.is_file():
         shutil.copyfile(_fetch_pdf(c["arxiv_id"]), pdf)
     draft = extract_draft(pdf, blind=bool(c.get("blind", True)))
-    method = method_section(draft)
-    (d / "method.txt").write_text(method + beyond_method(draft, method), encoding="utf-8")
+    method, more, whole = for_agents(draft)
+    (d / "method.txt").write_text(method + more, encoding="utf-8")
+    (d / "paper.txt").write_text(whole, encoding="utf-8")
     crop = crop_figures(pdf, d / "original", numbers={int(c["figure"])}, dpi=300)[0]  # ours is 300 dpi: same footing
     sha, files = _fetch_code(c["code"], d / "code") if c.get("code") else (None, [])
     rec = {"paper": c["paper"], "pdf": str(pdf), "method": str(d / "method.txt"), "method_words": len(method.split()),
@@ -272,7 +273,7 @@ def pairs(eval_json, runs_root, out_dir, seed: str = "", print_dpi: int | None =
         for side, f in (("A", first), ("B", second)):  # the quiz's readers see one figure each
             single[side] = str(compose([("", f)], out / "pairs" / f"{paper}-{side}.png", width=width).resolve())
         manifest.append({"paper": paper, "title": c["title"], "pair": str(sheet.resolve()), "swapped": str(swapped.resolve()), "single": single, "prompts": prompts,
-                         "method": str(prep / "method.txt"),
+                         "method": str(prep / "method.txt"), **({"paper_text": str(prep / "paper.txt")} if (prep / "paper.txt").is_file() else {}),
                          **({"code": str(prep / "code")} if (prep / "code").is_dir() else {}),
                          **({"print_dpi": print_dpi} if print_dpi else {})})
         key[paper] = {"A": a_is, "B": "authors" if a_is == "ours" else "ours", "run": str(found[0].parent),

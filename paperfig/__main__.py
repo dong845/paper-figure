@@ -629,18 +629,20 @@ def main(argv=None) -> int:
             return 0 if rep.ok else 1
         if a.cmd == "extract":
             from . import notation
-            from .extract import beyond_method, extract_draft, method_pages, method_section
+            from .extract import extract_draft, for_agents, method_pages
 
             d = extract_draft(a.draft, blind=a.blind)
-            text = method_section(d) if a.method_only else d.text
-            more = beyond_method(d, text) if a.method_only else ""
+            text, more, whole = for_agents(d, a.draft) if a.method_only else (d.text, "", "")
             Path(a.out).write_text(text + more, encoding="utf-8")
+            if a.method_only:
+                Path(a.out).with_name("paper.txt").write_text(whole, encoding="utf-8")
             for w in d.warnings:
                 print(f"warning: {w}", file=sys.stderr)
             print(f"{a.out}: {len(text.split())} words, {len(d.sections)} sections ({d.source_kind}{', blind' if a.blind else ''})")
             if a.method_only and d.taken:
                 print("  chapters taken: " + "; ".join(d.taken) + (" | left out: " + "; ".join(d.left[:14]) if d.left else ""))
-            if more:
+                print(f"  the whole paper, to look a value up in: {Path(a.out).with_name('paper.txt')}")
+            if d.also:
                 print(f"  also taken ({len(more.split())} words, under [Outside the method chapter] lines): " + "; ".join(d.also))
             letters = notation.read(a.draft)
             if letters:

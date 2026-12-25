@@ -19,6 +19,7 @@ there is one. List as of 2026-12-25, before the first batch with the skill froze
 | 12 | a drawn example that contradicts itself or the text (indices, sizes, the same item twice), or computed at a value the method does not use | claim-checker, reviewer; since the first batch the scene states the values (`picture-settings`) and the claim checker judges them |
 | 13 | the order in which the parts run is not told: which step comes first in a round, what is trained in which stage | `must-show` asks for it, and every point it lists is answered for (batch 1: two papers) |
 | 14 | the setting that is drawn reads as the rule of the method (one window and spacing drawn at every scale, where the text sets them per scale) | nothing yet (batch 1: one paper) |
+| 15 | the form says what no label says: a layer that widens drawn narrowing, a step the system runs drawn inside the model | since the redraws of batch 1 (two papers) the statements name the shape and what stands inside a part, and the claim checker judges them |
 
 ## Batches (skill frozen, papers unseen)
 | batch | skill | papers | errors in ours | points missing in ours | classes not on the list | fixed for |

@@ -105,7 +105,20 @@ def test_a_group_titled_by_a_text_still_places_its_parts():
         {"id": "draw", "kind": "box", "box": [250, 80, 100, 50], "in": "dec", "text": "Sample v"}],
         "edges": [{"from": "fuse", "to": "draw", "label": "μ, b"}]}
     got = _by(C.of_scene(sc))
-    assert got["draw"].startswith("“Sample v”, in “Decoder D”") and "groups: “Fusion”, “Sample v”" in got["dec"]
+    assert got["draw"].startswith("“Sample v”, in “Decoder D”") and "drawn inside it, as its own parts: “Fusion”, “Sample v”" in got["dec"]
+
+
+def test_what_a_shape_and_a_place_say_are_statements():
+    """Two redrawn figures, every written statement supported: a layer that widens was drawn narrowing, and a search the system runs stood inside the model."""
+    els = [{"id": "up", "kind": "box", "box": [0, 0, 40, 60], "shape": "trapezoid", "taper": "out", "called": "linear layer to the decoder"},
+           {"id": "down", "kind": "box", "box": [60, 0, 40, 60], "shape": "trapezoid", "called": "projector"},
+           {"id": "p", "kind": "panel", "box": [200, 0, 400, 300], "band": 40, "text": "Deployment"},
+           {"id": "llm", "kind": "box", "box": [210, 50, 300, 200], "in": "p", "text": "Language model", "valign": "top"},
+           {"id": "find", "kind": "box", "box": [220, 120, 200, 50], "in": "llm", "text": "Retrieval"}]
+    got = _by(C.of_scene({"render": "r.png", "elements": els, "edges": []}))
+    assert "drawn as widening (more values out than in)" in got["up"] and "drawn as narrowing (fewer values out than in)" in got["down"]
+    assert "drawn inside it, as its own parts: “Retrieval”" in got["llm"]
+    assert "groups: “Language model”" in got["p"]  # a panel is a heading, not something that acts
 
 
 def test_an_unnamed_group_goes_by_what_it_holds():
@@ -327,3 +340,24 @@ def test_a_long_caption_is_reported_before_it_is_judged():
     assert "9 lines" in note and "6" in note
     assert C.caption_note(long, 11.0) == ""  # the same words are short on a page twice as wide
     assert C.caption_note("## Caption draft\nThe head is frozen.\n", 5.5) == "" and C.caption_note("", 5.5) == ""
+
+
+def test_a_quote_may_come_from_any_chapter_of_the_paper(tmp_path):
+    """The method text is an extract; what it leaves out lies beside it as paper.txt (2026-12-25)."""
+    from paperfig import artifacts, must_show
+    d, q = _run(tmp_path), "The temperature of the contrastive loss is set to 0.07"
+    claims = C.write(d, "understanding")
+    v = {"verdicts": [{"id": c["id"], "verdict": "supported", "quote": q} for c in claims]}
+    (d / "critic" / "understanding-1.json").write_text(json.dumps(v))
+    facts = d / "facts.json"
+    facts.write_text(json.dumps({"facts": [{"id": "f1", "from": "a", "to": "b", "ref": "Sec. 4", "quote": q}]}))
+    item = {"items": [{"id": "m1", "text": "x", "need": "useful", "kind": "mechanism", "quote": q}]}
+    (d / "must_show.json").write_text(json.dumps(item))
+    text = d / "inputs" / "method.txt"
+
+    def found():
+        return [not C.check(d, "understanding"), not any("quote" in p for p in artifacts.validate("facts", facts, text=text)),
+                not any("quote" in p for p in must_show.check(d))]
+    assert found() == [False] * 3
+    (d / "inputs" / "paper.txt").write_text("4 Experiments\n" + q + ".")
+    assert found() == [True] * 3

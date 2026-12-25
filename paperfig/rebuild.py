@@ -32,6 +32,8 @@ Scene (JSON; coordinates in render pixels, [x, y, w, h]):
                "color", "width", "arrow": end|both|none, "label", "label_at": [x, y], "size" / "role": "small"
                (the label's type), "label_fill", "each": true (between two `bars`: one line per level, over the top),
                "of": [from id, to id] (the logical ends when an end is a junction point)}, ...],
+   "lead": [ids] (3 to 8 elements with words, in reading order: the figure's main line. Their type is set LEAD times the
+              labels', and fig.glance.png shows what is left without the small type),
    "dense": why (the user asked for more text than published figures carry),
    "computed_with": the method's values at which the scene's computed pictures were made (a statement for the claim checker),
    "codes": {"stop_gradient": "dash"} (the line style that means a detached term), "family": an earlier
@@ -367,6 +369,7 @@ class Rebuild:
                 self.raised.append(f"{role} {self.t[role]:.0f} → {goal_px:.1f} px")
                 self.t[role] = math.ceil(goal_px * 10) / 10  # never round under the goal (21.7 px printed 6.99 pt)
         self.t["title"] = max(self.t["title"], round(self.t["label"] * 1.15, 1))
+        self.lead = [i for i in self.s.get("lead") or [] if isinstance(i, str)]
         self.notes: list[str] = []
         self.snapped: list[str] = []
         self.shrunk: list[str] = []
@@ -402,7 +405,7 @@ class Rebuild:
             if e.get("kind") == "text" and e.get("text") and e.get("tight", True):
                 role = e.get("role", "label")
                 fam = self.t["title_family"] if role == "title" else self.t["family"]
-                tw, th = measure(e["text"], float(e.get("size", self.t.get(role, self.t["label"]))),
+                tw, th = measure(e["text"], self._size(role, e),
                                  e.get("bold", role == "title"), fam)
                 tw, th = tw + 4, th + 2
                 if e.get("vertical"):
@@ -467,8 +470,10 @@ class Rebuild:
             f'</mxCell>' if vertex else extra)
 
     def _size(self, role, el_spec):
-        sz = float(el_spec.get("size", self.t[role if role in self.t else "label"]))
-        return sz
+        if "size" in el_spec:
+            return float(el_spec["size"])
+        sz = float(self.t[role if role in self.t else "label"])
+        return max(sz, round(LEAD * self.t["label"], 1)) if el_spec.get("id") in self.lead else sz
 
     def _text_html(self, text, color=None):
         from .markup import SMALL_COLOR, to_html
@@ -893,10 +898,11 @@ class Rebuild:
             st = {"rounded": 1, "arcSize": 50, "fillColor": "#f3f4f6", "strokeColor": LINE_COLOR, "strokeWidth": 1.2}
             self._cell(f"{el.id}.port", "", _style(st), geo=(x, y + h * 0.2, w, h * 0.6), parent=par)
         elif sp.get("line"):
-            dash = {"dash": "dashed=1;dashPattern=6 4;", "dot": "dashed=1;dashPattern=1 3;",
-                    "dashdot": "dashed=1;dashPattern=6 3 1 3;"}.get(sp["line"], "")
-            st = (f"endArrow=block;endFill=1;endSize=5;html=1;strokeColor={sp.get('color', LINE_COLOR)};strokeWidth=1.4;"
-                  + dash)
+            # drawn like the lines it names: their pattern, and the width most of them have
+            same = [self._w(e, 1.8, LINE_PT, "width") for e in self.s.get("edges", []) if e.get("line", "solid") == sp["line"]]
+            wd = self._w(sp, max(same, key=same.count) if same else 1.8, LINE_PT, "width")
+            dash = f"dashed=1;dashPattern={DASH[sp['line']]};" if DASH.get(sp["line"]) else ""
+            st = f"endArrow=block;endFill=1;endSize=5;html=1;strokeColor={sp.get('color', LINE_COLOR)};strokeWidth={wd:.2f};" + dash
             ym = y + h / 2
             self.cells.append(f'<mxCell id="{el.id}.line" value="" style="{html.escape(st, quote=True)}" edge="1" '
                               f'parent="{par}"><mxGeometry relative="1" as="geometry"><mxPoint x="{x:.2f}" y="{ym:.2f}" '
@@ -1547,8 +1553,8 @@ class Rebuild:
         for i, pt in pts.items():
             el = self.els[i]
             if el.kind in ("box", "chip", "text", "port") and "size" not in el.spec:
-                groups.setdefault((el.parent, el.kind, el.spec.get("role", "label")), []).append((pt, i))
-        for (par, kind, role), v in groups.items():
+                groups.setdefault((el.parent, el.kind, el.spec.get("role", "label"), i in self.lead), []).append((pt, i))
+        for (par, kind, role, _), v in groups.items():
             if len(v) > 1 and max(v)[0] - min(v)[0] > 0.6:
                 (lo, a), (hi, b) = min(v), max(v)
                 out.append(("warn", "type-peers", f"{kind} {role}s in '{par or 'the page'}' print at {lo:.1f}–{hi:.1f} pt "
@@ -1558,12 +1564,44 @@ class Rebuild:
             if el.kind != "panel" or el.id not in pts:
                 continue
             inner = [(pts[c], c) for c in el.children if c in pts and self.els[c].kind in ("box", "chip", "text")
-                     and self.els[c].spec.get("role") != "title"]
+                     and self.els[c].spec.get("role") != "title" and c not in self.lead]
             if inner and pts[el.id] <= max(inner)[0]:
                 big, who = max(inner)
                 out.append(("warn", "type-title", f"panel '{el.id}' is titled at {pts[el.id]:.1f} pt, no larger than "
                             f"'{who}' inside it ({big:.1f} pt) — the title should lead (about 1.2× the labels)"))
         return out
+
+    def _glance(self) -> list[tuple[str, str, str]]:
+        """What is read before the small type: the main line (`lead`), larger than everything beside it."""
+        pts: dict = {}
+        for pt, who in self.min_pt:
+            if who in self.els:
+                pts[who] = max(pt, pts.get(who, 0))
+        if not self.lead:
+            size = sorted(pt for i, pt in pts.items() for _ in range(str(self.els[i].spec.get("text") or "").count("<br>") + 1))
+            if len(size) < FLAT_LINES or self.ga or self.s.get("figure_type") in ("taxonomy", "timeline") \
+                    or size[int(0.9 * len(size))] >= 1.1 * size[len(size) // 4]:
+                return []
+            return [("warn", "type-flat", f"{len(size)} lines of text print at one size ({size[len(size) // 4]:.1f} pt): nothing says what to read "
+                     'first — name the main line in the scene ("lead": 3 to 8 ids in reading order); its type is set larger')]
+        bad = [i for i in self.lead if not (i in self.els and i in pts and self.els[i].spec.get("text"))]
+        if bad or not 3 <= len(self.lead) <= 8:
+            return [("error", "glance", "`lead`: " + (f"{', '.join(bad)}: no element with words of this name" if bad else
+                     f"{len(self.lead)} names; the main line is 3 to 8 of them, in reading order"))]
+        least = min(self.lead, key=pts.get)
+        out = [("info", "glance", "without its small type the figure says: " + " → ".join(
+            re.sub(r"<[^>]+>", "", re.sub(r"<br>|<small>.*?</small>", " ", str(self.els[i].spec["text"]))).strip() for i in self.lead))]
+        loud = [i for i, pt in pts.items() if i not in self.lead and pt > pts[least] + 0.05]
+        if loud:
+            out.append(("warn", "glance", f"{', '.join(loud)} print{'s' * (len(loud) == 1)} larger than '{least}' ({pts[least]:.1f} pt) of the main line — "
+                        "give the main line its room, or put the louder name in `lead`"))
+        return out
+
+    def _glance_cells(self) -> list[str]:
+        """The figure without its small type: only the main line keeps its words."""
+        def words(m):
+            return m[0] if m[1] in self.lead else re.sub(r' value="[^"]*"', ' value=""', m[0], count=1)
+        return [re.sub(r'<mxCell id="([^"]*)"[^>]*>', words, c) for c in self.cells[1:]]
 
     def extent(self) -> tuple[float, float]:
         """Width and height of what is drawn, in render px: the figure is cropped to it and printed at its width."""
@@ -1910,6 +1948,10 @@ class Rebuild:
             if self.ga:  # the publisher's exact ratio, padded with white; exported at its minimum width
                 from . import ga as _ga
                 res["ga_size"] = _ga.fit(png, self.s["ga"])
+            if self.lead:  # a reader at print size reads the small type as well: this is what is seen before it
+                quiet = out / f".{name}.glance.drawio"
+                quiet.write_text(doc(self._glance_cells()), encoding="utf-8")
+                res["glance"] = str(export(quiet, "png", out / f"{name}.glance.png", border=8, width_px=round(self.pw * 150)))
             ov = export(anchored, "png", out / f".{name}.anchored.png", width_px=self.W, border=0)
             res["compare"] = str(compare(self.render, ov, out / f"{name}.compare.png"))
         if "pdf" in formats:
@@ -1944,6 +1986,7 @@ class Rebuild:
         found.extend(depth.problems(self, analysis))
         found.extend(self._print_checks())
         found.extend(self._type_checks())
+        found.extend(self._glance())
         found.extend(self._ga_checks(res))
         found.extend(self._family_checks())
         found.extend(self._line_problems())
@@ -1994,6 +2037,9 @@ class Rebuild:
 
 
 FLOOR_PT, GOAL_PT = 5.5, 7.0
+# How far the main line's type stands above the labels. Measured on 2026-12-25: in 123 published method figures of two columns with 31 lines of
+# text or more, the 90th percentile of the type sizes is 1.2 to 1.3 times the 25th, and only a quarter print nearly flat (under 1.1).
+LEAD, FLAT_LINES = 1.3, 31
 # Print line weights (pt at the print width): journals ask for lines that survive reproduction (Nature: 0.25–1 pt;
 # most publishers: nothing thinner than 0.25 pt). Defaults are raised to these at the figure's own scale.
 LINE_PT, OUTLINE_PT, HAIR_PT = 0.6, 0.5, 0.25
@@ -2182,7 +2228,8 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
         from . import notation
         out.extend(notation.problems(scene, json.loads(Path(text_path).with_name("notation.json").read_text(
             encoding="utf-8"))["letters"]))
-    text = _norm(Path(text_path).read_text(encoding="utf-8", errors="replace")) if text_path else None
+    from .artifacts import source_text
+    text = _norm(source_text(text_path)) if text_path else None
     eq_ids = set()
     if analysis_path and Path(analysis_path).is_file():
         try:
@@ -2226,7 +2273,7 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
             out.append(("error", "picture-depicts", f"'{e['id']}': say what the picture is — depicts: {' | '.join(DEPICTS)}"))
         elif d == "data" and e.get("illustrative") == "computed" and not str(scene.get("computed_with") or "").strip():
             out.append(("error", "picture-settings", f"'{e['id']}' is computed by your script: say in the scene at which values of the method — "
-                        "\"computed_with\": \"r = 75%, γ = 1.0, so S_max = 4\". A hyperparameter is the paper's own, else the code's default (analysis.code.json): at another "
+                        "\"computed_with\": \"r = 75%, γ = 1.0, so S_max = 4\". A hyperparameter is the paper's own (search inputs/paper.txt), else the code's default (analysis.code.json): at another "
                         "value the picture shows what the method does not give. No value of the method in it: say that"))
         elif d == "data" and not e.get("src") and not e.get("illustrative"):
             out.append(("error", "picture-data-generated", f"'{e['id']}': a data picture cut from the render is generated — "

@@ -135,19 +135,27 @@ def check(run_dir, scene: dict | None = None) -> list[str]:
     ms, answers = of_run(d)
     if ms is None:
         return [f"missing {FILE} — dispatch must-show with the method text alone (①2)"]
+    from .artifacts import source_text
     text = d / "inputs" / "method.txt"
-    out = [f"{FILE}: {p}" for p in faults(ms, text.read_text(encoding="utf-8") if text.is_file() else "")]
+    out = [f"{FILE}: {p}" for p in faults(ms, source_text(text) if text.is_file() else "")]
     out += [f"{ANSWERS}: {q['id']} has no answer — {q.get('text')} (what the user gave, or that nobody could be asked)"
             for q in ms.get("ask") or [] if len(str(answers.get(q.get("id")) or "").strip()) < 4]
     return out + ([f"{FILE}: {p}" for p in open_points(ms, answers, scene)] if scene is not None and not out else [])
 
 
-def reviewed(run_dir, crit: dict, name) -> list[str]:
+def reviewed(run_dir, crit: dict, name, scene: dict | None = None) -> list[str]:
     """The reviewer said what the picture alone teaches: every drawn essential point, and an issue for each it could not read."""
     ms, answers = of_run(run_dir)
     if ms is None:
         return []
     out = first_look(crit.get("first_look"), name)
+    g = crit.get("glance")
+    if not (scene or {}).get("lead"):
+        out.append("the scene names no `lead`: the 3 to 8 parts whose words alone tell the method, in reading order (their type is set larger)")
+    elif not (isinstance(g, dict) and str(g.get("told") or "").strip() and g.get("read") in ("yes", "partly", "no")):
+        out.append(f"{name}: no `glance` (told: what fig.glance.png alone says the method does; read: is that the claim — yes | partly | no)")
+    elif g["read"] == "no" and not any(isinstance(i, dict) and i.get("glance") for i in crit.get("issues") or []):
+        out.append(f"{name}: the main line does not tell the method, but no issue names it (`\"glance\": true`)")
     got = {x.get("id"): x.get("read") for x in crit.get("must_show") or [] if isinstance(x, dict)}
     drawn = [x["id"] for x in essential(ms) if not (isinstance(answers.get(x["id"]), dict) and answers[x["id"]].get("left") is not None)]
     missing = [i for i in drawn if got.get(i) not in ("yes", "partly", "no")]

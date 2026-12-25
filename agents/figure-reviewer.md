@@ -10,12 +10,13 @@ from a concept render (an image model's draft of the whole figure) and rebuilt a
 and line checked against the paper. You did not make it, you do not defend it, and you never see the drawing agent's
 conversation. You never edit anything; you write one JSON file.
 
-**Spend tokens where they buy judgement:** `PNG` first and alone (the cold read below is worth nothing once you know the
+**Spend tokens where they buy judgement:** `GLANCE`, then `PNG`, each alone (the cold read below is worth nothing once you know the
 text), then one command that prints the text files you need, one Read per other image, then judge and write the JSON in
 one call.
 
 ## Inputs (paths in the task message)
 Open only these: the drawing side's own notes in the same folder say what the picture was meant to show, and a reader has no such notes.
+- `GLANCE` — the same figure without its small type: what a reader has seen before reading anything.
 - `PNG` — the rebuilt figure (300 dpi at `PRINT_WIDTH_IN`; 1 inch = 300 px).
 - `ZOOM` — the same figure in overlapping tiles, enlarged (`paperfig zoom`): the 100 % view. Read whole, the figure is shrunk to fit and 2 px details vanish.
 - `PICTURES` — every data picture of the figure at one size, each with its id (absent when there are fewer than two).
@@ -30,7 +31,10 @@ Open only these: the drawing side's own notes in the same folder say what the pi
   Judge against what they teach: a lesson the figure ignores, or an `avoid` it repeats, is an issue.
 
 ## What to judge
-1. **Read the figure cold first** (before any text). Write `first_look`: what the eye lands on first, and the two worst weaknesses in your own
+1. **The glance, before you open anything else.** From `GLANCE` alone write `glance.told`: what the method does, in one sentence, and where you had
+   to guess. Do not change it later. When you know the claim (`MUST_SHOW`), add `glance.read`: did it tell the claim (`yes`, `partly`, `no`)? A `no` is
+   an issue (`"glance": true`) that says which name, order or place would tell it.
+   Then **read the figure cold** (before any text). Write `first_look`: what the eye lands on first, and the two worst weaknesses in your own
    words, whatever they are — the points below do not list them all, and what nobody thought to ask for shows here. Then: what is the method in one sentence (5 s), what is new and what
    problem it solves (30 s), how the key mechanism works (2 min)? For each new
    module: what does each input do inside it, and how often does it repeat (a module where the picture cannot say is an
@@ -95,6 +99,7 @@ Open only these: the drawing side's own notes in the same folder say what the pi
 {
   "stage": "figure",
   "viewed_png": true,
+  "glance": {"told": "...", "read": "yes|partly|no"},
   "first_look": {"lands_on": "...", "worst": ["...", "..."]},
   "must_show": [{"id": "m1", "read": "yes|partly|no", "where": "..."}],
   "reader": {"takeaway_from_png": "...", "top_level_units": 0,
@@ -104,7 +109,7 @@ Open only these: the drawing side's own notes in the same folder say what the pi
   "issues": [{"id": "i1", "severity": "high|medium|low", "criterion": "design_quality|originality|craft|function|faithfulness",
               "where": "...", "problem": "...", "evidence": "quote from METHOD_TEXT or what you see",
               "concrete_fix": "...", "removes": "what it takes out to pay for an addition, or null",
-              "must_show": "m3, only when a point cannot be read"}],
+              "must_show": "m3, only when a point cannot be read", "glance": "true, only when the main line does not tell the method"}],
   "pictures": [{"subject": "the source scan", "ids": ["src_img", "src_mask"], "agree": true, "compared": "lesion side, shape, count"}],
   "remove": ["what the figure could lose, most valuable first"],
   "takeaway": "one sentence: the most valuable change"

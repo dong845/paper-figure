@@ -83,6 +83,8 @@ def _tex(path: Path, blind: bool) -> Draft:
         src = re.sub(r"\\begin\{(figure\*?|wrapfigure|subfigure)\}.*?\\end\{\1\}", "", src, flags=re.S)
         src = re.sub(r"\\caption(of)?\{(?:[^{}]|\{[^{}]*\})*\}", "", src)
     body = src.split("\\begin{document}", 1)[-1].split("\\end{document}", 1)[0]
+    titled = {m[2]: m[1].strip() for m in re.finditer(r"section\*?(?:\[[^\]]*\])?\{([^}]*)\}\s*\\label\{([^}]*)\}", body)}
+    body = re.sub(r"\\(?:auto|name|[cC])?ref\{([^}]*)\}", lambda m: f"“{titled[m[1]]}”" if m[1] in titled else m[0], body)
     out, sections = [], []
     pos = 0
     for m in SECTION_RE.finditer(body):
@@ -607,6 +609,44 @@ def beyond_method(d: Draft, method: str) -> str:
             room -= len(body.split())
     d.also = [w for w, b in parts if b]
     return out
+
+
+ONE = r"(?:[A-Z](?:\.\d+)*|\d+(?:\.\d+)+)"  # A, A.2, 3.1
+CITES = re.compile(r"(?:Appendix|Appendices|Appx?\.|Sections?|Sect?s?\.|§+|Supp(?:lementary|\.)?(?:\s+(?:Material|Section))?)[\s~]*(" + ONE + r"\b"
+                   r"(?:\s*(?:,|and|&|–|-)\s*(?:Sec\.|Section|Appendix)?\s*" + ONE + r"\b)*)")
+
+
+def cited(d: Draft, method: str, more: str) -> str:
+    """The sections the method chapter cites and the text given to the agents does not hold, with their lines in the whole
+    paper (written beside it as paper.txt): how a drawn step is done often stands only there. Listed, not copied: cited
+    ablations and proofs are long, and a cut that keeps the first ones lost the one that mattered (2026-12-25)."""
+    secs, have = sorted(d.sections, key=lambda s: s.start), " ".join((method + " " + more).split())
+    ids = {x for g in CITES.findall(" ".join(method.split())) for x in re.findall(ONE, g)}
+    hits = []
+    for i, s in enumerate(secs):
+        num = re.match(r"\s*" + ONE + r"(?=[.:\s])", s.title)
+        if not (num and num[0].strip() in ids or f"“{s.title}”" in method):
+            continue
+        nxt = next((x for x in secs[i + 1:] if x.level <= s.level), None)
+        end = nxt.start if nxt else len(d.text)
+        body = d.text[s.start:end].strip()
+        if " ".join(body.split()[:40]) not in have:
+            hits.append((s, end, body))
+    hits = [h for h in hits if not any(o[0].start > h[0].start and o[1] <= h[1] for o in hits)]  # a cited part, not its whole chapter
+    line = lambda at: d.text.count("\n", 0, at) + 1  # noqa: E731
+    return "" if not hits else ("\n\n[Cited by the method and not given here: read in paper.txt, beside this file, the ones about a part you handle]\n\n"
+                                + "\n".join(f"- {s.title.strip()}: lines {line(s.start)}–{line(s.start + len(d.text[s.start:end].rstrip()))}"
+                                            for s, end, _ in hits) + "\n")
+
+
+def for_agents(d: Draft, source=None) -> tuple[str, str, str]:
+    """(the method chapter, what goes under it, the whole paper). `source`: the draft's path; a prepared method text (a
+    benchmark's) has the paper it was cut from beside it."""
+    method = method_section(d)
+    more = beyond_method(d, method)
+    beside = Path(source).with_name("paper.txt") if source and d.source_kind == "txt" else None
+    whole = beside.read_text(encoding="utf-8") if beside and beside.is_file() else d.text
+    return method, more + cited(d, method, more), whole
 
 
 def _start_of(chapters: list[Section]) -> Section | None:

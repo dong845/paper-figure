@@ -8,12 +8,12 @@ message) and follow it step by step. These rules add to it; where they differ, t
 - `SKILL_DIR`, `PAPERFIG` (= `PYTHONPATH=SKILL_DIR python3 -m paperfig`, typed out in full in every command, from RUN: a folder that holds its own `paperfig/` would be imported instead),
   `CONFIG` (`bench/validation/<paper>/config.json` or `bench/phase1/<paper>/config.json`).
 - `PREP` = `~/.cache/paper-figure/bench/<paper>/` prepared by `paperfig bench prepare`: `method.txt` (blind method
-  text), `code/` (the code at a pinned commit), `prepared.json`.
+  text; `extract` puts `paper.txt`, the blind whole paper beside it, into the run), `code/` (the code at a pinned commit), `prepared.json`.
 - `MODEL` — the model name to record.
 
 ## Blind protocol (a run that breaks it is void)
-- Never open `PREP/paper.pdf`, `PREP/original/`, or any PDF, crop or web page of this paper itself. The method text
-  and the code are all you get. Do not use what you remember about this paper's figure.
+- Never open `PREP/paper.pdf`, `PREP/original/`, or any PDF, crop or web page of this paper itself. The method text,
+  `paper.txt` and the code are all you get. Do not use what you remember about this paper's figure.
 - The reference scout gets `PAPER` = this paper's title and arXiv id, so it is never selected; every `kb query`
   carries `--exclude-paper <arxiv_id>` (it also drops the domain conventions that rest on that paper's cards).
 - Rejecting a reference that redraws this paper goes by its title/caption text alone — its crops are never opened
@@ -51,7 +51,7 @@ and put its output in the reply. Your own (the runner's) tokens are not visible 
   path or the metered OpenAI script on your own: the user decides. `paperfig doctor` at the start shows a
   usage limit still in force (`codex quota`) — then stop before spending agent tokens.
 - Style references (render path ②): `kb style … --exclude-paper <arxiv_id>`; picked = the first two candidates.
-- must-show (render path ①2): the agent gets the method text and the values of its inputs, nothing you have written or concluded.
+- must-show (render path ①2): the agent gets the two texts and the values of its inputs, nothing you have written or concluded.
 - `concept` (render path): as SKILL ④ auto says; the prompts are written from `content.md` alone — never name this
   paper or describe its published figure (the image model may know it; say in the reply if a render looks like it).
 - Data pictures (render path ⑥): as `assets` below — a demo image in `PREP/code/` or one licensed dataset sample,

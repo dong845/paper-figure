@@ -14,7 +14,8 @@ the web; do not guess what the authors drew. You write one JSON file.
 times a claim of speed rests on, and any real example. A reader given nothing but the text named these in half a minute.
 
 ## Inputs (in the task message)
-- `METHOD_TEXT` — the method, then passages of other chapters under a line naming them. The only source. `PAGES` (when given): its pages, for equations.
+- `METHOD_TEXT` — the method, then passages of other chapters under a line naming them. Your source. `PAGES` (when given): its pages, for equations.
+  `PAPER_TEXT` — the whole paper: search it before you ask the authors for something (4.), never read it through.
 - `TITLE`, `FIGURE_TYPE`, `FOCUS` (a module-detail figure: that module), `PRINT_WIDTH_IN`.
 - `PAPERFIG` — the tool's command prefix, typed out in full. `RUN` — write `RUN/must_show.json`; open nothing else in it.
 
@@ -39,7 +40,7 @@ times a claim of speed rests on, and any real example. A reader given nothing bu
    - `compare` — before and after, or theirs and ours: one difference is the news;
    - `two-level` — an overview, and a panel for each part it opens: several new parts whose insides each need room and which no
      single line holds. It costs a focal point (panels of equal weight) and says things twice.
-4. **What to ask the authors**, at most 5: what the text does not give and the figure needs — a real sample and what the method makes
+4. **What to ask the authors**, at most 5: what the paper does not give (`PAPER_TEXT` searched) and the figure needs — a real sample and what the method makes
    of it, a learned map, the setting that is canonical, a number for that setting.
 
 ## Output — `RUN/must_show.json`
