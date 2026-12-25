@@ -35,8 +35,9 @@ General rules (think first, keep it simple, surgical diffs, verify on the real a
   `agents/pair-judge.md` (the reader pass: PAIR, PRINT_DPI and TITLE only, never the method text → `judgments/<paper>.json`,
   the preference) and `agents/pair-checker.md` (PAIR + METHOD_TEXT → `judgments/<paper>.facts.json`, the errors).
   The reading test, per paper: `agents/quiz-writer.md` (METHOD_TEXT → `quiz/<paper>.json`; reuse an earlier one, so
-  versions answer the same questions), then three fresh `agents/quiz-reader.md` on the questions without their answers:
-  the manifest's `single` A, `single` B, and no figure (`quiz/<paper>.A|B|none.json`). Then
+  versions answer the same questions), then fresh `agents/quiz-reader.md` on the questions without their answers: first one with no
+  figure (`quiz/<paper>.none.json`; what it gets right goes back to the writer as `GUESSED`, at most twice), then one on the
+  manifest's `single` A and one on `single` B (`quiz/<paper>.A|B.json`). Then
   `paperfig bench score EVAL --baseline <last results.json>`.
   Verdict: not worse = no `WORSE` line (no paper from win to tie/loss or tie to loss, no paper with more faithfulness
   errors or more misled answers in ours). Results are kept in `bench/eval-results/<date>-<sha>.json`. Shipped guidance never names these

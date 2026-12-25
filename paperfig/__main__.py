@@ -685,7 +685,7 @@ def main(argv=None) -> int:
                 print(_json.dumps(r["summary"], indent=1))
                 for p, v in r["papers"].items():
                     print(f"{p:14} {v['outcome']:5} errors ours {v['errors_ours']} / authors {v['errors_authors']}")
-                for w in (r.get("vs_baseline") or {}).get("worse", []):
+                for w in [*r["notes"], *(r.get("vs_baseline") or {}).get("worse", [])]:
                     print(w)
                 return 1 if (r.get("vs_baseline") or {}).get("worse") else 0
             base = B.report(a.bench_dir, a.runs, a.out)

@@ -276,8 +276,8 @@ def pairs(eval_json, runs_root, out_dir, seed: str = "", print_dpi: int | None =
 
 def _quiz(out: Path, paper: str, ours: str) -> dict | None:
     """What a reader learns from each figure alone: questions written from the method text (agents/quiz-writer.md),
-    answered by fresh readers of one figure each (agents/quiz-reader.md). A question answered right with no figure
-    tests what the reader already knew and is left out."""
+    answered by fresh readers of one figure each (agents/quiz-reader.md). `right` counts only what a reader with no
+    figure did not guess; a wrong answer or a "not shown" counts on every question."""
     qf = out / "quiz" / f"{paper}.json"
     if not qf.is_file():
         return None
@@ -290,13 +290,13 @@ def _quiz(out: Path, paper: str, ours: str) -> dict | None:
         got[who] = json.loads(f.read_text(encoding="utf-8")).get("answers", {})
         if set(got[who]) != set(key):
             raise PaperFigError(f"{f.name}: answers {', '.join(sorted(set(key) ^ set(got[who])))} do not match the questions")
-    asked = [q for q in key if got["none"][q] != key[q]]
+    unguessed = [q for q in key if got["none"][q] != key[q]]
 
     def tally(side):
-        a = [got[side][q] for q in asked]
-        right, blank = sum(x == key[q] for x, q in zip(a, asked)), a.count("not shown")
-        return {"right": right, "misled": len(asked) - right - blank, "not_shown": blank}
-    return {"questions": len(asked), "ours": tally(ours), "authors": tally("B" if ours == "A" else "A")}
+        a = got[side]
+        blank = sum(a[q] == "not shown" for q in key)
+        return {"right": sum(a[q] == key[q] for q in unguessed), "misled": sum(a[q] != key[q] for q in key) - blank, "not_shown": blank}
+    return {"questions": len(key), "unguessed": len(unguessed), "ours": tally(ours), "authors": tally("B" if ours == "A" else "A")}
 
 
 def score(out_dir, baseline=None) -> dict:
@@ -338,16 +338,19 @@ def score(out_dir, baseline=None) -> dict:
                "errors_ours": sum(p["errors_ours"] for p in papers.values()),
                "errors_authors": sum(p["errors_authors"] for p in papers.values()),
                **{f"{f}_{w}": mean(f, w) for f in ("clarity", "design", "seen", "faithfulness", "information") for w in ("ours", "authors")}}
-    asked = sum(p["quiz"]["questions"] for p in papers.values() if "quiz" in p)
-    for f in ("right", "misled") if asked else ():
+    quizzes = {p: v["quiz"] for p, v in papers.items() if "quiz" in v}
+    for f, of in (("right", "unguessed"), ("misled", "questions"), ("not_shown", "questions")) if quizzes else ():
+        n_of = sum(q[of] for q in quizzes.values())
         for w in ("ours", "authors"):
-            summary[f"quiz_{f}_{w}"] = round(sum(p["quiz"][w][f] for p in papers.values() if "quiz" in p) / asked, 2)
+            summary[f"quiz_{f}_{w}"] = round(sum(q[w][f] for q in quizzes.values()) / n_of, 2) if n_of else None
+    notes = [f"quiz of {p}: {q['unguessed']} of {q['questions']} questions need a figure, the others were guessed without one — have "
+             "agents/quiz-writer.md replace those before it says what a reader learns" for p, q in quizzes.items() if 2 * q["unguessed"] < q["questions"]]
     try:
         sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
                              cwd=Path(__file__).resolve().parent).stdout.strip()
     except OSError:
         sha = ""
-    res = {"version": sha, "date": _dt.date.today().isoformat(), "papers": papers, "summary": summary, "missing": missing}
+    res = {"version": sha, "date": _dt.date.today().isoformat(), "papers": papers, "summary": summary, "missing": missing, "notes": notes}
     if baseline:
         b = json.loads(Path(baseline).read_text(encoding="utf-8"))
         rank = {"loss": 0, "tie": 1, "win": 2}

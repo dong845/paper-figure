@@ -1709,14 +1709,20 @@ def test_a_reader_answers_questions_from_one_figure(tmp_path):
     answers("A", "a", "a", "a", "not shown", "b")
     answers("B", "a", "a", "a", "a", "not shown")
     r = bench.score(tmp_path)["papers"]["p1"]["quiz"]
-    assert r == {"questions": 4, "ours": {"right": 3, "misled": 0, "not_shown": 1},
+    assert r == {"questions": 5, "unguessed": 4, "ours": {"right": 3, "misled": 0, "not_shown": 1},
                  "authors": {"right": 2, "misled": 1, "not_shown": 1}}
     s = json.loads((tmp_path / "results.json").read_text())["summary"]
-    assert s["quiz_right_ours"] == 0.75 and s["quiz_misled_authors"] == 0.25
+    assert s["quiz_right_ours"] == 0.75 and s["quiz_misled_authors"] == 0.2
     base = tmp_path / "base.json"
     base.write_text((tmp_path / "results.json").read_text())
     answers("B", "a", "a", "c", "a", "not shown")  # a reader is now misled by ours
     assert any("WORSE p1: readers misled" in w for w in bench.score(tmp_path, base)["vs_baseline"]["worse"])
+    # blind runs 2026-12-25: all sixteen questions were guessed without a figure, and the score printed nothing about it
+    answers("none", "a", "a", "a", "a", "a")
+    answers("B", "c", "a", "a", "a", "not shown")  # a reader whom the figure leads away from the obvious answer is misled
+    r = bench.score(tmp_path)
+    assert r["papers"]["p1"]["quiz"]["ours"] == {"right": 0, "misled": 1, "not_shown": 1}
+    assert any("p1" in n and "0 of 5" in n for n in r["notes"]) and r["summary"]["quiz_right_ours"] is None
     (tmp_path / "quiz" / "p1.B.json").unlink()
     with pytest.raises(PaperFigError, match="p1.B.json"):  # half a quiz is no result
         bench.score(tmp_path)
