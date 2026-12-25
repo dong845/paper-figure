@@ -89,7 +89,7 @@ the paper describes as the method. Verify mode finds that kind of difference wit
 - **Inline operations** (`x + y`, `torch.cat`) become `op` components when the figure should show them (residuals,
   skips, gating); trivial reshapes become edge labels.
 - **kind** — `data`, `skip`, `loss`, `train_only`, `infer_only`, `grad`, `control`. A path that exists only when a
-  config flag is set: `kind: "data"`, label starting `if <flag>:`; a path that exists only when it is *not* set:
+  config flag is set: the `kind` it has when the flag is on (`infer_only` when it runs at inference only), label starting `if <flag>:`; a path that exists only when it is *not* set:
   label starting `if not <flag>:` — and the flag goes in `hyperparameters`.
 - **label** — tensor name; add channels or resolution when the code determines them (`C=96`, `H/4×W/4`).
 - **hyperparameters** — defaults that change what the figure shows (block counts, heads, widths, levels, token
@@ -103,7 +103,7 @@ the paper describes as the method. Verify mode finds that kind of difference wit
 
 ## Provenance — the checker verifies every one
 `file` is relative to `REPO`; `line` is 1-based; `excerpt` is the code on that line — the whole line, or a
-contiguous part of it of at least 12 characters; trailing comments may be included. Cite the line that defines
+contiguous part of it of at least 12 letters or digits; trailing comments may be included. Cite the line that defines
 the thing: the `class` line for a class, the attribute assignment in `__init__` for an attribute path, the `forward`
 line for an inline operation or a flow. The checker looks for the excerpt within 3 lines of `line`.
 

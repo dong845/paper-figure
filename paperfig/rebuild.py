@@ -1264,10 +1264,12 @@ class Rebuild:
             out.append(("info", "type-raised", f"type raised to {self.goal:g} pt at the print width: " + ", ".join(self.raised)))
         # colour codes: line colours, legend-key colours, block fills — where colour alone tells things apart
         codes: dict = {}
+        pattern: dict = {}
         outline: dict = {}
         for i, e in enumerate(self.s.get("edges", [])):
             if str(e.get("color", "")).startswith("#"):
                 codes.setdefault(e["color"].lower(), ("line", e.get("id", f"e{i}")))
+                pattern.setdefault(e["color"].lower(), set()).add(e.get("line", "solid"))
         for el in self.els.values():
             if el.kind == "solid" and str(el.fill).startswith("#"):
                 codes.setdefault(el.fill.lower(), ("block", el.id))
@@ -1275,6 +1277,7 @@ class Rebuild:
                     outline[el.fill.lower()] = el.stroke  # light tint + a darker outline of its hue (SKILL ③)
             if el.kind == "key" and str(el.spec.get("color", "")).startswith("#"):
                 codes.setdefault(el.spec["color"].lower(), ("line", el.id))
+                pattern.setdefault(el.spec["color"].lower(), set()).add(el.spec.get("line", "solid"))
         cl = list(codes.items())
         cvd, gray = [], []
         for a in range(len(cl)):
@@ -1282,6 +1285,8 @@ class Rebuild:
                 (c1, (k1, i1)), (c2, (k2, i2)) = cl[a], cl[b]
                 if color.de2000(c1, c2) < TONE_DE:
                     continue  # one colour twice: not a code
+                if k1 == k2 == "line" and not pattern[c1] & pattern[c2]:
+                    continue  # told apart by their pattern
                 o1, o2 = outline.get(c1), outline.get(c2)
                 bad = [(k, color.de2000(color.simulate(c1, k), color.simulate(c2, k))) for k in ("protan", "deutan", "tritan")]
                 bad = [f"{k} ΔE {d:.0f}" for k, d in bad if d < TONE_DE and not (
@@ -1330,7 +1335,7 @@ class Rebuild:
                         f"{p75:.0f} (p75) — merge colours that mean the same thing (one colour, one meaning)"))
         if cvd:
             out.append(("warn", "cvd-confusable", "colours that code a difference merge for colour-blind readers: "
-                        + "; ".join(cvd[:6]) + " — pick colours apart in lightness too, or add a second cue (pattern, label)"))
+                        + "; ".join(cvd[:6]) + " — pick colours apart in lightness too (a tint with a darker outline of its hue counts), or give one of two lines another pattern"))
         if gray:
             out.append(("warn", "gray-confusable", "line colours that merge in greyscale print: " + "; ".join(gray[:6])
                         + " — give one line another pattern (dashed, dotted) or a clearly different lightness"))

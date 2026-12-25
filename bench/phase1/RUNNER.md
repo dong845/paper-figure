@@ -6,7 +6,7 @@ message) and follow it step by step. These rules add to it; where they differ, t
 
 ## Inputs (in the task message)
 - `SKILL_DIR`, `PAPERFIG` (= `PYTHONPATH=SKILL_DIR python3 -m paperfig`, typed out in full in every command),
-  `CONFIG` (`bench/phase1/<paper>/config.json`).
+  `CONFIG` (`bench/validation/<paper>/config.json` or `bench/phase1/<paper>/config.json`).
 - `PREP` = `~/.cache/paper-figure/bench/<paper>/` prepared by `paperfig bench prepare`: `method.txt` (blind method
   text), `code/` (the code at a pinned commit), `prepared.json`.
 - `MODEL` — the model name to record.
@@ -29,7 +29,7 @@ RUN = ~/.cache/paper-figure/runs/bench-<paper>-<YYYYMMDD-HHMM>   (use the expand
 $PAPERFIG run init RUN --mode auto --type <figure_type> --venue <venue> --draft PREP/method.txt --code PREP/code \
     --title "<title>" --arxiv <arxiv_id> [--focus "<focus>"] --model MODEL
 ```
-Values come from `CONFIG`. The scene's `print_width_in` (render path) and the blueprint's `figure.venue` = `<venue>` and `figure.width` = `<width>` (engine path) come from `CONFIG`.
+Values come from `CONFIG`. The scene's `venue` and `width` (render path; they set the print width) and the blueprint's `figure.venue` = `<venue>` and `figure.width` = `<width>` (engine path) come from `CONFIG`.
 
 Add `--tier fast` when the config says `"tier": "fast"`; SKILL.md's Start section lists what that tier skips.
 
@@ -38,6 +38,7 @@ Whenever an agent you dispatched finishes, record what its task notification rep
 ```
 $PAPERFIG run cost RUN --what <agent name> --tokens <subagent_tokens> --seconds <duration_ms / 1000>
 ```
+An agent you resume reports its running total again: log only the difference from its last report.
 Also record the render step's wall clock as `--what renders --seconds N`. End the run with `$PAPERFIG run cost RUN`
 and put its output in the reply. Your own (the runner's) tokens are not visible to you: say so, never estimate them.
 

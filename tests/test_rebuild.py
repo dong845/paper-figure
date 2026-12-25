@@ -1745,3 +1745,16 @@ def test_a_picture_takes_an_outline_and_a_stack_a_colour_per_sheet(tmp_path):
     s["elements"][-1]["fill"] = ["#111111"]
     with pytest.raises(PaperFigError, match="feat.*3 sheets"):
         RB.Rebuild(_write(tmp_path, s)).build(tmp_path / "out2", formats=())
+
+
+def test_another_line_pattern_settles_colours_that_merge(tmp_path):
+    """The message offered a pattern as the cure, and the check never looked at it (blind runs 2026-12-25)."""
+    def merged(second, **key):
+        els = [{"id": n, "kind": "box", "box": [x, 100, 100, 60], "text": n, "snap": False} for n, x in (("a", 20), ("b", 300), ("c", 580))]
+        p = _scene(tmp_path, elements=els + ([{"id": "k", "kind": "key", "box": [20, 300, 40, 20], **key}] if key else []), edges=[
+            {"id": "x", "from": "a", "to": "b", "color": "#b91c1c"}, {"id": "y", "from": "b", "to": "c", "color": "#15803d", "line": second}])
+        rb = RB.Rebuild(p)
+        rb.build(tmp_path / "o", formats=())
+        return {f["code"] for f in json.loads((tmp_path / "o" / "fig.lint.json").read_text())["findings"]} & {"gray-confusable", "cvd-confusable"}
+    assert "gray-confusable" in merged("solid")
+    assert not merged("dash") and not merged("dash", line="dash", color="#15803d")

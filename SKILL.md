@@ -374,9 +374,9 @@ mechanism · Against the "AI look" now, then:
    only light fills — dark for lines and text, never a dark fill or a dark title band; a loop is a short return arrow beside its row or a pair of matching small tags, never a line around the figure; an opened block is matched to its
    detail panel by the same tint and title, never by slanted zoom lines; add no other text, no numbers, no charts,
    no results, no title above the figure, no logos."* Each render takes a different picked reference (fewer picks than renders: reuse one with a
-   different composition); record it as the item's `"style_ref": <number>`. `<N>` = 70 for a double-column figure,
-   33 for a single column (`<P>` = 26 px or 55 px) (7 pt in print; blind-run renders came back at 4.5–5.8 pt and
-   every label had to be re-fitted). For a **graphical abstract** the publisher sets `<N>`, the aspect and
+   different composition); record it as the item's `"style_ref": <number>`. `<N>` = ten per inch of the
+   printed width (the venue's `textwidth_in` or `columnwidth_in` in `kb/formats.json`: 7 in → 70, 5.5 → 55, 3.3 → 33) and `<P>` = 1,800 / `<N>` (7 pt in
+   print; blind-run renders came back at 4.5–5.8 pt and every label had to be re-fitted). For a **graphical abstract** the publisher sets `<N>`, the aspect and
    the font: `references/branches.md` § Graphical abstract. *Why concrete words:* tested on one content
    prompt, a reference's look carried over when described this way and barely at all when the reference image was
    attached; a generic style line gave every paper the same look. A strong style also pulls in content of its own
@@ -396,7 +396,7 @@ mechanism · Against the "AI look" now, then:
    `$PAPERFIG contact --panel "A=RUN/concepts/concept-a.png" --panel "B=…" --panel "C=…" --out RUN/concepts/sheet.png`.
    As soon as the sheet exists, dispatch **concept-critic** in the background, in parallel with your own error list
    (`SHEET=RUN/concepts/sheet.png`, `CONTENT=RUN/content.md`, `TAKEAWAY`, `REFS` = the three `composition_ref`
-   cards, `OUT=RUN/concepts/review.json`). It answers the design question the later checks cannot: which composition
+   cards, `PRINT_WIDTH_IN`, `OUT=RUN/concepts/review.json`). It answers the design question the later checks cannot: which composition
    makes the contribution readable fastest, and up to four concrete changes per render. *Why:* a figure can pass
    every faithfulness check and still be an ordinary pipeline that buries the idea, and before the pick is when
    changing it costs nothing.
@@ -503,13 +503,15 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    (`agents/figure-reviewer.md`) with `PNG=RUN/build/r1/fig.png`, `ZOOM` = those tiles, `PICTURES=RUN/build/r1/fig.pictures.png` (when the build
    wrote it), `RENDER=RUN/concepts/<chosen>.png`, `METHOD_TEXT`, `FACTS=RUN/facts.json`, `LINT=RUN/build/r1/fig.lint.md`,
    `PRINT_WIDTH_IN`, `REFS` = the chosen render's arrangement card and its style card (`cards/<id>.json`),
-   `OUT=RUN/critic/r1.json`. It works in a fresh context: pass paths, never your reasoning. At the same time
+   `OUT=RUN/critic/r1.json`. It works in a fresh context: pass paths, never your reasoning. At the same time write
+   `## Caption draft` into `RUN/report.md` (⑧3 says how; written later, its sentences cost a check of their own), then
    `$PAPERFIG claims RUN figure` and dispatch **claim-checker** (`METHOD_TEXT`, `PAGES`, `CLAIMS=RUN/critic/figure.claims.json`,
    `PNG`, `OUT=RUN/critic/figure-1.json`): it judges what every box, tag, operator and group **says**, which the facts gate cannot
    read. Settle its verdicts as at ①4; a `wrong` one is corrected in the scene. Then
    `$PAPERFIG run round RUN --n 1 --lint RUN/build/r1/fig.lint.json --critic RUN/critic/r1.json --note "…"`.
 2. When it reports `high` / `medium` issues: a faithfulness issue backed by a quote is a correction (fix the scene;
-   a component the analysis lacks goes into `analysis.draft.json` with its quote, re-validated). A look issue is
+   a component the analysis lacks goes into `analysis.draft.json` with its quote, re-validated; `claims RUN understanding`
+   then lists the statements that changed, for the same checker). A look issue is
    fixed unless the paper or the user's choice says otherwise. Build `RUN/build/r2`, open it, check each applied
    issue yourself, run `claims RUN figure` again (it lists only what changed; the same checker judges it), and `$PAPERFIG run round RUN --n 2 --lint RUN/build/r2/fig.lint.json --critic-of 1 --note
    "applied: i1, i2; open: i3 (why)"`. No second review unless the user asks.
@@ -527,7 +529,7 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    paragraph the author can adapt, no list, at most about six lines at the text width: what the figure shows, the
    codes a reader cannot infer, "schematic" for illustrative pictures; symbols as `$…$` in the paper's notation; only names and numbers the method text states — audit it like the figure: every count,
    every claim about what is trained, frozen or detached, traced to a sentence; one caption stated a count the paper
-   does not: `claims RUN figure` now lists its sentences for the same checker, and `run check` asks for their verdicts). `run deliver` writes `figure.tex` beside the figure:
+   does not: `claims RUN figure` lists its sentences for the same checker, so change them before ⑦2's check, and `run check` asks for their verdicts). `run deliver` writes `figure.tex` beside the figure:
    the LaTeX float at the column width with this caption and a label, the report's `## AI use` section (what the
    venue's policy asks and a disclosure to adapt), and `source/`: the scene, its pictures, the facts and the method text,
    from which `rebuild build` makes the same figure after `RUN` (a cache folder) is gone. End with how to edit: open `fig.drawio` in

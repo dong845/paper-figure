@@ -24,6 +24,7 @@ the JSON in one call.
 - `TAKEAWAY` — the one sentence a reader should leave with.
 - `REFS` (optional) — knowledge-base cards of the published figures each composition follows (`arrangement`,
   `insights`, `insights.avoid`). Judge against what they teach.
+- `PRINT_WIDTH_IN` — the printed width. 7 pt is 1/(10 × that width) of a render's width: 1/70 at 7 in, 1/33 at 3.3 in.
 
 ## How to judge
 1. **Cold read, per render.** Before reading `CONTENT` closely, look at each render as a reader who has not read the

@@ -80,7 +80,8 @@ invented connection becomes a wrong arrow. You do not design the figure.
   A unit that sits in several containers takes the nearest container they share as its `parent`.
 - **data_flow** — every connection the text states: each stage's **inputs and outputs**, side inputs (text prompts,
   queries, conditions, timesteps), skips and residuals. `kind`: `data`; `skip` for skip connections and residual /
-  identity paths; `loss`; `train_only`; `infer_only`; `grad`; `control`. `label`: the tensor name or shape the text
+  identity paths; `loss`; `train_only` / `infer_only` for a path that exists in one of the two only (a target, a sampling loop, a
+  cache; a path both share is `data`); `grad`; `control`. `label`: the tensor name or shape the text
   gives, else `null`. The order in which the text *describes* parts ("(a) … and (b) …") is not a stated flow: leave it
   out — the code analysis can supply it — and note the gap in `unclear`.
 - **losses** — every objective the text defines, with the components it reads. For a contrastive or matching

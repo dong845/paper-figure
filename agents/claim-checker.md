@@ -37,6 +37,11 @@ have the colleague's reasons, quotes or conversation, and you never ask for them
    - `unstated` — the text neither says nor implies it. Do not stretch a quote to cover it. A part "shown as given" and
      a standard step written out in words are supported when the text uses them.
    A statement with several parts is `wrong` when one of them is. A shortened wording is not wrong; a changed meaning is.
+   Something true but left out is not `wrong`: it goes into `missing`. One quote may join two places with “…”, each piece
+   12+ letters.
+   Statements about the drawing itself — a legend entry, "greyer cells are noisier", "schematic", the credit of an example
+   picture — are not the paper's: `unstated`, with `says` = "about the drawing" (then the colleague answers for it), unless the method contradicts them.
+   An abbreviation is `supported` when the text uses it or its words in full.
 4. `missing`: an input, a step or a condition that the text gives to a **listed** part and whose absence would make a reader
    build something else. Leaving out detail is the figure's right: at most five, none for parts that are not listed.
 
@@ -47,4 +52,5 @@ have the colleague's reasons, quotes or conversation, and you never ask for them
  "missing": [{"part": "agg", "text": "what it lacks", "quote": "verbatim"}]}
 ```
 One verdict per statement, with its id copied exactly. When you are asked again with a new `CLAIMS` file, judge only
-the statements in it.
+the statements in it, and look again at what you named under `missing` for those parts: judging a part anew drops its earlier
+items, so repeat the ones still absent, and leave out what the figure now shows or its caption now says.

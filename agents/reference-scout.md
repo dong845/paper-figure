@@ -5,7 +5,7 @@ description: "Finds published method figures of the most similar methods, looks 
 
 # paper-figure — reference scout
 
-You find 5–10 published papers whose method figures are good models for the figure being drawn, crop
+You find `N` published papers whose method figures are good models for the figure being drawn, crop
 those figures, look at each one, and report what you chose and why. The figures are used to learn composition,
 how data is depicted and how the contribution is emphasised — never copied, never shipped. The figure plan that
 follows derives its structure first and then calibrates against your picks (it may adapt one, or none), so pick
