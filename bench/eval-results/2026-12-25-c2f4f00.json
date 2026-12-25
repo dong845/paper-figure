@@ -1,0 +1,340 @@
+{
+ "version": "c2f4f00",
+ "date": "2026-12-25",
+ "papers": {
+  "skillweave": {
+   "outcome": "win",
+   "votes": {
+    "ours": 4,
+    "authors": 0,
+    "tie": 0
+   },
+   "weak_ours": [
+    "Very dense: many boxes and text fragments packed edge to edge, with little breathing room and no obvious first place to look",
+    "Some glyphs and labels are cryptic without the paper (grey bars as content, the small skill cards, 'Query K or not', 'if a skill says so'), and the arrows between library and deployment are crowded",
+    "Very dense, with many small labels, boxes and grey placeholder bars competing; needs careful study",
+    "Reading order is not obvious at first: parallel lanes, the small 'every log' branch and crossing arrows into Deployment make one trace the flow",
+    "Dense: many small panels, bold headings and conditions compete, so there is no single entry point and it takes effort to read",
+    "The deployment panel is cramped, with the catalog, cross and tick marks, blue and green bars and 'if a skill says so' packed together and hard to decode without a caption",
+    "Very dense, with many small boxes and text of similar weight, so it takes effort to find the main path",
+    "Several parallel lanes and thin arrows make the entry order unclear, and placeholder grey bars and circles need decoding"
+   ],
+   "weak_authors": [
+    "Much of the text is small, pale grey or pastel and hard to read at printed width, including the legend and the arrow labels",
+    "Generic icons and labels say little about how anything works, and the long looping and dashed connectors are hard to follow; the handwritten-style font and 'Batch Tth' look unpolished",
+    "Icons and pastel cards stay generic; boxes name operations without showing how they work, giving a slide or template look",
+    "Long dashed and grey connectors with a legend wrap around the figure and are faint and hard to follow, with small light text",
+    "Mostly labelled boxes with generic icons (book, folder, quill): it names the steps but does not show how feedback becomes a skill or a fact",
+    "Pale grey and pastel small text, plus long dashed and looping connectors that run around and between the panels, are hard to read and trace at printed width; details such as 'Batch Tth' and the stray corner logo look unpolished",
+    "Mostly named boxes and generic icons: it says retrieve, organize, evolve but not how any of them works",
+    "Long dashed and loop-back connectors cross panels and are hard to trace; decorative icons and pale small text add noise"
+   ],
+   "strong_ours": [
+    "Colour carries the story: wrong step, not for this task and missing fact each trace to the part of the skill library or knowledge base they change, and on to where it is used at deployment",
+    "Shows the mechanism concretely (clusters of new and earlier logs, at least 5 cases, two conditions for adding a fact, a top-5 catalog with rejected and opened skills) in dark, legible type",
+    "Shows the actual mechanism: clustering circles, the 5-case threshold, the fact-admission conditions and top-5 catalog rejection are all visible, not just named",
+    "Consistent colour threading (red negative triggers, blue methodology, green facts) links feedback types to library fields and to their use at deployment",
+    "Shows the actual mechanism: three kinds of feedback, new versus earlier logs in clusters, skills rewritten from all cases, and facts added only under stated conditions",
+    "Colour carries meaning from end to end: red negative triggers, blue methodology and green facts can be followed from the logs through the library into the frozen LLM at deployment",
+    "Shows the mechanism concretely: batch size, clustering, case threshold, fact admission condition, catalog with rejected and opened skills",
+    "Colour carries through from the feedback type in the logs to the skill field, knowledge base and deployment, linking cause to effect"
+   ],
+   "strong_authors": [
+    "Easy overall structure: numbered steps 1-2-3 feed an agent expertise store, with inference in its own panel",
+    "Airy and friendly, with pastel cards and icons that give each module a quick identity",
+    "Clear two-panel split with numbered steps 1-2-3; the overall loop is grasped quickly",
+    "Spacious, friendly layout with a visible next-batch feedback loop and agent expertise as a central store",
+    "The overall story reads at a glance: logs go through three numbered steps into a shared 'Agent expertise' store, which a separate inference panel then uses",
+    "Friendly icons, soft colours and generous spacing make it inviting, and the next-batch loop makes the evolution over time explicit",
+    "Clear top-level split into evolution and inference, with numbered steps 1-2-3 that give an immediate reading order",
+    "Airy, colour-coded stage cards with a small legend; the overall loop is grasped quickly and labels are comfortable to read"
+   ],
+   "scores_ours": {
+    "faithfulness": 5,
+    "information": 5
+   },
+   "errors_ours": 0,
+   "differences_ours": {
+    "missing": 1,
+    "choice": 5
+   },
+   "scores_authors": {
+    "faithfulness": 4,
+    "information": 3
+   },
+   "errors_authors": 0,
+   "differences_authors": {
+    "missing": 4,
+    "choice": 6
+   },
+   "quiz": {
+    "questions": 8,
+    "unguessed": 4,
+    "ours": {
+     "right": 1,
+     "misled": 0,
+     "not_shown": 3
+    },
+    "authors": {
+     "right": 1,
+     "misled": 0,
+     "not_shown": 3
+    }
+   }
+  },
+  "cpformer": {
+   "outcome": "win",
+   "votes": {
+    "ours": 4,
+    "authors": 0,
+    "tie": 0
+   },
+   "weak_ours": [
+    "Dense: three stacked bands, many small labels and numbers (24 steps, 53 tokens, 401 of 2,809) make the first look slow and give no obvious entry point",
+    "The routing around the mask is fiddly: thin arrows from the rows into the matrix and out to the softmax box are hard to follow, and the mask cells are tiny at print width",
+    "Very dense, with much small text and numbers (53 tokens, 401 of 2,809 pairs) that compete for attention and strain at printed width",
+    "Boxes nested in boxes, and the links from attention rows to the mask and the softmax inset are thin and hard to trace",
+    "Dense: three stacked panels with many small labels and side notes, so it takes noticeably longer to read than a single-row pipeline",
+    "The mask area is cramped and hard to decode at print size: thin lines, the query row running to the softmax inset, and small arrows compete, and the flow changes direction between panels",
+    "Dense, with many small labels and fine detail, especially the mask matrix and token strips, so it takes real study",
+    "Snake-like flow across three stacked panels, and one specific configuration (S = 3, 720 steps) may be read as the general method"
+   ],
+   "weak_authors": [
+    "The paper's contribution, cross-patch attention, is only two text labels in a box; nothing shows what local, stride or temporal overlap mean",
+    "Uneven finish: the saturated pink and blue encoder block and red output dominate, serif and sans fonts are mixed, and some labels are very small or cramped against their boxes",
+    "The core contribution is only two text labels; intra-scale stride and inter-scale overlap are never drawn",
+    "Repeated per-scale rows of generic boxes and ellipses take most of the space, and their labels are tiny, giving a template-like block diagram",
+    "The actual contribution, cross-patch attention, is only two text labels (local + stride, temporal overlap) inside a big pink and blue box; nothing shows how patches attend",
+    "Looks generic and unevenly finished: heavy saturated encoder block, tiny dimension labels, a serif font in the forecast heads that clashes with the rest, and a lot of repeated boxes",
+    "Cross-Patch Attention, the named contribution, is only two text labels in nested coloured boxes, so how it works is not shown",
+    "Mostly generic boxes, repeated rows and ellipses with small subscripts that are hard to read at printed width"
+   ],
+   "strong_ours": [
+    "It shows the actual mechanism: a query patch picks near and strided patches in its own scale and the time-overlapping patches in the other scales, and the same pattern reappears in the drawn attention mask",
+    "The real series is cut into patches at three scales on one time axis, with blue/brown/green kept from patching through tokens and mask to the heads, so multi-scale is seen rather than read",
+    "The cross-patch attention panel shows the actual mechanism: a query patch, near and strided neighbours, time overlap across scales, and the resulting mask with its block structure",
+    "Concrete grounding with real patch sizes, token counts and series traces, so the pipeline from history to forecast can be followed and the three scales stay colour-consistent",
+    "Shows the mechanism itself: one query patch, its near and strided neighbours, and the time-aligned patches in the other scales, linked to the resulting attention mask",
+    "Concrete and data-like: the same series cut at three patch lengths with real step and patch counts, one 53-token sequence, and a mask with its density stated",
+    "Shows the cross-patch attention concretely: one query patch, its within-scale near and strided keys, the time-overlapping patches at other scales, and the resulting sparse mask",
+    "Real signal traces and actual numbers (patch lengths, token counts, mask sparsity) make the multi-scale tokenisation tangible, in clearly titled stages"
+   ],
+   "strong_authors": [
+    "One clear left-to-right pipeline that is understood in a few seconds: split into scales, embed, concatenate, encode, split, fuse",
+    "Light and uncluttered, with a consistent colour per scale and general notation (Scale 1…S, N×d, I×C to O×C)",
+    "Clean left-to-right pipeline that is grasped at a glance, with a prominent Cross-Patch Attention block",
+    "Consistent colour per scale from patching through tokens to forecast heads, with general S-scale notation",
+    "The whole pipeline reads left to right in one pass: input, scales, tokens, encoder, split, heads, fusion, output",
+    "Scale colours carry through from patches to tokens to forecast heads, so the multi-scale idea is easy to follow in a compact strip",
+    "Clean single left-to-right pipeline that can be followed at a glance, from input through scales, encoder and heads to fusion",
+    "Consistent colour per scale carries from patching to tokens to forecast heads, with a general S-scale notation"
+   ],
+   "scores_ours": {
+    "faithfulness": 5,
+    "information": 5
+   },
+   "errors_ours": 0,
+   "differences_ours": {
+    "choice": 3
+   },
+   "scores_authors": {
+    "faithfulness": 4,
+    "information": 3
+   },
+   "errors_authors": 0,
+   "differences_authors": {
+    "missing": 3,
+    "choice": 3
+   },
+   "quiz": {
+    "questions": 8,
+    "unguessed": 6,
+    "ours": {
+     "right": 2,
+     "misled": 1,
+     "not_shown": 4
+    },
+    "authors": {
+     "right": 0,
+     "misled": 0,
+     "not_shown": 7
+    }
+   }
+  },
+  "trace-eeg": {
+   "outcome": "win",
+   "votes": {
+    "ours": 4,
+    "authors": 0,
+    "tie": 0
+   },
+   "weak_ours": [
+    "The middle is crowded: small boxes, thin crossing lines and small labels around OpenCLIP, InfoNCE, cos and the retrieval box take effort to trace",
+    "The reconstruction ends in a generic picture icon instead of an actual reconstructed image, so the payoff is flat, and the decoder repeats three near-identical blocks",
+    "Very dense with small text and many thin boxes; thumbnails and matrix icons are hard to read at print width",
+    "Decoder column repeats 'AdaLN, every scale' blocks with empty boxes and ends in a generic image icon, so the payoff looks schematic and dull",
+    "Dense middle: the OpenCLIP column, InfoNCE matrices, cos boxes and retrieval box are packed tightly with many small labels and crossing thin lines, so the image branch takes effort to follow",
+    "The ending is flat: the reconstruction is a generic picture icon rather than a real result, and the training stages are not separated clearly",
+    "Very dense: many small boxes, labels and dimensions compete and the main contributions do not stand out at printed width",
+    "The decoder column is repetitive (three identical AdaLN blocks) with a placeholder reconstruction icon, and the arrows around OpenCLIP and the sum node take effort to follow"
+   ],
+   "weak_authors": [
+    "Clip-art flames, snowflakes, several fonts, shadows and many accent colours look pasted together, and a large legend is needed to decode them",
+    "High and low branches look almost the same (same orange boxes, only hatch patterns differ), the flow runs both left and right, and the viewed ship does not match the reconstructed buoy",
+    "Flow direction zigzags: brain and image branches run toward the middle from opposite sides, with several long wires and a large legend of symbols (fire, snowflake, 0.1x) to decode",
+    "Content stays abstract: unexplained trapezoids and Z_EH/Z_IH capsules, no dimensions or nature of high-level and low-level features, with decorative icons taking space",
+    "Visually busy and inconsistent: flames, snowflakes, clip-art, mixed fonts, many outline styles and a large legend compete with the method",
+    "High and low paths share the same colours and shapes and swap order between the stages, so the hierarchy has to be read from small labels; arrows run in several directions and the double arrow at the reconstruction is unclear",
+    "Cluttered with icons, gradient shapes and a large legend needed to decode flames, crosses and projectors",
+    "Crossing and long grey routing lines around the images and RN50, and duplicated EEG projectors in Stage2, obscure how the high and low hierarchy stays consistent"
+   ],
+   "strong_ours": [
+    "One colour per level (teal high, orange low) is carried from the image copies through the encoder, the embeddings and the injection into the decoder, so the hierarchy idea can be followed end to end",
+    "Concrete content: real degraded and edge/texture copies of the cheetah, contrastive matrices, dimensions and a retrieval result, under three headings that name the contributions",
+    "Consistent blue high-level / orange low-level colouring carries the hierarchy from encoder through alignment to decoder injection, making the central idea visible",
+    "Informative and left-to-right: real degraded and edge/texture copies, tensor sizes, which CLIP layers are used, InfoNCE and how SOS and AdaLN receive each embedding",
+    "One colour per level (teal = high, orange = low) runs from the EEG encoder through alignment to the decoder, so the hierarchy-consistent idea in the title can be traced at a glance: high enters once as SOS, low enters at every scale",
+    "Concrete content instead of generic blocks: the viewed image with its degraded and edge/texture copies, dimensions, similarity matrices, and token maps from coarse to fine",
+    "Two colour bands carry the high and low pathways from EEG through alignment to injection, so the hierarchy-consistent idea can be traced end to end",
+    "Concrete content (degraded and edge copies, dimensions, loss matrices, frozen encoder layers, a retrieval number) makes the method largely understandable without the text"
+   ],
+   "strong_authors": [
+    "The two-stage split is readable at once: alignment and retrieval on top, reconstruction below, with a brain, a signal and a photo making the task obvious",
+    "The growing token grids in the autoregressive transformer, with green AdaLN arrows into each scale, show coarse-to-fine generation well",
+    "Clear Stage1 / Stage2 split in two framed panels gives the pipeline an immediately readable top-level structure",
+    "Concrete anchors (head with EEG cap, ship stimulus, reconstructed image) and a visual autoregressive pyramid of growing grids make input, output and coarse-to-fine generation easy to grasp",
+    "Clear split into Stage 1 (alignment) and Stage 2 (generation), with trainable and frozen parts marked, so the training procedure is easy to grasp",
+    "Real stimulus and real reconstruction images plus growing token grids give an intuitive start and end to the story",
+    "Clear Stage1/Stage2 separation between alignment and reconstruction, readable at a glance",
+    "Friendly visuals (head with EEG cap, real images, growing token grids) give an intuitive overview of the pipeline"
+   ],
+   "scores_ours": {
+    "faithfulness": 5,
+    "information": 4
+   },
+   "errors_ours": 0,
+   "differences_ours": {
+    "missing": 1,
+    "choice": 4,
+    "authors-only": 1
+   },
+   "scores_authors": {
+    "faithfulness": 3,
+    "information": 3
+   },
+   "errors_authors": 4,
+   "differences_authors": {
+    "error": 4,
+    "missing": 2,
+    "choice": 5
+   },
+   "quiz": {
+    "questions": 8,
+    "unguessed": 3,
+    "ours": {
+     "right": 3,
+     "misled": 0,
+     "not_shown": 2
+    },
+    "authors": {
+     "right": 2,
+     "misled": 0,
+     "not_shown": 4
+    }
+   }
+  },
+  "medscissor": {
+   "outcome": "win",
+   "votes": {
+    "ours": 4,
+    "authors": 0,
+    "tie": 0
+   },
+   "weak_ours": [
+    "The lower half is busy: small sub-boxes, weighted-sum nodes and thin routed arrows (S into both scans, groups into the scores) take effort to trace",
+    "The left legend and the results sentence at the bottom feel added on, and short notes such as 'lesion: weak edges' or 'high R' are cryptic without the text",
+    "The lower sub-boxes and the arrows for a, c, g, S, C and R form a tangle of small connectors that takes effort to trace",
+    "The left legend and the bottom results sentence add clutter, and the mosaic of coloured group rectangles is busy over the grayscale image",
+    "The lower half is busy: small mechanism boxes, weighted-sum nodes and long routed arrows into the scan boxes take effort to follow",
+    "The left legend column and the results sentence at the bottom add clutter, and the group outline colours in the merged grid are not fully explained by the one green legend entry",
+    "Lower half is crowded, with thin connectors, small icon boxes and a side legend that must be decoded",
+    "Grid overlays and group patches on the small scan are visually noisy and hide the anatomy; the results sentence at the bottom reads like caption text"
+   ],
+   "weak_authors": [
+    "Text and equations are very small at printed width, with nine similar cards; it reads like a page of notes and nothing stands out",
+    "Abstract token circles only; the medical image is a thumbnail at the start, so it never shows what grouping or selection does to an image, and the handwriting-style font looks informal",
+    "Much of the text and math is too small to read at printed width",
+    "Dense boxes of circles with uniform weight give no focal point and lose the link to the medical image",
+    "Nine boxed sub-panels full of tiny text and formulas; at printed width much of it is hard to read and nothing stands out",
+    "Abstract circles and generic pastel cards in a comic-style font: after the input thumbnails nothing shows what happens to a medical image, so it looks like a slide template",
+    "Far too dense: much of the text, formulas and subscripts is barely readable at printed width",
+    "Many similar small boxes and abstract token circles with equal weight, so there is no focal point and little link to the medical image"
+   ],
+   "strong_ours": [
+    "The same brain MRI is carried through all three stages (weighted grid, coloured groups, sparse kept tokens), so the compression is seen on real data and the lesion can be followed to the end",
+    "One clear left-to-right path with three large, plainly named stages; text is readable at printed width",
+    "One left-to-right path on the same brain image shows tokens being linked, grouped and then thinned, so the compression is visible",
+    "Three colour-coded stages with large headings and short labels stay readable at printed width, and the lesion is tracked through all three",
+    "The same brain scan is carried through all three steps (edge grid, coloured groups, few kept patches), so the idea of token reduction is visible without reading",
+    "The lesion is followed in red from weak edges to being kept, which shows why the method suits medical images; type is large and readable",
+    "The same brain image goes from token grid to groups to kept tokens, so the compression is visible at a glance",
+    "Readable type and a single left-to-right flow over three tinted stages, with a lesion example showing why it is preserved"
+   ],
+   "strong_authors": [
+    "Clean, regular structure: a pipeline strip on top, then three colour-coded columns with numbered steps that map directly to the method sections",
+    "A small worked example (tokens i1 to i5, K = 2, Smax = 3) with accept/reject edges makes the merging rule concrete and exact",
+    "A clear overview strip on top with a matching three-column breakdown (a), (b), (c)",
+    "Worked toy examples and formulas make the merge rule, the size bound and the token selection precise",
+    "The top strip gives the whole pipeline at a glance and shows exactly where the three steps (a), (b), (c) sit between projector and LLM",
+    "A worked toy example (i1 to i5, K = 2, Smax = 3) with accept/reject marks and the equations makes the algorithm traceable step by step",
+    "Clear structure: an overview pipeline on top, then three lettered, colour-matched panels with numbered steps",
+    "Worked toy examples and formulas make the merging and selection rules checkable, e.g. the rejected and accepted edges under the size bound"
+   ],
+   "scores_ours": {
+    "faithfulness": 5,
+    "information": 4
+   },
+   "errors_ours": 0,
+   "differences_ours": {
+    "choice": 5
+   },
+   "scores_authors": {
+    "faithfulness": 5,
+    "information": 5
+   },
+   "errors_authors": 0,
+   "differences_authors": {
+    "missing": 1,
+    "choice": 4
+   }
+  }
+ },
+ "summary": {
+  "papers": 4,
+  "wins": 4,
+  "ties": 0,
+  "losses": 0,
+  "errors_ours": 0,
+  "errors_authors": 4,
+  "votes_ours": 16,
+  "votes_authors": 0,
+  "votes_tie": 0,
+  "missing_ours": 2,
+  "missing_authors": 10,
+  "faithfulness_ours": 5.0,
+  "faithfulness_authors": 4.0,
+  "information_ours": 4.5,
+  "information_authors": 3.5,
+  "quiz_right_ours": 0.46,
+  "quiz_right_authors": 0.23,
+  "quiz_misled_ours": 0.04,
+  "quiz_misled_authors": 0.0,
+  "quiz_not_shown_ours": 0.38,
+  "quiz_not_shown_authors": 0.58
+ },
+ "missing": [],
+ "notes": [
+  "quiz of trace-eeg: 3 of 8 questions need a figure, the others were guessed without one — have agents/quiz-writer.md replace those before it says what a reader learns"
+ ],
+ "note": "First batch with the skill frozen: four papers never used before, drawn in parallel, readers without criteria, both orders. 16 earlier reads were void and thrown away before unblinding (their prompts lay in the repo, whose CLAUDE.md says what we think of our figures); the 16 counted here read a copy outside it. The four pair-checkers and the quiz's readers had read theirs inside the repo: their differences carry quotes, each checked by hand for our side. The quiz is weak evidence: 6, 4, 3 and 0 of 8 questions needed a figure (medscissor's is void). No earlier version of the skill was run on these papers: the votes are against the authors, not against the last version. Classes of our two missing points: 13 for both (bench/defect-classes.md). CORRECTION, after the evaluation: ours had one error, not none. medscissor's worked example was computed at twice the paper's group-size factor (which stands in the experiments, not in the method section the checkers were given), so it showed groups the method cannot give at the ratio it named. The numbers below are the checkers' and are left as they were."
+}

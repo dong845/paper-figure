@@ -13,7 +13,17 @@ there is one. List as of 2026-12-25, before the first batch with the skill froze
 | 6 | no focal point: parts of equal weight, the overview repeated in the panels | form chosen from three; `first_look` of critic and reviewer |
 | 7 | what the method is for is missing: the condition, the number, the output | `must-show` |
 | 8 | stand-in pictures where the authors have real samples | asked at `references` (`ask`); otherwise authors-only |
-| 9 | text too small or too much, crowding, an empty area | `lint` |
+| 9 | text too small or too much, crowding, an empty area | `lint`; since the first batch a fix build may not say more than the build it fixes (`run round`) |
 | 10 | a colour or mark with two meanings, or without an entry in the key | `lint`, reviewer |
 | 11 | dark or heavy fills | `fill-dark` |
-| 12 | a drawn example that contradicts itself or the text (indices, sizes, the same item twice) | claim-checker, reviewer |
+| 12 | a drawn example that contradicts itself or the text (indices, sizes, the same item twice), or computed at a value the method does not use | claim-checker, reviewer; since the first batch the scene states the values (`picture-settings`) and the claim checker judges them |
+| 13 | the order in which the parts run is not told: which step comes first in a round, what is trained in which stage | `must-show` asks for it, and every point it lists is answered for (batch 1: two papers) |
+| 14 | the setting that is drawn reads as the rule of the method (one window and spacing drawn at every scale, where the text sets them per scale) | nothing yet (batch 1: one paper) |
+
+## Batches (skill frozen, papers unseen)
+| batch | skill | papers | errors in ours | points missing in ours | classes not on the list | fixed for |
+|---|---|---|---|---|---|---|
+| 1, 2026-12-25 | `c2f4f00` | 4 | 1 (12; no checker saw it) | 2 | 2 (13, 14) | 13 and 9 (two and four papers); 12 (one paper, but an error, of a class listed as checked); tool faults met in two runs or more, or that end a run |
+
+The error of batch 1 was found after the evaluation, by reading the experiment settings: `bench prepare` hands the runs and the checkers the method section only, and the
+value that settled it stands in the experiments. Before a batch is counted, compare every drawn setting with the **whole** paper (`paper.pdf` in the bench cache).
