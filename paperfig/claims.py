@@ -25,7 +25,7 @@ from .errors import PaperFigError
 KINDS = ("understanding", "figure")
 VERDICTS = ("supported", "wrong", "unstated")
 STATE = {"frozen": "frozen", "tuned": "partly tuned", "trainable": "trained", "none": "parameter-free"}
-SHAPE = {"solid": "block", "stack": "stack", "picture": "picture", "box": "box"}
+SHAPE = {"solid": "block", "stack": "stack", "bars": "row of bars", "picture": "picture", "box": "box"}
 ROLE = {"proposed": "new in this paper", "reused": "not claimed as new", "io": "input or output", "op": "operation"}
 NEAR = 40.0  # render px between a picture and the label that names it
 MEASURE = re.compile(r"\S*\s?×\s?\S*|x\s?\d+")  # "×4", "T×F×6": how often or how large, not what
@@ -142,19 +142,19 @@ def of_scene(scene: dict) -> list[dict]:
         a = e["from"] if isinstance(e["from"], str) else of[0]
         b = e["to"] if isinstance(e["to"], str) else of[1]
         if a in els and b in els and a != b:
-            into.setdefault(b, []).append((a, words(e.get("label")), e.get("line", "solid")))
+            into.setdefault(b, []).append((a, words(e.get("label")), e.get("line", "solid"), bool(e.get("each"))))
             out_of.add(a)
 
     def inputs(i) -> list[str]:
         got = []
-        for a, label, line in into.get(i, []):
+        for a, label, line, each in into.get(i, []):
             behind = into.get(els[a].get("joins"), []) if els[a].get("kind") == "port" else None
             s = name(a)
             if behind:  # a pair of tags is one connection: the tag's words, from the part that enters its twin
-                s += " from " + " and ".join(name(b) for b, _, _ in behind)
+                s += " from " + " and ".join(name(b) for b, *_ in behind)
             elif behind is None and up.get(a) in els and up[a] not in [i, *above(i)] and called(up[a]) and (called(a) or els[a].get("kind") == "op"):
                 s += f" of {name(up[a])}"
-            notes = ([label] if label else []) + ([f"dashed: {codes[line]}" if line == "dash" else f"{line} line: {codes[line]}"]
+            notes = ([label] if label else []) + (["one line per level"] if each else []) + ([f"dashed: {codes[line]}" if line == "dash" else f"{line} line: {codes[line]}"]
                                                   if line in codes else [])
             got.append(s + (f" ({'; '.join(notes)})" if notes else ""))
         return got
@@ -172,6 +172,9 @@ def of_scene(scene: dict) -> list[dict]:
         if not (called(i) or got or kind == "op"):
             continue
         s = name(i) + (f", in {name(up[i])}" if up.get(i) in els and called(up[i]) and (called(i) or kind == "op") else "")
+        if kind == "bars":
+            v = e.get("values") or []
+            s += f", drawn as {len(v)} bars of relative height " + ", ".join(f"{x:g}" for x in v)
         if e.get("state") in STATE:
             s += f", drawn as {STATE[e['state']]}"
         if got:
@@ -197,8 +200,9 @@ def of_analysis(a: dict) -> list[dict]:
         s = f"“{c['name']}” ({ROLE.get(c.get('role'), c.get('role', 'part'))}"
         s += f", part of “{name(c['parent'])}”" if c.get("parent") else ""
         s += f", parameters: {STATE.get(c['params'], c['params'])}" if c.get("params") else ""
+        s += f", {c['repeat']['n']} {c['repeat']['of']}" if c.get("repeat") else ""
         s += f"): {c.get('what', '')}"
-        flows = [f"“{name(e['from'])}”" + (f" ({e['label']})" if e.get("label") else "") + ("" if e.get("kind", "data") == "data" else f" [{e['kind']}]")
+        flows = [f"“{name(e['from'])}”" + (f" ({e['label']})" if e.get("label") else "") + ("" if e.get("kind", "data") == "data" else f" [{e['kind']}]") + (" [once per level]" if e.get("repeat") else "")
                  for e in a.get("data_flow", []) if e.get("to") == i]
         s += "; receives exactly: " + "; ".join(flows) if flows else ""
         det = [d["text"] for d in c.get("details") or [] if d.get("text")]

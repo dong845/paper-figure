@@ -235,8 +235,8 @@ def _kb(a) -> int:
         if not b:
             raise PaperFigError(f"no measured budget for {a.type}/{a.width} — run `kb density --measure` (maintainers)")
         print(f"{a.type}/{a.width} (n={b['n']} published figures): labels median {b['labels']['p50']:.0f}, "
-              f"aim at or below it; above {b['labels']['p75']:.0f} (p75) the build warns; "
-              f"labels per sq in median {b['per_in2']['p50']}, p75 {b['per_in2']['p75']}")
+              f"aim at or below it (p75 {b['labels']['p75']:.0f}); labels per sq in median {b['per_in2']['p50']}, "
+              f"above {b['per_in2']['p75']} (p75) the build refuses the figure")
         return 0
     if a.kb_cmd == "style":
         import json as _json
@@ -620,16 +620,19 @@ def main(argv=None) -> int:
             return 0 if rep.ok else 1
         if a.cmd == "extract":
             from . import notation
-            from .extract import extract_draft, method_pages, method_section
+            from .extract import beyond_method, extract_draft, method_pages, method_section
 
             d = extract_draft(a.draft, blind=a.blind)
             text = method_section(d) if a.method_only else d.text
-            Path(a.out).write_text(text, encoding="utf-8")
+            more = beyond_method(d, text) if a.method_only else ""
+            Path(a.out).write_text(text + more, encoding="utf-8")
             for w in d.warnings:
                 print(f"warning: {w}", file=sys.stderr)
             print(f"{a.out}: {len(text.split())} words, {len(d.sections)} sections ({d.source_kind}{', blind' if a.blind else ''})")
             if a.method_only and d.taken:
                 print("  chapters taken: " + "; ".join(d.taken) + (" | left out: " + "; ".join(d.left[:14]) if d.left else ""))
+            if more:
+                print(f"  also taken ({len(more.split())} words, under [Outside the method chapter] lines): " + "; ".join(d.also))
             letters = notation.read(a.draft)
             if letters:
                 f = Path(a.out).with_name("notation.json")

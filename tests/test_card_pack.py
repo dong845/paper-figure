@@ -39,9 +39,15 @@ def _strip(k):
 def test_a_pack_loads_as_the_same_cards_as_the_loose_files(tmp_path):
     root = _kb_dir(tmp_path, _cards())
     loose = _strip(kb.load_kb(root, tmp_path / "data"))
+    order = list(loose)
+    a, b, c = (json.loads((root / "cards" / f"{i}.json").read_text()) for i in order)
+    for x, field in ((a, "robotics"), (b, "vision"), (c, "language")):  # the pack groups fields (it shrinks by 2 %)
+        (root / "cards" / f"{x['id']}.json").write_text(json.dumps(dict(x, domains=[field])))
+    loose = _strip(kb.load_kb(root, tmp_path / "data"))
     assert kb.write_cards_pack(root / "cards", root / kb.CARDS_PACK) == 3
     shutil.rmtree(root / "cards")
     k = kb.load_kb(root, tmp_path / "data")
+    assert list(_strip(k)) == order  # ties in a ranking fall as they do for the loose files
     assert _strip(k) == loose and {c["layer"] for c in k.cards.values()} == {"repo"}
     assert kb.find_cards("2103.00020", 2, kb_dir=root, data=tmp_path / "data") == ["p1-2021-fig1"]
     out = kb.copy_card("p2-2021-fig1", tmp_path / "run", kb_dir=root, data=tmp_path / "data")

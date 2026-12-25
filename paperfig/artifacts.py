@@ -78,6 +78,9 @@ def _quotes(data, sections, norm_text, probs):
             q = (item.get("provenance") or {}).get("quote", "")
             if not quote_in(q, norm_text):
                 probs.append(f"{sec}[{i}]: quote {quote_fault(q)}: {q[:80]!r}")
+            r = item.get("repeat")
+            if isinstance(r, dict) and not quote_in(r.get("quote", ""), norm_text):
+                probs.append(f"{sec}[{i}].repeat: quote {quote_fault(r.get('quote', ''))}: {r.get('quote', '')[:80]!r}")
             for k, det in enumerate(item.get("details") or []):  # the lines under a name are sourced too
                 if not quote_in(det.get("quote", ""), norm_text):
                     probs.append(f"{sec}[{i}].details[{k}]: quote {quote_fault(det.get('quote', ''))}: {det.get('quote', '')[:80]!r}")

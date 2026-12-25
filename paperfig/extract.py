@@ -33,6 +33,7 @@ class Draft:
     warnings: list[str] = field(default_factory=list)
     taken: list[str] = field(default_factory=list)  # the chapters method_section took, and those it left
     left: list[str] = field(default_factory=list)
+    also: list[str] = field(default_factory=list)  # what beyond_method took from other chapters
 
 
 # ------------------------------------------------------------------ tex
@@ -565,6 +566,46 @@ def method_section(d: Draft) -> str:
                 return alt
     d.warnings.extend(w for w in probe.warnings if w not in d.warnings)
     _check_chapter(d, out)
+    return out
+
+
+DETAIL_RE = re.compile(IMPL_RE.pattern + r"|\b(network|model)\s+architectures?\b|\barchitectur\w+\s+(details?|config)", re.I)
+SPEED_RE = re.compile(r"(efficien|latency|run-?\s*time|inference\s+(speed|time|cost)|real-?time|deployment|computational\s+(cost|complexity))", re.I)
+
+
+def beyond_method(d: Draft, method: str) -> str:
+    """What the method needs and other chapters hold, each part under a line that says where it stands: the abstract
+    and the end of the introduction (the claim), the implementation details wherever they are (an appendix chapter as
+    well: depths, widths, steps) and the sections on speed (what a real-time method is sold on). A blind run read the
+    method chapter alone and could give neither the depth of its new modules nor the measured latency (2026-12-25)."""
+    secs = sorted(d.sections, key=lambda s: s.start)
+    cut = lambda t, n: "".join(re.findall(r"\s*\S+", t)[:n]).strip()  # noqa: E731
+    parts = []
+    intro = next((i for i, s in enumerate(secs) if re.search(r"\bintroduction\b", _heading_title(s.title), re.I)), None)
+    if intro is not None:
+        a = re.search(r"^\W*(?:\d\s+)?A\s?BSTRACT\b\W*", d.text[:secs[intro].start], re.I | re.M)
+        if a:
+            parts.append(("Abstract", cut(d.text[a.end():secs[intro].start], 400)))
+        end = secs[intro + 1].start if intro + 1 < len(secs) else len(d.text)
+        paras, last = re.split(r"\n\s*\n", d.text[secs[intro].start:end].strip())[1:], []
+        while paras and len(" ".join(last + paras[-1:]).split()) <= 350:
+            last.insert(0, paras.pop())
+        parts.append(("the end of the introduction", "\n\n".join(last)))
+    for i, s in enumerate(secs):
+        t = _heading_title(s.title)
+        nxt = next((x for x in secs[i + 1:] if x.level <= s.level), None)
+        leaf = i + 1 == len(secs) or secs[i + 1].level <= s.level
+        n = 900 if DETAIL_RE.search(t) else 350 if SPEED_RE.search(t) and leaf else 0
+        body = d.text[s.start:nxt.start if nxt else len(d.text)].strip()
+        if n and body not in method and not any(body in p for _, p in parts):
+            parts.append((s.title.strip(), cut(body, n)))
+    out, room = "", 2500
+    for where, body in parts:
+        body = cut(body, room)
+        if body:
+            out += f"\n\n[Outside the method chapter — {where}]\n\n{body}"
+            room -= len(body.split())
+    d.also = [w for w, b in parts if b]
     return out
 
 

@@ -107,7 +107,8 @@ review instead of looping.
 ## ① Read the materials
 1. Draft → `$PAPERFIG extract DRAFT --method-only --out RUN/inputs/method.txt` (.tex file or directory, .pdf, .md, .txt,
    .docx; add `--blind` only when the config says `blind: true`). Under ~300 words usually means the method chapter was
-   not found: extract without `--method-only` and cut the method part yourself. Beside it, `extract` writes
+   not found: extract without `--method-only` and cut the method part yourself. Below the chapter it puts what other chapters say
+   of the method (abstract, end of the introduction, implementation details, measured speed), each under a line naming it. Beside it, `extract` writes
    `notation.json` (the paper's letter styles: calligraphic, bold, blackboard) and, from a PDF, `pages/` (the method's
    pages as images). Code → `$PAPERFIG codemap REPO --out
    RUN/inputs/code_map.json`.
@@ -119,7 +120,7 @@ review instead of looping.
    - **Full mode** when the code has to carry the architecture: no draft (then add `TAXONOMY=<this skill's
      directory>/kb/taxonomy.json`), a method text under ~800 words or table-heavy (`extract` warns), or a
      module-detail figure.
-   - **`MODE=verify`** otherwise: the top-level `forward` and the proposed blocks only, flagged branches recorded.
+   - **`MODE=verify`** otherwise: the top-level `forward` and one level inside each proposed block, flagged branches recorded.
 
    *Why:* with a 2,200-word method text, a full code analysis cost 126k tokens and changed nothing in the figure,
    and the code's flagged branch was found by chance. A blind run whose analyst was skipped never compared paper
@@ -142,7 +143,7 @@ review instead of looping.
    `OUT=RUN/critic/understanding-1.json`; never the analysis or your reasons), in parallel with the scout.
    - `wrong`: re-read the passage (an equation on its page image) and correct `analysis.draft.json` and `facts.json`. If the
      checker is the one who is wrong, dispute it in `RUN/critic/answers.json`: `{"<id>": {"why", "quote"}}`.
-   - `unstated`, `missing`: correct it, or answer in `answers.json` (`{"<id>": "why it stays"}`). What the text leaves
+   - `unstated`, `missing`: correct it, or answer in `answers.json` (`{"<id>": "why it stays"}`; a part known from the code: its `file:line`). What the text leaves
      open and the figure depends on is asked at the `references` point.
 
    Validate again, run `claims` again, and send the same agent what changed (`understanding-2.json`). `$PAPERFIG claims RUN
@@ -199,8 +200,8 @@ shown the training, the full formula structure, the stated shapes and a carried 
 out. Ours already carried 37–46 lines of text against a median of 31, so the gap is **what** is drawn, not how
 many words. Add it as structure and encoding, never as more labels: the two-level form, one hue per member of a
 carried set, the stated shapes in small type, glyphs for what representations are, and the training stage when
-the method has its own. The text budget still holds: aim at the median; the build warns when text per area passes
-the field's p75 (crowding), and only notes a high count at a readable density.
+the method has its own. The text budget still holds: aim at the median; the build refuses a figure whose text per area
+passes the field's p75 (`density`), and only notes a high count at a readable density.
 **Layer the information; never spread it on one plane** — when the method has more than one new module (one module
 fits one plane). The user preferred an authors' figure that carried *more*
 detail than ours and still read easier — "每一个模块更好理解" (2026-12-16). It answered the reader's questions in
@@ -218,7 +219,9 @@ mechanism · Against the "AI look" now, then:
 1. **Level.** Sort every component of the analysis into one of three tiers, written in the file:
    - **main line** (4–7 units, reading order): what the method does, end to end — always drawn;
    - **contribution**: each new module, drawn as one named unit that shows its defining idea in 2–4 small steps or
-     pictures (*error map → opacity → visibility*), not its internal wiring;
+     pictures (*error map → opacity → visibility*), not its internal wiring. When the text only names it, its steps come
+     from `analysis.code.json` (facts cited at `file:line`): what enters where, the layers in order, ×N. A large box
+     of words where the new idea should be is `module-bare`; two such boxes were a blind figure's worst weakness;
    - **detail**: everything else — operators inside a unit, heads, projections, losses that are not new, training
      schedules, hyper-parameters, intermediate symbols the text does not need. Not drawn; the text has them —
      except in a two-level render: the inner steps of each module it opens go into **Detail panels** (4.), not
@@ -242,7 +245,8 @@ mechanism · Against the "AI look" now, then:
    their aspect and number of colours. Follow it unless the paper gives a reason (a loss is drawn when it is new and
    the field draws losses; the render's aspect is the field's median when no page share is given).
    `$PAPERFIG kb density --type FIGURE_TYPE --width COLUMN` prints how many lines of text published
-   figures of this kind carry: aim at the median; past the p75 per area the build warns (crowded). Count as you write —
+   figures of this kind carry: aim at the median; past the p75 per area the build refuses it (3.5 lines per square inch for a full-width
+   overview: about 73 lines in 7 × 3 in, 50 in 5.5 × 2.6 in; a user who asks for more: `"dense": why` in the scene). Count as you write —
    if the tiers overflow, move units from contribution to detail, not into smaller type. The median is for a
    single-level figure: a two-level one adds its detail panels' rows on purpose and is held to text per area alone
    (the two blind wins of 2026-12-17 carried about 90 and 100 lines at a readable density).
@@ -280,7 +284,11 @@ mechanism · Against the "AI look" now, then:
    - **Representations**: how each kept intermediate is drawn *as itself* (a token column coloured by source, a
      sparse row of cells, an image) — only those the reader needs to follow the flow. With each, the **shape the
      text states** (a feature map's `C×H×W`, an embedding's width, a bank's `K×d`) in small type: dimensions tell the reader more than
-     another label does, and published figures show them.
+     another label does, and published figures show them. What the text counts is drawn as its count (`repeat`): an
+     encoder's levels as `bars`, one line per level for its skips; a repeated block once with ×N. A schedule or weight the
+     paper gives as a formula is computed from it and plotted (`bars`), never sketched.
+   - **One example, all the way through**: the pictures at later steps are the same sample's own (its later frames, its
+     mask); a number the claim rests on (a latency, a rate) stands, as the paper gives it, on the part it belongs to.
    - **Carried sets** — required, `none` when there is none: each set of parallel items the figure follows through
      stages, its count, the stages it passes, and its members' hues (one per member, kept at every stage).
      `run check` requires the section.
@@ -423,7 +431,7 @@ wrong source (one render's overview arrow left the input's trunk). Look hardest 
 render wired each branch's linear layer into its own sum where the paper crosses them, and merged the two branches'
 losses the paper scores separately). Also list every data picture: the render's are generated (⑥), and every
 structure the render draws as a picture (feature blocks, tensors, slabs, stacks of frames, bars) —
-the rebuild draws each natively (`solid`, `stack`), never as a crop — and every line that is slanted or runs through a block or label — the rebuild draws it straight and around (the user reads
+the rebuild draws each natively (`solid`, `stack`, `bars`), never as a crop — and every line that is slanted or runs through a block or label — the rebuild draws it straight and around (the user reads
 a slanted zoom line across the figure as a defect) — and every empty area and every line around the figure: the
 rebuild closes the space (`fit`) and shortens the loop (a short return or a `port` pair).
 
@@ -491,7 +499,7 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    line per subject: what you compared (side, shape, count), and whether they agree. Then open `fig.png` and `fig.compare.png`, and the 100 % tiles of `$PAPERFIG zoom … --out …/zoom` (whole, the figure
    is shrunk to fit: a user caught a line on a border and a fork with no stem that a whole-figure look missed): a line running along or touching a box's or panel's edge; a fork whose lines split right at their source with no visible shared stem; an arrowhead crowding a label; neighbours not quite in line or peers not quite the same size; text touching its box's edge; a box much larger than its text.
    Look as a designer (`line-slanted`, `line-through`, `line-detour`,
-   `line-parallel`, `line-on-border`, `fork-stem`, `head-near-text`, `line-end-corner`, `line-end-invisible`, `line-end-group`, `near`, `title-room`, `band-short`, `overlap`, `notation`, `void`, `fill-dark`, `aspect-off`, `outline-lost`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers` and `type-title` warnings are
+   `line-parallel`, `line-on-border`, `fork-stem`, `head-near-text`, `line-end-corner`, `line-end-invisible`, `line-end-group`, `near`, `title-room`, `band-short`, `overlap`, `notation`, `void`, `module-bare`, `repeat-lost`, `fill-dark`, `aspect-off`, `outline-lost`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers` and `type-title` warnings are
    fixed, never kept — a figure is read by colour-blind reviewers and printed in greyscale): is anything worse than the render (hierarchy, type,
    fills, spacing)? *peers* — everything at one level drawn alike? *redundancy* — does an element repeat what another
    says? *precedent* — would a published figure do this? *necessity* — does each element help the reader? Edit the

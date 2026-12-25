@@ -135,6 +135,35 @@
               "none"
             ],
             "description": "What happens to the component's parameters, when the text says: frozen (pretrained, not updated), tuned (only some of them, e.g. the LayerNorms or adapters), trainable (learned), none (parameter-free: a fixed filter, an average, a normalisation without affine). Omit when the text does not say."
+          },
+          "repeat": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "n",
+              "of",
+              "quote"
+            ],
+            "properties": {
+              "n": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8,
+                "description": "as the text gives it: 5, 12, N"
+              },
+              "of": {
+                "enum": [
+                  "levels",
+                  "blocks"
+                ],
+                "description": "levels: each at its own resolution or width; blocks: the same block again"
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 8
+              }
+            },
+            "description": "the text says the part is repeated or has levels: the figure shows them, or says how many (repeat-lost)"
           }
         }
       }
@@ -193,6 +222,10 @@
                 "minLength": 8
               }
             }
+          },
+          "repeat": {
+            "type": "boolean",
+            "description": "the text runs this connection once per level (a skip at each resolution)"
           }
         }
       }

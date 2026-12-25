@@ -534,6 +534,7 @@ def write_cards_pack(cards_dir: Path, out: Path) -> int:
     cards = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(Path(cards_dir).glob("*.json"))]
     if not cards:
         raise PaperFigError(f"no cards to pack in {cards_dir}")
+    cards.sort(key=lambda c: (str((c.get("domains") or [""])[0]), str(c.get("figure_type"))))  # alike cards side by side: 24 KB less
     body = json.dumps({"about": "The repo's cards/*.json in one file (tools/release_zip.py) — do not edit; edit "
                                 "cards/<id>.json in the repo.", "count": len(cards), "cards": cards},
                       separators=(",", ":"), ensure_ascii=False).encode("utf-8")
@@ -550,7 +551,7 @@ def _read_pack(pack: Path) -> list[dict]:
     cards = data.get("cards") if isinstance(data, dict) else None
     if not isinstance(cards, list) or data.get("count") != len(cards):
         raise PaperFigError(f"{pack}: not a card pack (needs 'cards' and a matching 'count') — reinstall the skill")
-    return cards
+    return sorted(cards, key=lambda c: f"{c.get('id')}.json" if isinstance(c, dict) else "")  # the loose files' order
 
 
 def _load_cards(d: Path, layer: str, k: KB, pack: Path | None = None) -> None:

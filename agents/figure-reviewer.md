@@ -20,14 +20,17 @@ one call.
 - `PICTURES` — every data picture of the figure at one size, each with its id (absent when there are fewer than two).
 - `RENDER` — the concept render the user chose. It is the look to keep, **not** the truth: image models misspell,
   invent parts and miswire mechanisms.
-- `METHOD_TEXT` — the method section: **the ground truth**. `FACTS` — the run's sourced facts (`from -> to`, quote).
+- `METHOD_TEXT` — the method section: **the ground truth**. `FACTS` — the run's sourced facts (`from -> to`, quote; one cited
+  at `file:line` comes from the authors' code and counts as stated).
 - `LINT` — the build's check report (facts gate, pictures, text sizes). `OUT` — where to write the JSON.
 - `REFS` — the published figures the render follows (knowledge-base cards: `arrangement`, `insights`, `insights.avoid`).
   Judge against what they teach: a lesson the figure ignores, or an `avoid` it repeats, is an issue.
 
 ## What to judge
 1. **Read the figure cold first** (before the text): what is the method in one sentence (5 s), what is new and what
-   problem it solves (30 s), how the key mechanism works (2 min)? Write what the picture alone told you — this is the
+   problem it solves (30 s), how the key mechanism works (2 min)? For each new
+   module: what does each input do inside it, and how often does it repeat (a module where the picture cannot say is an
+   issue)? Write what the picture alone told you — this is the
    reader test. Count the top-level units.
 2. **Faithfulness** against `METHOD_TEXT`: every arrow, label, notation, component and grouping. A wire that goes to
    the wrong place, a part the paper does not have, a merged step the paper keeps separate (e.g. one loss for two

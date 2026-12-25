@@ -29,10 +29,13 @@ The figure is drawn from the paper; you check the paper against the code, so the
 - the top-level model's `forward` and `__init__`;
 - one level inside each component the draft analysis marks `proposed`.
 
-Record only the draft's components you find, under the draft's ids, and the flows between them as the code wires
-them. Record every flow the code takes only under a config flag, labelled `if <flag>: …` / `if not <flag>: …`
+Record the draft's components you find, under the draft's ids, and the flows between them as the code wires them.
+**Open each `proposed` one a level**, also where the draft names no part of it: its layers in order as components (`parent`
+= the draft's id, `paper_name: null`), and for every input of the module which layer reads it and as what (query, key and
+value, a condition on the norm, a token of the sequence). Papers name a new module and leave its inside to the code; a run
+that filed that inside under `unclear` drew the paper's two new modules as empty boxes. Record every flow the code takes only under a config flag, labelled `if <flag>: …` / `if not <flag>: …`
 (the flag also goes in `hyperparameters`). Record a draft component you cannot find in `unclear`, saying where you
-looked. Skip reused blocks' insides, losses the draft does not name, data loading and training loops. *Why:* a blind
+looked. Skip the insides of reused blocks outside them, losses the draft does not name, data loading and training loops. *Why:* a blind
 run's full code analysis cost 126k tokens and changed nothing in its figure, yet the same code took a flagged branch
 the paper describes as the method. Verify mode finds that kind of difference without the full read.
 

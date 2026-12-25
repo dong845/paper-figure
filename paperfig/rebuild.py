@@ -17,7 +17,7 @@ Text never comes from the render: the image model misspells and invents; every s
 Scene (JSON; coordinates in render pixels, [x, y, w, h]):
   {"render": "concept.png", "print_width_in": 7.16,
    "type": {"family": "Helvetica", "title_family": "Nunito", "title": 30, "label": 24, "small": 20},
-   "elements": [ {"id", "kind": panel|lane|box|chip|op|picture|text|port|key|solid|stack|dots, "box": [..] or "region": n, "in": parent id,
+   "elements": [ {"id", "kind": panel|lane|box|chip|op|picture|text|port|key|solid|stack|bars|dots, "box": [..] or "region": n, "in": parent id,
                   "crop": [..] (picture: its place in the render when it moves), "vertical" (text runs upward),
                   picture: "depicts": icon|glyph|illustration|data, "src" (a real file), "illustrative",
                   "grounds": {"ref", "quote"} (illustration),
@@ -26,11 +26,13 @@ Scene (JSON; coordinates in render pixels, [x, y, w, h]):
                   "state": frozen|tuned|trainable|none (box, chip, op); key: "state" | "symbol" | "line" | "port" (a legend
                   sample beside its word); dots: "n", "color";
                   solid: "depth", "grid" [c, r, l], "grid_alpha", "marks"; stack: "n", "offset", "toward",
-                  "frames" (one file per sheet; else its picture repeats on every sheet)}, ...],
+                  "frames" (one file per sheet; else its picture repeats on every sheet); bars: "values" (0–1, one per
+                  level or step), "align": middle (an encoder's levels) | bottom (a schedule)}, ...],
    "edges": [ {"from": id or [x, y], "to": id or [x, y], "via": [[x, y], ...], "line": solid|dash|dashdot|dot,
                "color", "width", "arrow": end|both|none, "label", "label_at": [x, y], "size" / "role": "small"
-               (the label's type), "label_fill",
+               (the label's type), "label_fill", "each": true (between two `bars`: one line per level, over the top),
                "of": [from id, to id] (the logical ends when an end is a junction point)}, ...],
+   "dense": why (the user asked for more text than published figures carry),
    "codes": {"stop_gradient": "dash"} (the line style that means a detached term), "family": an earlier
    figure's fig.drawio of the same paper (its components keep shape, colour and name here),
    "facts": {"omitted": {fact id: {"reason", "where"}}, "drawn_as": [{"ids": [...], "into": element id}]}}
@@ -52,6 +54,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from . import depth
 from .errors import PaperFigError
 from .measure import measure
 
@@ -382,7 +385,7 @@ class Rebuild:
                 box = [nx, ny, tw, th]
             el = El(e["id"], e.get("kind", "box"), box, e, parent=e.get("in"))
             at = list(map(float, e["sample_at"])) if e.get("sample_at") else box  # moved: its colours stay where drawn
-            if el.kind in ("panel", "lane", "box", "chip", "op", "port", "solid", "stack"):
+            if el.kind in ("panel", "lane", "box", "chip", "op", "port", "solid", "stack", "bars"):
                 f, s = _colors(self.a, at)
                 if el.kind == "lane":  # content covers a lane's middle: its tint is in the margin
                     f = self._margin_color(box, 0)
@@ -846,6 +849,16 @@ class Rebuild:
         x, y, w, h = el.box
         self._group(el, dots_cells(w, h, color=el.spec.get("color", LINE_COLOR), n=int(el.spec.get("n", 3))))
 
+    def _bars(self, el: El):
+        """One native bar per value: an encoder's levels, or a schedule computed from the paper's formula."""
+        from .solids import bar_boxes
+        v = el.spec.get("values")
+        if not (isinstance(v, list) and v and all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in v) and max(v)):
+            raise PaperFigError(f"'{el.id}': bars take `values`, one number from 0 to 1 per bar (its share of the height)")
+        st = f"rounded=0;fillColor={el.fill};strokeColor={el.stroke};strokeWidth={self._w(el.spec, 1.2, OUTLINE_PT):.2f};"
+        self._group(el, [{"id": f"b{k}", "geo": g, "style": st}
+                         for k, g in enumerate(bar_boxes(el.box[2], el.box[3], v, el.spec.get("align", "middle")))])
+
     def _key(self, el: El):
         """A legend sample: a parameter state (`state`), an operator (`symbol`) or a line style (`line`). Its word is a
         `text` beside it."""
@@ -1011,7 +1024,35 @@ class Rebuild:
         x, y, w, h = self.els[end].box
         return x + w / 2, y + h / 2
 
+    def _each(self, i, e):
+        """One line per level between two `bars`: each bar to its mirror, nested over the top, so none crosses."""
+        from .solids import bar_boxes
+        a, b = (self.els.get(e[k]) if isinstance(e[k], str) else None for k in ("from", "to"))
+        if not (a and b and a.kind == b.kind == "bars" and len(a.spec["values"]) == len(b.spec["values"])
+                and (a.box[0] + a.box[2] <= b.box[0] or b.box[0] + b.box[2] <= a.box[0])):
+            raise PaperFigError(f"line {e.get('id', f'e{i}')}: `each` joins two `bars` with as many values, side by side")
+        A, B = ([[el.box[0] + g[0], el.box[1] + g[1], *g[2:]] for g in bar_boxes(el.box[2], el.box[3], el.spec["values"],
+                                                                               el.spec.get("align", "middle"))] for el in (a, b))
+        cid, n = e.get("id", f"e{i}"), len(A)
+        step = max(8.0, 3.0 / self.k)
+        top = min(a.box[1], b.box[1])
+        inner = n - 1 if a.box[0] < b.box[0] else 0  # the bar beside the gap: its line runs lowest
+        st = {"edgeStyle": "none", "rounded": 1, "html": 1, "strokeColor": e.get("color", LINE_COLOR), "endFill": 1,
+              "strokeWidth": f"{self._w(e, 1.4, LINE_PT, 'width'):.2f}", "endArrow": "block", "endSize": e.get("head", 5),
+              "exitX": 0.5, "exitY": 0, "entryX": 0.5, "entryY": 0, **({"dashed": 1, "dashPattern": DASH[e["line"]]} if DASH.get(e.get("line")) else {})}
+        for k in range(n):
+            s, t = A[k], B[n - 1 - k]
+            x0, x1, y = s[0] + s[2] / 2, t[0] + t[2] / 2, top - step * (abs(k - inner) + 1)
+            self.lines.append((f"{cid}.{k}", [(x0, s[1]), (x0, y), (x1, y), (x1, t[1])], (a.id, b.id)))
+            self.cells.append(f'<mxCell id="{cid}.{k}" value="" style="{html.escape(_style(st), quote=True)}" edge="1" parent="1" '
+                              f'source="{a.id}.b{k}" target="{b.id}.b{n - 1 - k}"><mxGeometry relative="1" as="geometry"><Array as="points">'
+                              f'<mxPoint x="{x0:.2f}" y="{y:.2f}"/><mxPoint x="{x1:.2f}" y="{y:.2f}"/></Array></mxGeometry></mxCell>')
+        if e.get("label"):
+            self._edge_label(e, cid, ((a.box[0] + b.box[0] + b.box[2]) / 2, top - step * n - 14))
+
     def _edge(self, i, e):
+        if e.get("each"):
+            return self._each(i, e)
         via = [tuple(map(float, p)) for p in e.get("via", [])]
         # a line starts where it leaves its source and ends where it first meets its target: a bend inside either box
         # sent the last leg back out, its arrowhead reversed (README's EADO figure, a bend 7 px under the top edge)
@@ -1107,16 +1148,19 @@ class Rebuild:
         self.cells.append(f'<mxCell id="{cid}" value="" style="{html.escape(_style(st), quote=True)}" edge="1" '
                           f'parent="1"{src}{tgt}>{geo}</mxCell>')
         if e.get("label"):
-            lx, ly = e.get("label_at", ((sp[0] + tp[0]) / 2, (sp[1] + tp[1]) / 2 - 14))
-            size = float(e.get("size", self.t["small"] if e.get("role") == "small" else self.t["label"]))
-            tw, th = measure(e["label"], size, False, self.t["family"])
-            self.min_pt.append((size * self.k, cid))
-            fk = _font_keys(self.t["family"], size, e.get("bold", False), e.get("label_color", TEXT_COLOR))
-            st2 = {"html": 1, "align": "center", "verticalAlign": "middle", "strokeColor": "none",
-                   "fillColor": e.get("label_fill", "none")}
-            st2.update(fk)
-            self._cell(cid + "-label", self._text_html(e["label"]), "text;" + _style(st2),
-                       geo=(lx - tw / 2 - 3, ly - th / 2 - 1, tw + 6, th + 2))
+            self._edge_label(e, cid, ((sp[0] + tp[0]) / 2, (sp[1] + tp[1]) / 2 - 14))
+
+    def _edge_label(self, e, cid, at):
+        lx, ly = e.get("label_at", at)
+        size = float(e.get("size", self.t["small"] if e.get("role") == "small" else self.t["label"]))
+        tw, th = measure(e["label"], size, False, self.t["family"])
+        self.min_pt.append((size * self.k, cid))
+        fk = _font_keys(self.t["family"], size, e.get("bold", False), e.get("label_color", TEXT_COLOR))
+        st2 = {"html": 1, "align": "center", "verticalAlign": "middle", "strokeColor": "none",
+               "fillColor": e.get("label_fill", "none")}
+        st2.update(fk)
+        self._cell(cid + "-label", self._text_html(e["label"]), "text;" + _style(st2),
+                   geo=(lx - tw / 2 - 3, ly - th / 2 - 1, tw + 6, th + 2))
 
     def _up(self, eid: str) -> set[str]:
         """The containers an element is in, from its own to the outermost."""
@@ -1312,11 +1356,9 @@ class Rebuild:
             p75 = None
         # the figure's shape against published figures of its kind: a blind run (2026-12-15) trimmed a 2.4 : 1 render
         # into a 5 : 1 strip, and the labels had to be set upright to keep 7 pt
-        tops = [e.box for e in self.els.values() if not e.parent]
         kind = self.s.get("figure_type", "overview")
-        if tops and not self.ga and kind not in ("taxonomy", "timeline"):
-            w = max(b[0] + b[2] for b in tops) - min(b[0] for b in tops)
-            h = max(b[1] + b[3] for b in tops) - min(b[1] for b in tops)
+        if self.els and not self.ga and kind not in ("taxonomy", "timeline"):
+            w, h = self.extent()
             try:
                 from .kb import conventions
                 asp = conventions(None, kind if kind in ("overview", "teaser", "module-detail") else "overview")["aspect"]
@@ -1514,6 +1556,12 @@ class Rebuild:
                             f"'{who}' inside it ({big:.1f} pt) — the title should lead (about 1.2× the labels)"))
         return out
 
+    def extent(self) -> tuple[float, float]:
+        """Width and height of what is drawn, in render px: the figure is cropped to it and printed at its width."""
+        tops = [e.box for e in self.els.values() if not e.parent]
+        return (max(b[0] + b[2] for b in tops) - min(b[0] for b in tops),
+                max(b[1] + b[3] for b in tops) - min(b[1] for b in tops)) if tops else (0.0, 0.0)
+
     def _density(self) -> list[tuple[str, str, str]]:
         """Text lines on the figure against what published figures of this kind carry (kb/density.json) — counted
         the way the budget was measured: one per line of text."""
@@ -1523,7 +1571,8 @@ class Rebuild:
         width = self.s.get("width") if self.s.get("width") in ("double", "single") else ("double" if self.pw >= 5.5 else "single")
         ftype = self.s.get("figure_type", "overview")
         b = density_budget(ftype, width)
-        area = self.pw * self.pw * self.H / self.W
+        w, h = self.extent()
+        area = self.pw * self.pw * h / w if w else 0  # what is printed, not the render's canvas (4.25 lines/sq in read as 5.2)
         self.density = {"text_lines": lines, "lines": len(self.lines), "pictures":
                         sum(1 for e in self.s.get("elements", []) if e.get("kind") == "picture"),
                         "per_in2": round(lines / area, 2) if area else None}
@@ -1535,9 +1584,22 @@ class Rebuild:
         # crowding is text per area: a figure given more height to carry the training stage and the stated shapes
         # is not crowded at 2.2 lines/sq in (the median) even past 45 lines (two blind runs, 2026-12-16: the absolute
         # count fought the guidance to show more of the method). The count alone is reported as reading effort.
-        if (self.density["per_in2"] or 0) > b["per_in2"]["p75"]:
-            return [("warn", "density", msg + " — crowded: leave details out (content.md tiers) or give the figure "
-                     "more room, before shrinking anything")]
+        most = b["per_in2"]["p75"]
+        if (self.density["per_in2"] or 0) > most:
+            # a warning alone was delivered with a note in the report (a blind run, 2026-12-25: 84 lines, then 89)
+            asked = self.s.get("dense") or self.ga or ftype in ("taxonomy", "timeline")
+            where: dict = {}
+            for e in self.els.values():
+                if e.spec.get("text"):
+                    top = e
+                    while top.parent:
+                        top = self.els[top.parent]
+                    where[top.id] = where.get(top.id, 0) + str(e.spec["text"]).count("<br>") + 1
+            full = ", ".join(f"{i} {n}" for i, n in sorted(where.items(), key=lambda x: -x[1])[:5] if n > 1)
+            return [("warn" if asked else "error", "density", msg + f" — crowded: at most {int(most * area)} lines fit at this size; "
+                     "leave details out (content.md tiers: the caption takes them) or give the figure more room, before shrinking "
+                     "anything" + (f"; lines per part: {full}" if full else "") + ("" if asked else
+                     '; only when the user asked for this much, say so in the scene ("dense": why)'))]
         if lines > b["labels"]["p75"]:
             return [("info", "density", msg + " — more text than most published figures of this kind, at a readable "
                      "density: check every line earns its place")]
@@ -1645,7 +1707,7 @@ class Rebuild:
             if arrows.get(eid, "end") not in ("end", "both") or ends[1] not in self.els:
                 continue
             t = self.els[ends[1]]
-            if t.kind in ("op",) or t.children:
+            if t.kind in ("op", "bars") or t.children:
                 continue
             x, y = pts[-1]
             bx, by, bw, bh = t.box
@@ -1810,7 +1872,7 @@ class Rebuild:
             {"panel": self._panel, "lane": self._box, "box": self._box, "chip": self._box, "port": self._port,
              "op": self._op, "text": self._text, "key": self._key, "solid": self._solid,
              "stack": lambda x: self._stack(x, assets),
-             "dots": self._dots
+             "bars": self._bars, "dots": self._dots
              }.get(el.kind, lambda x: self._picture(x, assets))(el)
         for i, e in enumerate(self.s.get("edges", [])):
             self._edge(i, e)
@@ -1869,6 +1931,7 @@ class Rebuild:
             found.extend(_void_check(res["png"]))
         found.extend(self._outline_checks())
         found.extend(self._weight_checks(analysis))
+        found.extend(depth.problems(self, analysis))
         found.extend(self._print_checks())
         found.extend(self._type_checks())
         found.extend(self._ga_checks(res))

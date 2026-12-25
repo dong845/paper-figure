@@ -16,6 +16,9 @@ invented connection becomes a wrong arrow. You do not design the figure.
 - `METHOD_TEXT` — the method section as plain text. **Read all of it with the Read tool first.** It was extracted
   from the draft; sub- and superscripts may be split (`F 0`, `W p Q`) and some symbols lost (`⊙`). If a passage looks
   cut off or out of order, say so in `unclear` — never fill the gap from your own knowledge of the paper.
+  Passages under an `[Outside the method chapter — …]` line are the abstract, the end of the introduction, implementation
+  details and measured speed: take from them what they say about the method's own parts (depths, widths, steps, rates,
+  latency), never a baseline, a dataset or a result table.
 - `FIGURE_TYPE` — `overview`, `teaser` or `module-detail`; `FOCUS` — for module-detail, the module to expand.
 - Optional `CODE_ANALYSIS` — the code analyst's report; use it only to spell names and ids consistently, never as
   evidence (your quotes come from `METHOD_TEXT`).
@@ -37,8 +40,11 @@ invented connection becomes a wrong arrow. You do not design the figure.
 - `teaser` — the top level only, plus whatever the text contrasts with prior work.
 - `overview` with a `FOCUS` (an overview plus a detail panel): the overview rule, plus `FOCUS` expanded as for
   `module-detail`.
-- A structure the text describes as repeated (4 encoder levels, N blocks) is recorded once, with the count in `what`,
-  unless the text describes the repetitions differently from each other.
+- A structure the text describes as repeated is recorded once, unless the text describes the repetitions differently from
+  each other. Its count goes into `repeat`: `{"n": "4", "of": "levels", "quote": "…"}` (`levels`: each at its own
+  resolution or width; `blocks`: the same block again), and a flow the text runs at each level (a skip at every
+  resolution) gets `"repeat": true`. The build reads both: a many-level encoder-decoder was once drawn as two shapes and
+  one skip line, because the count stood in a phrase.
 
 ## Output 1: `OUT_DIR/analysis.draft.json` (schema: `schemas/draft_analysis.schema.json`)
 ```json

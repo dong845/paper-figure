@@ -94,7 +94,10 @@ overrides them.
   sources); `toward: "left"` puts the front sheet on the right so lines leave it freely. A stack of frames (`depicts:
   "data"`) shows a frame on every sheet: `frames` gives one file per sheet (the first is the front), or the
   picture placed `in` the stack on its front sheet repeats on every sheet behind it (one frame given → that frame
-  on each sheet; blank back sheets read as missing data and fail `stack-blank`). **`dots`**: an ellipsis (more of the same frames or blocks). Draw a
+  on each sheet; blank back sheets read as missing data and fail `stack-blank`). **`bars`**: one bar per entry of `values` (0–1, its share of the height): an encoder's levels
+  (`align: "middle"`, the default) or the steps of a schedule (`"bottom"`, the values computed from the paper's formula).
+  A line with `"each": true` from one `bars` to another beside it draws one line per level, nested over the top (leave
+  about 3 pt of height per level there): a U-shaped network's skips. **`dots`**: an ellipsis (more of the same frames or blocks). Draw a
   sequence as a sequence: frames over time as separate blocks with `dots` between them, not one long block. A row
   of slabs or bars is a group: a `box` with `fill`/`stroke` `none` and the solids inside it, so lines attach to
   the group. A picture that depicts a `glyph` must be a vector file (`.svg`); one cut from the render fails
@@ -155,6 +158,11 @@ the concept prompts' STYLE paragraph.
   or a dark fill (L* < 55) on a block, band, panel or title band — light tints with a darker outline instead (SKILL
   ③); dots and cells under 10 pt may be mid tones. `op-symbol` (info): a step the analysis names, titled by
   a symbol alone; name it in words and put the symbol on its output, unless the paper's own figures name it so.
+- `density` (error): more text per square inch than three in four published figures of this kind and width. The message
+  says how many lines fit and which parts hold most: move details to the caption; `"dense": why` in the scene (a user who asked for
+  it) turns it into a warning. `module-bare`: a part that is new in the paper takes over 4 % of the figure with words alone;
+  the message names its recorded parts. `repeat-lost`: levels, blocks or per-level skips the text counts, drawn as one
+  without saying how many.
 - `type-peers`: parts of one kind and role in one container print at sizes more than 0.6 pt apart. The fit shrank a
   long label alone; shorten it or widen its box so peers share one size. `type-title`: a panel's title prints no
   larger than text inside it, so lead with the title (about 1.2× the labels).

@@ -172,3 +172,53 @@ def test_real_papers_start_at_their_method(paper):
     d = X.extract_draft(pdf, blind=True)
     X.method_section(d)
     assert re.match(REAL[paper], re.sub(r"[.\s]+", " ", (d.taken or ["-"])[0]), re.I), (d.taken, [s.title for s in d.sections if s.level == 1])
+
+
+# ---- what the method needs and another chapter holds (a blind run read the method chapter only: the depth of its new
+# modules stood in an appendix chapter, its measured speed in the experiments, its claim in the abstract; 2026-12-25)
+def paper(*parts):
+    text, s = "", []
+    for title, level, body in parts:
+        if title:
+            s.append(X.Section(title, len(text), level))
+            text += title + "\n"
+        text += body + "\n\n"
+    return X.Draft(text, s, "pdf")
+
+
+FULL = [("", 1, "A Title\nAn Author, A University\n\nAbstract\n\nWe roll one plan forward."), ("1 Introduction", 1, "Robots act.\n\n" + "filler " * 400 + "\n\nOur contributions: a rolling plan."),
+        ("2 Method", 1, "The plan rolls."), ("3 Experiments", 1, "We test."), ("3.1 Implementation Details", 2, "Batch 8."),
+        ("3.2 Main Results", 2, "We win."), ("4 Scaling and Efficiency Studies", 1, "Overview."), ("4.1 Capacity", 2, "Bigger is better."),
+        ("4.2 Deployment Efficiency", 2, "One call takes 50 ms."), ("5 Conclusion", 1, "Done."),
+        ("A Implementation Details and Protocols", 1, "Width 1280."), ("A.1 Depth", 2, "Twelve layers."), ("B Additional Results", 1, "More wins.")]
+
+
+def test_the_method_text_carries_what_other_chapters_say_about_the_method():
+    d = paper(*FULL)
+    m = X.method_section(d)
+    more = X.beyond_method(d, m)
+    for said in ("We roll one plan forward", "Our contributions: a rolling plan", "One call takes 50 ms", "Width 1280", "Twelve layers"):
+        assert said in more and said not in m
+    for other in ("An Author", "We win", "Bigger is better", "More wins", "Batch 8", "The plan rolls", "Robots act"):
+        assert other not in more
+    assert "A Implementation Details and Protocols" in more.split("Width 1280")[0]  # each part says where it stands
+
+
+def test_a_long_appendix_does_not_drown_the_method():
+    d = paper(*FULL[:-3], ("A Implementation Details", 1, "deep " * 9000))
+    assert len(X.beyond_method(d, X.method_section(d)).split()) < 2600
+
+
+def test_a_paper_without_such_parts_adds_nothing():
+    d = paper(("1 Method", 1, "The plan rolls."), ("2 Results", 1, "We win."), ("3 Conclusion", 1, "Done."))
+    assert X.beyond_method(d, X.method_section(d)) == ""
+
+
+def test_extract_and_the_benchmark_give_the_agents_both(tmp_path, capsys):
+    from paperfig.__main__ import main
+    f = tmp_path / "p.md"
+    f.write_text("\n\n".join(("#" * lv + " " + t.split(" ", 1)[1] + "\n\n" if t else "") + b for t, lv, b in FULL))
+    assert main(["extract", str(f), "--method-only", "--out", str(tmp_path / "m.txt")]) == 0
+    t = (tmp_path / "m.txt").read_text()
+    assert t.index("The plan rolls") < t.index("Twelve layers") and "One call takes 50 ms" in t
+    assert "also taken" in capsys.readouterr().out

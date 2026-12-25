@@ -130,7 +130,7 @@ def guidance_citing(arxiv_id: str, root=None, name: str | None = None, signature
 
 
 def prepare(config_path) -> dict:
-    from .extract import extract_draft, method_section
+    from .extract import beyond_method, extract_draft, method_section
     from .refs import crop_figures
 
     c = load_config(config_path)
@@ -141,11 +141,11 @@ def prepare(config_path) -> dict:
         shutil.copyfile(_fetch_pdf(c["arxiv_id"]), pdf)
     draft = extract_draft(pdf, blind=bool(c.get("blind", True)))
     method = method_section(draft)
-    (d / "method.txt").write_text(method, encoding="utf-8")
+    (d / "method.txt").write_text(method + beyond_method(draft, method), encoding="utf-8")
     crop = crop_figures(pdf, d / "original", numbers={int(c["figure"])}, dpi=300)[0]  # ours is 300 dpi: same footing
     sha, files = _fetch_code(c["code"], d / "code") if c.get("code") else (None, [])
     rec = {"paper": c["paper"], "pdf": str(pdf), "method": str(d / "method.txt"), "method_words": len(method.split()),
-           "warnings": draft.warnings, "chapters": draft.taken, "original": str(crop.png), "original_page": crop.page,
+           "warnings": draft.warnings, "chapters": draft.taken, "also": draft.also, "original": str(crop.png), "original_page": crop.page,
            "code_dir": str(d / "code") if c.get("code") else None, "repo": (c.get("code") or {}).get("repo"),
            "commit": sha, "code_files": len(files),
            "prepared": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),

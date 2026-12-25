@@ -133,6 +133,15 @@ def dots_cells(w: float, h: float, *, color: str = "#374151", n: int = 3) -> lis
              "style": f"ellipse;fillColor={color};strokeColor=none;"} for k in range(n)]
 
 
+def bar_boxes(w: float, h: float, values, align: str = "middle") -> list[list[float]]:
+    """One bar per value (0–1, the share of the height), left to right, half a bar apart: the levels of an encoder
+    (`middle`) or the values of a schedule (`bottom`)."""
+    n = len(values)
+    bw = w / (1.5 * n - 0.5)
+    tall = [max(h * v, 1.0) for v in values]  # a step at 0 keeps its place on the axis
+    return [[1.5 * bw * k, (h - t) * (0.5 if align == "middle" else 1), bw, t] for k, t in enumerate(tall)]
+
+
 def _bar(cx, cy, ang, r0, r1, half):
     """A filled bar from radius r0 to r1 along angle `ang` (radians), `half` its half-width."""
     ux, uy = math.cos(ang), math.sin(ang)

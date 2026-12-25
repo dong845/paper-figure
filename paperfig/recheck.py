@@ -123,6 +123,9 @@ def recheck(drawio, scene_path, facts=None, text=None, analysis=None) -> dict:
     for cid, c in cells.items():
         if not c.edge or _owner(cid, els) is not None and cid not in by_id:
             continue  # legend samples and other lines inside an element are part of it
+        cid = cid if cid in by_id or not by_id.get(cid.rsplit(".", 1)[0], {}).get("each") else cid.rsplit(".", 1)[0]
+        if cid in seen:  # one of the lines `each` drew: the scene has them as one
+            continue
         old = by_id.get(cid)
         a = _owner(c.source, els) if c.source else None
         b = _owner(c.target, els) if c.target else None

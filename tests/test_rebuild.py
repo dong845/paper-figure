@@ -333,13 +333,13 @@ def test_density_is_judged_against_published_figures(tmp_path):
     lint = json.loads((tmp_path / "out" / "fig.lint.json").read_text())
     assert lint["stats"]["text_lines"] >= 70
     # 2026-12-16: crowding is text per area. At 7 in wide these 70 lines are ~2.9 / sq in (below p75): reported as
-    # reading effort, not a warning; the same text in a single column is crowded and warns.
+    # reading effort; the same text in a single column is crowded and refused (a warning was delivered over, 2026-12-25).
     assert any(f["code"] == "density" and f["severity"] == "info" for f in lint["findings"])
     s["print_width_in"] = 3.3
     p.write_text(json.dumps(s))
     RB.Rebuild(p).build(tmp_path / "out2", formats=())
     lint2 = json.loads((tmp_path / "out2" / "fig.lint.json").read_text())
-    assert any(f["code"] == "density" and f["severity"] == "warn" for f in lint2["findings"])
+    assert any(f["code"] == "density" and f["severity"] == "error" for f in lint2["findings"])
 
 
 def test_the_leak_check_finds_a_paper_by_its_name(tmp_path):
@@ -1303,13 +1303,13 @@ def test_an_arrow_into_a_corner_warns(tmp_path):
     assert any(c == "line-end-corner" for _, c, _ in rb._line_problems())
 
 
-def test_density_warns_on_crowding_not_on_size(tmp_path):
+def test_density_refuses_crowding_not_size(tmp_path):
     words = [{"id": f"t{i}", "kind": "text", "box": [20 + (i % 6) * 125, 20 + (i // 6) * 30, 120, 24], "text": f"label {i}",
               "snap": False} for i in range(60)]
     rb = RB.Rebuild(_scene(tmp_path, elements=words, edges=[], print_width_in=7.0))
     rb.build(tmp_path / "o", formats=())
     sev = [s for s, c, _ in rb._density()]
-    assert sev and (sev[0] == "warn") == ((rb.density["per_in2"] or 0) > 3.5)
+    assert sev and (sev[0] == "error") == ((rb.density["per_in2"] or 0) > 3.5)
 
 
 def test_a_line_into_an_invisible_group_far_from_its_parts_warns(tmp_path):
