@@ -17,6 +17,8 @@ agents/pair-judge.md export-ignore
 agents/pair-checker.md export-ignore
 agents/quiz-writer.md export-ignore
 agents/quiz-reader.md export-ignore
+# notes for whoever develops this repo; the skill never reads them
+CLAUDE.md export-ignore
 # kb/index.json is generated from the cards and read only by `paperfig kb validate` (maintainers); at 518 cards the
 # source archive passed 3 MB with it (2026-12-12). The cards themselves ship.
 kb/index.json export-ignore
