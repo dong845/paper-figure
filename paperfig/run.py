@@ -465,8 +465,10 @@ def figure_tex(out, rec) -> Path | None:
     title = ((rec.get("paper") or {}).get("title") or "method").split(":")[0]
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:30] or "method"
     kind = (rec.get("figure") or {}).get("type") or "overview"
-    env, column = ("figure*", "\\textwidth") if double else ("figure", "\\linewidth")
-    body = (f"% paper-figure: the {kind} figure, sized for a {'double' if double else 'single'}-column page.\n"
+    formats = json.loads((Path(__file__).resolve().parent.parent / "kb" / "formats.json").read_text(encoding="utf-8"))["venues"]
+    page = 1 if (formats.get(str((rec.get("figure") or {}).get("venue"))) or {}).get("columns") == 1 else 2
+    env, column = ("figure*" if page == 2 else "figure", "\\textwidth") if double else ("figure", "\\linewidth")
+    body = (f"% paper-figure: the {kind} figure, sized for {'the full text width' if double else 'one column'}.\n"
             "% The caption's symbols are math ($\\delta$, needs amssymb): replace them with your paper's macros.\n"
             + "".join(f"% {line}\n" for line in _ai_use(report).splitlines() if line.strip())
             + f"\\begin{{{env}}}[t]\n  \\centering\n"

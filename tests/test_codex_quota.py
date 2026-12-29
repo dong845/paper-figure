@@ -106,3 +106,33 @@ def test_the_new_log_format_counts_as_an_image_for_doctor(tmp_path):
     f.write_text(json.dumps({"type": "event_msg", "payload": {"type": "item_completed", "item": {
         "type": "Extension", "kind": "image_gen.generation", "result": "A" * 4000}}}) + "\n")
     assert codex_quota(tmp_path, now=dt.datetime(2026, 12, 25, 9, 0))[0]["ok"] is True
+
+
+def _refused(tmp_path):
+    """What codex-cli 0.154 wrote on 2026-12-29 when the account no longer had the configured model."""
+    inner = json.dumps({"type": "error", "status": 400, "error": {"type": "invalid_request_error", "code": "model_not_found",
+                        "message": "The 'gpt-x' model is not supported when using Codex with a ChatGPT account."}}, separators=(",", ":"))
+    f = tmp_path / "rollout-2026-12-29T20-14-02-x.jsonl"
+    f.write_text(json.dumps({"type": "event_msg", "payload": {"type": "task_complete", "turn_id": "t", "last_agent_message": None,
+                             "error": {"message": inner, "codex_error_info": "other"}}}, separators=(",", ":")) + "\n")
+    return f
+
+
+def test_a_refused_model_is_named_with_the_way_out(tmp_path, monkeypatch):
+    gic = _gic()
+    monkeypatch.setattr(gic, "usable_models", lambda: ["gpt-y", "gpt-z"])
+    why = gic._why_no_image(_refused(tmp_path))
+    assert why.startswith("Codex refused its model: The 'gpt-x' model is not supported when using Codex with a ChatGPT account. Run again") and "--model NAME (this account's: gpt-y, gpt-z)" in why
+    other = tmp_path / "o.jsonl"
+    other.write_text('{"type":"event_msg","payload":{"type":"task_complete","error":{"message":"stream disconnected"}}}\n')
+    assert gic._why_no_image(other) == "Codex ended the session with an error: stream disconnected"
+
+
+def test_doctor_names_a_configured_model_the_account_does_not_list(tmp_path):
+    from paperfig.doctor import codex_model
+    (tmp_path / "models_cache.json").write_text(json.dumps({"models": [{"slug": "gpt-y", "visibility": "list"}, {"slug": "in", "visibility": "hide"}]}))
+    (tmp_path / "config.toml").write_text('model = "gpt-x"\n[projects."/a"]\nmodel = "gpt-y"\n')
+    r = codex_model(tmp_path)
+    assert r[0]["ok"] is False and "'gpt-x'" in r[0]["detail"] and r[0]["detail"].endswith("--model NAME: gpt-y")
+    (tmp_path / "config.toml").write_text('model = "gpt-y"\n')
+    assert codex_model(tmp_path) == [] and codex_model(tmp_path / "none") == []

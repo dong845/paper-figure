@@ -901,6 +901,17 @@ def copy_card(card_id: str, out_dir, kb_dir=None, data=None) -> Path:
     return out
 
 
+def readable(hits: list[dict], beside, kb_dir=None) -> list[dict]:
+    """Each hit with the `file` its card can be read at. An installed package holds the cards in one packed file, and a run was told
+    to read `cards/<id>.json` that is not there (2026-12-29): such a card is written to `kb-cards/` beside the output."""
+    k = load_kb(kb_dir)
+    out = []
+    for h in hits:
+        f = Path(k.cards[h["id"]]["_file"])
+        out.append(dict(h, file=str(f if f.is_file() else copy_card(h["id"], Path(beside) / "kb-cards", kb_dir).resolve())))
+    return out
+
+
 THIN = 6  # fewer cards than this and a domain's conventions rest on too little evidence
 STALE_SHARE = 0.3  # a volume citing fewer of its domain's cards than this share was summarised too early
 TYPES = ("overview", "teaser", "module-detail")

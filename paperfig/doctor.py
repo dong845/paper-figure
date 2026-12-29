@@ -1,8 +1,11 @@
 """Environment check run at the start of every job (SKILL.md: `paperfig doctor`)."""
 from __future__ import annotations
 
+import json
+import re
 import shutil
 import sys
+from pathlib import Path
 
 POPPLER = "install poppler (macOS: brew install poppler; Debian/Ubuntu: apt install poppler-utils)"
 
@@ -34,7 +37,23 @@ def check() -> list[dict]:
     except ExportError as e:
         out.append({"name": "draw.io", "ok": False, "detail": f"{e} — install draw.io desktop from https://www.drawio.com"})
     out.extend(codex_quota())
+    out.extend(codex_model())
     return out
+
+
+def codex_model(home=None) -> list[dict]:
+    """The model set in Codex's config, when Codex's own list for this account no longer has it: every render then fails
+    after the run has spent its reading (2026-12-29). Read from Codex's files; nothing is called."""
+    home = Path(home) if home else Path.home() / ".codex"
+    try:
+        named = re.search(r'^model\s*=\s*"([^"]+)"', (home / "config.toml").read_text(encoding="utf-8").split("\n[")[0], re.M)
+        slugs = {m["slug"]: m.get("visibility") for m in json.loads((home / "models_cache.json").read_text(encoding="utf-8"))["models"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    if not named or not slugs or named[1] in slugs:
+        return []
+    return [{"name": "codex model", "ok": False, "detail": f"~/.codex/config.toml names '{named[1]}', which Codex does not list for this account — renders "
+             f"need --model NAME: {', '.join(s for s, v in slugs.items() if v == 'list')}"}]
 
 
 _IMAGE = r'"(?:type|kind)"\s*:\s*"(?:image_generation_call|image_gen\.generation)"[^\n]{0,20000}?"result"\s*:\s*"[A-Za-z0-9+/=]{100}'

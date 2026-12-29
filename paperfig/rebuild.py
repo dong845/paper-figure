@@ -922,11 +922,11 @@ class Rebuild:
         """One native bar per value: an encoder's levels, or a schedule computed from the paper's formula."""
         from .solids import bar_boxes
         v = el.spec.get("values")
-        if not (isinstance(v, list) and v and all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in v) and max(v)):
-            raise PaperFigError(f"'{el.id}': bars take `values`, one number from 0 to 1 per bar (its share of the height)")
+        if not (isinstance(v, list) and all(x is None or isinstance(x, (int, float)) and 0 <= x <= 1 for x in v) and any(v)):
+            raise PaperFigError(f"'{el.id}': bars take `values`, one number from 0 to 1 per bar (its share of the height; null = no bar there)")
         st = f"rounded=0;fillColor={el.fill};strokeColor={el.stroke};strokeWidth={self._w(el.spec, 1.2, OUTLINE_PT):.2f};"
         self._group(el, [{"id": f"b{k}", "geo": g, "style": st}
-                         for k, g in enumerate(bar_boxes(el.box[2], el.box[3], v, el.spec.get("align", "middle")))])
+                         for k, g in enumerate(bar_boxes(el.box[2], el.box[3], v, el.spec.get("align", "middle"))) if g])
 
     def _cells(self, el: El):
         """A matrix, mask, table of weights or row of tokens, one native cell per entry (`grid_of`)."""
@@ -993,6 +993,23 @@ class Rebuild:
         for k, pts in enumerate(curve_points(w, h, curves, bool(sp.get("tracks")))):
             self._stroke_cell(f"{el.id}.l{k}", el.id, pts, {"strokeColor": strokes[k], "strokeWidth": wd, "lineJoin": "round",
                               **({"dashed": 1, "dashPattern": DASH[lines[k]]} if DASH.get(lines[k]) else {})})
+
+    def _on_curve(self, el: El, box) -> bool:
+        """Does a plotted line pass through `box`? A plot's own box is empty paper."""
+        from .solids import curve_points, curves_of
+        x0, y0, x1, y1 = box[0] - el.box[0], box[1] - el.box[1], box[0] + box[2] - el.box[0], box[1] + box[3] - el.box[1]
+        for pts in curve_points(*el.box[2:], curves_of(el.spec), bool(el.spec.get("tracks"))):
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                lo, hi = 0.0, 1.0  # the part of the segment inside the box (Liang–Barsky)
+                for p, d, a, b in ((ax, bx - ax, x0, x1), (ay, by - ay, y0, y1)):
+                    if abs(d) < 1e-9:
+                        lo, hi = (lo, hi) if a <= p <= b else (1.0, 0.0)
+                    else:
+                        t = sorted(((a - p) / d, (b - p) / d))
+                        lo, hi = max(lo, t[0]), min(hi, t[1])
+                if lo < hi or lo == hi and 0 < lo < 1:
+                    return True
+        return False
 
     def _key(self, el: El):
         """A legend sample: a parameter state (`state`), an operator (`symbol`) or a line style (`line`). Its word is a
@@ -1166,7 +1183,7 @@ class Rebuild:
         from .solids import bar_boxes
         a, b = (self.els.get(e[k]) if isinstance(e[k], str) else None for k in ("from", "to"))
         if not (a and b and a.kind == b.kind == "bars" and len(a.spec["values"]) == len(b.spec["values"])
-                and (a.box[0] + a.box[2] <= b.box[0] or b.box[0] + b.box[2] <= a.box[0])):
+                and None not in a.spec["values"] + b.spec["values"] and (a.box[0] + a.box[2] <= b.box[0] or b.box[0] + b.box[2] <= a.box[0])):
             raise PaperFigError(f"line {e.get('id', f'e{i}')}: `each` joins two `bars` with as many values, side by side")
         A, B = ([[el.box[0] + g[0], el.box[1] + g[1], *g[2:]] for g in bar_boxes(el.box[2], el.box[3], el.spec["values"],
                                                                                el.spec.get("align", "middle"))] for el in (a, b))
@@ -1370,8 +1387,8 @@ class Rebuild:
         out = []
         m = 6.0
         for el in self.els.values():
-            if not el.children or el.kind == "op" or el.spec.get("positions") == "data":
-                continue  # "positions": "data" — where a part sits encodes a value (a timeline's year): gaps are data
+            if not el.children or el.kind in ("op", "curve") or el.spec.get("positions") == "data":
+                continue  # a plot, or "positions": "data" — where a part sits encodes a value (a timeline's year): gaps are data
             band = float(el.spec.get("band", 0)) if el.kind == "panel" else 0.0
             x, y, w, h = el.box
             body = [x + m, y + band + m, w - 2 * m, h - band - 2 * m]
@@ -1868,7 +1885,8 @@ class Rebuild:
             span = abs(pts[-1][0] - pts[0][0]) + abs(pts[-1][1] - pts[0][1])
             back = pts[0][0] - pts[-1][0]  # against the reading direction (left to right)
             if run > 0.55 * self.W and (run > 1.8 * max(span, 1) or back > 0.4 * self.W):
-                out.append(("warn", "line-detour", f"line {eid} runs {run:.0f} px around for {span:.0f} px of distance — "
+                out.append(("warn", "line-detour", f"line {eid} runs " + (f"{run:.0f} px around for {span:.0f} px of distance" if run > 1.8 * max(span, 1)
+                                                                          else f"{back:.0f} px back against the reading direction") + " — "
                             "a loop: a short return arrow beside the row, or a pair of matching `port` tags"))
         # an arrowhead that stops beside a label it does not point at crowds it (a blind run: "the arrowhead sits close
         # under its label"); 4 pt at print is about where a reader starts to see them as touching
@@ -2002,20 +2020,24 @@ class Rebuild:
                             par.add((e1, e2))
                             out.append(("warn", "line-parallel", f"lines {e1} and {e2} run side by side for {hi - lo:.0f} px "
                                         f"{abs(a1[o] - a2[o]):.0f} px apart — merge them into one, or route one elsewhere"))
-        crossings = 0
+        crossings, by_line = 0, {}
         for i, (e1, (ax1, ay1), (ax2, ay2)) in enumerate(segs):
             for e2, (bx1, by1), (bx2, by2) in segs[i + 1:]:
                 if e1 == e2:
                     continue
                 h1, v2 = abs(ay1 - ay2) < 1.5, abs(bx1 - bx2) < 1.5
                 v1, h2 = abs(ax1 - ax2) < 1.5, abs(by1 - by2) < 1.5
-                if h1 and v2 and min(ax1, ax2) + 2 < bx1 < max(ax1, ax2) - 2 and min(by1, by2) + 2 < ay1 < max(by1, by2) - 2:
+                if (h1 and v2 and min(ax1, ax2) + 2 < bx1 < max(ax1, ax2) - 2 and min(by1, by2) + 2 < ay1 < max(by1, by2) - 2
+                        or v1 and h2 and min(bx1, bx2) + 2 < ax1 < max(bx1, bx2) - 2 and min(ay1, ay2) + 2 < by1 < max(ay1, ay2) - 2):
                     crossings += 1
-                elif v1 and h2 and min(bx1, bx2) + 2 < ax1 < max(bx1, bx2) - 2 and min(ay1, ay2) + 2 < by1 < max(ay1, ay2) - 2:
-                    crossings += 1
-        if crossings > 3:
-            out.append(("warn", "line-crossings", f"{crossings} line crossings — a tangle reads slowly: move blocks so "
-                        "lines run side by side, or start a crossing line on the other side"))
+                    for e in (e1, e2):
+                        by_line[e] = by_line.get(e, 0) + 1
+        worst = max(by_line, key=by_line.get, default=None)
+        if crossings > 3 or worst and by_line[worst] > 2:  # 15 delivered figures have none, but one with 4 that every blind reader named (2026-12-29)
+            a, b = ends_of[worst]
+            out.append(("warn", "line-crossings", f"{crossings} line crossings, {by_line[worst]} of them by line {worst} ('{a}' → '{b}') — a tangle reads "
+                        f"slowly: {'end that line in a pair of matching `port` tags' if by_line[worst] > 2 else 'move blocks so lines run side by side'}, "
+                        "or start it on the other side"))
         for eid, pts, ends in self.lines:
             for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
                 if abs(x2 - x1) > 1.5 and abs(y2 - y1) > 1.5:
@@ -2038,7 +2060,8 @@ class Rebuild:
                     if el.id in hit or any(self._related(end, el.id) for end in ends if end):
                         continue
                     bx, by, bw, bh = el.box
-                    if hi_x > bx + 2 and lo_x < bx + bw - 2 and hi_y > by + 2 and lo_y < by + bh - 2:
+                    if hi_x > bx + 2 and lo_x < bx + bw - 2 and hi_y > by + 2 and lo_y < by + bh - 2 and (
+                            el.kind != "curve" or self._on_curve(el, [lo_x, lo_y, hi_x - lo_x, hi_y - lo_y])):
                         hit.add(el.id)
                         out.append(("warn", "line-through", f"line {eid} runs through '{el.id}' — route it around"))
         return out
@@ -2144,6 +2167,9 @@ class Rebuild:
             for b in leaves[i + 1:]:
                 if a.parent == b.id or b.parent == a.id:
                     continue
+                plot, other = (a, b) if a.kind == "curve" else (b, a)
+                if plot.kind == "curve" and (other.kind != "text" or not self._on_curve(plot, other.box)):
+                    continue  # bars, marks and labels stand in a plot; only a label its line runs through is in the way
                 ax, ay, aw, ah = a.box
                 bx, by, bw, bh = b.box
                 ox = min(ax + aw, bx + bw) - max(ax, bx)
@@ -2553,6 +2579,8 @@ def _plain(t) -> str:
 def _weight_on(label: str, w: str) -> bool:
     """`label` names the weight `w`: "w" is not "1 − w", but "W_j" is in "LN_j W_j"; "× (1 − ω)" names 1 − ω (a
     blind run had to write the ambiguous "× 1−ω" to pass)."""
+    if re.search(r"[,:;]", label):  # "λ_t, one per frame": the weight and a word on it
+        return any(_weight_on(part, w) for part in re.split(r"[,:;]", re.sub(r"&\w+;|<[^>]+>", " ", label)))
     a, b = (re.sub(r"[()\[\]]", "", _plain(x)) for x in (label, w))
     if not b or b not in a:
         return False

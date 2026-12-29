@@ -138,6 +138,7 @@ def _kb(a) -> int:
             hits += [dict(h, form=form) if form else h for h in kb.arrangements(
                 a.partition, a.relation, kb.facets_of(a.analysis) if a.analysis else None, a.type, a.n, a.exclude_paper, form=form)]
         if a.out:
+            hits = kb.readable(hits, Path(a.out).parent)
             Path(a.out).write_text(json.dumps({"query": {k: v for k, v in vars(a).items() if k not in ("cmd", "kb_cmd", "out")},
                                                "hits": hits}, indent=1, ensure_ascii=False), encoding="utf-8")
         for k, h in enumerate(hits):
@@ -254,7 +255,7 @@ def _kb(a) -> int:
             except (PaperFigError, OSError) as e:  # offline or a moved PDF: say so, keep the rest
                 notes.append(f"{h['id']}: {e}")
                 continue
-            cands.append(dict(h, n=len(cands) + 1, crop=str(crop)))
+            cands.append(dict(kb.readable([h], out)[0], n=len(cands) + 1, crop=str(crop)))
         out.mkdir(parents=True, exist_ok=True)
         (out / "style.json").write_text(_json.dumps({"candidates": cands, "picked": [], "notes": notes}, indent=1,
                                                     ensure_ascii=False), encoding="utf-8")

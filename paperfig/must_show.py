@@ -109,7 +109,7 @@ def open_points(ms: dict, answers: dict, scene: dict) -> list[str]:
             if all(normalise(k) in normalise(said) for k in w.split()):
                 out.append(f"{i}: “{w}” stands on {', '.join(ids)} in more than one label, or in another order: give as `words` one unbroken piece of one label")
                 continue
-            out.append(f"{i}: “{w}” is no longer on {', '.join(ids)} — {x['text']} A wrong value is replaced by the right one, not taken out; "
+            out.append(f"{i}: “{w}” is not among the words drawn on {', '.join(ids)} (`words` copies them from the label) — {x['text']} A wrong value is replaced by the right one, not taken out; "
                        f"a point the figure gives up needs its reason in {ANSWERS}")
     return out
 

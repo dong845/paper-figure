@@ -10,6 +10,7 @@ Both analyses share component ids (the code analyst reuses the draft's), so the 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from collections import deque
 from pathlib import Path
@@ -139,7 +140,8 @@ def compare(draft_path, code_path) -> list[dict]:
                     "message": "the code's flow depends on a flag — " + "; ".join(parts) + ". Which is the paper's "
                     "method (and the run's setting)?", "paper": "", "code": _ev(first[0][2])})
     for u in (c.get("unclear") or []) if isinstance(c.get("unclear"), list) else []:
-        out.append({"severity": "info", "kind": "code-unclear", "ids": [], "message": str(u), "paper": "", "code": ""})
+        out.append({"severity": "info", "kind": "code-unclear", "key": "code-unclear:" + hashlib.sha256(str(u).encode()).hexdigest()[:6],
+                    "ids": [], "message": str(u), "paper": "", "code": ""})
     for f in out:
         f["key"] = f.get("key") or f"{f['kind']}:{'>'.join(f['ids'])}"
     return out

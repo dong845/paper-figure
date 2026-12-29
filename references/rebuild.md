@@ -96,7 +96,7 @@ overrides them.
   sources); `toward: "left"` puts the front sheet on the right so lines leave it freely. A stack of frames (`depicts:
   "data"`) shows a frame on every sheet: `frames` gives one file per sheet (the first is the front), or the
   picture placed `in` the stack on its front sheet repeats on every sheet behind it (one frame given → that frame
-  on each sheet; blank back sheets read as missing data and fail `stack-blank`). **`bars`**: one bar per entry of `values` (0–1, its share of the height): an encoder's levels
+  on each sheet; blank back sheets read as missing data and fail `stack-blank`). **`bars`**: one bar per entry of `values` (0–1, its share of the height; null = no bar there): an encoder's levels
   (`align: "middle"`, the default) or the steps of a schedule (`"bottom"`, the values computed from the paper's formula).
   A line with `"each": true` from one `bars` to another beside it draws one line per level, nested over the top (leave
   about 3 pt of height per level there): a U-shaped network's skips. **`cells`**: a mask, matrix, window, weight table or row of tokens as one
@@ -207,8 +207,8 @@ the concept prompts' STYLE paragraph.
   the shared span; pin it with `y` (`x`) so consecutive arrows line up.
 - `via`: the elbow points, in order; each segment within 10 px of an axis is made axis-aligned. A segment that
   stays slanted warns `line-slanted`, a line through any element other than its two ends (and their containers)
-  warns `line-through` — add an elbow or move it; do not keep either. More than three crossings between lines warn
-  `line-crossings`: move blocks so lines run side by side. A line that travels more than half the figure's width
+  warns `line-through` — add an elbow or move it; do not keep either. More than three crossings between lines, or three by one line, warn
+  `line-crossings`: move blocks so lines run side by side; a line that crosses the others alone ends in a pair of `port` tags. A line that travels more than half the figure's width
   around, or back against the reading direction across 40 % of it, warns `line-detour` (a loop: a short return
   arrow or a `port` pair); two lines side by side within 30 px for more than 150 px warn `line-parallel` (merge
   them or route one elsewhere — a fork from one source or a join into one target is fine). A line across a panel's

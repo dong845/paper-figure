@@ -138,13 +138,13 @@ def dots_cells(w: float, h: float, *, color: str = "#374151", n: int = 3) -> lis
              "style": f"ellipse;fillColor={color};strokeColor=none;"} for k in range(n)]
 
 
-def bar_boxes(w: float, h: float, values, align: str = "middle") -> list[list[float]]:
+def bar_boxes(w: float, h: float, values, align: str = "middle") -> list[list[float] | None]:
     """One bar per value (0–1, the share of the height), left to right, half a bar apart: the levels of an encoder
-    (`middle`) or the values of a schedule (`bottom`)."""
+    (`middle`) or the values of a schedule (`bottom`). null keeps the place and draws no bar."""
     n = len(values)
     bw = w / (1.5 * n - 0.5)
-    tall = [max(h * v, 1.0) for v in values]  # a step at 0 keeps its place on the axis
-    return [[1.5 * bw * k, (h - t) * (0.5 if align == "middle" else 1), bw, t] for k, t in enumerate(tall)]
+    tall = [None if v is None else max(h * v, 1.0) for v in values]  # a step at 0 keeps its place on the axis
+    return [None if t is None else [1.5 * bw * k, (h - t) * (0.5 if align == "middle" else 1), bw, t] for k, t in enumerate(tall)]
 
 
 def grid_of(spec: dict, fill: str) -> list[list]:
@@ -233,11 +233,26 @@ def curves_of(spec: dict) -> list[list[float]]:
     return many
 
 
+def shaping(pts: list[tuple], tol: float = 0.2) -> list[tuple]:
+    """The points that give a line its shape: one within `tol` px of the line without it is left out (Douglas–Peucker). draw.io drops
+    points less than a pixel apart when it draws small, and a staircase of 384 values came out as a slope (2026-12-29)."""
+    keep, spans = {0, len(pts) - 1}, [(0, len(pts) - 1)]
+    while spans:
+        i, j = spans.pop()
+        (ax, ay), (bx, by) = pts[i], pts[j]
+        n = math.hypot(bx - ax, by - ay) or 1.0
+        far, k = max(((abs((bx - ax) * (ay - pts[m][1]) - (ax - pts[m][0]) * (by - ay)) / n, m) for m in range(i + 1, j)), default=(0.0, i))
+        if far > tol:
+            keep.add(k)
+            spans += [(i, k), (k, j)]
+    return [pts[k] for k in sorted(keep)]
+
+
 def curve_points(w: float, h: float, curves, tracks: bool = False) -> list[list[tuple]]:
     """Each curve's points in its box; `tracks`: every curve in a strip of its own, the first on top (the channels of a signal)."""
     n = len(curves) if tracks else 1
     s = h / n
-    return [[(w * i / (len(c) - 1), s * ((k if tracks else 0) + 1 - y)) for i, y in enumerate(c)] for k, c in enumerate(curves)]
+    return [shaping([(w * i / (len(c) - 1), s * ((k if tracks else 0) + 1 - y)) for i, y in enumerate(c)]) for k, c in enumerate(curves)]
 
 
 def _bar(cx, cy, ang, r0, r1, half):

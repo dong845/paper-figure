@@ -36,7 +36,8 @@ review instead of looping.
 - Start every run with `$PAPERFIG doctor` (Python packages, poppler, draw.io desktop). If anything is missing, stop
   and tell the user what to install (draw.io: https://www.drawio.com); in auto mode, stop and report the run as void.
 - Renders: the `codex` CLI, logged in with a ChatGPT plan that includes image generation (`codex login status`).
-  When the first render comes back without an image, the script says why (`WHY:`). A usage limit is named with
+  When the first render comes back without an image, the script says why (`WHY:`). A model the account no longer has (`doctor`: `codex model`) is
+  replaced with `--model NAME` from the list it prints. A usage limit is named with
   its reset time, and `paperfig doctor` shows one still in force (`codex quota`) before anything runs. Ask the user:
   wait, sign in with another plan (`codex logout && codex login`), or the engine path (`run init … --path engine`).
   In auto mode with no one to ask, take the engine path and say so in the report.
@@ -333,7 +334,7 @@ mechanism · Against the "AI look" now, then:
    **Arrangements from published figures.** `$PAPERFIG kb arrangements --relation CORE_RELATION --form F1 --form F2 --form F3 --analysis
    RUN/analysis.draft.json --type FIGURE_TYPE --exclude-paper "ARXIV_ID or TITLE" --n 4 --out RUN/refs/arrangements.json`
    lists published figures of each form, those built on the same relation first. Take one per form (a picked content reference where it fits); read its
-   card at the `file` given (a user-layer card lives outside `cards/`): its
+   card at the `file` given: its
    `arrangement` and `layout_note` become that render's COMPOSITION paragraph (described, never named), its
    `insights` tell what to keep, its `insights.avoid` joins that prompt's limits. Record `"composition_ref": <id>`
    per item — the validator requires three different ones.
@@ -477,7 +478,7 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    line per subject: what you compared (side, shape, count), and whether they agree. Then open `fig.glance.png` (the figure without its small
    type): do the main line's words and the shapes tell what the method does? If not, change names, order or room before any detail. Then open `fig.png` and `fig.compare.png`, and the 100 % tiles of `$PAPERFIG zoom … --out …/zoom` (whole, the figure
    is shrunk to fit: a user caught a line on a border and a fork with no stem that a whole-figure look missed): a line running along or touching a box's or panel's edge; a fork whose lines split right at their source with no visible shared stem; an arrowhead crowding a label; neighbours not quite in line or peers not quite the same size; text touching its box's edge; a box much larger than its text.
-   Look as a designer (`line-slanted`, `line-through`, `line-detour`,
+   Look as a designer (`line-slanted`, `line-through`, `line-detour`, `line-crossings`,
    `line-parallel`, `line-on-border`, `fork-stem`, `head-near-text`, `line-end-corner`, `line-end-invisible`, `line-end-group`, `near`, `title-room`, `band-short`, `overlap`, `notation`, `void`, `module-bare`, `repeat-lost`, `fill-dark`, `aspect-off`, `outline-lost`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers`, `type-title`, `type-flat` and `glance` warnings are
    fixed, never kept — a figure is read by colour-blind reviewers and printed in greyscale): is anything worse than the render (hierarchy, type,
    fills, spacing)? *peers* — everything at one level drawn alike? *redundancy* — does an element repeat what another
@@ -489,7 +490,7 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
 1. `$PAPERFIG zoom RUN/build/r1/fig.png --out RUN/build/r1/zoom`, then dispatch **figure-reviewer**
    (`agents/figure-reviewer.md`) with `GLANCE=RUN/build/r1/fig.glance.png`, `PNG=RUN/build/r1/fig.png`, `ZOOM` = those tiles, `PICTURES=RUN/build/r1/fig.pictures.png` (when the build
    wrote it), `RENDER=RUN/concepts/<chosen>.png`, `METHOD_TEXT`, `FACTS=RUN/facts.json`, `LINT=RUN/build/r1/fig.lint.md`,
-   `PRINT_WIDTH_IN`, `MUST_SHOW=RUN/must_show.json`, `REFS` = the chosen render's arrangement card and its style card (`cards/<id>.json`),
+   `PRINT_WIDTH_IN`, `MUST_SHOW=RUN/must_show.json`, `REFS` = the chosen render's arrangement card and its style card (their `file` in `refs/arrangements.json` and the style step's `style.json`),
    `OUT=RUN/critic/r1.json`. It works in a fresh context: pass paths, never your reasoning. At the same time write
    `## Caption draft` into `RUN/report.md` (⑧3 says how; written later, its sentences cost a check of their own), then
    `$PAPERFIG claims RUN figure` and dispatch **claim-checker** (`METHOD_TEXT`, `PAPER_TEXT`, `PAGES`, `CLAIMS=RUN/critic/figure.claims.json`,
