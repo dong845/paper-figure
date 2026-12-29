@@ -65,8 +65,6 @@ def codex_quota(sessions=None, now=None) -> list[dict]:
     (2026-12-16). The newest log that says anything about it decides: a limit, or an image made since (another plan
     ends a limit before its date). Nothing is sent anywhere; no Codex call is made."""
     import datetime as dt
-    import re
-    from pathlib import Path
 
     root = Path(sessions) if sessions else Path.home() / ".codex" / "sessions"
     if not root.is_dir():
