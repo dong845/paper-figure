@@ -74,7 +74,8 @@ it takes the stated default and records why.
   schematic, and the caption says so. MR pictures (k-space, sampling masks, aliased images, point-spread functions,
   error maps, coil images) are computed from a real image with `paperfig mri`, and the caption names what is
   simulated.
-
+  Where a method takes photographs or video and you have none to give, it looks on Wikimedia Commons for a real one of the
+  same kind that may be printed freely, and puts its credit in the caption draft. Only the search words are sent.
 - **Your venue's rules on AI images come first.** Before anything is drawn, it quotes what your venue says about
   figures made with an image model, with the page it was read on. Where generated pictures are not allowed, they block
   delivery; where use must be disclosed, the report drafts the disclosure. Elsevier's journals, Cell Press included,

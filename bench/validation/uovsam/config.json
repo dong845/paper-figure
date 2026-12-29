@@ -24,7 +24,7 @@
    "uovsam/settings.json"
   ]
  },
- "note": "validation of `picture search`, `rebuild tag`, `run deliver`'s stop and the shorter reading (2026-12-30), skill frozen while it is drawn; picked by title, caption text and a code listing only: a named method, released code, an overview figure of the whole method, real photographs as input, a field (underwater scenes) no earlier run covered. The preprint names no venue; set at the CVPR text width",
+ "note": "validation of `picture search`, `rebuild tag`, `run deliver`'s stop and the shorter reading (2026-12-29), skill frozen while it is drawn; picked by title, caption text and a code listing only: a named method, released code, an overview figure of the whole method, real photographs as input, a field (underwater scenes) no earlier run covered. The preprint names no venue; set at the CVPR text width",
  "signatures": [
   "UOVSAM",
   "UOVSBench",

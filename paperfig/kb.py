@@ -541,7 +541,7 @@ def gaps(kb_dir=None, data=None, thin=3, cards: dict | None = None) -> dict:
 
 def write_cards_pack(cards_dir: Path, out: Path) -> int:
     """Pack every cards/*.json into one compressed file (CARDS_PACK) that _load_cards reads like the loose files. bz2: 264 KB less than gzip
-    of the 3 MB a skill host allows, 2026-12-30."""
+    of the 3 MB a skill host allows, 2026-12-29."""
     cards = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(Path(cards_dir).glob("*.json"))]
     if not cards:
         raise PaperFigError(f"no cards to pack in {cards_dir}")
