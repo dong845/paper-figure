@@ -1,7 +1,7 @@
-"""The release zip ships the repo cards as one gzip pack (kb/cards.json.gz) and leaves out kb/index.json, so the
+"""The release zip ships the repo cards as one bz2 pack (kb/cards.json.bz2) and leaves out kb/index.json, so the
 unpacked package stays under a skill host's 3 MB cap (user, 2026-11-16: the host also limits the unzipped size).
 A run must not be able to tell: the pack loads as the same cards, and every `kb` command works on it."""
-import gzip
+import bz2
 import importlib.util
 import json
 import shutil
@@ -69,10 +69,10 @@ def test_a_loose_card_replaces_its_packed_copy(tmp_path):
 
 def test_a_broken_pack_fails_loudly(tmp_path):
     root = _kb_dir(tmp_path, [])
-    (root / kb.CARDS_PACK).write_bytes(b"not gzip")
+    (root / kb.CARDS_PACK).write_bytes(b"not bz2")
     with pytest.raises(PaperFigError, match="unreadable card pack"):
         kb.load_kb(root, tmp_path / "data")
-    (root / kb.CARDS_PACK).write_bytes(gzip.compress(json.dumps({"count": 2, "cards": []}).encode()))
+    (root / kb.CARDS_PACK).write_bytes(bz2.compress(json.dumps({"count": 2, "cards": []}).encode()))
     with pytest.raises(PaperFigError, match="not a card pack"):
         kb.load_kb(root, tmp_path / "data")
     with pytest.raises(PaperFigError, match="no cards"):
@@ -90,10 +90,25 @@ def test_the_release_zip_is_under_three_megabytes_unpacked_and_loads_every_card(
     assert r["cards"] == len(list(kb.REPO_CARDS.glob("*.json")))
     with zipfile.ZipFile(tmp_path / "pkg.zip") as z:
         names = z.namelist()
-        assert "kb/cards.json.gz" in names and "SKILL.md" in names
+        assert "kb/cards.json.bz2" in names and "SKILL.md" in names
         assert not any(n.startswith(("cards/", "tests/", "bench/", "docs/", "tools/")) or n == "kb/index.json"
                        for n in names)
         assert not any(n.endswith(".pyc") for n in names)
         for i in z.infolist():  # unzip must give readable folders and files
             mode = i.external_attr >> 16
             assert mode & 0o444 == 0o444 and (not i.is_dir() or mode & 0o111 == 0o111), (i.filename, oct(mode))
+
+
+def test_a_python_without_bz2_reads_the_pack_with_the_program(tmp_path, monkeypatch):
+    import builtins
+    import shutil
+    if not shutil.which("bzip2"):
+        pytest.skip("no bzip2 program here")
+    pack = tmp_path / kb.CARDS_PACK
+    pack.write_bytes(bz2.compress("é {}".encode()))
+    real = builtins.__import__
+    monkeypatch.setattr(builtins, "__import__", lambda name, *a, **k: (_ for _ in ()).throw(ImportError(name)) if name == "bz2" else real(name, *a, **k))
+    assert kb._unpacked(pack) == "é {}".encode()
+    pack.write_bytes(b"broken")
+    with pytest.raises(ValueError, match="no bz2 module"):
+        kb._unpacked(pack)

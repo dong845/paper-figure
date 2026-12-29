@@ -368,6 +368,17 @@ def _last_build(rec: dict) -> Path | None:
     return Path(rounds[-1]["lint_file"]).parent if rounds and rounds[-1].get("lint_file") else None
 
 
+def _kept(rec: dict) -> list[str]:
+    """Warnings of the last build that are fixed, never kept (rules.NEVER_KEPT), unless the user asked for that build."""
+    from .rules import NEVER_KEPT
+    build = _last_build(rec)
+    if rec.get("path") != "render" or build is None or rec["rounds"][-1].get("by_user") or not (build / "fig.lint.json").is_file():
+        return []
+    found = json.loads((build / "fig.lint.json").read_text(encoding="utf-8")).get("findings") or []
+    return [f"build/{build.name} still has `{f['code']}`, which is fixed, not listed as open: {f['message']}" for f in found
+            if f.get("severity") == "warn" and f.get("code") in NEVER_KEPT]
+
+
 def deliver(run_dir, out) -> list[Path]:
     """Copy the last round's figure files and the report to ``out`` and record their hashes, so the final
     check can prove the delivered files are the reviewed build."""
@@ -378,6 +389,8 @@ def deliver(run_dir, out) -> list[Path]:
     build = _last_build(rec)
     if build is None:
         raise PaperFigError("no build round recorded — `paperfig run round` before delivering")
+    if kept := _kept(rec):
+        raise PaperFigError("; ".join(kept) + " — change the scene, build, record it (`run round --critic-of`), then deliver")
     out.mkdir(parents=True, exist_ok=True)
     copied, files = [], {}
     for name in DELIVER_FILES:
@@ -700,6 +713,9 @@ def _render_problems(d: Path, rec: dict, final: bool) -> list[str]:
     except (OSError, ValueError, PaperFigError) as e:
         out.append(f"{built}: unreadable ({e})")
         return out
+    if final:
+        from .openpics import uncredited
+        out += _kept(rec) + uncredited(d, scene_built, (d / "report.md").read_text(encoding="utf-8") if (d / "report.md").is_file() else "")
     if final and (d / "scene.json").is_file():
         try:
             now = json.loads((d / "scene.json").read_text(encoding="utf-8"))

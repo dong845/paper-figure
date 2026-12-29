@@ -42,8 +42,8 @@ def check() -> list[dict]:
 
 
 def codex_model(home=None) -> list[dict]:
-    """The model set in Codex's config, when Codex's own list for this account no longer has it: every render then fails
-    after the run has spent its reading (2026-12-29). Read from Codex's files; nothing is called."""
+    """The model set in Codex's config, when Codex's own list for this account no longer has it (2026-12-29: every render failed). The image
+    script goes on with one the account has, so this is a note, not a stop. Read from Codex's files; nothing is called."""
     home = Path(home) if home else Path.home() / ".codex"
     try:
         named = re.search(r'^model\s*=\s*"([^"]+)"', (home / "config.toml").read_text(encoding="utf-8").split("\n[")[0], re.M)
@@ -52,8 +52,8 @@ def codex_model(home=None) -> list[dict]:
         return []
     if not named or not slugs or named[1] in slugs:
         return []
-    return [{"name": "codex model", "ok": False, "detail": f"~/.codex/config.toml names '{named[1]}', which Codex does not list for this account — renders "
-             f"need --model NAME: {', '.join(s for s, v in slugs.items() if v == 'list')}"}]
+    return [{"name": "codex model", "ok": True, "detail": f"~/.codex/config.toml names '{named[1]}', which Codex does not list for this account: renders use "
+             f"another it lists ({', '.join(s for s, v in slugs.items() if v == 'list')}); tell the user to change `model` there"}]
 
 
 _IMAGE = r'"(?:type|kind)"\s*:\s*"(?:image_generation_call|image_gen\.generation)"[^\n]{0,20000}?"result"\s*:\s*"[A-Za-z0-9+/=]{100}'

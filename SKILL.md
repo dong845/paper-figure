@@ -27,7 +27,9 @@ pass the facts gate. The layout engine of earlier versions remains as a fallback
 Tokens go to subagents: the two analysts, the reader who lists what the figure must show, one scout (which also writes the reference cards,
 reusing existing ones), the critic of the renders, the claim-checker and one independent figure review. Renders run on the Codex subscription, never on a paid API. Everything else is
 deterministic tooling. Do not add agents, review rounds, renders or searches beyond what a step asks; let the user
-review instead of looping.
+review instead of looping. Everything read stays in the context and is paid again at every later turn: read the sections a step names
+(`$PAPERFIG guide NAME "SECTION" …`), not the file; never the tool's source (`references/rebuild.md` has every field, a finding its fix;
+what they lack goes into the report as a fault of this skill); while an agent or a render works, do the next step or wait in one command.
 
 ## Tools and setup
 - The tool is a command prefix: `PYTHONPATH=<this skill's directory> python3 -m paperfig`, written `$PAPERFIG` below.
@@ -36,8 +38,7 @@ review instead of looping.
 - Start every run with `$PAPERFIG doctor` (Python packages, poppler, draw.io desktop). If anything is missing, stop
   and tell the user what to install (draw.io: https://www.drawio.com); in auto mode, stop and report the run as void.
 - Renders: the `codex` CLI, logged in with a ChatGPT plan that includes image generation (`codex login status`).
-  When the first render comes back without an image, the script says why (`WHY:`). A model the account no longer has (`doctor`: `codex model`) is
-  replaced with `--model NAME` from the list it prints. A usage limit is named with
+  When a render comes back without an image, the script says why (`WHY:`); a model the account no longer has is replaced by one it has. A usage limit is named with
   its reset time, and `paperfig doctor` shows one still in force (`codex quota`) before anything runs. Ask the user:
   wait, sign in with another plan (`codex logout && codex login`), or the engine path (`run init … --path engine`).
   In auto mode with no one to ask, take the engine path and say so in the report.
@@ -203,8 +204,7 @@ carried set, the stated shapes in small type, glyphs for what representations ar
 titled with a function symbol (φ with a subscript) asks the reader to know the equations first — unless the field's figures name that step by its
 symbol (an unrolled solver's `F(k)`), which `kb` cards of the same relation show. A module's title says its job, with the distinction the paper
 makes about it.
-Read `references/design.md` §§ From contribution to composition · Drawing vocabulary · When the lines are the
-mechanism · Against the "AI look" now, then:
+Now read `$PAPERFIG guide design "From contribution" "Drawing vocabulary" "When the lines" "Against the"`, then:
 1. **Tiers.** Sort every component of the analysis into one of three tiers, written in the file:
    - **main line** (4–7 units, reading order): what the method does, end to end — always drawn. Its names, read alone and in order, tell the
      method (they become the scene's `lead`, ⑥2): a name any paper could use ("Encoder", "Stage 1") says nothing there. *Why:* in four of four
@@ -431,7 +431,10 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    (README figures excluded — they may be the paper's own figure) > **one sample of the public dataset the paper
    uses**, if its licence allows reuse (CC0, CC BY, CC BY-SA, public domain, MIT/Apache; record url + licence in the
    report; from a dataset shipped as a large archive, fetch the one file with an HTTP range request rather than the
-   archive) > **asking the author** (interactive) > a stand-in: the render's picture, or — when it is missing, too
+   archive) > **asking the author** (interactive) > **a real picture of the same kind that anyone may print**:
+   `$PAPERFIG picture search "cars on a road" [--video] --out RUN/inputs/data/open` (only these words leave the machine: say what it shows, never
+   the paper), look at `candidates.png`, `picture take N --out … --name clip [--frames 8 --from 2 --to 20]`; nobody hurt or recognisable; the
+   caption calls it an example, with the credit it prints > a stand-in: the render's picture, or — when it is missing, too
    small or unusable — one generated with the image script showing only that data (*"one frame of a talking-head
    video, photographic, no text"*), marked `"illustrative": true` (the caption says schematic). Never leave an
    input or intermediate blank or as an empty box.
@@ -479,8 +482,8 @@ Read `references/rebuild.md` (procedure, fields, colours, pictures, edges, facts
    type): do the main line's words and the shapes tell what the method does? If not, change names, order or room before any detail. Then open `fig.png` and `fig.compare.png`, and the 100 % tiles of `$PAPERFIG zoom … --out …/zoom` (whole, the figure
    is shrunk to fit: a user caught a line on a border and a fork with no stem that a whole-figure look missed): a line running along or touching a box's or panel's edge; a fork whose lines split right at their source with no visible shared stem; an arrowhead crowding a label; neighbours not quite in line or peers not quite the same size; text touching its box's edge; a box much larger than its text.
    Look as a designer (`line-slanted`, `line-through`, `line-detour`, `line-crossings`,
-   `line-parallel`, `line-on-border`, `fork-stem`, `head-near-text`, `line-end-corner`, `line-end-invisible`, `line-end-group`, `near`, `title-room`, `band-short`, `overlap`, `notation`, `void`, `module-bare`, `repeat-lost`, `fill-dark`, `aspect-off`, `outline-lost`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers`, `type-title`, `type-flat` and `glance` warnings are
-   fixed, never kept — a figure is read by colour-blind reviewers and printed in greyscale): is anything worse than the render (hierarchy, type,
+   `line-parallel`, `line-on-border`, `fork-stem`, `head-near-text`, `line-end-corner`, `line-end-invisible`, `line-end-group`, `near`, `title-room`, `band-short`, `overlap`, `notation`, `void`, `module-bare`, `repeat-lost`, `fill-dark`, `aspect-off`, `outline-lost`, `panel-empty`, `figure-empty`, `cvd-confusable`, `gray-confusable`, `text-contrast`, `type-peers`, `type-title`, `type-flat`, `name-lost` and `glance` warnings are
+   fixed, never kept (`run deliver` refuses them) — a figure is read by colour-blind reviewers and printed in greyscale): is anything worse than the render (hierarchy, type,
    fills, spacing)? *peers* — everything at one level drawn alike? *redundancy* — does an element repeat what another
    says? *precedent* — would a published figure do this? *necessity* — does each element help the reader? Edit the
    scene (targeted edits) and build again into the same folder until it is as good as the render and the lint is

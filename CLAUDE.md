@@ -61,6 +61,6 @@ General rules (think first, keep it simple, surgical diffs, verify on the real a
 ## Release
 - "push" / "发布" here = full suite green → push (only when said in the current request).
 - Upload zip for skill hosts (3 MB cap, packed and unpacked; root/dir/file depth): `python3 tools/release_zip.py OUT.zip`
-  packs HEAD (`--worktree` packs uncommitted tracked edits) with cards/*.json as one gzip, kb/cards.json.gz, and
+  packs HEAD (`--worktree` packs uncommitted tracked edits) with cards/*.json as one bz2 file, kb/cards.json.bz2, and
   without kb/index.json; it checks every card loads identically and refuses a package past the limits. The loader
   reads loose cards/ over the pack.

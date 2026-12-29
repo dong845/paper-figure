@@ -3,7 +3,6 @@ grows with use (``$PAPERFIG_DATA`` or ``~/.local/share/paper-figure``). Every en
 ``validate`` rejects anything unsourced. ``query`` assembles the brief a run starts from."""
 from __future__ import annotations
 
-import gzip
 import json
 import os
 import re
@@ -21,9 +20,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 REPO_KB = REPO_ROOT / "kb"
 # Cards and domain notes sit at the top level, not under kb/: a skill package allows one directory level (root/dir/file).
 REPO_CARDS = REPO_ROOT / "cards"
-# The release zip (tools/release_zip.py) ships the repo cards as one gzip file in the kb dir instead of cards/*.json:
+# The release zip (tools/release_zip.py) ships the repo cards as one bz2 file in the kb dir instead of cards/*.json:
 # the same cards, byte for byte, in a fifth of the space (a skill host caps the unpacked package at 3 MB).
-CARDS_PACK = "cards.json.gz"
+CARDS_PACK = "cards.json.bz2"
 _ABSENT = "\u0000"  # in the pack: this card has no such field
 REPO_DOMAINS = REPO_ROOT / "domains"
 CARD_SCHEMA = REPO_ROOT / "schemas" / "card.schema.json"
@@ -541,7 +540,8 @@ def gaps(kb_dir=None, data=None, thin=3, cards: dict | None = None) -> dict:
 
 
 def write_cards_pack(cards_dir: Path, out: Path) -> int:
-    """Pack every cards/*.json into one gzip file (CARDS_PACK) that _load_cards reads like the loose files."""
+    """Pack every cards/*.json into one compressed file (CARDS_PACK) that _load_cards reads like the loose files. bz2: 264 KB less than gzip
+    of the 3 MB a skill host allows, 2026-12-30."""
     cards = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(Path(cards_dir).glob("*.json"))]
     if not cards:
         raise PaperFigError(f"no cards to pack in {cards_dir}")
@@ -550,14 +550,27 @@ def write_cards_pack(cards_dir: Path, out: Path) -> int:
     body = json.dumps({"about": "The repo's cards/*.json in one file (tools/release_zip.py) — do not edit; edit "
                                 "cards/<id>.json in the repo.", "count": len(cards), "cards": fields},
                       separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-    Path(out).write_bytes(gzip.compress(body, compresslevel=9, mtime=0))
+    import bz2
+    Path(out).write_bytes(bz2.compress(body, 9))
     return len(cards)
+
+
+def _unpacked(pack: Path) -> bytes:
+    try:
+        import bz2
+    except ImportError:  # a Python built without it: the program of that name is on every macOS and Linux
+        import subprocess
+        try:
+            return subprocess.run(["bzip2", "-dc", str(pack)], capture_output=True, check=True).stdout
+        except (OSError, subprocess.CalledProcessError) as e:
+            raise ValueError(f"this Python has no bz2 module and `bzip2` did not read it: {e}") from e
+    return bz2.decompress(pack.read_bytes())
 
 
 def _read_pack(pack: Path) -> list[dict]:
     """A shipped pack that cannot be read is a broken install, not an empty knowledge base: fail loudly."""
     try:
-        data = json.loads(gzip.decompress(pack.read_bytes()).decode("utf-8"))
+        data = json.loads(_unpacked(pack).decode("utf-8"))
     except (OSError, EOFError, ValueError) as e:
         raise PaperFigError(f"{pack}: unreadable card pack ({e}) — reinstall the skill") from e
     fields = data.get("cards") if isinstance(data, dict) else None

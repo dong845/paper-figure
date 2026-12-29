@@ -65,7 +65,9 @@ def _default_concurrency():
 #     reaches it, so it cannot carry instructions or a path either.
 _WORK_NAME = "plate.png"
 import threading as _threading
-_QUOTA_HIT = _threading.Event()  # set when a job reports the account's usage limit or a refused model: no retries, no further jobs
+_QUOTA_HIT = _threading.Event()  # set when a job reports the account's usage limit or no model it may use: no retries, no further jobs
+_REFUSED: list = []  # models Codex refused in this batch (None: the one of its own setting)
+_MODEL_LOCK = _threading.Lock()
 INSTR = (
     "Generate ONE image using your hosted image_generation tool (the 'image_generation' feature is "
     "enabled — it is NOT a local model and NOT PIL). The image prompt is the text between the two "
@@ -189,6 +191,18 @@ def _why_no_image(rollout):
         return (f"Codex refused its model: {msg} Run again with --model NAME"
                 + (f" (this account's: {', '.join(usable)})" if usable else "") + ", or change `model` in ~/.codex/config.toml.")
     return f"Codex ended the session with an error: {msg}"
+
+
+def _next_model(refused):
+    """After a refusal: the model to go on with, or None. The last of the account's list first (the lightest: it only calls the image
+    tool), then the ones above it. Codex's own setting is not touched; the batch says what it used."""
+    with _MODEL_LOCK:
+        if refused not in _REFUSED:
+            _REFUSED.append(refused)
+            new = next((m for m in reversed(usable_models()) if m not in _REFUSED), None)
+            if new:
+                print(f"  going on with --model {new} (this account has it; ~/.codex/config.toml is unchanged)", file=sys.stderr)
+        return next((m for m in reversed(usable_models()) if m not in _REFUSED), None)
 
 
 def usable_models(cache=None):
@@ -420,7 +434,7 @@ def _orient_clause(orientation):
 
 
 def _generate_one(prompt, out_path, *, orientation, timeout, refs=(), ref_intent=None, style_ref=None, model=None):
-    """Generate one plate into `out_path`. True on success.
+    """Generate one plate into `out_path`. True on success, None when Codex refused the model.
 
     The sub-agent runs in a fresh EMPTY directory — its whole writable world, since it runs with no
     approvals — holding only copies of the references under neutral names. The result is moved to
@@ -482,8 +496,10 @@ def _generate_one(prompt, out_path, *, orientation, timeout, refs=(), ref_intent
             why = _why_no_image(_rollout_for_thread(_thread_id(stdout)))
             if why:
                 print("  WHY: " + why, file=sys.stderr)
-                if "usage limit" in why or "refused its model" in why:
+                if "usage limit" in why:
                     _QUOTA_HIT.set()  # every other job would hit the same wall: stop the batch now
+                if "refused its model" in why:
+                    return None
             return False
         out_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(produced), str(out_path))
@@ -795,17 +811,27 @@ def main(argv=None):
         worklist.append((item, out_path))
 
     def _work(item, out_path):                              # independent per item (own file, own subprocess)
-        for attempt in range(1 + max(0, args.retries)):     # a run that returns no image is retried (a lost render
+        model = args.model or (_next_model(None) if _REFUSED else None)
+        attempt = 0
+        while attempt <= max(0, args.retries):              # a run that returns no image is retried (a lost render
             if _QUOTA_HIT.is_set():                         # the account's limit: retrying only burns calls
                 print(f"  skipped {out_path}: Codex would refuse it for the same reason (WHY above)", file=sys.stderr)
                 return False
             if attempt:                                     # cost the MARS blind run its third concept)
                 print(f"  retry {attempt}: {out_path} — the last attempt produced no image", file=sys.stderr)
-            if _generate_one(item["prompt"], out_path, orientation=_orientation_for(item, args.orientation),
-                             timeout=args.timeout, model=args.model,
-                             refs=item.get("_refs") or refs_for(item, args.ref_dir),
-                             ref_intent=args.ref_intent, style_ref=style_ref):
+            done = _generate_one(item["prompt"], out_path, orientation=_orientation_for(item, args.orientation),
+                                 timeout=args.timeout, model=model,
+                                 refs=item.get("_refs") or refs_for(item, args.ref_dir),
+                                 ref_intent=args.ref_intent, style_ref=style_ref)
+            if done:
                 return True
+            if done is None:                                # refused: another of the account's models, unless one was asked for
+                model = None if args.model else _next_model(model)
+                if not model:
+                    _QUOTA_HIT.set()
+                    return False
+                continue
+            attempt += 1
         return False
 
     conc = max(1, min(args.concurrency, len(worklist)))

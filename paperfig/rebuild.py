@@ -1887,7 +1887,8 @@ class Rebuild:
             if run > 0.55 * self.W and (run > 1.8 * max(span, 1) or back > 0.4 * self.W):
                 out.append(("warn", "line-detour", f"line {eid} runs " + (f"{run:.0f} px around for {span:.0f} px of distance" if run > 1.8 * max(span, 1)
                                                                           else f"{back:.0f} px back against the reading direction") + " — "
-                            "a loop: a short return arrow beside the row, or a pair of matching `port` tags"))
+                            "a loop: a short return arrow beside the row, or a pair of matching `port` tags "
+                            f"(`paperfig rebuild tag SCENE {eid} --name \"what it carries\"`)"))
         # an arrowhead that stops beside a label it does not point at crowds it (a blind run: "the arrowhead sits close
         # under its label"); 4 pt at print is about where a reader starts to see them as touching
         arrows = {e.get("id", f"e{i}"): e.get("arrow", "end") for i, e in enumerate(self.s.get("edges", []))}
@@ -2036,8 +2037,8 @@ class Rebuild:
         if crossings > 3 or worst and by_line[worst] > 2:  # 15 delivered figures have none, but one with 4 that every blind reader named (2026-12-29)
             a, b = ends_of[worst]
             out.append(("warn", "line-crossings", f"{crossings} line crossings, {by_line[worst]} of them by line {worst} ('{a}' → '{b}') — a tangle reads "
-                        f"slowly: {'end that line in a pair of matching `port` tags' if by_line[worst] > 2 else 'move blocks so lines run side by side'}, "
-                        "or start it on the other side"))
+                        "slowly: " + (f"end that line in a pair of matching `port` tags (`paperfig rebuild tag SCENE {worst} --name \"what it carries\"`)"
+                                      if by_line[worst] > 2 else "move blocks so lines run side by side") + ", or start it on the other side"))
         for eid, pts, ends in self.lines:
             for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
                 if abs(x2 - x1) > 1.5 and abs(y2 - y1) > 1.5:
@@ -2473,6 +2474,7 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
     out.extend(_output_problems(scene, analysis_path))
     out.extend(_state_problems(scene, analysis_path))
     out.extend(_form_problems(scene, analysis_path))
+    out.extend(_name_problems(scene, analysis_path))
     out.extend(_legend_problems(scene))
     out.extend(_unstated_problems(scene, analysis_path, facts_path, text))
     if facts_path:
@@ -2586,6 +2588,28 @@ def _weight_on(label: str, w: str) -> bool:
         return False
     rest = a.replace(b, "", 1) if a.endswith(b) else a
     return a == b or (a.endswith(b) and not rest.endswith(("-", "+", "1")))
+
+
+def _name_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str]]:
+    """A new part the paper gives a short name, drawn as another part (`drawn_as`), whose name is nowhere in the figure: a reader who meets
+    TGM in the text looks for it here (2026-12-29; the only one of 40 new parts in nine delivered figures). Parts under a plainer name of their own are a choice."""
+    if not analysis_path or not Path(analysis_path).is_file():
+        return []
+    try:
+        parts = {c["id"]: c for c in json.loads(Path(analysis_path).read_text(encoding="utf-8")).get("components", [])}
+    except (ValueError, KeyError, TypeError):
+        return []
+    flat = lambda s: re.sub(r"[^a-z0-9]+", " ", html.unescape(re.sub(r"<[^>]+>", " ", str(s or ""))).lower()).strip()  # noqa: E731
+    said = f" {flat(' '.join(str(e.get(k) or '') for e in [*scene.get('elements', []), *scene.get('edges', [])] for k in ('text', 'label')))} "
+    out = []
+    for m in (scene.get("facts") or {}).get("drawn_as") or []:
+        into = m.get("into") if isinstance(m.get("into"), list) else [m.get("into")]
+        for c in (parts[i] for i in m.get("ids", []) if i in parts and i not in into):
+            short = flat(c.get("abbrev"))
+            if c.get("role") == "proposed" and short and f" {short} " not in said and f" {flat(c.get('name'))} " not in said:
+                out.append(("warn", "name-lost", f"'{c['id']}' is drawn as {', '.join(repr(i) for i in into)} and the paper's name for it, {c['abbrev']} ({c.get('name')}), "
+                            "is nowhere in the figure — put the short name into that part's label"))
+    return out
 
 
 def _form_problems(scene: dict, analysis_path=None) -> list[tuple[str, str, str]]:
@@ -3127,6 +3151,10 @@ def main(argv=None):
     cb.add_argument("--out", required=True, help="folder for the combined scene.json and render.png")
     cb.add_argument("--gap", type=float, default=40.0)
     cb.add_argument("--title", help="a short title above the detail row (e.g. 'Inside the VN-In bridge')")
+    tg = sub.add_parser("tag", help="a long or crossing line → a pair of matching tags beside its two ends (scene.json is changed)")
+    tg.add_argument("scene")
+    tg.add_argument("line", help="its id in the scene or the lint report")
+    tg.add_argument("--name", help="what both tags read: what travels along the line (default: the line's label)")
     b = sub.add_parser("build", help="scene JSON → draw.io + PNG/PDF + compare sheet")
     b.add_argument("scene")
     b.add_argument("--out", required=True)
@@ -3141,6 +3169,12 @@ def main(argv=None):
         return
     if a.cmd == "combine":
         print(combine(a.top, a.bottom, a.out, a.gap, a.title))
+        return
+    if a.cmd == "tag":
+        from .tags import tag_line
+        done = tag_line(a.scene, a.line, a.name)
+        print(f"line {a.line} → tags {' and '.join(done['tags'])}; build again" + ("" if done["legend"] else
+              " (a legend entry for the tag, `\"port\": true`, if the figure has a legend)"))
         return
     if a.cmd == "flatten":
         for f in a.renders:

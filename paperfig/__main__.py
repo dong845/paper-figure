@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -33,7 +34,6 @@ def parse_mix(items) -> dict:
 def _years(text):
     if not text:
         return None
-    import re
 
     m = re.fullmatch(r"\s*(\d{4})\s*(?:-\s*(\d{4}))?\s*", text)
     if not m:
@@ -504,6 +504,22 @@ def main(argv=None) -> int:
     mr.add_argument("--zoom", help="x,y,w,h: also write ×4 zooms of that region")
     mr.add_argument("--slice", type=int, help="slice along the last axis of a volume")
     mr.add_argument("--source", help='where the image is from, for the caption ("an IXI T1 slice (CC BY-SA 3.0)")')
+    gu = sub.add_parser("guide", help="the named sections of a reference (references/NAME.md), without the rest of it")
+    gu.add_argument("name", help="design, branches, layout, …")
+    gu.add_argument("sections", nargs="*", help="the first words of each heading; none: list the headings")
+    pc = sub.add_parser("picture", help="a real photograph or clip anyone may print, from Wikimedia Commons, with its credit")
+    pcs = pc.add_subparsers(dest="picture_cmd", required=True)
+    ps = pcs.add_parser("search", help="candidates with a free licence -> OUT/candidates.png (numbered) + .json; only the words are sent")
+    ps.add_argument("words", help='what the picture shows, never the paper or its method ("cars on a road")')
+    ps.add_argument("--video", action="store_true", help="clips, to take frames from")
+    ps.add_argument("--out", required=True)
+    pt = pcs.add_parser("take", help="candidate N -> PNG file(s); the credit goes into OUT/credits.json")
+    pt.add_argument("number", type=int)
+    pt.add_argument("--out", required=True, help="the folder given to `search`")
+    pt.add_argument("--name", required=True)
+    pt.add_argument("--frames", type=int, default=1, help="so many frames, evenly spread from --from to --to")
+    pt.add_argument("--from", dest="start", type=float, default=0.0, help="seconds")
+    pt.add_argument("--to", dest="end", type=float, help="seconds (default: the clip's end)")
     zm = sub.add_parser("zoom", help="the figure in overlapping enlarged tiles: the 100 %% pass for the review and audit")
     zm.add_argument("png")
     zm.add_argument("--out", required=True)
@@ -805,6 +821,35 @@ def main(argv=None) -> int:
             print(f"{len(r['files'])} pictures -> {a.out} (sampled {r['metrics']['sampled_fraction']:.1%}, "
                   f"zero-filled NRMSE {r['metrics']['nrmse_zero_filled']})")
             print(f"caption note: {r['caption_note']}")
+            return 0
+        if a.cmd == "guide":
+            f = Path(__file__).resolve().parents[1] / "references" / f"{a.name}.md"
+            if not f.is_file():
+                raise PaperFigError(f"no reference '{a.name}': one of {', '.join(sorted(p.stem for p in f.parent.glob('*.md')))}")
+            parts = [s for s in re.split(r"(?m)^(?=## )", f.read_text(encoding="utf-8")) if s.startswith("## ")]
+            heads = [s.split("\n", 1)[0][3:] for s in parts]
+            for want in a.sections:
+                hit = next((s for h, s in zip(heads, parts) if h.lower().startswith(want.lower())), None)
+                if hit is None:
+                    raise PaperFigError(f"no section '{want}' in {f.name}: " + " · ".join(heads))
+                print(hit.rstrip() + "\n")
+            if not a.sections:
+                print("\n".join(heads))
+            return 0
+        if a.cmd == "picture":
+            from . import openpics
+            if a.picture_cmd == "search":
+                found = openpics.search(a.words, a.video)
+                if not found:
+                    print("nothing with a free licence: fewer or more common words")
+                    return 1
+                print(openpics.sheet(found, a.out))
+                for k, c in enumerate(found, 1):
+                    print(f"{k}. {openpics.credit(c)}" + (f" — {c['seconds']:.0f} s" if "seconds" in c else ""))
+                return 0
+            files = openpics.take(a.out, a.number, a.name, a.frames, a.start, a.end)
+            print("\n".join(files))
+            print("credit, for the caption draft: " + json.loads((Path(a.out) / openpics.CREDITS).read_text(encoding="utf-8"))[Path(files[0]).name]["credit"])
             return 0
         if a.cmd == "zoom":
             from .contact import zoom

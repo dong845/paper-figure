@@ -133,6 +133,37 @@ def test_doctor_names_a_configured_model_the_account_does_not_list(tmp_path):
     (tmp_path / "models_cache.json").write_text(json.dumps({"models": [{"slug": "gpt-y", "visibility": "list"}, {"slug": "in", "visibility": "hide"}]}))
     (tmp_path / "config.toml").write_text('model = "gpt-x"\n[projects."/a"]\nmodel = "gpt-y"\n')
     r = codex_model(tmp_path)
-    assert r[0]["ok"] is False and "'gpt-x'" in r[0]["detail"] and r[0]["detail"].endswith("--model NAME: gpt-y")
+    assert r[0]["ok"] is True and "'gpt-x'" in r[0]["detail"] and "another it lists (gpt-y)" in r[0]["detail"]  # a note: renders go on
     (tmp_path / "config.toml").write_text('model = "gpt-y"\n')
     assert codex_model(tmp_path) == [] and codex_model(tmp_path / "none") == []
+
+
+def test_a_batch_goes_on_with_a_model_the_account_has(tmp_path, monkeypatch, capsys):
+    gic = _gic()
+    man = tmp_path / "m.json"
+    man.write_text(json.dumps([{"id": f"concept-{i}", "filename": f"concept-{i}.png", "prompt": "A wide method diagram with three panels in a row"} for i in "abc"]))
+    monkeypatch.setattr(gic, "usable_models", lambda: ["big", "mid", "small"])
+    monkeypatch.setattr(gic, "_have_codex", lambda: True)
+
+    def batch(has, *flags):
+        asked = []
+
+        def job(prompt, out_path, *, model=None, **kw):
+            asked.append(model)
+            if model in has:
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_path.write_bytes(out_path.name.encode())
+                return True
+            return None
+        monkeypatch.setattr(gic, "_generate_one", job)
+        gic._REFUSED.clear()
+        gic._QUOTA_HIT.clear()
+        code = gic.main([str(man), "--out-dir", str(tmp_path / "out"), "--overwrite", "--allow-generic", *flags])
+        return code, capsys.readouterr().err, asked
+    for n in ("1", "3"):
+        code, err, asked = batch({"mid"}, "--concurrency", n)
+        assert code == 0 and asked.count("mid") == 3 and err.count("going on with --model mid") == 1
+    code, _, asked = batch(set(), "--concurrency", "1")
+    assert code == 1 and asked == [None, "small", "mid", "big"]  # each once, and the other pictures are not tried
+    code, _, asked = batch({"small"}, "--concurrency", "1", "--model", "gone")
+    assert code == 1 and asked == ["gone"]  # a model that was asked for is never swapped

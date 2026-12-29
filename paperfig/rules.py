@@ -27,6 +27,16 @@ INVARIANTS = frozenset({
     "min-font", "page-overflow", "png-mismatch",
 })
 
+# Render path: warnings a delivered figure does not keep (SKILL.md ⑥5 names the same ones; a test compares). Prose alone let two of nine
+# delivered figures keep one; one was the line that all four blind readers of its figure named as its weak point (2026-12-29).
+NEVER_KEPT = frozenset({
+    "line-slanted", "line-through", "line-detour", "line-crossings", "line-parallel", "line-on-border", "fork-stem",
+    "head-near-text", "line-end-corner", "line-end-invisible", "line-end-group", "near", "title-room", "band-short",
+    "overlap", "notation", "void", "module-bare", "repeat-lost", "fill-dark", "aspect-off", "outline-lost", "panel-empty",
+    "figure-empty", "cvd-confusable", "gray-confusable", "text-contrast", "type-peers", "type-title", "type-flat", "glance",
+    "name-lost",
+})
+
 # Tier 2 design checks of the plan validator (artifacts._figure_plan): id -> what the default asks.
 PLAN_RULES = {
     "plan:paradigm-concept": "one concept adapts the paradigm's source figure when the scout selected one",

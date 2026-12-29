@@ -3,7 +3,7 @@ out/paper-figure.zip; `--worktree` packs the tracked files as they are now, to c
 
 What ships is `git archive HEAD` (so `.gitattributes` export-ignore applies and uncommitted edits do not), with three
 changes that keep the unpacked package under the host's 3 MB cap without changing what a run sees:
-- cards/*.json (441 files, ~3.7 MB) become one gzip file, kb/cards.json.gz (~0.9 MB), which `kb.load_kb` reads;
+- cards/*.json (441 files, ~3.7 MB) become one bz2 file, kb/cards.json.bz2 (~0.7 MB), which `kb.load_kb` reads;
 - kb/index.json (~2.3 MB) is left out: it is generated from the cards, and only `kb validate`'s staleness check
   reads it (`kb index` rebuilds it from the pack when wanted);
 - the other .json files are written without line breaks and indents.

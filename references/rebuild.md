@@ -57,7 +57,8 @@ overrides them.
   its twin (*→ next chunk* on the output, *next chunk →* at the start). The facts gate follows the pair as one
   connection; a port without its twin fails (`port-unpaired`). Both tags carry **the same name**
   (`port-mismatch`: a blind run tagged one end "→ UDCP" and the other "I_in →", and the user asked what the tag
-  was), and the legend explains the tag (`legend-missing`).
+  was), and the legend explains the tag (`legend-missing`). `$PAPERFIG rebuild tag RUN/scene.json LINE --name "Video"` makes the pair out of
+  a line (its id in the lint report) in the nearest free places, or says what stands in them and by how many px.
   **`op`**: a circle with `symbol` (`+`, `C`, `×`) and **`eq`** — the id of the analysis equation it draws. An
   operation named in words (SKILL ③) that draws an equation stays an `op` with a word `text` beside it: a `box`
   titled "Weighted sum" skips the form check below. When
@@ -113,6 +114,12 @@ overrides them.
   **`text`**: free text; its box shrinks to the measured text, so
   lines attach at the words; `valign` (`top` / `middle` / `bottom`) places it in the given box — `top` for card titles
   of one and two lines that must start on one line; `vertical: true` for a label in a narrow gap.
+- **Sizes, to plan with** (so no build is spent on finding them, and no source is read): a box's label keeps 6 px to its sides and 3 px to top and bottom,
+  a tag's 6 and 2; a label that does not fit is set smaller (listed in `notes`; past 15 % a warning). `lead` words are 1.3 × `label`. A
+  trapezoid's slanted sides come in by 0.22 of its shorter side; `taper`: in / out (narrow end right / left), down / up (narrow end at the bottom / top).
+  `bars`: n bars, each w / (1.5 n − 0.5) wide, half a bar apart, bar k starting at 1.5 k of that width. `cells`: the box
+  divided evenly, less the gaps. `curve`: value v at step i of n stands at x = w · i / (n − 1), y = h · (1 − v), so a threshold line or a mark is placed by the same rule.
+  A text's width: `python3 -c "from paperfig.measure import measure; print(measure('Label', 24, True, 'Helvetica'))"` (size in render px, bold; `PYTHONPATH` as ever).
 - **Colours** come from the render. Override `fill` / `stroke` only when the paper needs a different meaning than
   the render gave (lines and blocks coloured by the branch they come from, a loss in the loss colour).
 - **Markup** in `text`: `<b> <i> <sub> <sup> <br> <small>` and `$…$` TeX (MathJax): `$F(S \odot \cdot)$`. Short

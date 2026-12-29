@@ -12,7 +12,7 @@ there is one. Classes 1–12 as of 2026-12-25, before the first batch with the s
 | 5 | a carried set drawn as one uniform thing, its members not told apart | `run check` (carried sets), reviewer |
 | 6 | no focal point: parts of equal weight, the overview repeated in the panels | form chosen from three; `first_look` of critic and reviewer |
 | 7 | what the method is for is missing: the condition, the number, the output | `must-show` |
-| 8 | stand-in pictures where the authors have real samples | asked at `references` (`ask`); otherwise authors-only |
+| 8 | stand-in pictures where the authors have real samples | asked at `references` (`ask`); since 2026-12-30 `picture search` finds a real one of the same kind that may be printed, before an image model is asked; otherwise authors-only |
 | 9 | text too small or too much, crowding, an empty area | `lint`; since the first batch a fix build may not say more than the build it fixes (`run round`) |
 | 10 | a colour or mark with two meanings, or without an entry in the key | `lint`, reviewer |
 | 11 | dark or heavy fills | `fill-dark` |
@@ -20,7 +20,7 @@ there is one. Classes 1–12 as of 2026-12-25, before the first batch with the s
 | 13 | the order in which the parts run is not told: which step comes first in a round, what is trained in which stage | `must-show` asks for it, and every point it lists is answered for (batch 1: two papers) |
 | 14 | the setting that is drawn reads as the rule of the method (one window and spacing drawn at every scale, where the text sets them per scale) | nothing yet (batch 1: one paper) |
 | 15 | the form says what no label says: a layer that widens drawn narrowing, a step the system runs drawn inside the model | since the redraws of batch 1 (two papers) the statements name the shape and what stands inside a part, and the claim checker judges them |
-| 16 | a line that is hard to trace: it runs across the figure and over the others (one line made all four crossings of a figure; the other delivered ones have none) | `line-crossings` names the line and the way out since 2026-12-29 (one paper; every blind reader named it); before, it was reported without a name and left |
+| 16 | a line that is hard to trace: it runs across the figure and over the others (one line made all four crossings of a figure; the other delivered ones have none) | `line-crossings` names the line since 2026-12-29 (one paper; every blind reader named it); `rebuild tag` replaces it and `run deliver` refuses a figure that keeps it since 2026-12-30 |
 
 ## Batches (skill frozen, papers unseen)
 | batch | skill | papers | errors in ours | points missing in ours | classes not on the list | fixed for |
