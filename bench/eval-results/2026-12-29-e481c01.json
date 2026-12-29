@@ -1,0 +1,95 @@
+{
+ "version": "e481c01",
+ "date": "2026-12-29",
+ "papers": {
+  "mog-vlm": {
+   "outcome": "win",
+   "votes": {
+    "ours": 4,
+    "authors": 0,
+    "tie": 0
+   },
+   "weak_ours": [
+    "The wiring is hard to follow: long lines loop back to the caption boxes on the left and run down the right side into the fusion column, with several crossings and small operators",
+    "Crowded and uneven: headings, plots and labels are packed tightly, the fusion column is cramped, and the final anomaly score is a small curve squeezed into a corner",
+    "Wiring is hard to trace: long lines run around the edges, loop back to the caption boxes and cross near the fusion column, so the reading order is not obvious at first",
+    "The fusion column is cramped: the operators, lambda_t and 1 - lambda_t are squeezed under the weight bars, and it is not clear at a glance which stream enters which multiplier",
+    "Arrow routing takes work: long lines run around the edges, loop back to the caption box and cross into the fusion panel, so the reading order is not obvious",
+    "Dense and tightly packed, with heavy headings competing with the plots; the frame-scoring row sits unlabelled between two panels and the final anomaly score is squeezed into a corner",
+    "The wiring takes effort: long lines run around the edges, loop back to the caption boxes and enter the fusion panel from several sides, so the reading order is not obvious",
+    "Tightly packed, with headings, plots and labels touching or crowding each other; the large bold headings and uneven panels look less polished"
+   ],
+   "weak_authors": [
+    "Much of the text is far too small at printed width: the hierarchical window box, the fusion steps and the refinement-effect plot are practically unreadable",
+    "Generic boxes with stock icons and no actual video content, plus a seven-item legend to decode and a bottom row that packs four mini-steps and a results plot into one strip",
+    "Much of the text is far too small at printed width: the hierarchical window box, the fusion steps and the refinement-effect plot are practically unreadable",
+    "Too many parts and colours: a seven-item legend to decode, generic icon boxes in the streams, a heavy dark header bar and an extra result plot that compete with the method",
+    "Much of the text is far too small at printed width: the window sizes, the fusion steps, the lambda plot and the refinement-effect plot are close to unreadable",
+    "Generic dashboard look: boxes with stock icons say little about what the streams do, the seven-item legend has to be decoded first, and the header bars, fonts and label alignment are inconsistent",
+    "Much of the text is too small at printed width: the window labels, the fusion steps, the lambda plot and the refinement plot are close to unreadable",
+    "Overloaded and generic: a seven-item legend, nested rounded cards, stock icons, and a fusion row split into four mini-panels plus a result plot that compete for attention"
+   ],
+   "strong_ours": [
+    "One real clip (a car scene) runs through the whole figure on a shared time axis, so the motion peak, the denser sampling, the high-scoring anchor frame and the refinement line up vertically and explain each other",
+    "Text is large and readable at printed width, and the concrete values (1 vs 3 FPS, > 2.3, > 0.5, weights 0.3 / 0.4 / 0.7) let me reconstruct the method without the paper",
+    "Real video frames sit on one shared time axis with the motion score, sampled frames, frame scores and window score, so I can follow one event (the car arriving) down through the whole method",
+    "Text is large enough to read at printed width, and the key numbers (1 vs 3 FPS, > 2.3, > 0.5, 15/10/5 frames, 0.3/0.4/0.7) sit where they act",
+    "Real video frames and time-aligned traces (motion z-score, frame score, window score) run down one shared axis, so the car event can be followed through every stage",
+    "Large, readable type with concrete values (1 FPS vs 3 FPS, > 2.3, > 0.5, 15/10/5 frames, weights 0.3/0.4/0.7) that explain the mechanism without the text",
+    "Real video frames sit above time-aligned signals (motion score, frame score, window score), so one can follow a passing car through sampling, anchor and refinement",
+    "Text is large and legible at printed width, with concrete values (1 FPS / 3 FPS, > 2.3, > 0.5, 0.3 / 0.4 / 0.7, 15/10/5 frames) that explain how the method works"
+   ],
+   "strong_authors": [
+    "Clear top-down structure: sampling on top, two colour-coded streams (frame-level purple, temporal-level teal) side by side, then fusion, so the overall architecture is understood quickly",
+    "The wide motion bar chart with threshold and the coloured sampling strip below it is an attractive, direct picture of adaptive sampling",
+    "The overall structure is clear at once: adaptive sampling on top, two colour-coded streams (frame-level and temporal-level) in the middle, fusion at the bottom",
+    "The large motion-gradient bar chart with threshold and the coloured sampling strip below it shows the motion-gated sampling idea attractively",
+    "The motion-gradient bar chart with its threshold sits directly above the sampled frame strip, so motion-driven dense sampling is visible at once",
+    "Clean top-to-bottom order: sampling, then two colour-coded parallel streams (purple frame-level, teal temporal-level), then fusion",
+    "Clear top-to-bottom order: sampling, then two colour-coded parallel streams (purple frame-level, teal temporal-level), then fusion; the overall architecture is grasped at once",
+    "The motion-magnitude bar chart with threshold and the sampling strip under it shows directly why frames get denser around the anomaly"
+   ],
+   "scores_ours": {
+    "faithfulness": 5,
+    "information": 4
+   },
+   "errors_ours": 0,
+   "differences_ours": {
+    "missing": 1,
+    "choice": 3,
+    "authors-only": 1
+   },
+   "scores_authors": {
+    "faithfulness": 2,
+    "information": 3
+   },
+   "errors_authors": 4,
+   "differences_authors": {
+    "error": 4,
+    "missing": 1,
+    "choice": 4,
+    "authors-only": 1
+   }
+  }
+ },
+ "summary": {
+  "papers": 1,
+  "wins": 1,
+  "ties": 0,
+  "losses": 0,
+  "errors_ours": 0,
+  "errors_authors": 4,
+  "votes_ours": 4,
+  "votes_authors": 0,
+  "votes_tie": 0,
+  "missing_ours": 1,
+  "missing_authors": 1,
+  "faithfulness_ours": 5.0,
+  "faithfulness_authors": 2.0,
+  "information_ours": 4.0,
+  "information_authors": 3.0
+ },
+ "missing": [],
+ "notes": [],
+ "note": "one unseen paper, a validation of the native cells / graph / curve elements; no reading test was run (a new paper has no earlier result to compare with)"
+}

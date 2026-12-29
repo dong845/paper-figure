@@ -1,0 +1,39 @@
+{
+ "paper": "mog-vlm",
+ "title": "MoG-VLM: Efficient Video Anomaly Detection through Motion-Guided Vision-Language Models",
+ "arxiv_id": "2610.31478",
+ "venue": "eccv",
+ "width": "double",
+ "figure": 2,
+ "figure_type": "overview",
+ "focus": null,
+ "domain": "video",
+ "blind": true,
+ "path": "render",
+ "code": {
+  "repo": "kdawoud91/MoG-VLM",
+  "ref": "bee29c948aa1be3d926b511d876bc546954bb294",
+  "paths": [
+   "configs/default.yaml",
+   "configs/datasets/ucf_crime.yaml",
+   "mog/motion/tgm.py",
+   "mog/motion/sampling.py",
+   "mog/anchor/hierarchical.py",
+   "mog/frame_level/captioning.py",
+   "mog/frame_level/prompts.py",
+   "mog/frame_level/propagate.py",
+   "mog/frame_level/qwen3_scorer.py",
+   "mog/temporal/stream.py",
+   "mog/fusion/f2_tiered.py",
+   "scripts/04b_eq6_refine_scores.py",
+   "scripts/06_temporal_stream.py",
+   "scripts/07_fuse_and_smooth.py"
+  ]
+ },
+ "note": "validation of the native cells / graph / curve elements and the render-shape fix (2026-12-29), skill frozen while it is drawn; picked by title and caption text only: a named method, released code, an overview figure of the whole method, a field (video anomaly detection) no earlier run covered. Published at BMVC; set at the ECCV text width, which is about the same",
+ "signatures": [
+  "MoG-VLM",
+  "Temporal Gradient Magnitude",
+  "TGM"
+ ]
+}

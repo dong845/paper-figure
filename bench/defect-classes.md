@@ -1,7 +1,7 @@
 # Defect classes seen when a delivered figure is compared with the authors'
 
 One line per class, not per case; a class is added when a batch shows something none of these covers. "Checked by" is what stops it now — a program where
-there is one. List as of 2026-12-25, before the first batch with the skill frozen.
+there is one. Classes 1–12 as of 2026-12-25, before the first batch with the skill frozen; later ones say when they came.
 
 | # | class | checked by |
 |---|---|---|
@@ -26,6 +26,7 @@ there is one. List as of 2026-12-25, before the first batch with the skill froze
 | batch | skill | papers | errors in ours | points missing in ours | classes not on the list | fixed for |
 |---|---|---|---|---|---|---|
 | 1, 2026-12-25 | `c2f4f00` | 4 | 1 (12; no checker saw it) | 2 | 2 (13, 14) | 13 and 9 (two and four papers); 12 (one paper, but an error, of a class listed as checked); tool faults met in two runs or more, or that end a run |
+| 2, 2026-12-29 | `e481c01` | 1 | 0 | 1 (7) | 1 (16) | 16 (one paper, but every reader named it, and the check that saw it gave no way out); tool faults that end a run or show a wrong picture |
 
 The error of batch 1 was found after the evaluation, by reading the experiment settings: `bench prepare` hands the runs and the checkers the method section only, and the
 value that settled it stands in the experiments. Before a batch is counted, compare every drawn setting with the **whole** paper (`paper.pdf` in the bench cache).
