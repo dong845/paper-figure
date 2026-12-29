@@ -850,6 +850,9 @@ def main(argv=None) -> int:
             f = Path(a.dir) / "critic" / f"{a.which}.claims.json"
             print(f"{len(json.loads(f.read_text(encoding='utf-8'))['claims'])} of {n} statement(s) to judge -> {f}")
             report, scene = Path(a.dir) / "report.md", Path(a.dir) / "scene.json"
+            near = K.guessed(json.loads(scene.read_text(encoding="utf-8"))) if a.which == "figure" and scene.is_file() else []
+            if near:
+                print("note: named by the words beside them (wrong? give the part `called` in the scene): " + "; ".join(near))
             if a.which == "figure" and report.is_file() and scene.is_file():
                 from .blueprint import Figure
                 from .pipeline import venue_width

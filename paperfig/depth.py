@@ -91,7 +91,9 @@ def _repeats(rb, comps, into, flows):
 
     def shown(el, n):
         inside = _within(rb, el.id)
-        if any(e.kind in ("bars", "stack", "dots") for e in (el, *inside)) or str(n).isdigit() and sum(
+        if any(e.kind in ("bars", "stack", "dots") for e in (el, *inside)) or any(
+                e.kind == "cells" and str(n) in {str(len(t)), str(len(t[0]))} for e in (el, *inside) for t in [e.spec.get("rows") or e.spec.get("values")]
+                ) or str(n).isdigit() and sum(
                 e.kind in ("box", "chip", "solid") for e in inside) >= int(n):
             return True
         texts = [e.spec.get("text") for e in (el, *inside)]

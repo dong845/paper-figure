@@ -1,5 +1,5 @@
 """Native draw.io shapes for what a concept render draws as a picture of a structure: 3D feature blocks, stacks of
-sheets, and the snowflake / flame that mark frozen and tuned parts.
+sheets, grids of cells (masks, weights, tokens), graphs, curves, and the snowflake / flame that mark frozen and tuned parts.
 
 Blocks and stacks are groups of ordinary draw.io cells — every grid cell, face and sheet its own shape, selectable,
 movable and recoloured like any box; the icons are single native shapes (inline stencils). All are vector in the PDF.
@@ -15,6 +15,8 @@ import math
 import random
 import urllib.parse
 import zlib
+
+from .errors import PaperFigError
 
 
 def stencil_style(xml: str) -> str:
@@ -141,6 +143,99 @@ def bar_boxes(w: float, h: float, values, align: str = "middle") -> list[list[fl
     bw = w / (1.5 * n - 0.5)
     tall = [max(h * v, 1.0) for v in values]  # a step at 0 keeps its place on the axis
     return [[1.5 * bw * k, (h - t) * (0.5 if align == "middle" else 1), bw, t] for k, t in enumerate(tall)]
+
+
+def grid_of(spec: dict, fill: str) -> list[list]:
+    """The entries of a `cells` element, one list per row: (key or value, fill, outline or None), None = no cell there.
+    `rows`: a string per row, one character per cell, looked up in `colors` ("#fill" or "#fill/#outline"; a space = no
+    cell). `values`: numbers 0–1 per row (a flat list = one row), tinted from white to `fill`; null = no cell."""
+    who = spec.get("id", "cells")
+    rows, values, colors = spec.get("rows"), spec.get("values"), spec.get("colors") or {}
+    if bool(rows) == bool(values):
+        raise PaperFigError(f"'{who}': cells take `rows` (a string per row, one character per cell, with `colors`) or `values` (0–1 per cell)")
+    if values and not isinstance(values[0], list):
+        values = [values]
+    table = rows or values
+    if len({len(r) for r in table}) != 1 or not len(table[0]):
+        raise PaperFigError(f"'{who}': every row of cells has the same length (here {', '.join(str(len(r)) for r in table[:8])}); a space or null leaves a cell out")
+    out = []
+    for r in table:
+        line = []
+        for x in r:
+            if x is None or x == " ":
+                line.append(None)
+            elif rows:
+                if x not in colors:
+                    raise PaperFigError(f"'{who}': `colors` has no entry for '{x}' (it has {', '.join(map(repr, colors)) or 'none'})")
+                f, _, s = str(colors[x]).partition("/")
+                line.append((x, f, s or None))
+            else:
+                if isinstance(x, bool) or not isinstance(x, (int, float)) or not 0 <= x <= 1:
+                    raise PaperFigError(f"'{who}': cell values are numbers from 0 to 1, not {x!r}")
+                line.append((x, mix("#ffffff", fill, x), None))
+        out.append(line)
+    return out
+
+
+def grid_cells(w: float, h: float, table, *, stroke: str, gap: float = 0.0, stroke_width: float = 0.7, mark=(),
+               mark_stroke: str = "#374151") -> list[dict]:
+    """A matrix, a mask, a table of weights or a row of tokens: one native cell per entry of `grid_of`, `gap` px apart (0 = a
+    grid). `mark`: [row, column, rows, columns] of each block of cells to outline (counted from 0)."""
+    nr, nc = len(table), len(table[0])
+    cw, ch = (w - gap * (nc - 1)) / nc, (h - gap * (nr - 1)) / nr
+    if min(cw, ch) <= 0:
+        raise PaperFigError(f"{nr} × {nc} cells with a gap of {gap:g} px do not fit in {w:.0f} × {h:.0f} px")
+    out = []
+    for i, row in enumerate(table):
+        for j, c in enumerate(row):
+            if c:
+                out.append({"id": f"c{i}_{j}", "geo": [(cw + gap) * j, (ch + gap) * i, cw, ch],
+                            "style": f"rounded=0;fillColor={c[1]};strokeColor={c[2] or stroke};strokeWidth={stroke_width:.2f};"})
+    for k, m in enumerate(mark):
+        i, j, n, o = (int(v) for v in m)
+        if not (0 <= i and 0 <= j and n > 0 and o > 0 and i + n <= nr and j + o <= nc):
+            raise PaperFigError(f"mark {list(m)}: [row, column, rows, columns] reaches outside the {nr} × {nc} cells")
+        out.append({"id": f"mark{k}", "geo": [(cw + gap) * j, (ch + gap) * i, cw * o + gap * (o - 1), ch * n + gap * (n - 1)],
+                    "style": f"rounded=0;fillColor=none;strokeColor={mark_stroke};strokeWidth={max(1.6, 2.4 * stroke_width):.2f};"})
+    return out
+
+
+def graph_of(spec: dict) -> tuple[dict, list]:
+    """The nodes {name: {at, text, fill, stroke, r}} and edges [{from, to, directed, weight, line, color}] of a `graph` element. A node
+    is [x, y] (0–1 across and down its box) or an object with `at`; an edge is "a-b", "a>b" (an arrow) or an object with `pair`."""
+    who = spec.get("id", "graph")
+    nodes = {str(k): dict(v) if isinstance(v, dict) else {"at": v} for k, v in (spec.get("nodes") or {}).items()}
+    if not nodes:
+        raise PaperFigError(f"'{who}': a graph takes `nodes` {{name: [x, y]}} (0–1 across and down its box) and `edges` [\"a-b\", \"a>b\"]")
+    for n, v in nodes.items():
+        at = v.get("at")
+        if not (isinstance(at, (list, tuple)) and len(at) == 2 and all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in at)):
+            raise PaperFigError(f"'{who}': node '{n}' needs its place [x, y], each from 0 to 1")
+    edges = []
+    for e in spec.get("edges") or []:
+        e = dict(e) if isinstance(e, dict) else {"pair": e}
+        pair = str(e.get("pair", ""))
+        hit = next(((a, b, sep) for sep in ">-" for a, _, b in [pair.partition(sep)] if a in nodes and b in nodes), None)
+        if hit is None:
+            raise PaperFigError(f"'{who}': edge '{pair}' joins two of its nodes as \"a-b\" or \"a>b\" (nodes: {', '.join(list(nodes)[:12])})")
+        edges.append({**e, "from": hit[0], "to": hit[1], "directed": hit[2] == ">"})
+    return nodes, edges
+
+
+def curves_of(spec: dict) -> list[list[float]]:
+    """The curves of a `curve` element: `values` one list of numbers 0–1 (their share of the height, left to right) or a list of lists."""
+    v = spec.get("values")
+    many = v if isinstance(v, list) and v and isinstance(v[0], list) else [v]
+    if not all(isinstance(c, list) and len(c) > 1 and all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in c) for c in many):
+        raise PaperFigError(f"'{spec.get('id', 'curve')}': a curve takes `values`, at least two numbers from 0 to 1, or a list of such lists")
+    return many
+
+
+def curve_points(w: float, h: float, curves, tracks: bool = False) -> list[list[tuple]]:
+    """Each curve's points in its box; `tracks`: every curve in a strip of its own, the first on top (the channels of a signal)."""
+    n = len(curves) if tracks else 1
+    s = h / n
+    return [[(w * i / (len(c) - 1), s * ((k if tracks else 0) + 1 - y)) for i, y in enumerate(c)] for k, c in enumerate(curves)]
 
 
 def _bar(cx, cy, ang, r0, r1, half):

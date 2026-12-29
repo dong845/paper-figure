@@ -25,7 +25,7 @@ from .errors import PaperFigError
 KINDS = ("understanding", "figure")
 VERDICTS = ("supported", "wrong", "unstated")
 STATE = {"frozen": "frozen", "tuned": "partly tuned", "trainable": "trained", "none": "parameter-free"}
-SHAPE = {"solid": "block", "stack": "stack", "bars": "row of bars", "picture": "picture", "box": "box"}
+SHAPE = {"solid": "block", "stack": "stack", "bars": "row of bars", "picture": "picture", "box": "box", "cells": "grid of cells", "graph": "graph", "curve": "curve"}
 ROLE = {"proposed": "new in this paper", "reused": "not claimed as new", "io": "input or output", "op": "operation"}
 NEAR = 40.0  # render px between a picture and the label that names it
 MEASURE = re.compile(r"\S*\s?×\s?\S*|x\s?\d+")  # "×4", "T×F×6": how often or how large, not what
@@ -38,6 +38,33 @@ def words(t) -> str:
         t = re.sub(r"<(sub|sup)>((?:(?!<su[bp]>).)*?)</\1>", lambda m: "_^"[m[1] == "sup"] + (
             m[2] if re.sub(r"<[^>]+>", "", m[2]).isalnum() else "{" + m[2] + "}"), t)
     return " ".join(html.unescape(re.sub(r"<[^>]+>", "", t)).split())
+
+
+def shown(e: dict) -> str:
+    """What a drawn structure says by its cells, nodes or bars: a mask with the wrong triangle is a wrong statement."""
+    kind = e.get("kind")
+    if kind == "bars":
+        v = e.get("values") or []
+        return f"drawn as {len(v)} bars of relative height " + ", ".join(f"{x:g}" for x in v)
+    if kind == "cells":
+        from .solids import grid_of
+        t = grid_of(e, "#000000")
+        size = f"drawn as {len(t)} row{'s' * (len(t) > 1)} × {len(t[0])} column{'s' * (len(t[0]) > 1)} of cells"
+        if e.get("rows"):
+            means, used = e.get("means") or {}, dict.fromkeys(c[0] for r in t for c in r if c)
+            size += ", " + ", ".join(f"{x} = {words(means[x])}" if x in means else f"{x} = a colour of its own" for x in used) if len(used) > 1 else ""
+            row = ["".join(c[0] if c else "_" for c in r) for r in t]
+        else:
+            row = [" ".join(f"{c[0]:g}" if c else "_" for c in r) for r in t]
+        most = 144 if e.get("rows") else 0 if e.get("illustrative") else 24  # a pattern is read whole; of many numbers only that they are drawn
+        return size + (": " + " / ".join(row) if len(t) * len(t[0]) <= most and len({c[0] for r in t for c in r if c}) > 1 else "")
+    if kind == "graph":
+        from .solids import graph_of
+        nodes, edges = graph_of(e)
+        call = lambda n: words(nodes[n].get("text")) or n  # noqa: E731
+        return f"drawn as a graph of {len(nodes)} nodes with the edges " + ", ".join(
+            f"{call(x['from'])} {'→' if x['directed'] else '–'} {call(x['to'])}" + (f" ({x['weight']:g})" if "weight" in x else "") for x in edges[:24])
+    return ""
 
 
 def _claim(eid: str, text: str) -> dict:
@@ -174,9 +201,7 @@ def of_scene(scene: dict) -> list[dict]:
         if not (called(i) or got or kind == "op"):
             continue
         s = name(i) + (f", in {name(up[i])}" if up.get(i) in els and called(up[i]) and (called(i) or kind == "op") else "")
-        if kind == "bars":
-            v = e.get("values") or []
-            s += f", drawn as {len(v)} bars of relative height " + ", ".join(f"{x:g}" for x in v)
+        s += f", {shown(e)}" if shown(e) else ""
         if e.get("state") in STATE:
             s += f", drawn as {STATE[e['state']]}"
         if e.get("shape") == "trapezoid":  # the shape says it: an encoder or projector narrows, a decoder widens
@@ -196,6 +221,12 @@ def of_scene(scene: dict) -> list[dict]:
     if str(scene.get("computed_with") or "").strip():
         out.append(_claim("computed_with", f"The drawn example is computed with {words(scene['computed_with'])}: what is fixed there is the method's own setting, and what is drawn follows from these values."))
     return out
+
+
+def guessed(scene: dict) -> list[str]:
+    """Parts the statements name by the words nearest to them: `called` in the scene settles it where the guess is wrong."""
+    els = {e["id"]: e for e in scene.get("elements", [])}
+    return [f"{i} → “{words(els[t]['text'])}”" for i, t in labels(scene).items() if els[t].get("in") != i]
 
 
 def of_analysis(a: dict) -> list[dict]:

@@ -17,7 +17,7 @@ Text never comes from the render: the image model misspells and invents; every s
 Scene (JSON; coordinates in render pixels, [x, y, w, h]):
   {"render": "concept.png", "print_width_in": 7.16,
    "type": {"family": "Helvetica", "title_family": "Nunito", "title": 30, "label": 24, "small": 20},
-   "elements": [ {"id", "kind": panel|lane|box|chip|op|picture|text|port|key|solid|stack|bars|dots, "box": [..] or "region": n, "in": parent id,
+   "elements": [ {"id", "kind": panel|lane|box|chip|op|picture|text|port|key|solid|stack|bars|cells|graph|curve|dots, "box": [..] or "region": n, "in": parent id,
                   "called" (a part without words: what it is meant as, for the claim checker; not drawn), "crop": [..] (picture: its place in the render when it moves), "vertical" (text runs upward),
                   picture: "depicts": icon|glyph|illustration|data, "src" (a real file), "illustrative",
                   "grounds": {"ref", "quote"} (illustration),
@@ -27,7 +27,11 @@ Scene (JSON; coordinates in render pixels, [x, y, w, h]):
                   sample beside its word); dots: "n", "color";
                   solid: "depth", "grid" [c, r, l], "grid_alpha", "marks", "mark_fill"; stack: "n", "offset", "toward",
                   "frames" (one file per sheet; else its picture repeats on every sheet); bars: "values" (0–1, one per
-                  level or step), "align": middle (an encoder's levels) | bottom (a schedule)}, ...],
+                  level or step), "align": middle (an encoder's levels) | bottom (a schedule);
+                  cells (a matrix, mask, weights, tokens): "rows" (a string per row, one character per cell, space = none) + "colors" {character:
+                  "#fill" or "#fill/#outline"} + "means" {character: words}, or "values" (0–1, tinted to "fill"); "gap", "mark" [[row, column, rows, columns]];
+                  graph: "nodes" {name: [x, y] (0–1) or {"at", "text", "fill", "r"}}, "edges" ["a-b", "a>b", {"pair", "weight", "line"}], "r";
+                  curve: "values" (0–1; a list, or one per curve), "axes", "tracks" (a strip per curve), "line"}, ...],
    "edges": [ {"from": id or [x, y], "to": id or [x, y], "via": [[x, y], ...], "line": solid|dash|dashdot|dot,
                "color", "width", "arrow": end|both|none, "label", "label_at": [x, y], "size" / "role": "small"
                (the label's type), "label_fill", "each": true (between two `bars`: one line per level, over the top),
@@ -60,6 +64,7 @@ from PIL import Image
 from . import depth
 from .errors import PaperFigError
 from .measure import measure
+from .solids import grid_of
 
 SNAP_PX = 12  # how far an estimated box side may move to meet a drawn edge
 # a trapezoid's taper → draw.io direction; draw.io turns a shape's connection points with its direction, so a
@@ -75,6 +80,8 @@ TEXT_COLOR = "#1f2937"
 JS_NAMES = frozenset("""at concat constructor copyWithin entries every fill filter find findIndex findLast findLastIndex flat flatMap forEach
     hasOwnProperty includes indexOf isPrototypeOf join keys lastIndexOf length map pop propertyIsEnumerable push reduce reduceRight reverse shift
     slice some sort splice toLocaleString toReversed toSorted toSpliced toString unshift valueOf values with""".split())
+STRUCTURES = ("solid", "stack", "bars", "cells", "graph", "curve")  # drawn as native parts (paperfig/solids.py), one element for lines and checks
+KINDS = ("panel", "lane", "box", "chip", "op", "picture", "text", "port", "key", "dots", *STRUCTURES)
 DASH = {"solid": None, "dash": "8 5", "dashdot": "10 4 2 4", "dot": "2 4"}
 
 
@@ -385,6 +392,8 @@ class Rebuild:
                 e["frames"] = [str((self.path.parent / f).resolve()) for f in e["frames"]]
             if e["id"] in self.els:
                 raise PaperFigError(f"duplicate element id '{e['id']}'")
+            if e.get("kind", "box") not in KINDS:
+                raise PaperFigError(f"'{e['id']}': no kind '{e['kind']}' — one of {', '.join(KINDS)}")
             if "region" in e:
                 if regions is None:
                     regions = {r["n"]: r for r in detect(self.render)}
@@ -417,11 +426,14 @@ class Rebuild:
                 box = [nx, ny, tw, th]
             el = El(e["id"], e.get("kind", "box"), box, e, parent=e.get("in"))
             at = list(map(float, e["sample_at"])) if e.get("sample_at") else box  # moved: its colours stay where drawn
-            if el.kind in ("panel", "lane", "box", "chip", "op", "port", "solid", "stack", "bars"):
+            if el.kind in ("panel", "lane", "box", "chip", "op", "port", *STRUCTURES):
                 f, s = _colors(self.a, at)
                 if el.kind == "lane":  # content covers a lane's middle: its tint is in the margin
                     f = self._margin_color(box, 0)
                 el.fill, el.stroke = (v[0] if isinstance(v, list) else v for v in (e.get("fill", f), e.get("stroke", s)))
+                if el.kind == "cells" and e.get("rows"):  # its cells have colours of their own: the commonest stands for it
+                    seen = [c[1] for r in grid_of(e, el.fill) for c in r if c]
+                    el.fill = max(seen, key=seen.count) if seen else el.fill
             self.els[el.id] = el
         for el in self.els.values():
             if el.parent:
@@ -442,6 +454,7 @@ class Rebuild:
         self.vertical_state: list[str] = []  # boxes with upright text whose state icon is not drawn
         self.band_short: list[str] = []  # panel bands too short for title + subtitle
         self.titles: dict[str, list[float]] = {}  # panel or titled group → where its title is drawn
+        self.node_boxes: dict[str, list] = {}  # graph id → its nodes, where a line can meet it
         self.lines: list[tuple[str, list, tuple]] = []  # (edge id, points, (from id, to id)) for the line checks
 
     # -- helpers
@@ -508,7 +521,7 @@ class Rebuild:
         rows overlap and whose centres are within ALIGN_PX share the cluster's median centre; the same for
         columns; boxes of one kind in one row whose heights differ by less than PEER_H share the largest height.
         Containers never move; `"align": false` keeps a part where the scene put it."""
-        kinds = ("box", "chip", "op", "solid", "stack", "picture", "port")
+        kinds = ("box", "chip", "op", "solid", "stack", "cells", "graph", "picture", "port")
         moved = []
         groups: dict = {}
         for el in self.els.values():
@@ -873,6 +886,72 @@ class Rebuild:
         self._group(el, [{"id": f"b{k}", "geo": g, "style": st}
                          for k, g in enumerate(bar_boxes(el.box[2], el.box[3], v, el.spec.get("align", "middle")))])
 
+    def _cells(self, el: El):
+        """A matrix, mask, table of weights or row of tokens, one native cell per entry (`grid_of`)."""
+        from .solids import grid_cells
+        sp = el.spec
+        self._group(el, grid_cells(el.box[2], el.box[3], grid_of(sp, el.fill), stroke=el.stroke, gap=float(sp.get("gap", 0)),
+                                   stroke_width=self._w(sp, 0.7, HAIR_PT), mark=sp.get("mark", ()), mark_stroke=sp.get("mark_stroke", LINE_COLOR)))
+
+    def _stroke_cell(self, cid, parent, pts, style: dict, ends=None):
+        """A native line inside a glyph: through `pts`, or from one of its cells to another (`ends`), which it then follows."""
+        a, b = ends or ("", "")
+        tie = f' source="{a}" target="{b}"' if ends else ""
+        mid = "".join(f'<mxPoint x="{x:.2f}" y="{y:.2f}"/>' for x, y in pts[1:-1])
+        st = _style({"edgeStyle": "none", "rounded": 0, "html": 1, "endArrow": "none", **style})
+        self.cells.append(f'<mxCell id="{cid}" value="" style="{html.escape(st, quote=True)}" edge="1" parent="{parent}"{tie}>'
+                          f'<mxGeometry relative="1" as="geometry"><mxPoint x="{pts[0][0]:.2f}" y="{pts[0][1]:.2f}" as="sourcePoint"/>'
+                          f'<mxPoint x="{pts[-1][0]:.2f}" y="{pts[-1][1]:.2f}" as="targetPoint"/>'
+                          + (f'<Array as="points">{mid}</Array>' if mid else "") + "</mxGeometry></mxCell>")
+
+    def _graph(self, el: El):
+        """A graph on its own nodes and edges: each node a circle, each edge a line tied to its two nodes (drag a node, its lines
+        follow)."""
+        from .solids import graph_of
+        sp = el.spec
+        w, h = el.box[2:]
+        nodes, edges = graph_of(sp)
+        r0 = float(sp.get("r", max(min(w, h) / 12, 2.5 / self.k)))
+        big = max(float(v.get("r", r0)) for v in nodes.values())
+        at = {n: (big + v["at"][0] * (w - 2 * big), big + v["at"][1] * (h - 2 * big)) for n, v in nodes.items()}
+        num = {n: f"{el.id}.n{k}" for k, n in enumerate(nodes)}
+        self._group(el, [])
+        for k, e in enumerate(edges):
+            wd = self._w(sp, 1.4, LINE_PT, "width") * (0.5 + 1.5 * float(e["weight"]) if "weight" in e else 1)
+            self._stroke_cell(f"{el.id}.e{k}", el.id, [at[e["from"]], at[e["to"]]], {
+                "strokeColor": e.get("color", sp.get("line_color", LINE_COLOR)), "strokeWidth": f"{wd:.2f}",
+                **({"endArrow": "block", "endFill": 1, "endSize": 3} if e["directed"] else {}),
+                **({"dashed": 1, "dashPattern": DASH[e["line"]]} if DASH.get(e.get("line")) else {})}, (num[e["from"]], num[e["to"]]))
+        for n, v in nodes.items():
+            r, (x, y) = float(v.get("r", r0)), at[n]
+            st = {"whiteSpace": "wrap", "html": 1, "fillColor": v.get("fill", el.fill), "strokeColor": v.get("stroke", el.stroke),
+                  "strokeWidth": f"{self._w(sp, 1.2, OUTLINE_PT):.2f}", "spacing": 0}
+            if v.get("text"):
+                size = float(v.get("size", self.t["small"]))
+                st.update(_font_keys(self.t["family"], size, False, v.get("color", TEXT_COLOR)))
+                self.min_pt.append((size * self.k, el.id))
+            self.node_boxes.setdefault(el.id, []).append([el.box[0] + x - r, el.box[1] + y - r, 2 * r, 2 * r])
+            self._cell(num[n], self._text_html(v["text"]) if v.get("text") else "", "ellipse;" + _style(st), geo=(x - r, y - r, 2 * r, 2 * r), parent=el.id)
+
+    def _curve(self, el: El):
+        """A signal, a schedule, a forecast: each curve one native line through its values; `axes` draws the two axes."""
+        from .solids import curve_points, curves_of
+        sp = el.spec
+        w, h = el.box[2:]
+        curves = curves_of(sp)
+        strokes, lines = (v if isinstance(v, list) else [v] * len(curves) for v in (sp.get("stroke", el.stroke), sp.get("line", "solid")))
+        if len(strokes) != len(curves) or len(lines) != len(curves):
+            raise PaperFigError(f"'{el.id}': `stroke` and `line` are one value or one per curve ({len(curves)})")
+        wd = f"{self._w(sp, 1.6, LINE_PT):.2f}"
+        self._group(el, [])
+        if sp.get("axes"):
+            ax = {"strokeColor": LINE_COLOR, "strokeWidth": f"{self._w({}, 1.2, OUTLINE_PT):.2f}", "endArrow": "block", "endFill": 1, "endSize": 3}
+            self._stroke_cell(f"{el.id}.axis_y", el.id, [(0, h), (0, 0)], ax)
+            self._stroke_cell(f"{el.id}.axis_x", el.id, [(0, h), (w, h)], ax)
+        for k, pts in enumerate(curve_points(w, h, curves, bool(sp.get("tracks")))):
+            self._stroke_cell(f"{el.id}.l{k}", el.id, pts, {"strokeColor": strokes[k], "strokeWidth": wd, "lineJoin": "round",
+                              **({"dashed": 1, "dashPattern": DASH[lines[k]]} if DASH.get(lines[k]) else {})})
+
     def _key(self, el: El):
         """A legend sample: a parameter state (`state`), an operator (`symbol`) or a line style (`line`). Its word is a
         `text` beside it."""
@@ -914,14 +993,15 @@ class Rebuild:
         2026-12-17: a hand-over tag sat 2 px above the pyramid box — "离的很近"). Overlaps are `overlap`'s; text
         labels sit close by design; an element and its own ancestors are not neighbours."""
         found, seen, tight = [], set(), {}
-        groups = [g for g in self.els.values() if g.children and g.kind != "lane"]
+        groups = [g for g in self.els.values() if g.children and g.kind != "lane" and _drawn(g.spec)]  # an unseen wrapper has no border to touch
+        tile = lambda a, b: a.parent == b.parent and a.kind == b.kind and all(abs(p - q) < 1.5 for p, q in zip(a.box[2:], b.box[2:]))  # noqa: E731
         for a in self.els.values():
-            if a.kind in ("text", "key", "lane") or not a.box:
+            if a.kind in ("text", "key", "lane") or not a.box or not _drawn(a.spec):
                 continue
             up = self._up(a.id)
             for g in groups:
-                if g.id == a.id or g.id in up or a.id in self._up(g.id) or frozenset((a.id, g.id)) in seen:
-                    continue
+                if g.id == a.id or g.id in up or a.id in self._up(g.id) or frozenset((a.id, g.id)) in seen or tile(a, g):
+                    continue  # tiles: peers of one size set side by side, a sheet of frames or tokens
                 ax, ay, aw, ah = a.box
                 gx, gy, gw, gh = g.box
                 dx = max(gx - (ax + aw), ax - (gx + gw))  # the gap along x (negative: they overlap in x)
@@ -1322,31 +1402,44 @@ class Rebuild:
         if self.raised:
             out.append(("info", "type-raised", f"type raised to {self.goal:g} pt at the print width: " + ", ".join(self.raised)))
         # colour codes: line colours, legend-key colours, block fills — where colour alone tells things apart
-        codes: dict = {}
+        codes: dict = {}  # (line or block, colour, a block's outline) → who carries it first
         pattern: dict = {}
-        outline: dict = {}
+        named: dict = {}  # a block's words beside it: with different words on every one, colour is not all that tells them apart
+        from .claims import labels, words
+        beside = {i: words(self.els[t].spec.get("text")) for i, t in labels(self.s).items() if i in self.els and t in self.els}
+
+        def block(fill, stroke, who, label=None):
+            edge = stroke.lower() if str(stroke).startswith("#") and color.de2000(stroke, fill) >= TONE_DE else None  # light tint + a darker outline of its hue (SKILL ③)
+            codes.setdefault(("block", fill.lower(), edge), who)
+            named.setdefault(("block", fill.lower(), edge), set()).add(label)
         for i, e in enumerate(self.s.get("edges", [])):
             if str(e.get("color", "")).startswith("#"):
-                codes.setdefault(e["color"].lower(), ("line", e.get("id", f"e{i}")))
+                codes.setdefault(("line", e["color"].lower(), None), e.get("id", f"e{i}"))
                 pattern.setdefault(e["color"].lower(), set()).add(e.get("line", "solid"))
         for el in self.els.values():
             if el.kind == "solid" and str(el.fill).startswith("#"):
-                codes.setdefault(el.fill.lower(), ("block", el.id))
-                if str(el.stroke).startswith("#") and color.de2000(el.stroke, el.fill) >= TONE_DE:
-                    outline[el.fill.lower()] = el.stroke  # light tint + a darker outline of its hue (SKILL ③)
+                block(el.fill, el.stroke, el.id, beside.get(el.id))
+            if el.kind == "cells" and el.spec.get("rows"):
+                for x, f, edge in dict.fromkeys(c for r in grid_of(el.spec, el.fill) for c in r if c):
+                    if f.startswith("#"):
+                        block(f, edge or el.stroke, f"{el.id} '{x}'")
             if el.kind == "key" and str(el.spec.get("color", "")).startswith("#"):
-                codes.setdefault(el.spec["color"].lower(), ("line", el.id))
+                codes.setdefault(("line", el.spec["color"].lower(), None), el.id)
                 pattern.setdefault(el.spec["color"].lower(), set()).add(el.spec.get("line", "solid"))
         cl = list(codes.items())
         cvd, gray = [], []
         for a in range(len(cl)):
             for b in range(a + 1, len(cl)):
-                (c1, (k1, i1)), (c2, (k2, i2)) = cl[a], cl[b]
+                ((k1, c1, o1), i1), ((k2, c2, o2), i2) = cl[a], cl[b]
                 if color.de2000(c1, c2) < TONE_DE:
                     continue  # one colour twice: not a code
+                if min(color.de2000(c, "#ffffff") for c in (c1, c2)) < 3 and i1.split(" '")[0] != i2.split(" '")[0]:
+                    continue  # white codes nothing, except beside the filled cells of its own grid
                 if k1 == k2 == "line" and not pattern[c1] & pattern[c2]:
                     continue  # told apart by their pattern
-                o1, o2 = outline.get(c1), outline.get(c2)
+                n1, n2 = named.get(cl[a][0], {None}), named.get(cl[b][0], {None})
+                if None not in n1 | n2 and not n1 & n2:
+                    continue  # told apart by their words
                 bad = [(k, color.de2000(color.simulate(c1, k), color.simulate(c2, k))) for k in ("protan", "deutan", "tritan")]
                 bad = [f"{k} ΔE {d:.0f}" for k, d in bad if d < TONE_DE and not (
                     o1 and o2 and color.de2000(color.simulate(o1, k), color.simulate(o2, k)) >= TONE_DE)]
@@ -1479,11 +1572,12 @@ class Rebuild:
         for el in self.els.values():
             if el.kind in ("text", "picture", "icon", "key", "op") or el.spec.get("depicts") == "data" and el.kind == "stack":
                 continue
-            for f in (str(el.fill), str(self.band_fills.get(el.id, ""))):
+            cells = [c[1] for r in grid_of(el.spec, el.fill) for c in r if c] if el.kind == "cells" else []
+            for f in dict.fromkeys((str(el.fill), str(self.band_fills.get(el.id, "")), *cells)) if el.kind != "curve" else ():
                 if not f.startswith("#") or len(f) != 7:
                     continue
                 rgb, L = color.hex_rgb(f), color.lab(f)[0]
-                big = el.box[2] * self.k >= 10 and el.box[3] * self.k >= 10  # not a dot or a cell: a block, band, panel
+                big = el.kind not in ("cells", "graph") and el.box[2] * self.k >= 10 and el.box[3] * self.k >= 10  # not a dot or a cell: a block, band, panel
                 if (L < 32 and max(rgb) - min(rgb) < 40 or L < 55 and big) and el.id not in dark:
                     dark.append(el.id)  # a panel's title band (band_fill) counts: a dark band with white type
         if dark:
@@ -1755,7 +1849,7 @@ class Rebuild:
             if arrows.get(eid, "end") not in ("end", "both") or ends[1] not in self.els:
                 continue
             t = self.els[ends[1]]
-            if t.kind in ("op", "bars") or t.children:
+            if t.kind in ("op", "bars", "graph", "curve") or t.children:
                 continue
             x, y = pts[-1]
             bx, by, bw, bh = t.box
@@ -1779,10 +1873,10 @@ class Rebuild:
                 el = self.els.get(end) if isinstance(end, str) else None
                 if el is None or el.kind in ("text", "op", "picture", "port", "key"):
                     continue
-                if str(el.spec.get("fill", "")).lower() in ("none", "transparent") and \
+                if el.kind == "graph" or str(el.spec.get("fill", "")).lower() in ("none", "transparent") and \
                         str(el.spec.get("stroke", "")).lower() in ("none", "transparent"):
                     x, y = pts[-1] if end == ends[1] else pts[0]
-                    kids = [self.els[c].box for c in el.children]
+                    kids = [self.els[c].box for c in el.children] if el.kind != "graph" else self.node_boxes.get(el.id, [])
                     gap = min((max(kx - x, 0, x - kx - kw) + max(ky - y, 0, y - ky - kh) for kx, ky, kw, kh in kids),
                               default=1e9)
                     if gap * self.k <= 4.0:  # a wrapper hugging its visible parts (within 4 pt): the line meets what is seen
@@ -1819,12 +1913,12 @@ class Rebuild:
                 if not (vert or horiz) or abs(ax - bx) + abs(ay - by) < 14:
                     continue
                 for el in self.els.values():
-                    if el.kind not in ("panel", "lane", "box", "chip", "solid", "stack", "picture") or (eid, el.id) in hugged:
+                    if el.kind not in ("panel", "lane", "box", "chip", "solid", "stack", "cells", "picture") or (eid, el.id) in hugged:
                         continue
                     if all(str(el.spec.get(k, "")).lower() in ("none", "transparent") for k in ("fill", "stroke")):
                         continue  # no border to see
                     x, y, w, h = el.box
-                    if el.kind in ("solid", "stack", "picture") and all(
+                    if el.kind in ("solid", "stack", "cells", "picture") and all(
                             x <= px <= x + w and y <= py <= y + h for px, py in ((ax, ay), (bx, by))):
                         continue  # a line drawn on a glyph is part of what it shows (an offset grid's links)
                     if vert:
@@ -1920,7 +2014,7 @@ class Rebuild:
             {"panel": self._panel, "lane": self._box, "box": self._box, "chip": self._box, "port": self._port,
              "op": self._op, "text": self._text, "key": self._key, "solid": self._solid,
              "stack": lambda x: self._stack(x, assets),
-             "bars": self._bars, "dots": self._dots
+             "bars": self._bars, "dots": self._dots, "cells": self._cells, "graph": self._graph, "curve": self._curve
              }.get(el.kind, lambda x: self._picture(x, assets))(el)
         for i, e in enumerate(self.s.get("edges", [])):
             self._edge(i, e)
@@ -2283,7 +2377,10 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
         elif d == "glyph" and not str(e.get("src", "")).lower().endswith(".svg"):
             out.append(("error", "glyph-raster", f"'{e['id']}': a structure cut from the render (blocks, tensors, sheets, "
                         "bars) is a picture whose lines do not line up and cannot be edited — draw it natively: kind "
-                        "\"solid\" (a block, tensor or slab, with its grid), \"stack\" (sheets), boxes and ops"))
+                        "\"solid\" (a block, tensor or slab, with its grid), \"stack\" (sheets), \"cells\" (a matrix, mask or tokens), \"graph\", \"curve\", boxes and ops"))
+        elif d == "glyph":
+            out.append(("info", "glyph-picture", f"'{e['id']}' is one picture in the delivered figure: nothing in it can be edited, and the claim check cannot read it — a mask, "
+                        "matrix or token row is kind \"cells\", nodes with lines \"graph\", a signal or schedule \"curve\"; keep the file only for what none of them draws"))
         elif d == "icon" and not e.get("src"):
             out.append(("warn", "icon-raster", f"'{e['id']}': an icon cut from the render is a raster in the figure — "
                         "use a native shape or a vector file (src) where one draws it; parameter states are `state`"))
