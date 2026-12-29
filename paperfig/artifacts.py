@@ -11,11 +11,12 @@ from pathlib import Path
 import jsonschema
 
 from .errors import PaperFigError
+from .words import count as word_count, weight
 
 SCHEMAS = {"draft-analysis": "draft_analysis", "code-analysis": "code_analysis", "refs": "refs", "facts": "facts",
            "figure-plan": "figure_plan"}
 KINDS = ("draft-analysis", "code-analysis", "facts", "refs", "card", "blueprint", "figure-plan")
-MIN_QUOTE = 12  # letters/digits (any script) a quote (or each part around an ellipsis) needs to be verifiable
+MIN_QUOTE = 12  # letters/digits (a Chinese character counts as two) a quote, or each part around an ellipsis, needs to be verifiable
 WINDOW = 3  # code excerpts may sit this many lines away from the cited line
 
 
@@ -36,7 +37,7 @@ def source_text(path) -> str:
 def quote_in(quote: str, norm_text: str) -> bool:
     parts = [normalise(p) for p in re.split(r"…|\.\.\.", quote or "")]
     parts = [p for p in parts if p]
-    if not parts or any(len(p) < MIN_QUOTE for p in parts):
+    if not parts or any(weight(p) < MIN_QUOTE for p in parts):
         return False
     pos = 0
     for p in parts:
@@ -49,8 +50,8 @@ def quote_in(quote: str, norm_text: str) -> bool:
 
 def quote_fault(quote: str, norm_text: str = "") -> str:
     """Why `quote_in` refused a quote: the words to put after "quote"."""
-    if any(len(p) < MIN_QUOTE for p in map(normalise, re.split(r"…|\.\.\.", quote or "")) if p):
-        return f"too short to look up (each part, also around “…”, needs {MIN_QUOTE} letters or digits; copy more of the sentence)"
+    if any(weight(p) < MIN_QUOTE for p in map(normalise, re.split(r"…|\.\.\.", quote or "")) if p):
+        return f"too short to look up (each part, also around “…”, needs {MIN_QUOTE} letters or digits, or {MIN_QUOTE // 2} Chinese characters; copy more of the sentence)"
     parts = [p for p in map(normalise, re.split(r"…|\.\.\.", quote or "")) if p]
     if len(parts) > 1 and all(p in norm_text for p in parts):
         return "in another order than the text (the pieces around “…” must follow the text's order)"
@@ -323,7 +324,7 @@ def _refs(data, probs):
         if data["selected"]:
             probs.append("offline: true but references are selected — offline means none were found or searched")
         notes = data.get("notes") or []
-        if len(" ".join(notes if isinstance(notes, list) else [str(notes)]).split()) < 2:
+        if word_count(" ".join(notes if isinstance(notes, list) else [str(notes)])) < 2:
             probs.append("offline: say why in notes (no search service answered; a no-reference derivation test …)")
         return
     if not data.get("queries"):
@@ -352,7 +353,7 @@ def _refs(data, probs):
         extra = [x for x in mr.get("used", []) if x not in mr.get("hits", [])]
         if extra:
             probs.append(f"method_route: used {', '.join(extra)} — not among the hits of the kb match")
-        if not mr.get("used") and len((mr.get("why_not") or "").split()) < 2:
+        if not mr.get("used") and word_count(mr.get("why_not")) < 2:
             probs.append("method_route: nothing used — say why_not (the hits draw a different structure, none found …)")
     sel_keys = [{paper_key(x) for x in (s.get("arxiv_id"), s.get("title"), s.get("url")) if x} for s in data["selected"]]
     for p in data.get("picked") or []:
@@ -366,7 +367,7 @@ def _refs(data, probs):
                      "role \"paradigm\" — or say selected: false with why_not")
     elif par["selected"] and len(roles) != 1:
         probs.append(f"paradigm: selected is true, so exactly one selected entry needs role \"paradigm\" ({len(roles)} found)")
-    elif not par["selected"] and len((par.get("why_not") or "").split()) < 2:
+    elif not par["selected"] and word_count(par.get("why_not")) < 2:
         probs.append("paradigm: selected is false — give why_not (e.g. the source paper has no method figure)")
 
 
@@ -394,7 +395,7 @@ def _brief_v2(data, bp, probs):
                      "(card + takes), or none_fit with why (references/derive.md step 7)")
     elif isinstance(st, dict):
         cal = st["calibration"]
-        if not cal.get("taken") and len(str(cal.get("none_fit") or "").split()) < 4:
+        if not cal.get("taken") and word_count(cal.get("none_fit")) < 4:
             probs.append("structure.calibration: name the cards taken from, or say in none_fit why none fits")
     _vocabulary(data, bp, probs)
     if "color_by" not in data:
@@ -488,7 +489,7 @@ def _vocabulary(data, bp, probs):
         pr = None
     kinds = {c.get("as") for c in v.get("choices") or [] if isinstance(c, dict)}
     if pr is not None and not ({"icon", "role", "scene"} & kinds) and (pr["icons"] >= VOCAB_ICON_PRIOR or pr["roles"] >= VOCAB_ROLE_PRIOR) \
-            and len(str(v.get("plain_because") or "").split()) < 8:
+            and word_count(v.get("plain_because")) < 8:
         probs.append(f"vocabulary: {kb.priors_line(pr)} — this field mostly pictures its actors and tools, and the plan "
                      "draws none: choose icons or a role cast for them, or say in plain_because why boxes serve this "
                      "reader better")
@@ -543,7 +544,7 @@ def _figure_plan(data, facts, refs, blueprint, probs, analysis=None, figure_type
                     probs.append(f"data_visuals[{i}] ({d['what']}): a dataset sample needs its {k}")
     for i, c in enumerate(data["concepts"]):
         if c["adapts"] == "none":  # no reference fits: designed from the material and the venue's conventions
-            if len(c.get("takes", "").split()) < 3:
+            if word_count(c.get("takes")) < 3:
                 probs.append(f"concepts[{i}]: adapts 'none' needs `takes` to name the conventions it follows "
                              "(venue, domain, material) — at least a short phrase")
             continue
@@ -804,7 +805,7 @@ def _against_analysis(data, analysis, bp, probs, figure_type=None):
                      "the method, not a routine loss: draw it (a pair-matrix per objective, after CLIP) and list the ids, "
                      "or give why_not")
     if sup is not None:
-        if not sup.get("ids") and len((sup.get("why_not") or "").split()) < 2:
+        if not sup.get("ids") and word_count(sup.get("why_not")) < 2:
             probs.append("supervision: list the drawn ids, or give why_not")
         if bp is not None:
             for x in sup.get("ids", []):

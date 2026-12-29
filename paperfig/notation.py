@@ -88,9 +88,9 @@ def read(path) -> dict:
             page.extract_text(visitor_text=visit)
             chars.append(("\n", ""))
         return from_chars(chars)
-    if path.is_dir() or path.suffix == ".tex":
-        from .extract import _resolve_inputs, _tex_main
-        return from_tex(_resolve_inputs(_tex_main(path)))
+    if path.is_dir() or path.suffix.lower() in (".tex", ".zip"):
+        from .tex import source
+        return from_tex(source(path))  # \\bx and \\R written out: an author's shorthand hides the letter's style
     if path.suffix.lower() in (".md", ".markdown", ".txt"):
         return from_tex(path.read_text(encoding="utf-8", errors="replace"))
     return {}

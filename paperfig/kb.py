@@ -15,6 +15,7 @@ import jsonschema
 
 from .color import de2000, simulate
 from .errors import PaperFigError
+from .words import count as word_count
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 REPO_KB = REPO_ROOT / "kb"
@@ -147,7 +148,7 @@ def taxonomy_problems(t, kb_dir=None) -> list[str]:
     for v in t.get("modality", []) or []:
         if v not in voc["modality"]:
             probs.append(f"taxonomy.modality '{v}' is not in kb/taxonomy.json")
-    if other and len((t.get("note") or "").split()) < 2:
+    if other and word_count(t.get("note")) < 2:
         probs.append("taxonomy: a value is 'other' — say what it is in note (recurring notes become vocabulary, `kb gaps`)")
     return probs
 
@@ -724,7 +725,7 @@ def validate(kb_dir=None, data=None) -> list[str]:
                 if cid not in k.cards:
                     probs.append(f"domains.{did}.conventions[{j}]: evidence card '{cid}' does not exist")
             cw = cv.get("conflicts_with") if isinstance(cv, dict) else None
-            if cw is not None and (not isinstance(cw, str) or len(cw.split()) < 3):
+            if cw is not None and (not isinstance(cw, str) or word_count(cw) < 3):
                 probs.append(f"domains.{did}.conventions[{j}]: conflicts_with must say which skill rule and why")
     by_fig = {}
     for cid, c in k.cards.items():

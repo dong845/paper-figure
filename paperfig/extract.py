@@ -12,10 +12,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from . import tex
 from .errors import PaperFigError
+from .words import CJK, count, cut
 
 METHOD_HEADINGS = re.compile(r"^\s*(\d+(\.\d+)*\.?\s*)?(the\s+)?(method|methods|methodology|approach|our approach|proposed method|model|framework|architecture)\b", re.I)
-SECTION_RE = re.compile(r"\\(section|subsection)\*?(?:\[[^\]]*\])?\{([^}]*)\}")  # \section[short]{Title} too
+# the same chapters in a Chinese draft: no spaces, so no word boundaries to look for
+ZH = {"intro": "引言|绪论|前言|概述", "skip": "引言|绪论|前言|概述|相关工作|相关研究|研究现状|国内外|文献综述|背景|预备知识|基础知识|问题描述|问题定义|符号|动机",
+      "method": "方法|模型|框架|算法|网络结构|网络设计|系统设计|架构", "eval": "实验|结果|评估|评价|仿真|消融",
+      "end": "讨论|结论|总结|结语|展望|致谢|参考文献|附录|补充材料|数据可用性|作者贡献", "impl": "实现细节|实施细节|实验细节|训练细节|超参数|参数设置"}
 
 
 @dataclass
@@ -37,61 +42,51 @@ class Draft:
 
 
 # ------------------------------------------------------------------ tex
-def _strip_comments(s: str) -> str:
-    return re.sub(r"(?<!\\)%.*", "", s)
+HEADING = re.compile(r"\\(section|subsection)\*?\s*(?:\[[^\]]*\]\s*)?(?=\{)")  # \section[short]{Title} too
 
 
-def _resolve_inputs(path: Path, seen=None, root: Path | None = None, missing: list | None = None) -> str:
-    """Inline \\input / \\include. LaTeX resolves them against the main file's folder (where it runs), not the
-    including file's; the including file's folder is the fallback. An input that cannot be found is reported
-    in `missing` — its text would silently be absent from the method text."""
-    seen = seen if seen is not None else set()
-    root = root or path.parent
-    if path in seen:
-        return ""
-    seen.add(path)
-    src = _strip_comments(path.read_text(encoding="utf-8", errors="replace"))
-
-    def repl(m):
-        name = m.group(2).strip()
-        for base in dict.fromkeys((root, path.parent)):
-            cand = base / name
-            if not cand.is_file() and cand.suffix != ".tex":
-                cand = cand.with_name(cand.name + ".tex")
-            if cand.is_file():
-                return _resolve_inputs(cand, seen, root, missing)
-        if missing is not None:
-            missing.append(name)
-        return ""
-
-    return re.sub(r"\\(input|include)\{([^}]*)\}", repl, src)
-
-
-def _tex_main(path: Path) -> Path:
-    if path.is_file():
-        return path
-    cands = [p for p in path.glob("*.tex") if "\\documentclass" in p.read_text(encoding="utf-8", errors="replace")]
-    if not cands:
-        raise PaperFigError(f"no .tex file with \\documentclass in {path}")
-    return sorted(cands, key=lambda p: -p.stat().st_size)[0]
+def _headings(body: str) -> list[tuple]:
+    """(start, end, command, title, label) of each heading; a title may hold braces of its own."""
+    out = []
+    for m in HEADING.finditer(body):
+        end = tex.group(body, m.end())
+        if end > 0:
+            label = re.match(r"\s*\\label\{([^}]*)\}", body[end:])
+            title = re.sub(r"\\label\{[^}]*\}", "", body[m.end() + 1:end - 1])
+            while m2 := re.search(r"\\texorpdfstring\s*(?=\{)", title):  # {as set}{as plain text}: the plain one
+                a = tex.group(title, m2.end())
+                b = tex.group(title, a) if a > 0 and title[a:a + 1] == "{" else -1
+                title = title[:m2.start()] + (title[a + 1:b - 1] + title[b:] if b > 0 else title[m2.end():])
+            out.append((m.start(), end, m[1], " ".join(re.sub(r"[{}]", "", _detex(title)).split()), label and label[1]))
+    return out
 
 
 def _tex(path: Path, blind: bool) -> Draft:
     missing: list = []
-    src = _resolve_inputs(_tex_main(path), missing=missing)
+    src = tex.source(path, missing)
     if blind:
         src = re.sub(r"\\begin\{(figure\*?|wrapfigure|subfigure)\}.*?\\end\{\1\}", "", src, flags=re.S)
         src = re.sub(r"\\caption(of)?\{(?:[^{}]|\{[^{}]*\})*\}", "", src)
-    body = src.split("\\begin{document}", 1)[-1].split("\\end{document}", 1)[0]
-    titled = {m[2]: m[1].strip() for m in re.finditer(r"section\*?(?:\[[^\]]*\])?\{([^}]*)\}\s*\\label\{([^}]*)\}", body)}
+    head, _, body = src.partition("\\begin{document}")
+    body = (body or head).split("\\end{document}", 1)[0]
+    # the abstract stands under its name, as in the PDF; some classes take it before the document starts
+    said = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", src, re.S)
+    if not said and (m := re.search(r"\\abstract\s*(?=\{)", src)) and (end := tex.group(src, m.end())) > 0:
+        said = re.compile(re.escape(src[m.start():end])).search(src)
+        text = src[m.end() + 1:end - 1]
+    elif said:
+        text = said[1]
+    if said:
+        body = f"\nAbstract\n{text.strip()}\n" + body.replace(said[0], "", 1)
+    titled = {label: title for _, _, _, title, label in _headings(body) if label}
     body = re.sub(r"\\(?:auto|name|[cC])?ref\{([^}]*)\}", lambda m: f"“{titled[m[1]]}”" if m[1] in titled else m[0], body)
     out, sections = [], []
     pos = 0
-    for m in SECTION_RE.finditer(body):
-        out.append(_detex(body[pos:m.start()]))
-        sections.append(Section(m.group(2).strip(), sum(len(x) for x in out) + 1, 1 if m.group(1) == "section" else 2))
-        out.append("\n" + m.group(2).strip() + "\n")
-        pos = m.end()
+    for start, end, cmd, title, _ in _headings(body):
+        out.append(_detex(body[pos:start]))
+        sections.append(Section(title, sum(len(x) for x in out) + 1, 1 if cmd == "section" else 2))
+        out.append("\n" + title + "\n")
+        pos = end
     out.append(_detex(body[pos:]))
     d = Draft("".join(out), sections, "tex")
     if missing:
@@ -99,30 +94,14 @@ def _tex(path: Path, blind: bool) -> Draft:
     return d
 
 
-def _zip_project(path: Path, blind: bool) -> Draft:
-    """An Overleaf / arXiv source archive: unpacked into a temporary folder (members that would land outside it are
-    refused), then read as a LaTeX project — at its root, or inside its one top-level folder."""
-    import tempfile
-    with tempfile.TemporaryDirectory() as tmp:
-        dest = Path(tmp).resolve()
-        try:
-            with zipfile.ZipFile(path) as z:
-                for m in z.infolist():
-                    target = (dest / m.filename).resolve()
-                    if target != dest and dest not in target.parents:
-                        raise PaperFigError(f"archive member {m.filename!r} would land outside the extraction folder")
-                z.extractall(dest)
-        except zipfile.BadZipFile as e:
-            raise PaperFigError(f"cannot read .zip {path}: {e}")
-        top = [p for p in dest.iterdir() if not p.name.startswith(("__MACOSX", "."))]
-        proj = top[0] if len(top) == 1 and top[0].is_dir() else dest
-        return _tex(proj, blind)
-
-
 def _detex(s: str) -> str:
     s = re.sub(r"\\(label|ref|cite[tp]?|eqref|includegraphics)(\[[^\]]*\])?\{[^}]*\}", "", s)
-    s = re.sub(r"\\(textbf|textit|emph|mathrm|text)\{([^}]*)\}", r"\2", s)
-    return re.sub(r"[ \t]+", " ", s)
+    for _ in range(3):  # bold in italics in a colour: the words stay
+        s = re.sub(r"\\textcolor(?:\[[^\]]*\])?\{[^{}]*\}\{((?:[^{}]|\{[^{}]*\})*)\}", r"\1", s)
+        s = re.sub(r"\{\s*\\color\s*(?:\[[^\]]*\])?\{[^{}]*\}((?:[^{}]|\{[^{}]*\})*)\}", r"\1", s)
+        s = re.sub(r"\\(textbf|textit|textsc|texttt|textsf|textrm|emph|underline|mathrm|text)\{([^{}]*)\}", r"\2", s)
+    s = re.sub(r"\\(?:bfseries|mdseries|itshape|upshape|sffamily|ttfamily|rmfamily|normalfont|selectfont|small|footnotesize|scriptsize|centering|noindent|maketitle)(?![A-Za-z])", "", s)
+    return re.sub(r"[ \t]+", " ", re.sub(r"(?<=[A-Za-z])\{\}", "", s))
 
 
 # ------------------------------------------------------------------ pdf
@@ -360,7 +339,7 @@ def _numbered_sections(text: str, is_chapter=None) -> list[Section]:
     """`is_chapter(offset)`: whether the title there has the size of a chapter heading (PDF only)."""
     sections = []
     # the number and the title may be on separate lines (common in PDF layouts); the title may be upper case
-    for m in re.finditer(r"(?m)^[ \t]*(\d+(?:\.\d+)*)\.?(?:[ \t]+|[ \t]*(?:\n[ \t]*){1,2})([A-Z][A-Za-z\-,: ]{2,70})$", text):
+    for m in re.finditer(r"(?m)^[ \t]*(\d+(?:\.\d+)*)\.?(?:[ \t]+|[ \t]*(?:\n[ \t]*){1,2})([A-Z][A-Za-z\-,: ]{2,70}|[%s][^\n。，；！？]{1,40})$" % CJK, text):
         parts = m.group(1).split(".")
         if int(parts[0]) > 12 or int(parts[0]) == 0 or any(len(p) > 2 for p in parts) or any(int(p) > 20 for p in parts[1:]):
             continue  # table values such as "65.2 OK-VQA", "0.78 Bandit" or "4.61 PGD" are not headings
@@ -411,7 +390,7 @@ NAMED_HEADING = re.compile(r"^(introduction|background|related\s+work|preliminar
                            r"(the\s+|our\s+)?(learning\s+)?algorithm|(our\s+|the\s+)?(model|framework|architecture)|"
                            r"(proposed|our)\s+(method|approach)|"
                            r"acknowledge?ments?|appendix|supplementary(\s+(material|information))?|"
-                           r"data\s+availability|code\s+availability|online\s+methods)\.?$", re.I)
+                           r"data\s+availability|code\s+availability|online\s+methods|摘要|(?:%s)|(?:本文|所提)?(?:%s)(?:设计|介绍|概述)?)\.?$" % ("|".join(ZH[k] for k in ("skip", "eval", "end")), ZH["method"]), re.I)
 
 
 def _named_sections(text: str) -> list[Section]:
@@ -443,11 +422,11 @@ def check_method_text(d: Draft, text: str) -> None:
 
 
 def _check_chapter(d: Draft, text: str) -> None:
-    if re.search(r"(?m)^\s*(?:(?:1|I)\.?\s+)?(Introduction|I ?NTRODUCTION)\s*$", text):
+    if re.search(r"(?m)^[\s#]*(?:(?:1|I)\.?\s+)?(Introduction|I ?NTRODUCTION|%s)\s*$" % ZH["intro"], text):
         d.warnings.append("the method text includes the introduction — the method chapter was probably not found: check the "
                           "chapters listed, or give the section by hand")
-    if len(text.split()) < 300:
-        d.warnings.append(f"the method text has {len(text.split())} words — under 300 words usually means the method chapter "
+    if count(text) < 300:
+        d.warnings.append(f"the method text has {count(text)} words — under 300 words usually means the method chapter "
                           "was not found")
 
 
@@ -499,7 +478,7 @@ def _docx(path: Path, blind: bool) -> Draft:
         at = text.find(p, pos)
         pos = max(pos, at)
         short = len(p.strip()) < 80
-        if short and (h or METHOD_HEADINGS.match(p) or re.match(r"^\s*\d+(\.\d+)*\.?\s+[A-Z]", p)):
+        if short and (h or METHOD_HEADINGS.match(p) or re.match(r"^\s*\d+(\.\d+)*\.?\s+[A-Z%s]" % CJK, p)):
             num = re.match(r"^\s*(\d+(?:\.\d+)*)", p)
             sections.append(Section(p.strip(), at, num.group(1).count(".") + 1 if num else 1))
     d = Draft(text, sections, "docx")
@@ -524,19 +503,21 @@ def extract_draft(path, blind: bool = False) -> Draft:
     if kind == ".docx":
         return _docx(path, blind)
     if kind == ".zip":
-        return _zip_project(path, blind)
+        return _tex(path, blind)
     raise PaperFigError(f"unsupported draft format '{kind[1:] or path.name}' (use a .tex dir/file or LaTeX .zip, "
                         ".pdf, .md, .txt or .docx)")
 
 
-START_SKIP = re.compile(r"^\s*(abstract|introduction|related\s+work|background|preliminar|problem\s+(statement|formulation|setting|definition)|notation|motivation)", re.I)
-EVAL_RE = re.compile(r"(experiment|evaluation|results|empirical|ablation)", re.I)
+START_SKIP = re.compile(r"^\s*(abstract|introduction|related\s+work|background|preliminar|problem\s+(statement|formulation|setting|definition)|notation|motivation|摘要|%s)" % ZH["skip"], re.I)
+EVAL_RE = re.compile(r"(experiment|evaluation|results|empirical|ablation|%s)" % ZH["eval"], re.I)
 END_RE = re.compile(r"(experiment|evaluation|results|empirical|discussion|conclusion|limitation|related\s+work|acknowledg|references|appendix|"
-                    r"supplement|broader\s+impact|ablation|ethics|reproducib|availability|author\s+contributions)", re.I)
-MAIN_END = re.compile(r"(conclusion|acknowledg|references|appendix|supplement|ethics|reproducib)", re.I)
-IMPL_RE = re.compile(r"(implementation\s+details?|training\s+details?|hyper-?\s*parameters)", re.I)
+                    r"supplement|broader\s+impact|ablation|ethics|reproducib|availability|author\s+contributions|%s|%s|相关工作)" % (ZH["eval"], ZH["end"]), re.I)
+MAIN_END = re.compile(r"(conclusion|acknowledg|references|appendix|supplement|ethics|reproducib|%s)" % ZH["end"].replace("讨论|", ""), re.I)
+IMPL_RE = re.compile(r"(implementation\s+details?|training\s+details?|hyper-?\s*parameters|%s)" % ZH["impl"], re.I)
 METHOD_TITLE = re.compile(r"^\s*(the\s+|our\s+)?((proposed|overall|materials\s+and|online)\s+)?(method|methods|methodology|methodologies|approach)\b"
-                          r"|\b(proposed|our)\s+(\w+\s+)?(method|approach|framework|model|architecture)\b|\bformulation\b", re.I)
+                          r"|\b(proposed|our)\s+(\w+\s+)?(method|approach|framework|model|architecture)\b|\bformulation\b"
+                          r"|(?<!实验)(?<!评价)(?:方法|算法)(?!比较|对比)|^\s*(?:本文|所提)?(?:%s)" % ZH["method"], re.I)
+INTRO_RE = re.compile(r"\bintroduction\b|^\s*(?:%s)" % ZH["intro"], re.I)
 
 
 def _heading_title(t: str) -> str:
@@ -581,16 +562,15 @@ def beyond_method(d: Draft, method: str) -> str:
     well: depths, widths, steps) and the sections on speed (what a real-time method is sold on). A blind run read the
     method chapter alone and could give neither the depth of its new modules nor the measured latency (2026-12-25)."""
     secs = sorted(d.sections, key=lambda s: s.start)
-    cut = lambda t, n: "".join(re.findall(r"\s*\S+", t)[:n]).strip()  # noqa: E731
     parts = []
-    intro = next((i for i, s in enumerate(secs) if re.search(r"\bintroduction\b", _heading_title(s.title), re.I)), None)
+    intro = next((i for i, s in enumerate(secs) if INTRO_RE.search(_heading_title(s.title))), None)
     if intro is not None:
-        a = re.search(r"^\W*(?:\d\s+)?A\s?BSTRACT\b\W*", d.text[:secs[intro].start], re.I | re.M)
+        a = re.search(r"^\W*(?:\d\s+)?(?:A\s?BSTRACT\b|摘\s*要)\W*", d.text[:secs[intro].start], re.I | re.M)
         if a:
             parts.append(("Abstract", cut(d.text[a.end():secs[intro].start], 400)))
         end = secs[intro + 1].start if intro + 1 < len(secs) else len(d.text)
         paras, last = re.split(r"\n\s*\n", d.text[secs[intro].start:end].strip())[1:], []
-        while paras and len(" ".join(last + paras[-1:]).split()) <= 350:
+        while paras and count(" ".join(last + paras[-1:])) <= 350:
             last.insert(0, paras.pop())
         parts.append(("the end of the introduction", "\n\n".join(last)))
     for i, s in enumerate(secs):
@@ -606,7 +586,7 @@ def beyond_method(d: Draft, method: str) -> str:
         body = cut(body, room)
         if body:
             out += f"\n\n[Outside the method chapter — {where}]\n\n{body}"
-            room -= len(body.split())
+            room -= count(body)
     d.also = [w for w, b in parts if b]
     return out
 
@@ -673,10 +653,14 @@ def _method_from(d: Draft) -> str:
     if not secs:
         d.warnings.append("no section headings found; using the whole draft")
         return d.text
-    intro = next((s for s in secs if re.search(r"\bintroduction\b", _heading_title(s.title), re.I)), None)
+    intro = next((s for s in secs if INTRO_RE.search(_heading_title(s.title))), None)
     if intro is not None:  # numbered lines before the introduction are affiliations or title-page noise
         secs = [s for s in secs if s.start >= intro.start]
     top = min(s.level for s in secs)
+    if d.source_kind in ("md", "docx") and len(secs) > 2 and [s.level for s in secs].count(top) == 1 and secs[0].level == top \
+            and not SEC_NUM.match(secs[0].title) and not METHOD_TITLE.search(secs[0].title):
+        secs = secs[1:]  # the one heading above all others is the paper's title (Markdown, Word), not a chapter
+        top = min(s.level for s in secs)
     lvl1 = [s for s in secs if s.level == top]
     num = lambda s: int(re.match(r"\s*(\d+)", s.title).group(1)) if re.match(r"\s*(\d+)", s.title) else None  # noqa: E731
     start = _start_of(lvl1)

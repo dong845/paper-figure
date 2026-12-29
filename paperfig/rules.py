@@ -11,6 +11,8 @@
 """
 from __future__ import annotations
 
+from .words import count as word_count
+
 # Tier 1: lint / gate codes no plan can deviate from (a test keeps this in step with the codes the engine emits).
 INVARIANTS = frozenset({
     # faithful: the figure states what the paper states, under the authors' names
@@ -70,7 +72,7 @@ def deviation_problems(plan: dict, known_cards=(), known_refs=(), has_user_draft
             continue
         if rule.startswith("plan:") and rule not in PLAN_RULES:
             probs.append(f"deviations[{i}]: unknown plan rule '{rule}' (known: {', '.join(sorted(PLAN_RULES))})")
-        if len(str(d.get("why", "")).split()) < MIN_WHY_WORDS:
+        if word_count(d.get("why")) < MIN_WHY_WORDS:
             probs.append(f"deviations[{i}] ({rule}): say why in a sentence — what this figure gains by it")
         ev = d.get("evidence") or {}
         kind, ref = ev.get("kind"), str(ev.get("ref") or "").strip()
@@ -82,7 +84,7 @@ def deviation_problems(plan: dict, known_cards=(), known_refs=(), has_user_draft
             probs.append(f"deviations[{i}] ({rule}): evidence reference '{ref}' is not a selected reference")
         elif kind == "user-draft" and not has_user_draft:
             probs.append(f"deviations[{i}] ({rule}): evidence user-draft, but RUN/inputs/user-draft.* is missing")
-        elif kind == "user" and len(ref.split()) < 3:
+        elif kind == "user" and word_count(ref) < 3:
             probs.append(f"deviations[{i}] ({rule}): evidence user — quote what the user asked for")
     return probs
 

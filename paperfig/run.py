@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from .errors import PaperFigError
+from .words import count as word_count
 
 # the user confirmation points (spec §4); `references` (user, 2026-11-25): the user picks the figures to follow before
 # the plan, so the costly steps follow a look they chose, not one guessed for them
@@ -208,7 +209,7 @@ def record_round(run_dir, n: int, lint_json, critic_json, note: str = "", critic
             if stale:
                 raise PaperFigError("the design review does not cover this concept: " + "; ".join(stale))
             arch = crit.get("architecture")
-            if not isinstance(arch, dict) or len(str(arch.get("own_design", "")).split()) < 12 \
+            if not isinstance(arch, dict) or word_count(arch.get("own_design")) < 12 \
                     or arch.get("verdict") not in ("keep", "rethink") or not str(arch.get("why", "")).strip():
                 raise PaperFigError(f"critic report {critic_json} has no architecture verdict (architecture.own_design: "
                                     "how the reviewer would compose this figure, architecture.verdict keep|rethink, "
@@ -288,7 +289,7 @@ def _record_self_round(run_dir, rec: dict, n: int, lint_json, note: str) -> None
     """A fast-tier round: no independent critic; the note records the drawing agent's own audit (⑥5)."""
     if rec["rounds"] and int(n) <= rec["rounds"][-1]["n"]:
         raise PaperFigError(f"round {n} must come after round {rec['rounds'][-1]['n']}")
-    if len(str(note).split()) < 4:
+    if word_count(note) < 4:
         raise PaperFigError("a fast-tier round's --note records your own audit: what you checked and what you fixed")
     try:
         lint = json.loads(Path(lint_json).read_text(encoding="utf-8"))
@@ -519,7 +520,7 @@ def _design_review_problems(d: Path) -> list[str]:
     if miss:
         out.append(f"critic/design.json: scores lack {', '.join(miss)}")
     for i in r.get("issues") or []:
-        if i.get("severity") in ("high", "medium") and len(str(i.get("resolution") or "").split()) < 2:
+        if i.get("severity") in ("high", "medium") and word_count(i.get("resolution")) < 2:
             out.append(f"critic/design.json: issue {i.get('id')} ({i.get('severity')}) has no resolution — "
                        "write 'applied: …' or 'declined: why'")
     return out
@@ -581,7 +582,7 @@ def _concept_review_problems(d: Path, rec: dict, letters: list[str]) -> list[str
         out.append("the concept decision names no render — record it as 'B (concept-b.png)'")
         return out
     for i, c in enumerate((rs.get(pick) or {}).get("changes") or []):
-        if len(str((c or {}).get("resolution") or "").split()) < 2:
+        if word_count((c or {}).get("resolution")) < 2:
             out.append(f"concepts/review.json: change {i + 1} for the picked render '{pick}' ("
                        f"{str((c or {}).get('change'))[:70]}) has no resolution — write 'applied: …' or 'declined: why'")
     return out
