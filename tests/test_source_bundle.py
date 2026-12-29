@@ -22,8 +22,9 @@ def _run(tmp_path):
          "src": str(tmp_path / "elsewhere" / "real.png")},
         {"id": "st", "kind": "stack", "box": [260, 150, 100, 100], "depicts": "data", "n": 2,
          "frames": ["inputs/real.png", "inputs/real.png"]},
-        {"id": "net", "kind": "box", "box": [400, 150, 200, 100], "text": "Network"}],
-        "edges": [{"from": "st", "to": "net"}]}
+        {"id": "net", "kind": "box", "box": [400, 150, 200, 100], "text": "Network", "fill": "#dbeafe", "stroke": "#1e40af"},
+        {"id": "out", "kind": "box", "box": [20, 290, 580, 90], "text": "Output", "fill": "#f3f4f6", "stroke": "#374151"}],
+        "edges": [{"from": "st", "to": "net"}, {"from": "net", "to": "out"}]}
     (d / "scene.json").write_text(json.dumps(s))
     (d / "facts.json").write_text(json.dumps({"facts": []}))
     (d / "analysis.draft.json").write_text(json.dumps({"components": [], "data_flow": []}))

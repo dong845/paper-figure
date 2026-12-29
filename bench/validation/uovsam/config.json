@@ -1,0 +1,33 @@
+{
+ "paper": "uovsam",
+ "title": "Unifying Training-Free Underwater Open-Vocabulary Segmentation with SAM3",
+ "arxiv_id": "2612.34499",
+ "venue": "cvpr",
+ "width": "double",
+ "figure": 3,
+ "figure_type": "overview",
+ "focus": null,
+ "domain": "detection-segmentation",
+ "blind": true,
+ "path": "render",
+ "code": {
+  "repo": "1upsteam1/UOVSAM",
+  "ref": "0627050d9b98f0cd82bf3171b7aa6f64fbfa76ad",
+  "paths": [
+   "uovsam/__main__.py",
+   "uovsam/benchmarks.py",
+   "uovsam/evaluation.py",
+   "uovsam/ovis.py",
+   "uovsam/ovss.py",
+   "uovsam/proposals.py",
+   "uovsam/regions.py",
+   "uovsam/settings.json"
+  ]
+ },
+ "note": "validation of `picture search`, `rebuild tag`, `run deliver`'s stop and the shorter reading (2026-12-30), skill frozen while it is drawn; picked by title, caption text and a code listing only: a named method, released code, an overview figure of the whole method, real photographs as input, a field (underwater scenes) no earlier run covered. The preprint names no venue; set at the CVPR text width",
+ "signatures": [
+  "UOVSAM",
+  "UOVSBench",
+  "TF-UOVS"
+ ]
+}

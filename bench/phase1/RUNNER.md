@@ -54,7 +54,7 @@ and put its output in the reply. Your own (the runner's) tokens are not visible 
 - must-show (render path ①2): the agent gets the two texts and the values of its inputs, nothing you have written or concluded.
 - `concept` (render path): as SKILL ④ auto says; the prompts are written from `content.md` alone — never name this
   paper or describe its published figure (the image model may know it; say in the reply if a render looks like it).
-- Data pictures (render path ⑥): as `assets` below — a demo image in `PREP/code/` or one licensed dataset sample,
+- Data pictures (render path ⑥): as `assets` below — a demo image in `PREP/code/`, one licensed dataset sample or one from `picture search`,
   otherwise the render's picture marked `"illustrative": true`.
 - `blueprint` (engine path): continue once every fact is drawn or listed in the plan's `omitted` (with reason); the decision lists
   the omitted ids and the discrepancies.

@@ -559,7 +559,6 @@ def _unpacked(pack: Path) -> bytes:
     try:
         import bz2
     except ImportError:  # a Python built without it: the program of that name is on every macOS and Linux
-        import subprocess
         try:
             return subprocess.run(["bzip2", "-dc", str(pack)], capture_output=True, check=True).stdout
         except (OSError, subprocess.CalledProcessError) as e:
