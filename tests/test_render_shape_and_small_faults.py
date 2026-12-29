@@ -57,3 +57,24 @@ def test_a_frozen_box_that_says_so_needs_no_legend_entry():
 def test_dots_run_down_a_tall_box_and_quotes_open_in_latex():
     assert [c["geo"][0] for c in dots_cells(10, 60)] == [0, 0, 0] and dots_cells(10, 60)[2]["geo"][1] == 50
     assert page.latex('the "gate" opens') == "the ``gate'' opens"
+
+
+def test_a_label_and_its_icon_stay_inside_a_trapezoid(tmp_path):
+    """"Text / encoder" under a snowflake lay on the slanted bottom edge; in an upright one the icon crossed the side (2026-12-29)."""
+    from paperfig.rebuild import TRAPEZOID_CUT, Rebuild
+    Image.new("RGB", (1200, 420), "white").save(tmp_path / "r.png")
+    els = [{"id": t, "kind": "box", "box": [30 + 290 * k, 40, w, h], "shape": "trapezoid", "taper": t, "state": "frozen", "text": txt}
+           for k, (t, w, h, txt) in enumerate((("in", 200, 120, "Text<br>encoder"), ("out", 200, 120, "Decoder"), ("up", 170, 64, "CLIP"), ("down", 170, 64, "CLIP")))]
+    (tmp_path / "scene.json").write_text(json.dumps({"render": "r.png", "print_width_in": 7, "elements": els, "edges": []}))
+    r = Rebuild(tmp_path / "scene.json")
+    r.build(tmp_path / "b", formats=())
+    for e in els:
+        el = r.els[e["id"]]
+        x, y, w, h = el.box
+        room = r._badge_room(el, ("snowflake",), e["text"], r._size("label", e), False, r.t["family"])
+        cut = min(w, h) * TRAPEZOID_CUT
+        ix, iy, iw, ih = room["icons"][0]
+        for px, py in ((ix, iy), (ix + iw, iy), (ix, iy + ih), (ix + iw, iy + ih)):
+            along = {"in": (px - x) / w, "out": 1 - (px - x) / w, "up": 1 - (py - y) / h, "down": (py - y) / h}[e["taper"]]
+            across, size = (py - y, h) if e["taper"] in ("in", "out") else (px - x, w)
+            assert cut * along <= across <= size - cut * along, e["id"]

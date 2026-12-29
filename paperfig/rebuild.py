@@ -74,6 +74,7 @@ SNAP_PX = 12  # how far an estimated box side may move to meet a drawn edge
 TRAPEZOID_DIR = {"in": "south", "out": "north", "up": "east", "down": "west"}
 _UNTURN = {"south": lambda vx, vy: (vy, 1 - vx), "north": lambda vx, vy: (1 - vy, vx),
            "east": lambda vx, vy: (vx, vy), "west": lambda vx, vy: (1 - vx, 1 - vy)}
+TRAPEZOID_CUT = 0.22  # how far a trapezoid's slanted sides come in, as a share of its shorter side
 EDGE_T = 22  # colour step (max channel) that counts as a drawn edge
 LINE_COLOR = "#374151"
 TEXT_COLOR = "#1f2937"
@@ -514,15 +515,15 @@ class Rebuild:
         h = to_html(text)
         return h.replace(SMALL_COLOR, color) if color else h  # white text on a saturated box: its <small> too
 
-    def _fit(self, el: El, text: str, size: float, bold: bool, fam: str, pad_x: float, pad_y: float) -> float:
-        """The largest size ≤ the asked one at which the text fits the box; note any shrink."""
+    def _fit(self, el: El, text: str, size: float, bold: bool, fam: str, pad_x: float, pad_y: float, clear=None) -> float:
+        """The largest size ≤ the asked one at which the text fits the box (and `clear(width, height)` of its letters holds); note any shrink."""
         if not text:
             return size
         w, h = el.box[2] - 2 * pad_x, el.box[3] - 2 * pad_y
         s = size
         while s > 6:
             tw, th = measure(text, s, bold, fam)
-            if tw <= w + 0.5 and th <= h + 0.5:
+            if tw <= w + 0.5 and th <= h + 0.5 and (clear is None or clear(tw, th - 0.4 * s)):  # the letters, without the line's leading
                 break
             s -= 0.5
         if s < size:
@@ -754,14 +755,29 @@ class Rebuild:
         room, full = self._badge_room(el, icons, sp.get("text", ""), self._size(role, sp), bold, fam), el.box
         if room:
             el.box = room["fit"]
-        size = self._fit(el, sp.get("text", ""), self._size(role, sp), bold, fam, 6 + sp.get("indent", 0) / 2, 3)
+        clear = None
+        if sp.get("shape") == "trapezoid" and not el.children and (sp.get("align", "center"), sp.get("valign", "middle")) == ("center", "middle"):
+            whole, lies = (full if not vertical else [full[0], full[1], full[3], full[2]]), sp.get("taper", "in") in ("in", "out")
+            fx, fy, fw, fh = el.box if not vertical else whole
+            narrow_high = sp.get("taper", "in") in ("in", "down")  # the narrow end: right / bottom, else left / top
+
+            def clear(tw, th):  # the label's corners towards the narrow end stay inside the slanted sides
+                tw, th = (th, tw) if vertical else (tw, th)
+                _, _, w, h = whole
+                run, along, across = (w, tw, th) if lies else (h, th, tw)
+                mid = (fx - whole[0] + fw / 2) if lies else (fy - whole[1] + fh / 2)
+                cross, room_ = ((fy - whole[1] + fh / 2), h) if lies else ((fx - whole[0] + fw / 2), w)
+                end = (mid + along / 2 if narrow_high else run - mid + along / 2) / run
+                cut = min(w, h) * TRAPEZOID_CUT * end
+                return cross - across / 2 >= cut - 0.5 and cross + across / 2 <= room_ - cut + 0.5
+        size = self._fit(el, sp.get("text", ""), self._size(role, sp), bold, fam, 6 + sp.get("indent", 0) / 2, 3, clear)
         el.box = full
         if vertical:
             el.box = [el.box[0], el.box[1], el.box[3], el.box[2]]
         shape = {}
         if sp.get("shape") == "trapezoid":  # an encoder narrows along the flow, a decoder widens (`taper`: in / out)
             shape = {"shape": "trapezoid", "perimeter": "trapezoidPerimeter", "fixedSize": 1,
-                     "size": round(min(el.box[2], el.box[3]) * 0.22, 1),
+                     "size": round(min(el.box[2], el.box[3]) * TRAPEZOID_CUT, 1),
                      "direction": TRAPEZOID_DIR[sp.get("taper", "in")]}
         elif sp.get("shape") == "ellipse":  # a badge or a step number: draw.io caps a box's corner radius
             shape = {"shape": "ellipse", "perimeter": "ellipsePerimeter"}
@@ -770,7 +786,8 @@ class Rebuild:
               "align": sp.get("align", "center"), "verticalAlign": sp.get("valign", "middle"),
               "spacingLeft": sp.get("indent", 0)}
         if room:
-            st[room["spacing"][0]] = st.get(room["spacing"][0], 0) + room["spacing"][1]
+            for side, px in room["spacing"].items():
+                st[side] = st.get(side, 0) + round(px, 1)
         if sp.get("state") == "none" and el.kind in ("box", "chip"):  # parameter-free: unmarked would read as trained
             st["dashed"], st["dashPattern"] = 1, "6 4"
         if sp.get("dashed"):
@@ -797,24 +814,28 @@ class Rebuild:
         x, y, w, h = el.box
         n = len(icons)
         s = max(14.0, min(self.t["label"] * 1.15, h * 0.34, (w - 12) / n * 0.8))
-        th = measure(text, size, bold, fam)[1] if text else 0.0
-        top_inset = 0.0
-        if el.spec.get("shape") == "trapezoid":  # the slanted top edge sits lower towards the narrow side
-            top_inset = round(min(w, h) * 0.22, 1) * (0.5 + n * s / (2 * w))
-        if h - th - 10 >= s + 8 + top_inset:
+        tw, th = measure(text, size, bold, fam) if text else (0.0, 0.0)
+        top_inset = bottom = side = 0.0
+        if el.spec.get("shape") == "trapezoid":
+            cut = min(w, h) * TRAPEZOID_CUT
+            if el.spec.get("taper", "in") in ("in", "out"):  # slanted top and bottom: lower and higher towards the narrow end
+                top_inset, bottom = cut * (0.5 + n * s / (2 * w)), cut * (0.5 + min(tw, w) / (2 * w))
+            else:  # slanted sides, at the row the icons take beside the label
+                side = cut * (0.5 + s / (2 * h))
+        if h - th - 10 >= s + 8 + top_inset + bottom:
             y0 = y + 6 + top_inset
             boxes = [[x + (w - n * s) / 2 + k * s, y0, s, s] for k in range(n)]
             dy = y0 + s + 2 - y
-            return {"fit": [x, y + dy, w, h - dy], "spacing": ("spacingTop", dy), "icons": boxes}
-        x0 = x + 8
+            return {"fit": [x, y + dy, w, h - dy - bottom], "spacing": {"spacingTop": dy, **({"spacingBottom": bottom} if bottom else {})}, "icons": boxes}
+        x0 = x + 8 + side
         boxes = [[x0 + k * s, y + (h - s) / 2, s, s] for k in range(n)]
-        dx = 8 + n * s + 4
+        dx = 8 + side + n * s + 4
         need = measure(text, size * 0.85, bold, fam)[0] + 12 if text else 0.0  # the label at its smallest quiet fit
-        if w - dx < max(need, 12.0) or h < s + 4:  # no room beside the label either: say so, never squash it
+        if w - dx - side < max(need, 12.0) or h < s + 4:  # no room beside the label either: say so, never squash it
             if el.id not in self.badge_misses:
                 self.badge_misses.append(el.id)
             return None
-        return {"fit": [x + dx, y, w - dx, h], "spacing": ("spacingLeft", dx), "icons": boxes}
+        return {"fit": [x + dx, y, w - dx - side, h], "spacing": {"spacingLeft": dx, **({"spacingRight": side} if side else {})}, "icons": boxes}
 
     def _badges(self, el: El, legend=False):
         """The part's parameter state as native icons (a snowflake: frozen; a snowflake and a flame: tuned) inside it,

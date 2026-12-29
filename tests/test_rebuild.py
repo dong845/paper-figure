@@ -259,7 +259,7 @@ def test_style_refs_rank_the_field_by_design_quality():
     assert len({h["id"].rsplit("-fig", 1)[0] for h in hits}) == len(hits)  # one figure per paper
 
 
-LIMITS = "A method figure for CVPR, white background; the smallest text at least 1/70 of the image width tall."
+LIMITS = "A method figure for CVPR, white background, wide (aspect about 2.4 : 1); the smallest text at least 1/70 of the image width tall."
 
 
 def _manifest(tmp_path, style_paras, refs, content="CONTENT: draw the encoder and the decoder.", picked_refs=True):

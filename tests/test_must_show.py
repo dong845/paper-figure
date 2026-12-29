@@ -204,7 +204,7 @@ def test_the_brief_command_says_where_each_point_is_drawn(tmp_path, capsys):
 def _items(*forms):
     return [{"slide": k + 1, "filename": f"concept-{c}.png", "form": f, "style_ref": 1,
              "prompt": f"COMPOSITION: arrangement {c}.\n\n" + ("DETAIL PANELS: a → \"b\" → c.\n\n" if f == "two-level" else "")
-             + "the smallest text at least 1/70 of the image width tall\n\nSTYLE: #111111 #222222"}
+             + "wide (aspect about 2.4 : 1), the smallest text at least 1/70 of the image width tall\n\nSTYLE: #111111 #222222"}
             for k, (c, f) in enumerate(zip("abc", forms))]
 
 
