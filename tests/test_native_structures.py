@@ -115,3 +115,14 @@ def test_a_structure_kept_as_a_picture_is_pointed_out(tmp_path):
     (tmp_path / "m.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="5" height="5"/></svg>')
     _, lint = build(tmp_path, [{"id": "p", "kind": "picture", "box": [40, 40, 60, 60], "src": "m.svg", "depicts": "glyph"}])
     assert [m for c, m in lint if c == "glyph-picture" and "cells" in m]
+
+
+def test_a_hand_edit_inside_a_structure_is_reported(tmp_path):
+    from paperfig.recheck import recheck
+    build(tmp_path, [MASK, GRAPH])
+    d, scene = tmp_path / "b" / "fig.drawio", tmp_path / "b" / "fig.scene.json"
+    assert recheck(d, scene)["changes"] == []
+    xml = re.sub(r'<mxCell id="g\.e0".*?</mxCell>', "", d.read_text(), flags=re.S)
+    d.write_text(re.sub(r'(id="mask\.c0_0"[^>]*fillColor=)#a9c7ea', r"\1#ffffff", xml))
+    said = " ".join(recheck(d, scene)["changes"])
+    assert "inside 'mask': 1 part(s) recoloured (c0_0)" in said and "inside 'g': 1 part(s) deleted (e0)" in said

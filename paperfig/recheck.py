@@ -104,6 +104,17 @@ def recheck(drawio, scene_path, facts=None, text=None, analysis=None) -> dict:
             if _plain(now) != _plain(_as_built(e.get("text", ""))):  # compare what the build wrote, not the source
                 changes.append(f"text of '{e['id']}': “{_plain(e['text'])[:40]}” → “{_plain(now)[:40]}”")
                 e["text"] = now
+        parts = ((built.get("built") or {}).get("parts") or {}).get(e["id"]) or {}
+        if parts:  # a mask with other cells filled, a graph with a link less: another statement
+            now = {c.id[len(e["id"]) + 1:]: c for c in mine if c.id != e["id"]}
+            lost = [p for p in parts if p not in now]
+            tint = {p: str(now[p].style.get("fillColor") if str(now[p].style.get("fillColor", "")).startswith("#") else now[p].style.get("strokeColor", ""))
+                    for p in parts if p in now}
+            other = [p for p, was in parts.items() if was and p in tint and tint[p].lower() != was.lower()]
+            what = [f"{len(ps)} part(s) {verb} ({', '.join(ps[:6])}{', …' if len(ps) > 6 else ''})" for ps, verb in
+                    ((lost, "deleted"), (other, "recoloured"), ([p for p in now if p not in parts], "added")) if ps]
+            if what:
+                changes.append(f"inside '{e['id']}': " + "; ".join(what) + (" — its pattern is a statement: say in the scene what it shows now" if e.get("kind") in ("cells", "graph") else ""))
         if main is not None and e.get("kind") == "op":
             sym = _plain(main.value)
             if sym and sym != e.get("symbol", "+"):

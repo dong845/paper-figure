@@ -1724,12 +1724,23 @@ class Rebuild:
         return (max(b[0] + b[2] for b in tops) - min(b[0] for b in tops),
                 max(b[1] + b[3] for b in tops) - min(b[1] for b in tops)) if tops else (0.0, 0.0)
 
+    def _parts(self) -> dict:
+        """{structure: {part: its colour}}: the cells, nodes, sheets and lines a structure was drawn as."""
+        out: dict = {}
+        for c in self.cells:
+            m = re.match(r'<mxCell id="([^"]+)\.([^".]+)" .*?style="([^"]*)"', c)
+            if m and m[1] in self.els and self.els[m[1]].kind in STRUCTURES:
+                tint = re.search(r"(?:^|;)fillColor=(#\w+)", m[3]) or re.search(r"(?:^|;)strokeColor=(#\w+)", m[3])
+                out.setdefault(m[1], {})[m[2]] = tint[1] if tint else ""
+        return out
+
     def _density(self) -> list[tuple[str, str, str]]:
         """Text lines on the figure against what published figures of this kind carry (kb/density.json) — counted
         the way the budget was measured: one per line of text."""
         from .kb import density_budget
         lines = sum(str(e.get("text") or "").count("<br>") + 1 for e in self.s.get("elements", []) if e.get("text"))
         lines += sum(1 for e in self.s.get("edges", []) if e.get("label"))
+        lines += sum(1 for e in self.s.get("elements", []) if e.get("kind") == "graph" for v in (e.get("nodes") or {}).values() if isinstance(v, dict) and v.get("text"))
         width = self.s.get("width") if self.s.get("width") in ("double", "single") else ("double" if self.pw >= 5.5 else "single")
         ftype = self.s.get("figure_type", "overview")
         b = density_budget(ftype, width)
@@ -2145,7 +2156,7 @@ class Rebuild:
         md = [f"# {name}: {counts['error']} error(s), {counts['warn']} warning(s)", ""]
         md += [f"- **{a}** `{b}` — {c}" for a, b, c in sorted(found, key=lambda f: ("error", "warn", "info").index(f[0]))]
         (out / f"{name}.lint.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-        built = dict(self.s, built={"pt_per_px": round(self.k, 6)})  # `paperfig recheck` reads type at print size
+        built = dict(self.s, built={"pt_per_px": round(self.k, 6), "parts": self._parts()})  # `paperfig recheck` reads type at print size and what changed inside a structure
         (out / f"{name}.scene.json").write_text(json.dumps(built, indent=1, ensure_ascii=False), encoding="utf-8")
         res["ok"], res["counts"] = lint["ok"], counts
         return res
