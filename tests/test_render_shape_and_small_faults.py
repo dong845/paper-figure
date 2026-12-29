@@ -78,3 +78,20 @@ def test_a_label_and_its_icon_stay_inside_a_trapezoid(tmp_path):
             along = {"in": (px - x) / w, "out": 1 - (px - x) / w, "up": 1 - (py - y) / h, "down": (py - y) / h}[e["taper"]]
             across, size = (py - y, h) if e["taper"] in ("in", "out") else (px - x, w)
             assert cut * along <= across <= size - cut * along, e["id"]
+
+
+def test_other_is_not_a_shared_method():
+    from paperfig.kb import match
+    assert match(family="other", architecture=["other"], training=["other"], n=3) == [] and match(family="contrastive-vlp", n=3)
+
+
+def test_what_a_removed_part_lacked_is_settled_and_a_free_name_is_not():
+    from paperfig.claims import problems
+    text = "The gate multiplies the score by the mask before the sum is taken over all frames."
+    old = {"verdicts": [{"id": "gate#1", "verdict": "supported", "quote": "multiplies the score by the mask"},
+                        {"id": "sum#2", "verdict": "supported", "quote": "the sum is taken over all frames"}],
+           "missing": [{"part": "gate", "text": "the threshold", "quote": "multiplies the score"}, {"part": "the loss", "text": "its weight", "quote": "the sum is taken"}]}
+    both = [{"id": "gate#1", "text": "a"}, {"id": "sum#2", "text": "b"}]
+    assert len(problems(both, [old], {}, text)) == 2
+    left = problems(both[1:], [old], {}, text)
+    assert len(left) == 1 and "the loss" in left[0]

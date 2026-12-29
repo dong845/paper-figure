@@ -248,11 +248,11 @@ def _method_score(t, paradigm=None, family=None, architecture=(), training=(), m
     why, score = [], 0.0
     if paradigm and str(t.get("paradigm", "")).lower() == str(paradigm).lower():
         score += 4; why.append(f"paradigm {t['paradigm']}")
-    if family and t.get("family") == family:
+    if family and family != "other" and t.get("family") == family:  # "other" is no family: it paired unrelated papers (2026-12-25)
         score += 3; why.append(f"family {family}")
-    for a in sorted(set(architecture or []) & set(t.get("architecture", []) or [])):
+    for a in sorted((set(architecture or []) - {"other"}) & set(t.get("architecture", []) or [])):
         score += 2; why.append(f"architecture {a}")
-    for a in sorted(set(training or []) & set(t.get("training", []) or [])):
+    for a in sorted((set(training or []) - {"other"}) & set(t.get("training", []) or [])):
         score += 1; why.append(f"training {a}")
     if why:
         score += 0.5 * len(set(modality or []) & set(t.get("modality", []) or []))

@@ -318,11 +318,13 @@ def problems(claims: list[dict], files: list[dict], answers: dict, text: str) ->
                            "critic/answers.json with {why, quote}"
                            + (f" — its quote is {quote_fault(str(a['quote']), paper)}" if isinstance(a, dict) and a.get("quote") else ""))
     part = lambda x: str(x).split("#")[0]  # noqa: E731
+    listed = {part(c["id"]) for c in claims}
     for n, f in enumerate(files):
+        gone = {part(v.get("id")) for g in files[:n + 1] for v in g.get("verdicts") or []} - listed  # the fix took the part out: nothing lacks it
         later = {part(v.get("id")) for g in files[n + 1:] for v in g.get("verdicts") or []}  # judged again: it says what is still missing
         for m in f.get("missing") or []:
             i = _claim("missing", str(m.get("text")))["id"]
-            if not said(i) and part(m.get("part")) not in later:
+            if not said(i) and part(m.get("part")) not in later | gone:
                 out.append(f"{i}: left out at “{m.get('part', '')}” — {m.get('text')} (“{cut(m.get('quote'))}”). Put it in, or say in "
                            "critic/answers.json where the reader finds it or why it is not needed")
     return out
