@@ -630,6 +630,7 @@ def main(argv=None) -> int:
         if a.cmd == "extract":
             from . import notation
             from .extract import extract_draft, for_agents, method_pages
+            from .words import count as word_count
 
             d = extract_draft(a.draft, blind=a.blind)
             text, more, whole = for_agents(d, a.draft) if a.method_only else (d.text, "", "")
@@ -638,12 +639,12 @@ def main(argv=None) -> int:
                 Path(a.out).with_name("paper.txt").write_text(whole, encoding="utf-8")
             for w in d.warnings:
                 print(f"warning: {w}", file=sys.stderr)
-            print(f"{a.out}: {len(text.split())} words, {len(d.sections)} sections ({d.source_kind}{', blind' if a.blind else ''})")
+            print(f"{a.out}: {word_count(text)} words, {len(d.sections)} sections ({d.source_kind}{', blind' if a.blind else ''})")
             if a.method_only and d.taken:
                 print("  chapters taken: " + "; ".join(d.taken) + (" | left out: " + "; ".join(d.left[:14]) if d.left else ""))
                 print(f"  the whole paper, to look a value up in: {Path(a.out).with_name('paper.txt')}")
             if d.also:
-                print(f"  also taken ({len(more.split())} words, under [Outside the method chapter] lines): " + "; ".join(d.also))
+                print(f"  also taken ({word_count(more)} words, under [Outside the method chapter] lines): " + "; ".join(d.also))
             letters = notation.read(a.draft)
             if letters:
                 f = Path(a.out).with_name("notation.json")
@@ -743,7 +744,7 @@ def main(argv=None) -> int:
             elif a.run_cmd == "cost":
                 if a.what or a.tokens is not None or a.seconds is not None:
                     R.record_cost(a.dir, a.what or "", a.tokens, a.seconds)
-                    print(f"recorded {a.what}: {a.tokens} tokens, {a.seconds} s")
+                    print(f"recorded {a.what}: " + ", ".join(f"{v:,} {u}" for v, u in ((a.tokens, "tokens"), (a.seconds, "s")) if v is not None))
                 else:
                     c = R.cost_summary(a.dir)
                     for k, b in sorted(c["by"].items(), key=lambda kv: -kv[1]["tokens"]):

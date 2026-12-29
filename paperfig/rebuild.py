@@ -65,6 +65,7 @@ from . import depth
 from .errors import PaperFigError
 from .measure import measure
 from .solids import grid_of
+from .words import CJK
 
 SNAP_PX = 12  # how far an estimated box side may move to meet a drawn edge
 # a trapezoid's taper → draw.io direction; draw.io turns a shape's connection points with its direction, so a
@@ -95,6 +96,26 @@ def _open_rgb(path) -> Image.Image:
         im = im.convert("RGBA")
         return Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).convert("RGB")
     return im.convert("RGB")
+
+
+SHAPE_ASKED = re.compile(r"aspect\s+(?:ratio\s+)?(?:of\s+)?(?:about|around|≈|~)?\s*(\d+(?:\.\d+)?)\s*(?::|to|×)\s*(\d+(?:\.\d+)?)", re.I)
+SHAPE_OFF = 1.15  # a render this far from the shape its prompt asked for has its composition drawn again in the rebuild
+
+
+def shape_note(render) -> str:
+    """The render's shape against the one its prompt asked for. Until 2026-12-29 the image script added "wide 16:9" to every prompt, and
+    renders asked for at 2.3 : 1 came back at 1.78 : 1; their rebuilds had to be composed anew."""
+    render = Path(render)
+    w, h = Image.open(render).size
+    said, man = f"{w / h:.2f} : 1", render.parent / "manifest.json"
+    items = json.loads(man.read_text(encoding="utf-8")) if man.is_file() else []
+    m = next((SHAPE_ASKED.search(str(i.get("prompt"))) for i in items if isinstance(i, dict) and i.get("filename") == render.name), None)
+    if not m or not float(m[2]):
+        return said
+    asked = float(m[1]) / float(m[2])
+    off = max(w / h / asked, asked * h / w)
+    return said + (f", asked for {asked:.2f} : 1 — draw it again (--overwrite --only {render.stem}) with the shape as the prompt's first sentence, "
+                   "or pick another; a rebuild cannot keep its composition at the other shape" if off > SHAPE_OFF else f" (asked for {asked:.2f} : 1)")
 
 
 def flatten(path) -> bool:
@@ -1596,7 +1617,7 @@ class Rebuild:
                 t = str(el.spec.get("text") or "")
                 if el.kind == "box" and t and role.get(el.id) in ("op", "reused", "proposed") and not el.children:
                     bare = re.sub(r"<(sub|sup)>.*?</\1>", "", t, flags=re.S)
-                    if not re.findall(r"[A-Za-z]{3,}", re.sub(r"<[^>]+>|\$[^$]*\$|\\\(.*?\\\)", " ", bare)):
+                    if not re.findall(rf"[A-Za-z]{{3,}}|[{CJK}]{{2,}}", re.sub(r"<[^>]+>|\$[^$]*\$|\\\(.*?\\\)", " ", bare)):
                         sym.append(el.id)
             if sym:
                 out.append(("info", "op-symbol", f"step(s) titled by a symbol alone: {', '.join(sym[:6])} — a reader "
@@ -2403,7 +2424,7 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
         omitted = decl.get("omitted") or {}
         for fid, o in omitted.items():
             if not isinstance(o, dict) or not str(o.get("reason", "")).strip() or not str(o.get("where", "")).strip():
-                out.append(("error", "fact-omitted-reason", f"omitted fact '{fid}' needs a reason and where the reader finds it"))
+                out.append(("error", "fact-omitted-reason", f"omitted fact '{fid}' needs a reason and where the reader finds it: {{\"{fid}\": {{\"reason\": …, \"where\": …}}}}"))
         known = {f["id"] for f in facts}
         for fid in omitted:
             if fid not in known:
@@ -2693,7 +2714,9 @@ def _legend_problems(scene: dict) -> list[tuple[str, str, str]]:
     if any(e.get("kind") == "port" for e in els) and not any(k.get("port") for k in keys):
         out.append(("warn", "legend-missing", "hand-over tags are drawn but the legend does not say what they mean (a key "
                     "with \"port\": true: “continues at the tag of the same name”; user, 2026-12-17: “这个是什么”)"))
-    shown = {m for e in els if e.get("kind") in ("box", "chip") for m in _marks(e.get("state"))}
+    says = {"frozen": r"\bfrozen\b|\bfixed\b|冻结"}  # a block that carries the word explains its own icon
+    shown = {m for e in els if e.get("kind") in ("box", "chip") and not re.search(says.get(e.get("state"), r"(?!)"), str(e.get("text") or ""), re.I)
+             for m in _marks(e.get("state"))}
     have = {m for k in keys for m in (LEGEND_ICON.get(k.get("state"), ()) + (("dashed",) if k.get("state") == "none" else ()))}
     for m in sorted(shown - have):
         st = "none" if m == "dashed" else next(k for k, v in LEGEND_ICON.items() if m in v)
@@ -2757,6 +2780,8 @@ def check_concepts(manifest, style=None, renders: int = 3) -> list[str]:
     for it, pr in zip(items, prompts):
         name = it.get("filename", "?")
         # Type: renders came back at 4.5–5.8 pt at print width (MARS blind run) and every label had to be re-fitted.
+        if not SHAPE_ASKED.search(pr):
+            probs.append(f"{name}: say the figure's shape — 'aspect about 2.4 : 1'; the image model keeps to what the prompt says")
         if not re.search(r"1/\d+ of the image width", pr):
             probs.append(f"{name}: say how large the smallest text is — 'the smallest text at least 1/N of the image "
                          "width tall' (N = 70 for a double-column figure, 33 for a single column: 7 pt in print)")
@@ -2782,11 +2807,12 @@ def check_concepts(manifest, style=None, renders: int = 3) -> list[str]:
     if len(prompts) >= 2:
         paras = [{" ".join(x.split()) for x in pr.split("\n\n") if x.strip()} for pr in prompts]
         shared = set.intersection(*paras) - set(styles)
-        where = re.compile(r"\b(left|right|top|bottom|above|below|corner|far (?:left|right))\b", re.I)
+        where = re.compile(r"\b(left|right|top|bottom|above|below|underneath|beside|next to|corner|far (?:left|right))\b", re.I)
         for para in sorted(shared):
             if para.startswith(("STYLE:", "A method figure")):
                 continue
             bare = re.sub(r"\"[^\"]*\"|“[^”]*”", " ", para)  # a quoted label ("top-3 slices") is not a position
+            bare = re.sub(r"\bright (?:before|after|away)\b|\b(?:is|are|was|were|be) left\b|\bleft (?:out|over|unchanged|untouched|as|to)\b|\btop[- ]?(?:\d|k\b|down)|\bbottom[- ]up\b|\babove all\b", " ", bare, flags=re.I)
             hits = sorted({m.group(0).lower() for m in where.finditer(bare)})
             if hits:
                 probs.append(f"the content shared by every prompt places things ({', '.join(hits)}: “{para[:70]}…”) — "
@@ -3058,7 +3084,7 @@ def main(argv=None):
         return
     if a.cmd == "flatten":
         for f in a.renders:
-            print(("flattened " if flatten(f) else "already flat ") + f)
+            print(("flattened " if flatten(f) else "already flat ") + f + ": " + shape_note(f))
         return
     if a.cmd == "detect":
         regs = detect(a.render)

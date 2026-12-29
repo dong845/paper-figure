@@ -34,7 +34,8 @@ have the colleague's reasons, quotes or conversation, and you never ask for them
    - **what is trained, frozen, detached, shared**, and what happens only in training or only at inference;
    - **who does it**: “drawn inside it, as its own parts” says that the outer part does or holds each of them. A step the text gives to the
      system around a model, or to another part, is `wrong` inside that model; the outer part also needs *every* input it works on;
-   - **what a shape says**: narrowing or widening against the sizes in the text;
+   - **what a shape says**: narrowing or widening against the sizes in the text; the cells of a drawn mask or matrix, row by row from the top (`_` = no
+     cell; which side of the diagonal is open), who a drawn graph joins to whom;
    - **what is new** and what the authors reuse; what a group puts together that the paper keeps apart.
 3. Verdicts:
    - `supported` — the text says so. `quote`: the words or equation that say it, copied **verbatim** from `METHOD_TEXT` or `PAPER_TEXT` (12+
@@ -42,7 +43,8 @@ have the colleague's reasons, quotes or conversation, and you never ask for them
    - `wrong` — the text says something else. `quote` that, and say in `says` what the statement should say.
    - `unstated` — the text neither says nor implies it. Do not stretch a quote to cover it. A part "shown as given" and
      a standard step written out in words are supported when the text uses them.
-   A statement with several parts is `wrong` when one of them is. A shortened wording is not wrong; a changed meaning is.
+   A statement with several parts is `wrong` when one of them is — but a panel or group that lists its parts is judged on what it puts together; a
+   listed part's own error counts at that part. A shortened wording is not wrong; a changed meaning is.
    Something true but left out is not `wrong`: it goes into `missing`. One quote may join two places with “…”, each piece
    12+ letters, in the order the text has them (the program refuses the other order).
    Statements about the drawing itself — a legend entry, "greyer cells are noisier", "schematic", the credit of an example

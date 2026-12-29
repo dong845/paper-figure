@@ -19,7 +19,7 @@ see references/security-and-capabilities.md, *Session data*.
 
 Prereqs: the `codex` CLI installed and logged in (`codex login`); image_generation enabled
 (default — check `codex features list`). Slower than the API (one agent turn per image) and the
-hosted tool steers size by prompt, so this script asks for the requested orientation in the prompt.
+hosted tool steers size by prompt: a figure's prompt states its own shape, and nothing is added to it (--orientation auto).
 """
 import argparse
 import base64
@@ -634,8 +634,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Generate images from a manifest via the Codex CLI (no API key).")
     ap.add_argument("manifest", help="Path to image_prompt_manifest.json.")
     ap.add_argument("--out-dir", help="Override output directory (else manifest item paths/filenames).")
-    ap.add_argument("--orientation", choices=["landscape", "portrait", "auto"], default="landscape",
-                    help="Hint the composition (the hosted tool steers size by prompt). Default: landscape.")
+    ap.add_argument("--orientation", choices=["landscape", "portrait", "auto"], default="auto",
+                    help="Add a shape to every prompt (landscape: 16:9). Default auto: the prompt's own words decide.")
     ap.add_argument("--limit", type=int, help="Only the first N entries.")
     ap.add_argument("--only", metavar="ID",
                     help="generate only the item whose id (or filename stem) is ID — the series KEY "

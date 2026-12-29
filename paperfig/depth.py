@@ -104,7 +104,7 @@ def _repeats(rb, comps, into, flows):
     for i, c in comps.items():
         r = c.get("repeat") or {}
         drawn = [rb.els[x] for x in into.get(i, [])]
-        if not r or not drawn or c.get("params") == "frozen" or any(shown(e, r["n"]) for e in drawn):
+        if not r or not drawn or c.get("params") == "frozen" or any(shown(e, r["n"]) for e in drawn) or str(r["n"]).isdigit() and len(drawn) >= int(r["n"]):
             continue
         how = ("draw its levels (kind \"bars\", one value per level) or " if r.get("of") == "levels" else "") + f"write ×{r['n']} on it"
         out.append(("warn", "repeat-lost", f"'{drawn[0].id}' has {r['n']} {r.get('of', 'blocks')} in the paper (“{str(r.get('quote', ''))[:80]}”) "

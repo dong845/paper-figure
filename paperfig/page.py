@@ -73,6 +73,7 @@ def latex(text: str) -> str:
     t = re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", t)
     t = re.sub(r"\*(.+?)\*", r"\\textit{\1}", t)
     t = re.sub(r"<[^>]+>", "", t)
+    t = re.sub(r'"([^"]*)"', r"``\1''", t)  # LaTeX sets a straight quote as a closing one
     return re.sub("\x00(\\d+)\x00", lambda m: held[int(m.group(1))], t)
 
 

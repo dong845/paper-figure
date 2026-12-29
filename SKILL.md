@@ -219,8 +219,8 @@ mechanism · Against the "AI look" now, then:
    **Draw a step; never describe it.** A mechanism is a row of pictures — the structure the
    step acts on (the graph, grid, map, set it reads), the step named in words, what it produces — so the reader sees
    what a phrase would only tell. A box whose text is a description (*"nodes within k hops"*, *"pixels near the
-   boundary"*) is a picture not drawn: draw that neighbourhood (native glyphs: `graph`, `graph_neighbourhood`,
-   `pair_matrix`, `heatmap`, `patches`). Two blind pairs on unseen papers, 2026-12-16: the authors' detail rows drew
+   boundary"*) is a picture not drawn: draw that neighbourhood (⑥ draws it cell by cell: a mask, matrix, window or
+   token row as `cells`, nodes and links as `graph`, a signal or schedule as `curve`). Two blind pairs on unseen papers, 2026-12-16: the authors' detail rows drew
    each branch's structure through its operations and read "更充实"; ours wrote the same facts as phrases in boxes,
    and a reviewer found a rebuild weaker than its render where it turned glyphs into words.
    At most one mechanism opens in an inset, and only when the 2-minute reader cannot get it from the unit's steps.
@@ -272,7 +272,7 @@ mechanism · Against the "AI look" now, then:
      text states** (a feature map's `C×H×W`, an embedding's width, a bank's `K×d`) in small type: dimensions tell the reader more than
      another label does, and published figures show them. What the text counts is drawn as its count (`repeat`): an
      encoder's levels as `bars`, one line per level for its skips; a repeated block once with ×N. A schedule or weight the
-     paper gives as a formula is computed from it and plotted (`bars`), never sketched.
+     paper gives as a formula is computed from it and plotted (`bars`, `curve`), never sketched.
    - **One example, all the way through**: the pictures at later steps are the same sample's own (its later frames, its mask).
    - **Carried sets** — required, `none` when there is none: each set of parallel items the figure follows through
      stages, its count, the stages it passes, and its members' hues (one per member, kept at every stage).
@@ -370,10 +370,11 @@ mechanism · Against the "AI look" now, then:
    warns `aspect-off` (a blind run's 2.4 : 1 render became a 5 : 1 strip whose labels had to stand upright).
    `$PAPERFIG validate concepts RUN/concepts/manifest.json --refs RUN/refs/style/style.json` before generating.
 2. `python3 <this skill's directory>/scripts/generate_images_codex.py RUN/concepts/manifest.json --out-dir
-   RUN/concepts --orientation landscape --concurrency 3 --timeout 600` — run it in the background (2–5 minutes) and
+   RUN/concepts --concurrency 3 --timeout 600` — run it in the background (2–5 minutes) and
    wait for it to finish; a failed item is re-run alone with `--only concept-b`. Then
    `$PAPERFIG rebuild flatten RUN/concepts/concept-*.png` — Codex may return a transparent PNG whose hidden pixels
-   are noise; flattened onto white, every viewer and the rebuild see the real render.
+   are noise; flattened onto white, every viewer and the rebuild see the real render. It also prints each render's shape beside the one its prompt
+   asked for: one that missed it is drawn again before the critic sees the sheet.
 3. Open every render. For each, list what it gets wrong against `content.md` (misspelt or invented labels, a wire to
    the wrong place, a missing part, merged steps the paper keeps apart, numbers or charts) — small errors are
    corrected in the rebuild; a render missing a whole branch or stage is not a candidate. Then
@@ -406,8 +407,8 @@ corrects it. Remove whatever the render adds beyond the spec — extra blocks, s
 wrong source (one render's overview arrow left the input's trunk). Look hardest at the mechanism: image models draw the familiar pattern, not this paper's (the pilot's
 render wired each branch's linear layer into its own sum where the paper crosses them, and merged the two branches'
 losses the paper scores separately). Also list every data picture: the render's are generated (⑥), and every
-structure the render draws as a picture (feature blocks, tensors, slabs, stacks of frames, bars) —
-the rebuild draws each natively (`solid`, `stack`, `bars`), never as a crop — and every line that is slanted or runs through a block or label — the rebuild draws it straight and around (the user reads
+structure the render draws as a picture (feature blocks, tensors, slabs, stacks of frames, bars, masks, graphs, curves) —
+the rebuild draws each natively (`solid`, `stack`, `bars`, `cells`, `graph`, `curve`), never as a crop — and every line that is slanted or runs through a block or label — the rebuild draws it straight and around (the user reads
 a slanted zoom line across the figure as a defect) — and every empty area and every line around the figure: the
 rebuild closes the space (`fit`) and shortens the loop (a short return or a `port` pair).
 

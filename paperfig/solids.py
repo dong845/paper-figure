@@ -129,7 +129,9 @@ def stack_front(box, n: int = 4, offset: float = 8.0, toward: str = "right"):
 
 
 def dots_cells(w: float, h: float, *, color: str = "#374151", n: int = 3) -> list[dict]:
-    """An ellipsis (more of the same: frames, blocks) as `n` native dots across the box."""
+    """An ellipsis (more of the same: frames, blocks) as `n` native dots along the box: down a tall one."""
+    if h > 1.5 * w:
+        return [{**c, "geo": [c["geo"][1], c["geo"][0], *c["geo"][2:]]} for c in dots_cells(h, w, color=color, n=n)]
     r = min(h, w / (2 * n))
     gap = (w - n * r) / max(1, n - 1) if n > 1 else 0
     return [{"id": f"dot{k}", "geo": [k * (r + gap), (h - r) / 2, r, r],

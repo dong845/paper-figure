@@ -99,11 +99,17 @@ overrides them.
   on each sheet; blank back sheets read as missing data and fail `stack-blank`). **`bars`**: one bar per entry of `values` (0–1, its share of the height): an encoder's levels
   (`align: "middle"`, the default) or the steps of a schedule (`"bottom"`, the values computed from the paper's formula).
   A line with `"each": true` from one `bars` to another beside it draws one line per level, nested over the top (leave
-  about 3 pt of height per level there): a U-shaped network's skips. **`dots`**: an ellipsis (more of the same frames or blocks). Draw a
+  about 3 pt of height per level there): a U-shaped network's skips. **`cells`**: a mask, matrix, window, weight table or row of tokens as one
+  element, never as a box per cell — `rows`, a string per row with one character per cell (a space leaves the cell out), `colors` {character:
+  `"#fill"` or `"#fill/#outline"`}, `means` {character: its word} (what the claim check reads: a causal mask with the wrong triangle is a wrong
+  statement); or `values`, numbers 0–1 per row tinted from white to `fill`; `gap` px between the cells (0 = a grid), `mark` [[row, column, rows,
+  columns], …] outlines a block of them. **`graph`**: `nodes` {name: [x, y] in 0–1 of the box, or {`at`, `text`, `fill`, `r`}}, `edges` `"a-b"`, `"a>b"` or
+  {`pair`, `weight` (its width), `line`, `color`}; a convolution's reach or a small network is a graph too. **`curve`**: `values` 0–1, one list
+  or one per curve (`stroke` and `line` one or one each), `axes: true`, `tracks: true` for a strip per channel. **`dots`**: an ellipsis (more of the same frames or blocks). Draw a
   sequence as a sequence: frames over time as separate blocks with `dots` between them, not one long block. A row
   of slabs or bars is a group: a `box` with `fill`/`stroke` `none` and the solids inside it, so lines attach to
   the group. A picture that depicts a `glyph` must be a vector file (`.svg`); one cut from the render fails
-  (`glyph-raster`). An icon cut from the render warns (`icon-raster`).
+  (`glyph-raster`), and a file is only for what no kind draws (`glyph-picture`): nobody can edit or check what is in it. An icon cut from the render warns (`icon-raster`).
   **`text`**: free text; its box shrinks to the measured text, so
   lines attach at the words; `valign` (`top` / `middle` / `bottom`) places it in the given box — `top` for card titles
   of one and two lines that must start on one line; `vertical: true` for a label in a narrow gap.

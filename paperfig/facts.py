@@ -280,7 +280,7 @@ def check_facts(bp: Blueprint, facts: list[dict], annotations: dict | None = Non
         if scope and scope not in bp.index and scope not in annotations:
             unknown.append(scope)
         if unknown:
-            out.append(Finding("fact-unknown-id", "error", [fid], f"fact {what}: ids not in the blueprint: {', '.join(unknown)} ({cite})"))
+            out.append(Finding("fact-unknown-id", "error", [fid], f"fact {what}: ids not in the figure: {', '.join(unknown)} ({cite}) — draw them, or say which part stands for them in facts.drawn_as [{{\"ids\": […], \"into\": part}}]"))
             continue
         allowed = _scope_members(bp, scope, annotations) if scope else None
         path = _path(bp, f, allowed, into, on_edge, through)
@@ -315,5 +315,5 @@ def check_facts(bp: Blueprint, facts: list[dict], annotations: dict | None = Non
                                f"{what}: a path exists but leaves '{scope}' — the stage/panel does not show this flow ({cite})"))
         else:
             how = (" via " + ", ".join(f["via"])) if f.get("via") else (" as a direct edge" if f.get("direct") else "")
-            out.append(Finding("fact-missing", "error", [fid, a, b], f"the paper says {what}{how}, but the blueprint has no such data-flow path ({cite})"))
+            out.append(Finding("fact-missing", "error", [fid, a, b], f"the paper says {what}{how}, but the figure has no such data-flow path ({cite})"))
     return out
