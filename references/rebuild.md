@@ -3,8 +3,8 @@
 Read this before writing `RUN/scene.json` (SKILL.md ⑥). The render carries the composition and the look; the scene
 carries the truth. Every coordinate is in **render pixels**; the builder snaps, samples colours, crops pictures and
 writes native draw.io (header-band panels as containers with their children inside, boxes, op circles, text,
-connectors attached to their ends — a box dragged in draw.io keeps its lines). The full field list is the docstring of
-`paperfig/rebuild.py`; a worked scene: `examples/ifp-inr.scene.json` in the skill's directory (I-FP-INR, two lanes,
+connectors attached to their ends — a box dragged in draw.io keeps its lines). `$PAPERFIG guide scene` prints
+every field; a worked scene: `examples/ifp-inr.scene.json` in the skill's directory (I-FP-INR, two lanes,
 two insets). `"venue"` + `"width"` (double / single, as in `run init`) set the print width; `print_width_in`
 overrides them.
 
@@ -150,7 +150,7 @@ the concept prompts' STYLE paragraph.
   lines 0.25 pt. A box too small for 7 pt text then shows as `text-shrunk` — widen the box, never shrink the type.
   A width the scene sets below 0.25 pt warns `thin-line`.
 - `cvd-confusable`: two colours that code a difference (line colours, legend colours, block fills) merge under
-  protanopia, deuteranopia or tritanopia — move them apart in lightness, or let a second cue (pattern, label, shape)
+  protanopia, deuteranopia or tritanopia — take them from `$PAPERFIG rebuild hues N --keep "#rrggbb,…"`, or let a second cue (pattern, label, shape)
   carry the difference. `gray-confusable`: two line colours merge in greyscale print — give one a pattern.
 - `text-contrast`: text below 4.5 : 1 against what it sits on warns, below 3 : 1 fails — darken the text or lighten
   the fill (the render's pale-grey-on-tint is the usual cause).

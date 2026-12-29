@@ -57,7 +57,10 @@ def shown(e: dict) -> str:
         else:
             row = [" ".join(f"{c[0]:g}" if c else "_" for c in r) for r in t]
         most = 144 if e.get("rows") else 0 if e.get("illustrative") else 24  # a pattern is read whole; of many numbers only that they are drawn
-        return size + (": " + " / ".join(row) if len(t) * len(t[0]) <= most and len({c[0] for r in t for c in r if c}) > 1 else "")
+        shown_ = len(t) * len(t[0]) <= most and len({c[0] for r in t for c in r if c}) > 1
+        if shown_ and e.get("values") and len(t[0]) > 1:  # a softmax whose rows summed to 1.42 passed every check until its author added them up (2026-12-29)
+            row = [f"{x} (sum {sum(c[0] for c in r if c):.2f})" for x, r in zip(row, t)]
+        return size + (": " + " / ".join(row) if shown_ else "")
     if kind == "graph":
         from .solids import graph_of
         nodes, edges = graph_of(e)

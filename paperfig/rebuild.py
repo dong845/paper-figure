@@ -1544,7 +1544,7 @@ class Rebuild:
                         f"{p75:.0f} (p75) — merge colours that mean the same thing (one colour, one meaning)"))
         if cvd:
             out.append(("warn", "cvd-confusable", "colours that code a difference merge for colour-blind readers: "
-                        + "; ".join(cvd[:6]) + " — pick colours apart in lightness too (a tint with a darker outline of its hue counts), or give one of two lines another pattern"))
+                        + "; ".join(cvd[:6]) + " — pick colours apart in lightness too (a tint with a darker outline of its hue counts; `paperfig rebuild hues 5 --keep '#f0a050'` lists fills with outlines that stay apart), or give one of two lines another pattern"))
         if gray:
             out.append(("warn", "gray-confusable", "line colours that merge in greyscale print: " + "; ".join(gray[:6])
                         + " — give one line another pattern (dashed, dotted) or a clearly different lightness"))
@@ -2448,7 +2448,7 @@ def check_scene(scene: dict, facts_path=None, text_path=None, analysis_path=None
         elif d == "data" and e.get("illustrative") == "computed" and not str(scene.get("computed_with") or "").strip():
             out.append(("error", "picture-settings", f"'{e['id']}' is computed by your script: say in the scene at which values of the method — "
                         "\"computed_with\": \"r = 75%, γ = 1.0, so S_max = 4\". A hyperparameter is the paper's own (search inputs/paper.txt), else the code's default (analysis.code.json): at another "
-                        "value the picture shows what the method does not give. No value of the method in it: say that"))
+                        "value the picture shows what the method does not give. No value of the method in it: say that. A crop of a real picture is not computed: leave `illustrative` out"))
         elif d == "data" and not e.get("src") and not e.get("illustrative"):
             out.append(("error", "picture-data-generated", f"'{e['id']}': a data picture cut from the render is generated — "
                         "give the real file (src) or mark it illustrative (the caption then says schematic)"))
@@ -2893,7 +2893,7 @@ def check_concepts(manifest, style=None, renders: int = 3) -> list[str]:
         shared = set.intersection(*paras) - set(styles)
         where = re.compile(r"\b(left|right|top|bottom|above|below|underneath|beside|next to|corner|far (?:left|right))\b", re.I)
         for para in sorted(shared):
-            if para.startswith(("STYLE:", "A method figure")):
+            if para.startswith(("STYLE:", "LIMITS", "A method figure")):  # the limits name line shapes ("right-angle elbows"), not places
                 continue
             bare = re.sub(r"\"[^\"]*\"|“[^”]*”", " ", para)  # a quoted label ("top-3 slices") is not a position
             bare = re.sub(r"\bright (?:before|after|away)\b|\b(?:is|are|was|were|be) left\b|\bleft (?:out|over|unchanged|untouched|as|to)\b|\btop[- ]?(?:\d|k\b|down)|\bbottom[- ]up\b|\babove all\b", " ", bare, flags=re.I)
@@ -3143,6 +3143,9 @@ def main(argv=None):
     d.add_argument("--out", required=True, help="annotated PNG; the regions go beside it as JSON")
     pa = sub.add_parser("palette", help="an earlier figure's colours per element (for a family's STYLE paragraph)")
     pa.add_argument("drawio")
+    hu = sub.add_parser("hues", help="N fills, each with an outline, that stay apart for colour-blind readers too (what `cvd-confusable` measures)")
+    hu.add_argument("n", type=int)
+    hu.add_argument("--keep", default="", help='colours the figure has already, comma-separated: "#f0a050,#dae8fc"')
     fl = sub.add_parser("flatten", help="composite renders onto white in place (originals kept as *.rgba.png)")
     fl.add_argument("renders", nargs="+")
     cb = sub.add_parser("combine", help="an accepted overview (top) and a detail row (bottom) as one scene")
@@ -3176,6 +3179,14 @@ def main(argv=None):
         print(f"line {a.line} → tags {' and '.join(done['tags'])}; build again" + ("" if done["legend"] else
               " (a legend entry for the tag, `\"port\": true`, if the figure has a legend)"))
         return
+    if a.cmd == "hues":
+        from . import color
+        keep = [f"#{x.strip().lstrip('#').lower()}" for x in a.keep.split(",") if x.strip()]
+        got, least = color.separable(a.n, keep)
+        print("\n".join(f"fill {f}  outline {o}" for f, o in got))
+        print(f"smallest difference {least:.0f} (ΔE2000; below {TONE_DE:.0f} two of them read as one)"
+              + ("" if least >= TONE_DE and len(got) == a.n else ": colour alone does not carry so many, or two kept ones are too close — add the outlines, a letter or a pattern"))
+        return 0
     if a.cmd == "flatten":
         for f in a.renders:
             print(("flattened " if flatten(f) else "already flat ") + f + ": " + shape_note(f))

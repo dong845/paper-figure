@@ -252,7 +252,8 @@ Now read `$PAPERFIG guide design "From contribution" "Drawing vocabulary" "When 
      orange are one colour to a deutan), so the **outlines** carry the difference, alternating dark and mid. A tested
      set (every pair apart under protan, deutan and tritan by fill or outline; fills L* 86–92), in this order — fill /
      outline: blue `#d0dff1`/`#193d66`, orange `#f1e0d0`/`#664019`, green `#d0f1db`/`#3bce6c`, rose
-     `#f1d0d8`/`#ce3b60`, violet `#e0d0f1`/`#853bce`;
+     `#f1d0d8`/`#ce3b60`, violet `#e0d0f1`/`#853bce`. Masks and table cells carry the code by their fill alone:
+     `$PAPERFIG rebuild hues N` lists fills that stay apart without an outline;
    - a module as a strip of small steps under one title; a repeated or iterated block drawn once with ×N;
    - a variable only where the text uses it; a loss only when it is new; inputs and outputs as one picture each;
    - **space follows content**: each panel just big enough for the parts it keeps, the main line the most room, no

@@ -26,8 +26,9 @@ times a claim of speed rests on, and any real example. A reader given nothing bu
    — how the new part works on its data, what is handed to whom and **what is not**, how many and how often, in which order
    the steps run and what is trained in which stage, under which condition (in part of the samples, only at the start), the number the claim rests on, a real example.
    `essential`, 4 to 8: without it the reader misses or misreads the method. Else `useful`. Choosing is the work: a figure
-   that must show everything shows nothing. A claim of speed, size or quality has its number among the essentials, from the
-   setting the figure draws; when the text's numbers mix settings, name the one that fits.
+   that must show everything shows nothing. A claim of speed, size or quality has its number among the points, from the
+   setting the figure draws; when the text's numbers mix settings, name the one that fits. It is `useful`, for the caption: readers of
+   two figures found a line of benchmark scores out of place in a method diagram. `essential` only when it measures a part that is drawn, beside that part.
    Each has a `quote`: 12 or more letters copied verbatim from `METHOD_TEXT` (a program looks it up).
 3. **Two forms**, the better one first. Ask what the eye should be able to compare or follow, and which arrangement makes that a matter
    of *place* instead of reading. No form is the default, and two papers rarely want the same one:

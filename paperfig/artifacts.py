@@ -10,7 +10,7 @@ from pathlib import Path
 
 import jsonschema
 
-from .errors import PaperFigError
+from .errors import PaperFigError, schema_fault
 from .words import count as word_count, weight
 
 SCHEMAS = {"draft-analysis": "draft_analysis", "code-analysis": "code_analysis", "refs": "refs", "facts": "facts",
@@ -70,7 +70,7 @@ def _schema(kind: str, data) -> list[str]:
     out = []
     for err in sorted(jsonschema.Draft202012Validator(schema).iter_errors(data), key=lambda e: list(e.absolute_path)):
         where = "/".join(str(p) for p in err.absolute_path) or kind
-        out.append(f"schema at {where}: {err.message}")
+        out.append(f"schema at {where}: {schema_fault(err)}")
     return out
 
 

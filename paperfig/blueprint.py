@@ -13,7 +13,7 @@ from typing import Literal, Union
 
 import jsonschema
 
-from .errors import BlueprintError
+from .errors import BlueprintError, schema_fault
 
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schemas" / "blueprint.schema.json"
 ALLOWED_TAGS = {"i", "b", "sub", "sup", "br", "small"}
@@ -273,7 +273,7 @@ def _schema_problems(data: dict) -> list[str]:
     probs = []
     for err in sorted(validator.iter_errors(data), key=lambda e: list(e.absolute_path)):
         where = "/".join(str(p) for p in err.absolute_path) or "(top)"
-        probs.append(f"schema at {where}: {err.message}")
+        probs.append(f"schema at {where}: {schema_fault(err)}")
     return probs
 
 

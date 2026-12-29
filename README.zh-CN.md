@@ -99,7 +99,7 @@ paper-figure 为近期 arXiv 论文画的图，不是作者的原图。点开可
 pip install Pillow jsonschema pypdf numpy scipy
 ```
 
-完整跑一次约 45 分钟、约 100 万 token，另外用你的 ChatGPT 套餐生成三张图，从不调用付费 API。画常规的图可以要求用快速模式：两张草图，少几道评审，对图本身的检查一项不少。
+完整跑一次约 45–55 分钟、约 130 万 token，另外用你的 ChatGPT 套餐生成三张图，从不调用付费 API。画常规的图可以要求用快速模式：两张草图，少几道评审，对图本身的检查一项不少。
 
 <details>
 <summary>其他安装方式</summary>

@@ -110,3 +110,42 @@ def simulate(h: str, kind: str) -> str:
     m = _MACHADO[kind]
     out = [sum(m[i][j] * lin[j] for j in range(3)) for i in range(3)]
     return _to_hex(_delin(v) for v in out)
+
+
+def _lch(L: float, C: float, h: float) -> str | None:
+    """The sRGB colour at this lightness, chroma and hue; None when the screen cannot show it."""
+    a, b = C * math.cos(math.radians(h)), C * math.sin(math.radians(h))
+    fy = (L + 16) / 116
+    inv = lambda t: t ** 3 if t ** 3 > 216 / 24389 else (116 * t - 16) / (24389 / 27)  # noqa: E731
+    x, y, z = 0.95047 * inv(fy + a / 500), inv(fy), 1.08883 * inv(fy - b / 200)
+    rgb = (3.2404542 * x - 1.5371385 * y - 0.4985314 * z, -0.9692660 * x + 1.8760108 * y + 0.0415560 * z, 0.0556434 * x - 0.2040259 * y + 1.0572252 * z)
+    return _to_hex(_delin(v) for v in rgb) if all(-0.002 <= v <= 1.002 for v in rgb) else None
+
+
+SIGHT = ("normal", "protan", "deutan", "tritan")
+
+
+def apart(a: str, b: str) -> float:
+    """The smallest difference (ΔE2000) between two colours over normal sight and the three colour-vision deficiencies."""
+    return min(de2000(a, b) if k == "normal" else de2000(simulate(a, k), simulate(b, k)) for k in SIGHT)
+
+
+# Fills made for colour-blind readers and soft enough to carry dark text: Paul Tol's "light" scheme, then three of Okabe and Ito's.
+SAFE = ("#77aadd", "#ee8866", "#eedd88", "#ffaabb", "#99ddff", "#44bb99", "#bbcc33", "#aaaa00", "#e69f00", "#cc79a7", "#56b4e9")
+
+
+def separable(n: int, keep=()) -> tuple[list[tuple[str, str]], float]:
+    """`n` fills that stay apart for every reader, `keep` first and the others out of SAFE, each with a darker outline of its hue;
+    and their smallest difference. A run spent seven turns writing this search by hand after `cvd-confusable` (2026-12-29)."""
+    from itertools import combinations
+    pool = [c for c in SAFE if c not in keep]
+    d = {frozenset(x): apart(*x) for x in combinations([*keep, *pool], 2)}
+    least = lambda got: min((d[frozenset(x)] for x in combinations(got, 2)), default=99.0)  # noqa: E731
+    best = max(([*keep, *more] for more in combinations(pool, min(max(n - len(keep), 0), len(pool)))), key=least)
+    return [(c, _darker(c)) for c in best], least(best)
+
+
+def _darker(c: str) -> str:
+    L, a, b = lab(c)
+    C, h = math.hypot(a, b), math.degrees(math.atan2(b, a))
+    return next(x for k in range(0, 80, 4) if (x := _lch(max(L - 34, 24), max(C * 1.1 - k, 0), h)))

@@ -110,7 +110,7 @@ Every run starts by checking your computer and tells you what is missing.
 pip install Pillow jsonschema pypdf numpy scipy
 ```
 
-A full run takes about 45 minutes and roughly a million tokens, plus three images on your ChatGPT plan. It never calls a
+A full run takes 45 to 55 minutes and about 1.3 million tokens, plus three images on your ChatGPT plan. It never calls a
 paid API. For a routine figure, ask for the fast tier: two drafts and fewer reviewers, with every check on the figure itself.
 
 <details>

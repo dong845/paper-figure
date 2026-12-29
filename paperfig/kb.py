@@ -13,7 +13,7 @@ from pathlib import Path
 import jsonschema
 
 from .color import de2000, simulate
-from .errors import PaperFigError
+from .errors import PaperFigError, schema_fault
 from .words import count as word_count
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -102,7 +102,7 @@ def card_problems(c: dict) -> list[str]:
     probs = []
     for err in sorted(jsonschema.Draft202012Validator(schema).iter_errors(c), key=lambda e: list(e.absolute_path)):
         where = "/".join(str(p) for p in err.absolute_path) or "card"
-        probs.append(f"schema at {where}: {err.message}")
+        probs.append(f"schema at {where}: {schema_fault(err)}")
     src = c.get("source") if isinstance(c.get("source"), dict) else {}
     if src and isinstance(c.get("paper_url"), str) and isinstance(src.get("paper_url"), str):
         if paper_key(src["paper_url"]) != paper_key(c["paper_url"]):

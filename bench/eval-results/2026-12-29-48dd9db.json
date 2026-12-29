@@ -1,0 +1,94 @@
+{
+ "version": "48dd9db",
+ "date": "2026-12-29",
+ "papers": {
+  "uovsam": {
+   "outcome": "win",
+   "votes": {
+    "ours": 4,
+    "authors": 0,
+    "tie": 0
+   },
+   "weak_ours": [
+    "The two right-hand modules are cramped, with tiny thumbnails and terse labels, so arbitration and aggregation are hard to understand and the final outputs are very small",
+    "Relies on unexplained symbols (D, g, p(c), J(c)) and an out-of-place mAP result line, so it needs the text and is less inviting visually",
+    "The right-hand panels are cramped: thumbnails and score strips in the semantic branch are tiny, and its three steps are hard to understand without the text",
+    "Symbols such as D, g, p(c) and J(c) need decoding, D reappears far from its source, and the mAP result line does not belong in a method figure",
+    "The two right-hand panels are cramped: the semantic branch uses tiny grids and thumbnails, and its steps are hard to understand without the text",
+    "Relies on terse symbols and notes (D and g tags, p(c), J(c), 'semantic only', x 0.5), and the mAP line inside the diagram reads as out of place",
+    "The Collaborative Semantic Aggregation panel is cramped: tiny thumbnails and small stacked maps make its three steps hard to decode",
+    "Symbols D, g, p(c) and J(c) and the pale matrix need working out, and a benchmark result line (mAP 26.23 to 70.04) sits oddly inside a method diagram"
+   ],
+   "weak_authors": [
+    "Overcrowded: hand-drawn font, hatching, dashed boxes, emojis, gradient arrows and many arrow styles compete, so no main path stands out",
+    "The data flow is hard to trace: how SAM3 scores, crops, regional compatibility and SigLIP2 probabilities combine, and what passes from (a) to (b) and (c), is not really drawn",
+    "Overcrowded: many small boxes, icons, smileys, hatching and gradient arrows in a comic font compete at the same level, so there is no clear entry point or main path",
+    "The data flow is loose: Regional Compatibility and the crop box are not clearly wired to the models, and it is hard to see what passes from (a) into (b) and (c)",
+    "Very busy: hatched backgrounds, dashed boxes, many arrow styles, icons and emojis all compete, and there is no clear main path through panel (a)",
+    "The handwriting-style italic font and sketchy frames look informal and are small in places, and the links between panels (a), (b) and (c) are hardly drawn",
+    "Overcrowded: many small boxes, arrow styles, hatching, dashed frames and icons compete, and the order of reading inside panel (a) is unclear",
+    "Comic handwriting font, smiley faces, ticks and sketchy frames look decorative and less serious, and much of the small text is hard to read at printed width"
+   ],
+   "strong_ours": [
+    "One traceable left-to-right path: vocabulary and image into SAM3, regions, crops, SigLIP2, a region-by-class matrix reweighted by g, then two output branches",
+    "Calm, consistent look: class colours carry from the vocabulary to the matrix, bars and masks, and the same clownfish image runs through the whole figure",
+    "One example can be traced from image and vocabulary through SAM3 regions and SigLIP2 to a class-by-region matrix, then to two separate outputs",
+    "Class colours carry through vocabulary, masks, matrix and score bars, so the central idea (score every region against all classes, then multiply by confidence g) is visible",
+    "One clownfish example runs from the input image through masks, crops and the score matrix to both outputs, so the method can be followed left to right with few arrows",
+    "Class colours are carried from the vocabulary list into the anchors, the matrix columns and the final masks, which makes the idea of scoring each region against the whole vocabulary visible",
+    "One clownfish image is followed from input through regions, crops and score matrix to the instance and semantic outputs, so the pipeline reads left to right in one pass",
+    "Class colours stay the same from the vocabulary chips to the anchors, matrix columns and masks, which makes the vocabulary-wide scoring step visible; clean, compact and restrained"
+   ],
+   "strong_authors": [
+    "Large, vivid underwater photos, masks and final instance/semantic predictions make the task and its two outputs obvious at a glance",
+    "Concrete worked examples (bluecheek butterflyfish label, turtle attributes, prompt templates, kept/suppressed overlapping masks) give each step a tangible meaning",
+    "Large, vivid underwater photos, masks and coloured predictions make the task and its two outputs (instance vs semantic) obvious at once",
+    "Concrete worked examples (visual attributes matched to the turtle and the fish, the prompt templates, kept vs decayed duplicate masks) give an intuition for each step",
+    "Vivid, large underwater photos and big final predictions make the task and the two outputs (instance and semantic) obvious at once",
+    "Concrete content: the actual prompt templates, category names, attribute tags and the keep/suppress faces explain individual steps without notation",
+    "Large, vivid underwater photos and big final prediction maps make the task and the two outputs (instance, semantic) obvious and attractive",
+    "Concrete content: real prompt templates, named categories, attribute call-outs on the turtle and fish, and clearly lettered panels (a), (b), (c)"
+   ],
+   "scores_ours": {
+    "faithfulness": 5,
+    "information": 4
+   },
+   "errors_ours": 0,
+   "differences_ours": {
+    "missing": 1,
+    "choice": 7,
+    "authors-only": 1
+   },
+   "scores_authors": {
+    "faithfulness": 4,
+    "information": 3
+   },
+   "errors_authors": 1,
+   "differences_authors": {
+    "error": 1,
+    "missing": 2,
+    "choice": 5,
+    "authors-only": 1
+   }
+  }
+ },
+ "summary": {
+  "papers": 1,
+  "wins": 1,
+  "ties": 0,
+  "losses": 0,
+  "errors_ours": 0,
+  "errors_authors": 1,
+  "votes_ours": 4,
+  "votes_authors": 0,
+  "votes_tie": 0,
+  "missing_ours": 1,
+  "missing_authors": 2,
+  "faithfulness_ours": 5.0,
+  "faithfulness_authors": 4.0,
+  "information_ours": 4.0,
+  "information_authors": 3.0
+ },
+ "missing": [],
+ "notes": []
+}

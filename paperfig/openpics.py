@@ -1,4 +1,4 @@
-"""Real pictures anyone may print: search and fetch from Wikimedia Commons, with the licence and the credit it asks for
+"""Real pictures anyone may print: search and fetch from Wikimedia Commons (and Openverse, when its search is busy), with the licence and the credit it asks for
 (`paperfig picture search | take`).
 
 Why: a paper whose dataset may not be reprinted (most video and face sets) ended with frames from an image model where the reader
@@ -16,21 +16,27 @@ from .errors import PaperFigError
 
 API = "https://commons.wikimedia.org/w/api.php"
 FREE = (("cc0", 0), ("public domain", 0), ("pdm", 0), ("cc by-sa", 2), ("cc by", 1))  # reusable, the fewest conditions first
+OPENVERSE = "https://api.openverse.org/v1/images/"  # openly licensed pictures of Flickr, Commons and museums; ten searches a day without a key
 CREDITS = "credits.json"
 CLIP_MB = 40  # a longer clip is fetched in a smaller version
+
+
+class Busy(PaperFigError):
+    """Commons turns away full-text searches, at times for minutes on end; what goes by a name or a category still answers."""
 
 
 def _api(**q) -> dict:
     from .refs import _get_retry, _sleep
     url = API + "?" + urllib.parse.urlencode({"action": "query", "format": "json", "formatversion": 2, **q})
-    for wait in (4.0, 12.0, 30.0, 0):
+    for wait in (4.0, 0):
         d = json.loads(_get_retry(url))
         if "error" not in d:
             return d
-        if "busy" not in d["error"].get("code", "") or not wait:  # the search service is often too busy for up to a minute
+        busy = "busy" in d["error"].get("code", "")
+        if not busy or not wait:
             break
         _sleep(wait)
-    raise PaperFigError(f"Wikimedia Commons: {d['error'].get('info', d['error'])}")
+    raise (Busy if busy else PaperFigError)(f"Wikimedia Commons: {d['error'].get('info', d['error'])}")
 
 
 def _plain(s) -> str:
@@ -44,23 +50,72 @@ def _rank(licence: str) -> int | None:
 
 def search(words: str, video: bool = False, n: int = 12) -> list[dict]:
     """Files whose licence allows reprinting, the freest first; each with what a credit needs."""
-    d = _api(generator="search", gsrsearch=f"{words} filetype:{'video' if video else 'bitmap'}", gsrnamespace=6, gsrlimit=50,
-             prop="imageinfo", iiprop="url|size|mime|extmetadata", iiurlwidth=480)
+    what = {"prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 480}
+    try:
+        found = _commons(_api(generator="search", gsrsearch=f"{words} filetype:{'video' if video else 'bitmap'}", gsrnamespace=6, gsrlimit=50, **what), video)
+    except Busy:  # a category whose name begins with the words, then the other catalogue (pictures only)
+        found = []
+        for name in ([f"Videos of {words}"] if video else []) + [words]:
+            from .refs import _get_retry
+            hit = json.loads(_get_retry(API + "?" + urllib.parse.urlencode({"action": "opensearch", "search": name, "namespace": 14, "limit": 1, "format": "json"})))
+            if isinstance(hit, list) and hit[1] and not found:
+                found = _commons(_api(generator="categorymembers", gcmtitle=hit[1][0], gcmtype="file", gcmlimit=50, **what), video)
+        if not video and len(found) < n:
+            theirs = _openverse(words)
+            names = [f"File:{urllib.parse.unquote(c['url'].rsplit('/', 1)[1]).replace('_', ' ')}" for c in theirs if c["site"] == "Wikimedia Commons"]
+            here = _commons(_api(titles="|".join(names), **what), video) if names else []  # a Commons file is taken from Commons
+            found += [c for c in here + [c for c in theirs if c["site"] != "Wikimedia Commons"] if c["title"] not in {f["title"] for f in found}]
+        if not found:
+            raise PaperFigError("Wikimedia Commons turns searches away at the moment: use words that name one of its categories "
+                                f"({'“road traffic”, “diving”' if video else '“Road traffic”, a species’ Latin name'}), or try again in some minutes") from None
+    return sorted(found, key=lambda c: c.pop("rank"))[:n]
+
+
+def _openverse(words: str) -> list[dict]:
+    from .refs import _get_retry
+    try:
+        d = json.loads(_get_retry(OPENVERSE + "?" + urllib.parse.urlencode({"q": words, "license": "cc0,pdm,by,by-sa", "page_size": 20})))
+    except (OSError, ValueError):  # refused after its ten searches, or not reached
+        return []
+    out = []
+    for r in d.get("results") or []:
+        licence = {"cc0": "CC0", "pdm": "Public domain"}.get(r["license"]) or f"CC {r['license'].upper()} {r.get('license_version') or ''}".strip()
+        if r.get("mature") or (r.get("width") or 0) < 640 or not r.get("url"):
+            continue
+        out.append({"title": r["title"], "page": r.get("foreign_landing_url"), "thumb": r["url"], "url": r["url"], "width": r["width"],
+                    "height": r.get("height"), "licence": licence, "author": r.get("creator") or "unknown author", "about": "",
+                    "site": {"flickr": "Flickr", "wikimedia": "Wikimedia Commons"}.get(r.get("provider"), r.get("provider") or "Openverse"), "rank": _rank(licence)})
+    return out
+
+
+def _commons(d: dict, video: bool) -> list[dict]:
     out = []
     for p in sorted((d.get("query") or {}).get("pages") or [], key=lambda p: p.get("index", 0)):
         i = (p.get("imageinfo") or [{}])[0]
         m = {k: _plain(v.get("value")) for k, v in (i.get("extmetadata") or {}).items()}
         rank = _rank(m.get("LicenseShortName", ""))
-        if rank is None or not i.get("thumburl") or i.get("width", 0) < (480 if video else 640):
+        if rank is None or not i.get("thumburl") or i.get("width", 0) < (480 if video else 640) or not str(i.get("mime")).startswith(
+                ("video", "application/ogg") if video else ("image/jpeg", "image/png", "image/tiff", "image/webp")):  # a category holds drawings too
             continue
         out.append({"title": p["title"], "page": i.get("descriptionurl"), "thumb": i["thumburl"], "width": i["width"], "height": i["height"],
                     **({"seconds": round(float(i["duration"]), 1)} if i.get("duration") else {}), "licence": m["LicenseShortName"],
                     "author": "unknown author" if "copyright" in m.get("Artist", "copyright").lower() else m["Artist"], "about": m.get("ImageDescription", "")[:200], "rank": rank})
-    return sorted(out, key=lambda c: c.pop("rank"))[:n]
+    return out
+
+
+def search_all(queries: list[str], video: bool = False, n: int = 12) -> list[dict]:
+    """The candidates of several searches in turn, each file once: another name of the same thing (a species' Latin one) often finds what
+    the common one does not (1 against 12), and one sheet is looked at once."""
+    lists, out = [search(q, video, n) for q in queries], {}
+    for k in range(n):
+        for found in lists:
+            if k < len(found):
+                out.setdefault(found[k]["title"], found[k])
+    return list(out.values())[:n + 4 * (len(queries) - 1)]
 
 
 def credit(c: dict) -> str:
-    return f"{c['title'].removeprefix('File:').rsplit('.', 1)[0]}, {c['author'][:80]}, Wikimedia Commons, {c['licence']}"
+    return f"{re.sub(r'^File:|[.](jpe?g|png|tiff?|gif|web[mp]|og[gv])$', '', c['title'], flags=re.I)}, {c['author'][:80]}, {c.get('site', 'Wikimedia Commons')}, {c['licence']}"
 
 
 def _picture(url: str):
@@ -73,15 +128,25 @@ def _picture(url: str):
 
 
 def sheet(found: list[dict], out) -> Path:
-    """The candidates, numbered, to choose from by looking."""
+    """The candidates, numbered, to choose from by looking; one whose picture does not come leaves the list."""
     from .contact import grid
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    cells = []
-    for k, c in enumerate(found, 1):
+    cells, here = [], []
+    for c in found:
+        try:
+            im = _picture(c["thumb"])
+        except OSError:
+            continue
+        here.append(c)
+        k = len(here)
         f = out / f".{k}.png"
-        _picture(c["thumb"]).save(f)
+        im.thumbnail((480, 960))
+        im.save(f)
         cells.append((f"{k}  {c['licence']}" + (f"  {c['seconds']:.0f} s" if "seconds" in c else ""), f))
+    found[:] = here
+    if not found:
+        raise PaperFigError("none of the pictures found could be fetched: try again in some minutes")
     grid(cells, out / "candidates.png")
     for _, f in cells:
         f.unlink()
@@ -137,6 +202,10 @@ def take(out, k: int, name: str, frames: int = 1, start: float = 0, end: float |
         f = out / (f"{name}.png" if len(times) == 1 else f"{name}-{i + 1}.png")
         if clip:
             _cut(clip, t, width, f)
+        elif c.get("url"):  # not on Commons: the file itself
+            im = _picture(c["url"])
+            im.thumbnail((width, width * 4))
+            im.save(f)
         else:
             q = {"iiurlparam": f"{width}px-seek={t:.1f}"} if t is not None else {}
             d = _api(titles=c["title"], prop="imageinfo", iiprop="url", iiurlwidth=min(width, c["width"]), **q)

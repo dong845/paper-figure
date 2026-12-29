@@ -504,13 +504,14 @@ def main(argv=None) -> int:
     mr.add_argument("--zoom", help="x,y,w,h: also write ×4 zooms of that region")
     mr.add_argument("--slice", type=int, help="slice along the last axis of a volume")
     mr.add_argument("--source", help='where the image is from, for the caption ("an IXI T1 slice (CC BY-SA 3.0)")')
-    gu = sub.add_parser("guide", help="the named sections of a reference (references/NAME.md), without the rest of it")
+    gu = sub.add_parser("guide", help="the named sections of a reference (references/NAME.md), without the rest of it; `guide scene`: every field of scene.json")
     gu.add_argument("name", help="design, branches, layout, …")
     gu.add_argument("sections", nargs="*", help="the first words of each heading; none: list the headings")
-    pc = sub.add_parser("picture", help="a real photograph or clip anyone may print, from Wikimedia Commons, with its credit")
+    pc = sub.add_parser("picture", help="a real photograph or clip anyone may print, from Wikimedia Commons or Openverse, with its credit")
     pcs = pc.add_subparsers(dest="picture_cmd", required=True)
     ps = pcs.add_parser("search", help="candidates with a free licence -> OUT/candidates.png (numbered) + .json; only the words are sent")
-    ps.add_argument("words", help='what the picture shows, never the paper or its method ("cars on a road")')
+    ps.add_argument("words", nargs="+", help='what the picture shows, never the paper or its method; several searches make one sheet '
+                    '("cars on a road" "street traffic"; a species also by its Latin name)')
     ps.add_argument("--video", action="store_true", help="clips, to take frames from")
     ps.add_argument("--out", required=True)
     pt = pcs.add_parser("take", help="candidate N -> PNG file(s); the credit goes into OUT/credits.json")
@@ -823,6 +824,10 @@ def main(argv=None) -> int:
             print(f"caption note: {r['caption_note']}")
             return 0
         if a.cmd == "guide":
+            if a.name == "scene":  # every field of scene.json, kept beside the code that reads it
+                from . import rebuild
+                print(rebuild.__doc__.strip())
+                return 0
             f = Path(__file__).resolve().parents[1] / "references" / f"{a.name}.md"
             if not f.is_file():
                 raise PaperFigError(f"no reference '{a.name}': one of {', '.join(sorted(p.stem for p in f.parent.glob('*.md')))}")
@@ -839,7 +844,7 @@ def main(argv=None) -> int:
         if a.cmd == "picture":
             from . import openpics
             if a.picture_cmd == "search":
-                found = openpics.search(a.words, a.video)
+                found = openpics.search_all(a.words, a.video)
                 if not found:
                     print("nothing with a free licence: fewer or more common words")
                     return 1

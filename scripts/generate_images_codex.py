@@ -34,6 +34,7 @@ import subprocess
 import shlex
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 SESSIONS = Path.home() / ".codex" / "sessions"
@@ -68,6 +69,7 @@ import threading as _threading
 _QUOTA_HIT = _threading.Event()  # set when a job reports the account's usage limit or no model it may use: no retries, no further jobs
 _REFUSED: list = []  # models Codex refused in this batch (None: the one of its own setting)
 _MODEL_LOCK = _threading.Lock()
+BUSY_WAIT = 30  # seconds before the next try after "429 Too Many Requests"
 INSTR = (
     "Generate ONE image using your hosted image_generation tool (the 'image_generation' feature is "
     "enabled — it is NOT a local model and NOT PIL). The image prompt is the text between the two "
@@ -203,6 +205,18 @@ def _next_model(refused):
             if new:
                 print(f"  going on with --model {new} (this account has it; ~/.codex/config.toml is unchanged)", file=sys.stderr)
         return next((m for m in reversed(usable_models()) if m not in _REFUSED), None)
+
+
+def _unlisted_model(home=None):
+    """The model Codex's config names when Codex's own list for this account does not have it, else None. Asked before the first job:
+    three jobs that each found out by a refusal, and three more at once after them, cost a run one of its images (429, 2026-12-29)."""
+    home = Path(home or Path.home() / ".codex")
+    try:
+        named = re.search(r'^model\s*=\s*"([^"]+)"', (home / "config.toml").read_text(encoding="utf-8").split("\n[")[0], re.M)
+        listed = {m["slug"] for m in json.loads((home / "models_cache.json").read_text(encoding="utf-8"))["models"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return named[1] if named and listed and named[1] not in listed else None
 
 
 def usable_models(cache=None):
@@ -500,6 +514,8 @@ def _generate_one(prompt, out_path, *, orientation, timeout, refs=(), ref_intent
                     _QUOTA_HIT.set()  # every other job would hit the same wall: stop the batch now
                 if "refused its model" in why:
                     return None
+                if "429" in why:
+                    return "busy"
             return False
         out_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(produced), str(out_path))
@@ -810,6 +826,10 @@ def main(argv=None):
             print(f"would generate {label}"); continue
         worklist.append((item, out_path))
 
+    if worklist and not args.model and (named := _unlisted_model()):
+        print(f"  Codex does not list {named} (~/.codex/config.toml) for this account", file=sys.stderr)
+        _next_model(None)
+
     def _work(item, out_path):                              # independent per item (own file, own subprocess)
         model = args.model or (_next_model(None) if _REFUSED else None)
         attempt = 0
@@ -823,6 +843,11 @@ def main(argv=None):
                                  timeout=args.timeout, model=model,
                                  refs=item.get("_refs") or refs_for(item, args.ref_dir),
                                  ref_intent=args.ref_intent, style_ref=style_ref)
+            if done == "busy":                              # too many requests: a retry at once is refused as well
+                attempt += 1
+                if attempt <= max(0, args.retries):
+                    time.sleep(BUSY_WAIT)
+                continue
             if done:
                 return True
             if done is None:                                # refused: another of the account's models, unless one was asked for

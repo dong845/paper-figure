@@ -144,12 +144,16 @@ def test_a_batch_goes_on_with_a_model_the_account_has(tmp_path, monkeypatch, cap
     man.write_text(json.dumps([{"id": f"concept-{i}", "filename": f"concept-{i}.png", "prompt": "A wide method diagram with three panels in a row"} for i in "abc"]))
     monkeypatch.setattr(gic, "usable_models", lambda: ["big", "mid", "small"])
     monkeypatch.setattr(gic, "_have_codex", lambda: True)
+    monkeypatch.setattr(gic, "_unlisted_model", lambda: None)
+    monkeypatch.setattr(gic, "BUSY_WAIT", 0)
 
-    def batch(has, *flags):
+    def batch(has, *flags, busy=0):
         asked = []
 
         def job(prompt, out_path, *, model=None, **kw):
             asked.append(model)
+            if len(asked) <= busy:
+                return "busy"
             if model in has:
                 out_path.parent.mkdir(parents=True, exist_ok=True)
                 out_path.write_bytes(out_path.name.encode())
@@ -167,3 +171,8 @@ def test_a_batch_goes_on_with_a_model_the_account_has(tmp_path, monkeypatch, cap
     assert code == 1 and asked == [None, "small", "mid", "big"]  # each once, and the other pictures are not tried
     code, _, asked = batch({"small"}, "--concurrency", "1", "--model", "gone")
     assert code == 1 and asked == ["gone"]  # a model that was asked for is never swapped
+    code, err, asked = batch({None}, "--concurrency", "1", busy=1)
+    assert code == 0 and len(asked) == 4 and "retry 1" in err  # 429: tried again, after a wait
+    monkeypatch.setattr(gic, "_unlisted_model", lambda: "gone")
+    code, err, asked = batch({"small"}, "--concurrency", "3")
+    assert code == 0 and asked == ["small"] * 3 and "does not list gone" in err  # known before the first job: no job is spent on it
